@@ -6,12 +6,14 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 
 ## Works
 - Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four Warden skills, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
+- Network (`src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`) and console server (`src/Saddlewild.Server`): scripted players share the field at 150 ms with jitter and loss. The game itself cannot join yet.
 - Drawing (`game/`): `TerrainView` streams chunks from any `IWorldGenerator`; `FieldGame` steps the rules and turns events into sound, cubes and numbers.
 - Every pull request is tested, exported for Windows and started on a Windows machine without graphics.
 
 ## Where to join in
 - **Terrain:** replace `FieldGenerator` behind `IWorldGenerator`. `FirstField` still needs a calm clearing at the origin.
-- **Network:** `SimWorld.Step` takes each hero's `Input`; `CombatResolver` is where the rewind check goes. The same inputs give the same world, and a test holds that.
+- **Network:** draw from an `ISession` (`Sim/Net/Net.cs`). `NetHost` is solo and hosting, `NetClient` is a joined game; both expose a `SimWorld` to read from. Call the session's `Step`, and multiply delta by its `Rate`. See [docs/network.md](docs/network.md).
+- A new field on `Hero`, `Mount` or `Actor` must be sent to its owner in `ActorCodec`. A test fails until it is.
 
 ## Look at it without a screen
 ```
@@ -29,8 +31,10 @@ The first saves pictures of the scripted player from tick 60 to 420, every 90. T
 |---|---|
 | `tools/models`, `game/models` | Models and animations |
 | `tools/audio`, `game/audio` | Music and sound |
+| `src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`, `src/Saddlewild.Server` | Online co-op |
 | Everything else | First playable field, until this table says otherwise |
 
 ## Not proven
+- Online play between two houses. It has run between separate programs on one machine, over a relay that delays and drops messages.
 - Frame rate on a real graphics card.
 - Play on a real Windows desktop.

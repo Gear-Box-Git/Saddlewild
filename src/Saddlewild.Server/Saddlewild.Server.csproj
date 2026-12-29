@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>saddlewild-server</AssemblyName><RootNamespace>Saddlewild.Server</RootNamespace><ServerGarbageCollection>false</ServerGarbageCollection></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Saddlewild.Net/Saddlewild.Net.csproj"/></ItemGroup>
+</Project>

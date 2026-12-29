@@ -29,11 +29,17 @@ jobs:
       - run: tools/setup-linux.sh --export
       - run: dotnet test Saddlewild.sln -c Release --nologo
       - run: GODOT="$GODOT_HOME/godot" tools/export-windows.sh
+      - run: dotnet publish src/Saddlewild.Server -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o out/server-windows --nologo
       - run: '"$GODOT_HOME/godot" --headless --path game res://models/viewer/viewer.tscn -- test'
       - uses: actions/upload-artifact@v7
         with:
           name: saddlewild-windows
           path: out/windows
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        with:
+          name: saddlewild-server-windows
+          path: out/server-windows
           retention-days: 7
   windows:
     name: Start on Windows
@@ -50,3 +56,15 @@ jobs:
           if (-not $p.WaitForExit(120000)) { $p.Kill(); Get-Content out.txt, err.txt; throw 'The game did not finish its start-up check' }
           Get-Content out.txt, err.txt
           if (-not (Select-String -Path out.txt -Pattern 'SMOKE OK' -Quiet)) { throw 'The start-up check did not pass' }
+      - uses: actions/download-artifact@v8
+        with: { name: saddlewild-server-windows, path: server }
+      - name: Join the exported server over a poor line
+        shell: pwsh
+        run: |
+          $exe = 'server\saddlewild-server.exe'
+          $server = Start-Process $exe -ArgumentList '--port','28001' -PassThru -RedirectStandardOutput server.txt
+          $line = Start-Process $exe -ArgumentList '--bad-line','28002' -PassThru -RedirectStandardOutput line.txt
+          Start-Sleep 3
+          & $exe --join 127.0.0.1:28002 --seconds 10 | Tee-Object join.txt
+          $server.Kill(); $line.Kill(); Get-Content server.txt
+          if (-not (Select-String -Path join.txt -Pattern 'JOINED OK' -Quiet)) { throw 'Could not join the server' }

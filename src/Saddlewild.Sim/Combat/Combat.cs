@@ -30,5 +30,5 @@ public sealed record DamageDealt(uint Tick, HitResult Hit, DamageSource Source, 
 public sealed record ActionStarted(uint Tick, EntityId Actor, ContentId Action, float Windup) : ISimEvent;
 public sealed record ActorDefeated(uint Tick, EntityId Actor, EntityId By) : ISimEvent;
 
-/// <summary>Host-side. Validates range against positions rewound to AttackerTick, at most 200 ms back.</summary>
+/// <summary>Host-side. Validates range against positions rewound to AttackerTick, at most Protocol.MaxRewindMs back.</summary>
 public interface ICombatResolver { HitResult Resolve(SimContext ctx, in HitRequest request); }

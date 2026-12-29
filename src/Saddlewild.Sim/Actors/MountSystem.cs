@@ -17,11 +17,13 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
         for (int i = 0; i < ctx.Actors.Count; i++)
         {
             if (ctx.Actors[i] is not Mount m) continue;
+            if (m.Owner is { } mine) ctx.Lag?.Enter(ctx, mine);
             m.BiteWait = MathF.Max(0, m.BiteWait - Dt);
             if (!m.Charging) m.Meter = MathF.Min(1, m.Meter + Dt / m.Tuning.MeterRefill);
             if (m.Meter > 0.5f) m.WarnedLow = false;
             if (m.Rider is { } r) Ridden(ctx, m, r); else Loose(ctx, m);
             if (m.Feet.Y < -20 && m.Owner is { } o) BringClose(ctx, m, o, 5);
+            if (m.Owner is { } still) ctx.Lag?.Leave(ctx, still);
         }
         for (int i = ctx.Hazards.Count - 1; i >= 0; i--) Burn(ctx, i);
     }
