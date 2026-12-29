@@ -12,8 +12,10 @@ void fragment() {
 	vec2 p = vec2(world_at.x + TIME * 0.35, world_at.z) / vec2(1.1, 0.16);
 	float beat = fract(hash(floor(p) + 7.0) + TIME * 0.11);
 	float fleck = step(0.985, hash(floor(p))) * step(beat, 0.45);
+	fleck *= 1.0 - smoothstep(50.0, 170.0, length(VERTEX));       // too fine to draw cleanly far off
+	float shore = step(depth, 0.035) * (1.0 - smoothstep(60.0, 200.0, length(VERTEX)));
 	vec3 deep = pow(vec3(0.184, 0.702, 0.722), vec3(2.2)), shallow = pow(vec3(0.40, 0.83, 0.79), vec3(2.2));
-	ALBEDO = mix(mix(shallow, deep, depth), vec3(0.95, 0.97, 0.92), max(fleck, step(depth, 0.035)) * 0.9);
+	ALBEDO = mix(mix(shallow, deep, depth), vec3(0.95, 0.97, 0.92), max(fleck, shore) * 0.9);
 	ALPHA = mix(0.6, 0.93, depth);
 	ROUGHNESS = 0.35; SPECULAR = 0.25;
 }

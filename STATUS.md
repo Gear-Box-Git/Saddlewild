@@ -2,17 +2,19 @@
 
 Read this first when picking the work up. Keep it true: change it in the same pull request as the work.
 
-**Milestone:** 0.1 First field. **Playable:** one meadow with the Warden, the Emberjack and six snapper packs.
+**Milestone:** 0.1 First field. **Playable:** the first field with the Warden, the Emberjack and six snapper packs, standing in the whole 3 x 3 km Reach. Beyond the field the land is there to ride through, but empty of creatures.
 
 ## Works
 - Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four Warden skills, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
+- Land (`Sim/World`): `ReachPlan` holds what no seed changes (70 places from `data/world`, roads, rivers), `ReachLayout` what one seed makes of it, `ReachGenerator` the cubes, `Structure` simple buildings. A test checks 1,000 seeds: every road can be walked, no place is flooded, places lie in their regions, the keep shows from the town.
 - Network (`src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`) and console server (`src/Saddlewild.Server`): scripted players share the field at 150 ms with jitter and loss. The game itself cannot join yet.
-- Drawing (`game/`): `TerrainView` streams chunks from any `IWorldGenerator`; `FieldGame` steps the rules and turns events into sound, cubes and numbers.
 - Saves (`src/Saddlewild.Sim/Save`): characters and worlds, with older copies and checks for damage. The game does not call them yet.
+- Drawing (`game/`): `TerrainView` draws full cubes nearby and rings of 1, 2 and 4 m cubes to the horizon; `FieldGame` steps the rules and turns events into sound, cubes and numbers.
 - Every pull request is tested, exported for Windows and started on a Windows machine without graphics.
 
 ## Where to join in
-- **Terrain:** replace `FieldGenerator` behind `IWorldGenerator`. `FirstField` still needs a calm clearing at the origin.
+- **Places:** each is a level pad with a simple stand-in building from `Structure`. Region work replaces those one by one; `data/world/<region>` holds the places, `data/text/en` their names. Folders ending in a language, such as `x.en.json`, are not built in: .NET takes them for translations.
+- **Regions:** `ReachGenerator.RegionAt` says which region a point is in, for music, creatures and signs.
 - **Network:** draw from an `ISession` (`Sim/Net/Net.cs`). `NetHost` is solo and hosting, `NetClient` is a joined game; both expose a `SimWorld` to read from. Call the session's `Step`, and multiply delta by its `Rate`. See [docs/network.md](docs/network.md).
 - A new field on `Hero`, `Mount` or `Actor` must be sent to its owner in `ActorCodec`. A test fails until it is.
 - **Saving:** a new field on `Hero` must be carried by `HeroSave` or listed there as not needing it. Changing the shape of a save after a release needs a new version, a migration and a new example file in `tests/Saddlewild.Sim.Tests/saves`.
@@ -21,8 +23,10 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 ```
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --record /tmp/pictures 60 420 90
 godot --headless --path game -- --bench
+xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --view /tmp/pictures town:-60,12,2,75,2
+godot --headless --path game -- --ride
 ```
-The first saves pictures of the scripted player from tick 60 to 420, every 90. The second times 20 seconds of play.
+The first saves pictures of the scripted player from tick 60 to 420, every 90. The second times 20 seconds of play. The third saves pictures of the land from any spot (name:x,z,height,yaw,pitch). The fourth crosses 2 km and times the land's share of each frame.
 
 `dotnet run -c Release --project tools/Trials` measures handling, kill times and how scripted players fare against each pack.
 
@@ -41,11 +45,13 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 |---|---|
 | `tools/models`, `game/models` | Models and animations |
 | `tools/audio`, `game/audio` | Music and sound |
+| `Sim/World`, `game/world`, `data/world`, `data/text` | Full game landscape |
 | `src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`, `src/Saddlewild.Server` | Online co-op |
 | `src/Saddlewild.Sim/Quests`, `src/Saddlewild.Sim/Save`, `data/quests` | Quests and saves |
 | Everything else | First playable field, until this table says otherwise |
 
 ## Not proven
+- How the land feels to ride, and whether the change between rings catches the eye in motion. Only still pictures have been looked at.
 - Online play between two houses. It has run between separate programs on one machine, over a relay that delays and drops messages.
 - Frame rate on a real graphics card.
 - Play on a real Windows desktop.
