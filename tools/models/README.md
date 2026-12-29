@@ -1,0 +1,52 @@
+# Models and animation
+
+Every character, creature and weapon is written as Python here and saved as JSON in `game/models`. No outside art is used.
+
+```
+python3 tools/models/build.py            # write the files and check them
+python3 tools/models/build.py --check    # what CI runs: fails if a file is stale or a check fails
+```
+
+It needs only Python 3.10 or later. Never edit the JSON by hand.
+
+| File | Holds |
+|---|---|
+| `boxkit.py` | boxes, bones, sockets, poses, leg placement, gaits |
+| `hero.py` | one skeleton, four class outfits, all hero clips |
+| `emberjack.py`, `snapper.py`, `bruiser.py` | the mount and the first enemies |
+| `weapons.py` | weapons on a whole-cube grid, so hand-placed cubes fit; the bow's own clips |
+| `build.py` | the list of models, and the checks |
+
+## Conventions
+- One unit is 5 cm. X is right, Y is up, and a model faces -Z with its feet at y = 0.
+- Rotations are degrees in Godot's order. +X swings an arm or leg forward; -X leans the spine forward; tails are written with + as up.
+- A weapon's origin is the grip, +Y runs up the blade, and -Z is the striking edge.
+- No clip moves the root. `stride` is the distance one loop covers, and the game sets the pace from it so planted feet hold still.
+- `active` and `recover` mark the end of the wind-up and of the strike. The game stretches each phase to the simulation's times.
+- `mask`: `full` is the whole body, `upper` is above the hips, `auto` is the whole body standing and the upper body when moving or riding.
+
+## What the checks catch
+Stale files, faces that would flicker, loops that jump, planted feet that slip or float, feet under the ground, overhead blows that miss the ground, enemy wind-ups too short to read, and weapon boxes off the grid.
+
+## In the game
+```csharp
+var hero = BoxModel.Create("hero.warden");
+hero.Attach(BoxModel.Create("weapon.mace"), "hand_r");
+hero.Attach(BoxModel.Create("weapon.shield"), "shield");
+hero.Animator.SetLocomotion("run", speed);
+hero.Animator.PlayAction("mace_1", windup, active, recovery);
+
+var mount = BoxModel.Create("mount.emberjack");       // add null, "tack" for a wild one without a saddle
+mount.Socket("saddle").AddChild(hero);
+hero.Animator.Mounted = true;
+hero.Animator.SetLocomotion("ride_run");
+```
+A breed or a skin tone is a set of replaced palette colours: `Create("mount.emberjack", new Dictionary<string, Color> { ["coat"] = ... })`.
+
+## Looking at the work
+```
+godot --path game res://models/viewer/viewer.tscn -- /tmp/sheet.png emberjack:run:8:110 warden@emberjack:run+ride_run+mace_1:6
+```
+Each entry is one row: subject, clip, number of frames, and an optional turn in degrees. The picture is of the real game models, drawn by the game's own code.
+
+`godot --headless --path game res://models/viewer/viewer.tscn -- test` draws nothing: it loads every model, plays every clip, and checks strike timing, footfalls and memory use. CI runs it too.

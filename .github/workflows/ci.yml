@@ -17,6 +17,7 @@ jobs:
       GODOT_HOME: ${{ github.workspace }}/.tools/godot
     steps:
       - uses: actions/checkout@v7
+      - run: python3 tools/models/build.py --check
       - uses: actions/setup-dotnet@v6
         with: { dotnet-version: 10.0.x }
       - uses: actions/cache@v6
@@ -28,6 +29,7 @@ jobs:
       - run: tools/setup-linux.sh --export
       - run: dotnet test Saddlewild.sln -c Release --nologo
       - run: GODOT="$GODOT_HOME/godot" tools/export-windows.sh
+      - run: '"$GODOT_HOME/godot" --headless --path game res://models/viewer/viewer.tscn -- test'
       - uses: actions/upload-artifact@v7
         with:
           name: saddlewild-windows
