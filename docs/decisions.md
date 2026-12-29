@@ -2,6 +2,8 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Whitehorn's packs are level 13 to 15 and follow the hero up to 18 or 19**, so the region can come second, third or fourth. An ordinary place there is not easier than its dungeons, only shorter.
+- **2026-12-29. Snow leaves grass showing.** A slope of plain white has no scale; patches of green show which way it runs.
 - **2026-12-29. Difficulty belongs to the player, not the world.** It scales the damage one hero and their mount take and deal, and nothing else. Rival: tougher creatures for the whole world, which would force one setting on everybody in it. Against Mother Snapper on foot at level 7, careless scripted players of the four classes win every time on Story and Gentle, 33 to 96% on Normal and 0 to 54% on Fierce; careful ones win 79 to 100% on both. `tools/Balance difficulty` measures it.
 - **2026-12-29. Weather is worked out from the seed and the clock.** Every machine then agrees without a message, and a saved time brings back the same sky. It changes no rule: rain is to look at and listen to.
 - **2026-12-29. Night lasts 6.7 of 24 minutes and is never black.** Moonlight, and a small light round the hero, keep the ground readable. The first 11 minutes of a new world are always fair, to match the picture of late summer.

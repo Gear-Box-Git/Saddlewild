@@ -56,7 +56,8 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         {
             _fighter ??= new(world, hero, 0.8f) { OnFootOnly = true }; _fighter.Pack = foe.Pack; var f = _fighter.Next(); CameraYaw = _fighter.CameraYaw; return f;
         }
-        if (foe is not null && hero.Riding is not null && goal?.Fact.StartsWith("killed.", StringComparison.Ordinal) == true) { if (t % 60 < 3) held |= Buttons.Whistle; }      // step off and fight
+        bool caught = foe is { Mood: EnemyMood.Fight } && foe.Target == hero && hero.Level > 8 && gap < 5;
+        if (foe is not null && hero.Riding is not null && (caught || goal?.Fact.StartsWith("killed.", StringComparison.Ordinal) == true)) { if (t % 60 < 3) held |= Buttons.Whistle; }      // step off and fight
         else if (foe is not null && hero.Riding is null) { to = foe.Feet; near = 1.4f; if (foe.Attack is { } atk && foe.AttackTime > atk.Windup * .6f && foe.AttackTime < atk.Windup && gap < 4) held |= Buttons.Dodge; else if (gap < 2.6f && t % 12 < 6) held |= Buttons.Attack; }
         else if (hero.Health < hero.MaxHealth / 2) { }       // stand and recover, as a careful player would
         else if (goal is not null) to = prey?.Feet ?? Where(goal);

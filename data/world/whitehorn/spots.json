@@ -11,7 +11,7 @@
   {"id": "spot.frozen_belfry.refectory", "location": "location.frozen_belfry", "kind": "Chest", "centre": [412, -783], "yaw": 0},
   {"id": "spot.frozen_belfry.chapel", "location": "location.frozen_belfry", "kind": "Chest", "centre": [491, -799], "yaw": -90},
   {"id": "spot.frozen_belfry.bell", "location": "location.frozen_belfry", "kind": "Chest", "centre": [440, -729], "yaw": 0},
-  {"id": "spot.antler_hall.west_pens", "location": "location.antler_hall", "kind": "Chest", "centre": [705, -1150], "yaw": 180},
+  {"id": "spot.antler_hall.west_pens", "location": "location.antler_hall", "kind": "Chest", "centre": [706, -1161], "yaw": 90},
   {"id": "spot.antler_hall.east_pens", "location": "location.antler_hall", "kind": "Chest", "centre": [775, -1150], "yaw": 180},
   {"id": "spot.antler_hall.heap", "location": "location.antler_hall", "kind": "Chest", "centre": [725, -1248], "yaw": 0},
   {"id": "spot.wolf_cairn.cave", "location": "location.wolf_cairn", "kind": "Chest", "centre": [1094, -693], "yaw": 90},

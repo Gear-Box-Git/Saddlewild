@@ -4,6 +4,10 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Whitehorn, the snow cliffs, for levels 14 to 20: twelve places from the lit tower of Last Lantern to a crown of ice, two dungeons, 59 packs, three main quests, six side quests and seven people to meet.
+- Four creatures of the cold: ice shards that burst where they fall, wolves that howl for each other and can be calmed, frost archers, and snow ogres that throw the ground at you.
+- The Pale Antler, the boss of Whitehorn: three phases, a stolen bell, and two antlers to lose.
+- Two new pieces of music, for the snow and for the hunt, and voices for everything that lives there.
 - Day and night: a day lasts 24 minutes, with dusk, a square moon, stars, fireflies and a little light around you. The world remembers the time.
 - Weather for each region: cloud, rain, thunderstorms, mist, snow in Whitehorn and blown dust in the Rustlands, with their own sounds. Rain stops at roofs and tree tops.
 - Difficulty: Story, Gentle, Normal and Fierce change the damage you take and deal. Friends can each play at their own.

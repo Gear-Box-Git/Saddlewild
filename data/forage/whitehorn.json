@@ -1,0 +1,13 @@
+{ "kind": "patch", "items": [
+  {"id": "patch.whitehorn.lantern_berries", "forage": "forage.duskberry", "centre": [560, -512]},
+  {"id": "patch.whitehorn.lantern_barley", "forage": "forage.wild_barley", "centre": [492, -505]},
+  {"id": "patch.whitehorn.run_barley", "forage": "forage.wild_barley", "centre": [842, -492]},
+  {"id": "patch.whitehorn.ledge_redleaf", "forage": "forage.redleaf", "centre": [846, -722]},
+  {"id": "patch.whitehorn.cairn_redleaf", "forage": "forage.redleaf", "centre": [1040, -655]},
+  {"id": "patch.whitehorn.notch_caps", "forage": "forage.bell_cap", "centre": [306, -752]},
+  {"id": "patch.whitehorn.belfry_caps", "forage": "forage.bell_cap", "centre": [412, -900]},
+  {"id": "patch.whitehorn.camp_berries", "forage": "forage.duskberry", "centre": [1040, -866]},
+  {"id": "patch.whitehorn.larder_caps", "forage": "forage.bell_cap", "centre": [924, -1132]},
+  {"id": "patch.whitehorn.hall_redleaf", "forage": "forage.redleaf", "centre": [680, -1066]},
+  {"id": "patch.whitehorn.icefall_berries", "forage": "forage.duskberry", "centre": [596, -1236]}
+] }

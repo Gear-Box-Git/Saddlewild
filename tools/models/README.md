@@ -18,6 +18,7 @@ It needs only Python 3.10 or later. Never edit the JSON by hand.
 | `hushwing.py` | the owl, with folding wings and its flight clips |
 | `fraught.py`, `bandit.py` | the fraught hare and boar, which share their marks and many poses; the reed bandit, on the hero's skeleton |
 | `mother.py` | Mother Snapper; a boss may use a larger unit |
+| `whitehorn.py`, `antler.py` | the wolf, ice shard, frost archer and snow ogre, a note on a post and a brass plate; The Pale Antler |
 | `weapons.py` | weapons on a whole-cube grid, so hand-placed cubes fit; the bow's own clips |
 | `props.py` | the pepper bush, the mossy rock, the snare, food held in the hand |
 | `plants.py` | plants gathered for cooking |
