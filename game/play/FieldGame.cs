@@ -380,7 +380,7 @@ public sealed partial class FieldGame : Node3D
     {
         int t = _frame - ShowFrom, i = t / ShowEvery, into = t % ShowEvery; Buttons b = t < 0 ? 0 : i switch { 0 when into % 34 < 3 => Buttons.Attack, 1 when into < 3 => Buttons.Skill1, 2 when into < 3 => _hero.Riding is null ? Buttons.Skill2 : Buttons.AltSkill, 3 when into < 3 => Buttons.Skill3, 4 when into < 3 => Buttons.Skill4, _ => 0 };
         _hero.Health = _hero.MaxHealth; foreach (var a in _world.Context.Actors) if (a is Enemy e) { e.Health = e.MaxHealth; e.AttackWait = 1; }
-        return new(_world.Context.Tick, b, default, _hero.Riding?.Yaw ?? 0, 0);
+        return new(_world.Context.Tick, b, default, _camera.Yaw, 0);
     }
 
     /// <summary>Recordings can start somewhere other than the campfire: "pack3", "river", "menu", "skills" or "saddle".</summary>

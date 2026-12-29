@@ -2,7 +2,7 @@
 
 Read this first when picking the work up. Keep it true: change it in the same pull request as the work.
 
-**Milestone:** 0.1 First field. **Playable:** the first field with any of the four classes (the menu cannot choose yet; start with `-- --class fletcher`, `stormhand` or `slipknife`), the Emberjack and six snapper packs, standing in the whole 3 x 3 km Reach. Beyond the field the land is there to ride through, but empty of creatures.
+**Milestone:** 0.1 First field. **Playable:** the first field with any of the four classes (the menu cannot choose yet; start the practice field with `-- --class fletcher`, `stormhand` or `slipknife`), the Emberjack and six snapper packs, standing in the whole 3 x 3 km Reach. Beyond the field the land is there to ride through, but empty of creatures.
 
 ## Works
 - Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four classes with four skills each on foot and riding, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.

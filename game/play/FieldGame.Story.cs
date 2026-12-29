@@ -15,7 +15,7 @@ public sealed partial class FieldGame
     {
         // A recording must not touch, or depend on, anyone's saves.
         CharacterSave character; WorldSave world;
-        if (_folder != "") (character, world) = (CharacterSave.Fresh("Rider", Online.Class), WorldSave.Fresh("The Reach", FirstField.Seed));
+        if (_folder != "") (character, world) = (CharacterSave.Fresh("Rider", Online.Kind), WorldSave.Fresh("The Reach", FirstField.Seed));
         else { _store = new(ProjectSettings.GlobalizePath("user://saves")); (character, world) = Story.Continue(_store, out _note); _autosave = new(_store, character, world); }
         return Story.Create(character, world);
     }
