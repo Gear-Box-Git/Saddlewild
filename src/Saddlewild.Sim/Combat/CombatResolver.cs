@@ -28,9 +28,11 @@ public sealed class CombatResolver : ICombatResolver
         if (target is Hero hero && hero.Bracing && Vector3.Dot(hero.Riding?.Forward ?? hero.Forward, -Angles.FlatUnit(r.Direction, -hero.Forward)) > 0.05f)
         {
             blocked = true; damage = 0; knock *= 0.25f; launch = 0; stagger = 0;
-            bool perfect = hero.Action.Time - hero.Action.Def!.Windup <= PerfectBrace;
+            bool perfect = hero.Action.Time - hero.Action.Def!.Windup <= PerfectBrace * (1 + (hero.Skills?.Gain("skill.brace").Time ?? 0));
             if (perfect && attacker is Enemy { Boss: true } big) { hero.Cooldowns[0] = 0; Shake(ctx, big, BracePoise); }
             else if (perfect && attacker is Enemy e && Vector3.Distance(e.Feet, hero.Feet) < 5) { Interrupt(e, 1.6f); e.Velocity += Angles.FlatUnit(e.Feet - hero.Feet, hero.Forward) * 5; hero.Cooldowns[0] = 0; }
+            if (hero.Skills?.Gain("path.bulwark").Power is > 0 and var answer && attacker is Enemy { Alive: true } near && Vector3.Distance(near.Feet, hero.Feet) < 5 + near.HalfWidth)
+                Resolve(ctx, new(hero.Id, near.Id, ctx.NewHit(), ctx.Tick, hero.HitPower(DamageSource.ClassSkill) * answer, DamageSource.ClassSkill, Angles.FlatUnit(near.Feet - hero.Feet, hero.Forward), 2, 0, 0.5f));
         }
         if (target is Enemy { Guarding: true, Kind.Guard: { } guard } wall && Covers(guard, wall, r, attacker))
         {

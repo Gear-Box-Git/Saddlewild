@@ -25,7 +25,7 @@ public static class HeroSave
     {
         h.Character = s.Id; h.Name = s.Name; h.Level = s.Level; h.Xp = s.Xp; h.Potions = s.Potions; h.Tracked = s.TrackedQuest; h.Facts.Restore(s.Facts); h.Skills = new(world.Context.Content, h.Class, s.SkillRanks);
         h.MaxHealth = Formulas.PlayerHealth(s.Level); Inventory.Restore(world.Context.Content, h, s.Bag, s.Equipped, s.OverflowChest); HeroStats.Refresh(h); h.Health = h.MaxHealth;
-        h.Stable.Clear(); h.Stable.AddRange(s.Stable.Take(Mounts.MountRules.StableSize)); if (h.Stable.Count > 0) world.BringOut(h, h.Stable[0]);
+        h.Stable.Clear(); h.Stable.AddRange(s.Stable.Take(Mounts.MountRules.StableSize).Select(m => m with { Level = Math.Clamp(m.Level, 1, h.Level), Xp = Math.Max(0, m.Xp), Bond = Math.Max(0, m.Bond), Name = Mounts.MountCare.Clean(m.Name), Tack = [.. m.Tack.Where(t => h.Items!.Find(t) is { } i && h.Items.Def(i)?.Tack is not null)] })); if (h.Stable.Count > 0) world.BringOut(h, h.Stable[0]);
         if (s.Place is not { } p || p.World != worldId) return;
         if (Free(world, h, p.Campfire) is { } fire) h.Campfire = fire;
         h.Place(Free(world, h, p.Feet) ?? h.Campfire, float.IsFinite(p.Yaw) ? p.Yaw : 0); h.AimYaw = h.Yaw; h.LastSafe = h.Feet;
@@ -53,7 +53,7 @@ public static class HeroSave
         ["DodgeLeft"] = "this moment only", ["DodgeWait"] = "this moment only", ["Coyote"] = "this moment only", ["AimYaw"] = "this moment only", ["RallyLeft"] = "this moment only",
         ["HealLeft"] = "this moment only", ["DefeatedLeft"] = "this moment only", ["SinceHurt"] = "this moment only", ["LeapPower"] = "this moment only", ["DodgeDirection"] = "this moment only",
         ["Rush"] = "this moment only", ["RushLeft"] = "this moment only", ["HiddenLeft"] = "this moment only", ["HawkLeft"] = "this moment only", ["RainLeft"] = "this moment only",
-        ["Combo"] = "this moment only", ["ComboLeft"] = "this moment only", ["Leaping"] = "this moment only", ["JumpHeld"] = "this moment only", ["WantsMount"] = "this moment only", ["PartyLow"] = "this moment only", ["PartyHigh"] = "this moment only", ["DownLeft"] = "this moment only", ["Help"] = "this moment only", ["Focus"] = "this moment only", ["LungeGap"] = "this moment only",
+        ["ClimbOn"] = "this moment only", ["Arms"] = "this moment only", ["Climbing"] = "this moment only", ["Gliding"] = "this moment only", ["Combo"] = "this moment only", ["ComboLeft"] = "this moment only", ["Leaping"] = "this moment only", ["JumpHeld"] = "this moment only", ["WantsMount"] = "this moment only", ["PartyLow"] = "this moment only", ["PartyHigh"] = "this moment only", ["DownLeft"] = "this moment only", ["Help"] = "this moment only", ["Focus"] = "this moment only", ["LungeGap"] = "this moment only",
         ["Gear"] = "worked out from the items", ["Look"] = "worked out from the items",
         ["LastSafe"] = "set from the place", ["Talk"] = "this moment only", ["Interact"] = "this moment only", ["Swap"] = "this moment only",
         ["LastCommand"] = "counts from the start of each visit",

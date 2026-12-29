@@ -49,6 +49,10 @@ public sealed class Hero : Actor
     public Vector3 Rush; public float RushLeft;
     /// <summary>Seconds left out of sight, with a hawk's eye, and under their own healing rain.</summary>
     public float HiddenLeft, HawkLeft, RainLeft;
+    /// <summary>How fresh the arms are for climbing, 0 to 1.</summary>
+    public float Arms = 1;
+    /// <summary>Seconds after a climb in which a wall is caught without a jump. The arms do not rest until it is over.</summary>
+    public float ClimbOn; public bool Climbing, Gliding;
     public int Combo; public float ComboLeft; public bool Leaping, JumpHeld; public int Potions = 3;
     public Mount? Riding; public Mount? Companion; public float WantsMount;
     public Vector3 Campfire, LastSafe;
@@ -96,6 +100,12 @@ public sealed class Mount : Actor
     public int Wingbeats; public float BeatWait, FloatFor, DropFrom; public EntityId DropMark;
     public readonly List<EntityId> ChargeHits = [];
     public MountDoing Doing;
+    /// <summary>What bond, tack and skills add. Kits use Gear.Rush for their skill.</summary>
+    public MountGear Gear;
+    /// <summary>The tack it is drawn with.</summary>
+    public TackLook Look = TackLook.Plain;
+    internal TackLook? LookTold;
+    public float RunSpeed => Kind.RunSpeed * (1 + Gear.Speed);
     /// <summary>A rush moved it this tick.</summary>
     public bool Rushed;
     public float RetreatLeft, SinceHurt = 99;

@@ -63,7 +63,8 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
         h.Interact = false;
         switch (near)
         {
-            case Forage f: Pantry.Give(ctx, h, f.Kind.Food, f.Kind.Count, f.Centre); ctx.Events.Add(new Foraged(ctx.Tick, h.Id, f.Kind.Food, f.Kind.Count, f.Centre)); ctx.Actors.Remove(f); break;
+            case Forage f: float keen = h.Skills?.Gain("adventure.foraging").Power ?? 0; int found = f.Kind.Count + (keen > 0 && ctx.Random.NextFloat() < keen ? 1 : 0);
+                Pantry.Give(ctx, h, f.Kind.Food, found, f.Centre); ctx.Events.Add(new Foraged(ctx.Tick, h.Id, f.Kind.Food, found, f.Centre)); ctx.Actors.Remove(f); break;
             case Mount { State: MountState.Trapped } m: Free(ctx, h, m, m.Wild!); break;
             case Mount m: Offer(ctx, h, m, m.Wild!); break;
         }
@@ -186,10 +187,10 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
     {
         var h = wild.Wild!.Suitor!; ctx.Actors.Remove(wild);
         foreach (var home in _homes) if (home.Now == wild.Id) home.Now = EntityId.None;
-        var record = new MountRecord(MountRules.NewGuid(ref ctx.Random), wild.Kind.Kind, 0, "", Math.Max(1, h.Level), 0, 0, []); h.Stable.Add(record);
+        var record = MountCare.Fresh(h, wild.Kind.Kind, MountRules.NewGuid(ref ctx.Random)); h.Stable.Add(record);
         if (h.Companion is null)
         {
-            var m = MountRules.Create(ctx, wild.Def, h.Level, wild.Feet, wild.Yaw); m.Owner = h; m.Record = record.Id; h.Companion = m; ctx.Actors.Add(m);
+            var m = MountRules.Create(ctx, wild.Def, h.Level, wild.Feet, wild.Yaw); m.Owner = h; m.Record = record.Id; MountCare.Refresh(h, m); h.Companion = m; ctx.Actors.Add(m);
         }
         ctx.Events.Add(new OfferEnded(ctx.Tick, h.Id, wild.Id, "")); ctx.Events.Add(new MountTamed(ctx.Tick, h.Id, record));
         RewardSystem.Grant(ctx, h, Formulas.EnemyXp(wild.Level) * 5, h.Centre);

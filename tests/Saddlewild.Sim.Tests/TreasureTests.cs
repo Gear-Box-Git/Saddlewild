@@ -12,7 +12,7 @@ public class TreasureTests(Xunit.Abstractions.ITestOutputHelper say)
         var w = new SimWorld(7); var t = w.Treasure.All[0]; var a = At(w, t); var b = At(w, t, -1.2f); int before = a.Items!.Bag.Count, others = b.Items!.Bag.Count; w.Step();
         Assert.Equal(t, w.Treasure.Near(w.Context, a)); var got = new List<ItemInstance>(a.Items.Bag); a.Input = new(1, Buttons.Interact, default, 0, 0); w.Step();
         Assert.Single(w.Events.OfType<TreasureOpened>(), o => o.Hero == a.Id && o.Treasure == t.Id); var place = w.Context.Content.Get<LocationDef>(t.Place);
-        var gear = Assert.Single(a.Items.Bag, i => got.All(g => g.Uid != i.Uid) && w.Context.Content.Get<ItemDef>(i.Def).Wearable); Assert.InRange(gear.Level, place.MinLevel, place.MaxLevel); Assert.True(gear.Rarity >= Rarity.Fine);
+        var gear = Assert.Single(a.Items.Bag, i => got.All(g => g.Uid != i.Uid) && w.Context.Content.Get<ItemDef>(i.Def).Made); Assert.InRange(gear.Level, place.MinLevel, place.MaxLevel); Assert.True(gear.Rarity >= Rarity.Fine);
         Assert.True(a.Items.Bag.Count > before); Assert.Equal(others, b.Items.Bag.Count);
         a.Input = default; w.Step(); int version = a.Items.Version; Press(w, a); Assert.Equal(version, a.Items.Version); Assert.Null(w.Treasure.Near(w.Context, a));
         Assert.Equal(t, w.Treasure.Near(w.Context, b)); Press(w, b); Assert.True(b.Facts.Has(t.Fact)); Assert.True(b.Items.Bag.Count > others);
@@ -36,7 +36,7 @@ public class TreasureTests(Xunit.Abstractions.ITestOutputHelper say)
 
     [Fact] public void AGuardedChestWaitsForItsGuardian()
     {
-        var w = new SimWorld(7); var t = w.Treasure.All.Single(x => x.Needs is not null); var h = At(w, t); w.Step(); int version = h.Items!.Version;
+        var w = new SimWorld(7); var t = w.Treasure.All.First(x => x.Needs is not null); var h = At(w, t); w.Step(); int version = h.Items!.Version;
         h.Input = new(1, Buttons.Interact, default, 0, 0); w.Step(); Assert.Single(w.Events.OfType<Refused>()); Assert.False(h.Facts.Has(t.Fact)); Assert.Equal(version, h.Items.Version);
         h.Input = default; w.Step(); h.Facts.Add(t.Needs!, 1); Press(w, h); Assert.True(h.Facts.Has(t.Fact)); Assert.True(h.Items.Version > version);
     }

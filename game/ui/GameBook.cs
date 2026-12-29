@@ -8,6 +8,7 @@ using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
 using Saddlewild.Sim.Core;
 using Saddlewild.Sim.Items;
+using Saddlewild.Sim.Mounts;
 using Saddlewild.Sim.Net;
 using Saddlewild.Sim.Progression;
 using Saddlewild.Sim.Quests;
@@ -28,6 +29,14 @@ public sealed class GameBook(ISession session) : IBook
     public string? Ask(ItemOrder order)
     {
         if (Items.WhyNot(order) is { } no) return char.ToUpperInvariant(no[0]) + no[1..]; if (session is NetClient) session.Do(order); else { Items.Do(order); HeroStats.Refresh(Me); } return null;
+    }
+    public IReadOnlyList<MountRecord> Mounts => Me.Stable; public Guid WithMe => Me.Companion?.Record ?? default; public int TackSkill => MountCare.Rank(Me, "riding.tack");
+    public MountDef? Kind(MountRecord m) => MountRules.DefOf(Db, m.Kind); public (MountGear, float) GearOf(MountRecord m) => MountCare.GearOf(Me, m); public ItemInstance? Worn(MountRecord m, string slot) => MountCare.Worn(Me, m, slot);
+    /// <summary>Alone, the world is paused and this is done at once. With friends in it the world runs on, and the order takes its turn.</summary>
+    public string? Ask(MountOrder order)
+    {
+        string? no = MountCare.WhyNot(Me, order); if (no is null) { if (session is NetHost { IsOpen: false }) no = session.World!.Stable.Do(session.World.Context, Me, order); else session.Do(order); }
+        return no is null ? null : char.ToUpperInvariant(no[0]) + no[1..];
     }
     IContentDb Db => session.World!.Context.Content;
     public string NoPages => "People you meet will ask for help. What they ask is kept here, so you can leave it and come back.";

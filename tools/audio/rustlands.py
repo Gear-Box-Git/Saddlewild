@@ -272,7 +272,7 @@ def _(rng):
     x = np.zeros(n(.85))
     place(x, bark(rng, .16, 150, 190), 0, .8)
     place(x, whoosh(rng, .14, 200, 900, 1.2, .5), .14, .7)
-    place(x, hiss(rng, .58, 720, 480), .2, 1)
+    place(x, hiss(rng, .58, 560, 400), .2, 1)
     place(x, cracked(rng, .18)[: n(.5)] * decay(.5, .12), .22)
     return fade(x, .002, .03)
 

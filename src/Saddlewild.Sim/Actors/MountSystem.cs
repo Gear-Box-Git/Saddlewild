@@ -18,7 +18,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
             if (ctx.Actors[i] is not Mount { Wild: null } m) continue;             // wild ones belong to TamingSystem
             if (m.Owner is { } mine) ctx.Lag?.Enter(ctx, mine);
             m.BiteWait = MathF.Max(0, m.BiteWait - Dt); Mend(m);
-            if (!m.Charging) kits.Of(m).Refill(ctx, m, 1 + (m.Owner?.Gear.Breath ?? 0));
+            if (!m.Charging) kits.Of(m).Refill(ctx, m, 1 + (m.Owner?.Gear.Breath ?? 0) + m.Gear.Breath);
             if (m.Meter > 0.5f) m.WarnedLow = false;
             if (m.Rider is { } r) Ridden(ctx, m, r); else Loose(ctx, m);
             if (m.Feet.Y < -20 && m.Owner is { } o) BringClose(ctx, m, o, 5);
@@ -33,7 +33,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
     {
         var kit = kits.Of(m); if (kit.Ride(ctx, m, r)) { Carry(ctx, m, r); return; }
         var t = m.Tuning; var wish = new Vector3(r.Input.Move.X, 0, r.Input.Move.Y); float push = MathF.Min(1, wish.Length());
-        float top = m.InWater ? m.Kind.SwimSpeed : m.Kind.RunSpeed * ((r.Input.Held & Buttons.Walk) != 0 ? 0.4f : 1);
+        float top = m.InWater ? m.Kind.SwimSpeed : m.RunSpeed * ((r.Input.Held & Buttons.Walk) != 0 ? 0.4f : 1);
         var flat = Angles.Flat(m.Velocity); bool leaving = false, steered = false, driven = kit.Drive(ctx, m, r, wish, push, ref flat); float vy = m.Velocity.Y;
         if (driven) { }
         else if (r.RushLeft > 0) flat = r.Rush;                                // a class skill is carrying them both
@@ -56,7 +56,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
     /// <summary>The animal runs where it faces, and the stick turns its head: tight turns when slow, wide ones at a gallop, a skid to reverse.</summary>
     static Vector3 Steered(SimContext ctx, Mount m, Vector3 flat, Vector3 wish, float push, float top)
     {
-        var t = m.Tuning; float speed = m.Speed, share = Math.Clamp(speed / m.Kind.RunSpeed, 0, 1);
+        var t = m.Tuning; float speed = m.Speed, share = Math.Clamp(speed / m.RunSpeed, 0, 1);
         if (push < 0.12f)
         {
             m.Skidding = false; Turn(m, m.Yaw, 0, 40); speed = Angles.Approach(speed, 0, t.Coast * Dt);
@@ -105,7 +105,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
         if (m.Owner is not { } o) { HeroSystem.MoveBody(ctx, m, Vector3.Zero, m.Velocity.Y, m.Tuning.Gravity, 1, false, StepUp); return; }
         if (kits.Of(m).Loose(ctx, m, o)) return;
         var flat = Angles.Flat(m.Velocity); float speed; Vector3 goal; float arrive = 0.5f;
-        var foe = m.State == MountState.Following && o.Alive ? Foe(ctx, m, o) : null;
+        var foe = m.State == MountState.Following && (o.Alive || o.DownLeft > 0) ? Foe(ctx, m, o) : null;
 
         if (m.Action.Running) { RunBite(ctx, m); if (m.Action.Phase == ActionPhase.Windup) flat = m.Forward * 5; else flat = Angles.Approach(flat, Vector3.Zero, 40 * Dt); Move(ctx, m, flat); return; }
         if (m.RunOn > 0)
@@ -118,7 +118,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
         if (m.State == MountState.Returning)
         {
             var lead = Angles.Flat(o.Velocity); float gap = Angles.Flat(o.Feet - m.Feet).Length();
-            goal = o.Feet + lead * Math.Clamp(gap / m.Tuning.CallSpeed, 0, 1.2f); speed = MathF.Max(7, MathF.Min(m.Tuning.CallSpeed, 6 + gap * 2.2f)); arrive = 0;
+            goal = o.Feet + lead * Math.Clamp(gap / (m.Tuning.CallSpeed * (1 + m.Gear.Call)), 0, 1.2f); speed = MathF.Max(7, MathF.Min(m.Tuning.CallSpeed * (1 + m.Gear.Call), 6 + gap * 2.2f)); arrive = 0;
             if (TakeUp(ctx, m, o)) return;
         }
         else if (foe is not null)
@@ -170,17 +170,21 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
         var d = m.Action.Def!; m.Action.Time += Dt;
         if (m.Action.Phase == ActionPhase.None) { m.Action = default; return; }
         if (m.Action.Phase != ActionPhase.Active || m.Action.Struck > 0) return;
-        m.Action.Struck = 1; float power = (float)Formulas.WeaponPower(m.Level) * d.Power;
+        m.Action.Struck = 1; float power = (float)Formulas.WeaponPower(m.Level) * d.Power * (1 + m.Gear.Bite);
         for (int i = 0; i < ctx.Actors.Count; i++)
             if (ctx.Actors[i] is Enemy { Alive: true } e && CombatResolver.InArc(m.Feet, m.Yaw, m.Height, e, d.Range, d.ArcDegrees))
                 combat.Resolve(ctx, new(m.Owner!.Id, e.Id, ctx.NewHit(), ctx.Tick, power, DamageSource.Mount, m.Forward, d.Knock, 0, d.Stagger));
     }
 
+    /// <summary>Whom to fight: whoever its hero is striking at, else whoever is after its hero, else the nearest. It stands by a hero who is down.</summary>
     internal static Enemy? Foe(SimContext ctx, Mount m, Hero o)
     {
-        Enemy? best = null; float near = 12;
+        Enemy? best = null; float least = 14;
         foreach (var a in ctx.Actors)
-            if (a is Enemy { Alive: true, Mood: EnemyMood.Fight } e && Vector3.Distance(e.Feet, o.Feet) < 11) { float d = Vector3.Distance(e.Feet, m.Feet); if (d < near) { near = d; best = e; } }
+        {
+            if (a is not Enemy { Alive: true, Mood: EnemyMood.Fight } e || Vector3.Distance(e.Feet, o.Feet) >= 11) continue;
+            float d = Vector3.Distance(e.Feet, m.Feet) - (e.Id == o.Focus ? 4 : 0) - (e.Target == o ? 2 : 0); if (d < least) { least = d; best = e; }
+        }
         return best;
     }
 
@@ -206,7 +210,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
 
     static void Mend(Mount m)
     {
-        int most = MountRules.Health(m.Level); if (m.MaxHealth != most) { m.Health = Math.Clamp((int)((long)m.Health * most / Math.Max(1, m.MaxHealth)), 1, most); m.MaxHealth = most; }
+        int most = MountRules.HealthOf(m); if (m.MaxHealth != most) { m.Health = Math.Clamp((int)((long)m.Health * most / Math.Max(1, m.MaxHealth)), 1, most); m.MaxHealth = most; }
         m.SinceHurt = MathF.Min(99, m.SinceHurt + Dt); if (m.SinceHurt > 6 && m.Health < most && (int)(m.SinceHurt * 2) != (int)((m.SinceHurt - Dt) * 2)) m.Health = Math.Min(most, m.Health + Math.Max(1, most / 30));
     }
 
@@ -216,7 +220,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
         var none = new HitResult(r.Attacker, r.Target, r.HitId, 0, false, false, false); if (m.Owner is null || m.State == MountState.Retreated) return none;
         int dealt = Math.Min(m.Health - 1, Math.Max(1, (int)Math.Round(Formulas.Mitigate(r.Power, m.Armour)))); m.Health -= dealt; m.SinceHurt = 0;
         var result = none with { Damage = dealt }; ctx.Events.Add(new DamageDealt(ctx.Tick, result, r.Source, m.Centre)); if (m.Health > 1) return result;
-        m.State = MountState.Retreated; m.RetreatLeft = MountRules.RetreatSeconds; m.Action = default; m.RunOn = 0; m.Owner.WantsMount = 0; ctx.Events.Add(new MountRetreated(ctx.Tick, m.Id, m.RetreatLeft)); return result;
+        m.State = MountState.Retreated; m.RetreatLeft = MountRules.RetreatSeconds * (1 - m.Gear.Rest); m.Action = default; m.RunOn = 0; m.Owner.WantsMount = 0; ctx.Events.Add(new MountRetreated(ctx.Tick, m.Id, m.RetreatLeft)); return result;
     }
 
     /// <summary>Runs clear of the fight, lies down, and comes back well.</summary>
@@ -224,7 +228,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
     {
         m.RetreatLeft -= Dt; var from = Angles.Flat(m.Feet - o.Feet);
         if (m.RetreatLeft <= 0) { m.RetreatLeft = 0; m.Health = m.MaxHealth; m.State = MountState.Following; ctx.Events.Add(new MountRecovered(ctx.Tick, m.Id)); return; }
-        if (from.Length() < 20 && m.RetreatLeft > MountRules.RetreatSeconds - 5) { Turn(m, Angles.Of(Angles.FlatUnit(from, -o.Forward)), 7, 70); m.Speed = Angles.Approach(m.Speed, 11, 30 * Dt); flat = m.Forward * m.Speed; }
+        if (from.Length() < 20 && m.SinceHurt < 5) { Turn(m, Angles.Of(Angles.FlatUnit(from, -o.Forward)), 7, 70); m.Speed = Angles.Approach(m.Speed, 11, 30 * Dt); flat = m.Forward * m.Speed; }
         else { m.Speed = 0; Turn(m, m.Yaw, 0, 40); flat = Angles.Approach(flat, Vector3.Zero, 24 * Dt); }
         Move(ctx, m, flat); m.StuckFor = 0;
     }
