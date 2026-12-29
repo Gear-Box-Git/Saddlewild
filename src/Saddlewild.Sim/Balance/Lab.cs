@@ -36,7 +36,7 @@ public static class Lab
     }
 
     /// <summary>How many cubes someone who uses what they find has on their weapon.</summary>
-    public static int UsualCubes(int level) => Math.Clamp((level - 2) * 3, 0, Formulas.MaxWeaponCubes);
+    public static int UsualCubes(int level) => Math.Clamp((level - 1) * 4, 0, Formulas.MaxWeaponCubes);
 
     public static void Equip(Hero h, Fighter f)
     {

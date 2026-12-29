@@ -57,7 +57,7 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
             else if (_shoots)
             {
                 var side = new Vector3(-to.Z, 0, to.X); move = gap > 15 ? to : gap < 6 ? Vector3.Normalize(side - to) : side * 0.4f;
-                if (_think <= 0 && gap < 19) { _think = 0.1f + (1 - skill) * 0.3f; b |= Cast(h, foe, gap); }
+                                if (_think <= 0 && gap < 19) { _think = 0.1f + (1 - skill) * 0.3f; b |= Cast(h, foe, gap); }
             }
             else if (h.Class == HeroClass.Slipknife && gap is > 2.3f and < 6 && Ready(h, 1) && !h.Action.Running) { b |= Buttons.Skill2; move = to; }
             else if (gap > 2.3f) move = to;
@@ -69,8 +69,20 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
             }
             else move = to * 0.3f;
         }
+        if (h.Riding is null && Round(h, foe) is { } way) { move = way; if (_shoots) b &= ~(Buttons.Attack | Buttons.Skill2 | Buttons.Skill3); }
+        else if (foe.Boss && _shoots && Angles.Flat(h.Feet - foe.Home).Length() > foe.Kind.Leash - 8) move = Vector3.Normalize(Angles.FlatUnit(foe.Home - h.Feet, h.Forward) + move * 0.5f);      // do not back out of the arena
         if (Avoid(out var away, out var act)) { if (away != Vector3.Zero) move = away; if (act != 0) b = act; else if (h.Riding is null) b &= Buttons.Attack | Buttons.Potion | Buttons.Whistle; }
         return Frame(b, move);
+    }
+    List<Vector3> _path = []; int _on; float _hidden;
+    /// <summary>The way to a foe that has been out of sight for a second, round whatever hides it. Null while it can be seen.</summary>
+    Vector3? Round(Hero h, Enemy foe)
+    {
+        if (!world.Terrain.Raycast(h.Centre, foe.Centre - h.Centre, MathF.Max(0.1f, Vector3.Distance(foe.Centre, h.Centre) - foe.HalfWidth - 0.3f), out _)) { _hidden = 0; _path.Clear(); return null; }
+        if ((_hidden += SimConst.Dt) < 1) return null;
+        if (_on >= _path.Count || _hidden > 6) { _path = World.Footpath.Find(world.Context.World, h.Feet, foe.Feet, most: 4000); _on = 0; _hidden = 1; }
+        while (_on < _path.Count - 1 && Angles.Flat(_path[_on] - h.Feet).Length() < 1.2f) _on++;
+        return _on < _path.Count - 1 ? Angles.FlatUnit(_path[_on] - h.Feet, h.Forward) : null;
     }
     bool Ready(Hero h, int skill) => h.Cooldowns[skill] <= 0 && h.Level >= world.SkillsOf(h.Class)[skill].UnlockLevel;
     /// <summary>The best skill for the moment, or a plain attack.</summary>

@@ -8,7 +8,7 @@ if (all || args.Contains("first")) FirstHour();
 
 static void FirstHour()
 {
-    var me = new Person(); var runs = Enum.GetValues<HeroClass>().SelectMany(c => new uint[] { 1, 2 }.Select(s => (c, s))).AsParallel().AsOrdered().Select(x => (x.c, R: Journey.Play(x.c, x.s, me))).ToArray();
+    var me = new Person(); var runs = Enum.GetValues<HeroClass>().SelectMany(c => new uint[] { 1, 2, 3 }.Select(s => (c, s))).AsParallel().AsOrdered().Select(x => (x.c, R: Journey.Play(x.c, x.s, me))).ToArray();
     Console.WriteLine("\nMARROW FORD from a new character: minutes, script / person");
     foreach (var (c, (d, marks, done, level)) in runs)
     {
