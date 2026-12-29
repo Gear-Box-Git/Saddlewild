@@ -1,6 +1,6 @@
 # Balance: what is aimed for, what is measured
 
-Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays the real rules with scripted players. `fights` or `first` runs only that part. `BalanceTests` holds the results in place. New mounts, creatures and skill ranks are measured as soon as they are in `data/`.
+Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays the real rules with scripted players. `fights` or `first` runs only that part. `story` plays the whole game from a new character in three region orders, and `bosses` measures every boss at its own level. `BalanceTests` holds the results in place. New mounts, creatures and skill ranks are measured as soon as they are in `data/`.
 
 **Everyday gear** means one level behind, Fine or Rare, with cubes filling the weapon by level 9. **Best** means Bellforged with 32 copper cubes, or saddle gold for riders.
 
@@ -56,7 +56,20 @@ XP is counted in ordinary creatures of the hero's level. All of Marrow Ford, wit
 
 Fernreach, measured the same way with one run of each class: worth 340 to 440 (fights 276 to 378, quests 42, places 24), 67 to 91 script minutes, about 2.4 to 3.2 hours for a person. A hero who arrives at level 8 leaves at 11, or 10 with less luck.
 
-If each later region holds as much as Marrow Ford, the story ends after about 6 hours at level 13, not near 20. It needs about **three times** as much to do per region: longer quests, bigger dungeons and more packs, not more XP for each.
+### The whole story, played
+`story` plays all six regions from a new character. These are 12 runs, 4 classes in 3 region orders, at commit `b76f9ba`. 11 reached the ending, all at level 19, after 14.1 to 16.3 estimated hours for a person. In the other, a Fletcher's scripted player rode in circles in Copperhold; it now steps off and fights, but that run has not been repeated.
+
+| Region | Level in, out | Hours, person | Script minutes | Of those, waiting for a level |
+|---|---|---|---|---|
+| Marrow Ford | 1, 5.6 | 1.3 | 30 | 3 |
+| Fernreach | 5.6, 10.8 | 3.4 | 96 | 61 |
+| Rustlands first | 10.8, 13 | 2.3 | 61 | 9 |
+| Belltide first | 11, 14 | 3.1 | 89 | 44 |
+| Whitehorn first | 10.5, 15 | 4.0 | 116 | 69 |
+| A second or third shard | | 1.8-2.0 | 48-52 | 0 |
+| Copperhold | 16.6, 19 | 3.4 | 99 | 32 |
+
+The length and the last level fit the brief, but about 2 of every 7 scripted hours go on beating packs only to gain levels. That time should become things to do, in longer quests, places and dungeons, not more XP for each. Wanted, in creatures' worth: Marrow Ford 190 after level 5, Fernreach 80 before its level 10 gate, Belltide 130, Whitehorn 100, Copperhold 90. Belltide and Whitehorn should also start lower for a hero who comes there first.
 
 **Whitehorn**, one run of each class: from level 10, worth 455 to 500 creatures in 60 to 81 minutes of scripted play, ending at level 13 with no time spent only waiting for a level; from level 15, worth 395 to 405 in 53 to 65 minutes, ending at 17. That is about 2 to 2.8 hours for the person described above. The Pale Antler, at a hero's level of 11, takes 4.0 to 5.7 minutes and is won at least 6 times in 8; at 12, 3.4 to 4.8 minutes, won every time.
 
