@@ -57,6 +57,7 @@ public sealed partial class FieldGame
         switch (e)
         {
             case RingLaid r: LayWave(r); break;
+            case PassageTaken p: TakePassage(p); break;
             case GroundMarked g: MarkGround(g); break;
             case Burst b: { var at = Conv.View(b.At); _cubes.Burst(at + Vector3.Up * .2f, Vector3.Up * 3, 26, 6, .24f, Splash); _cubes.Ring(at, b.Radius, 18, Splash, .3f, .2f); _sound.PlayAt(Boss(_boss, "splat"), at); _camera.Jolt(.16f * Near(at, 9)); break; }
             case PhaseBegan p when _views.TryGetValue(p.Enemy, out var v): v.Anim.PlayAction("alert"); _sound.PlayAt(Boss(v.Actor as Enemy, "roar"), v.Feet); _camera.Jolt(.45f * Near(v.Feet, 40)); _cubes.Ring(v.Feet, 5, 50, Earth, 0, .3f); _bossBar.Pulse(); break;
@@ -71,9 +72,23 @@ public sealed partial class FieldGame
     void LayWave(RingLaid r)
     {
         _waveCube ??= new BoxMesh { Size = Vector3.One, Material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 1 } };
-        var m = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = _waveCube, InstanceCount = WaveCubes }; for (int i = 0; i < WaveCubes; i++) m.SetInstanceColor(i, _hud.Marks ? i % 4 < 2 ? Colors.White : new("1a1535") : i % 3 == 0 ? new("c98a4a") : i % 3 == 1 ? new("b9cf4e") : new("e6c98a"));
-        var w = new Wave_ { Drawn = new() { Multimesh = m, CustomAabb = new(new(-60, -10, -60), new(120, 20, 120)) }, At = Conv.View(r.At), Reach = r.Reach, Speed = r.Speed, Most = r.Range }; w.Drawn.Position = w.At; AddChild(w.Drawn); _waves.Add(w);
-        _sound.PlayAt(Boss(_boss, "ring"), w.At); _camera.Jolt(.5f * Near(w.At, 26)); _camera.Kick(5 * Near(w.At, 20)); _cubes.Burst(w.At + Vector3.Up * .2f, Vector3.Up * 3, 24, 6, .3f, Earth);
+        var m = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = _waveCube, InstanceCount = WaveCubes }; var tint = _boss is { } b && b.Kind.Voice != "mother" ? Skin(b) : [new("c98a4a"), new("b9cf4e"), new("e6c98a")]; for (int i = 0; i < WaveCubes; i++) m.SetInstanceColor(i, _hud.Marks ? i % 4 < 2 ? Colors.White : new("1a1535") : tint[i % Math.Min(3, tint.Length)]);
+        var w = new Wave_ { Drawn = new() { Multimesh = m, CustomAabb = new(new(-60, -10, -60), new(120, 20, 120)) }, At = Conv.View(r.At), Reach = r.Reach, Speed = r.Speed, Most = r.Speed < 0 ? 1 : r.Range }; w.Drawn.Position = w.At; AddChild(w.Drawn); _waves.Add(w);
+        _sound.PlayAt(Boss(_boss, "ring"), w.At); _camera.Jolt(.5f * Near(w.At, 26)); _camera.Kick(5 * Near(w.At, 20)); if (r.Speed > 0) _cubes.Burst(w.At + Vector3.Up * .2f, Vector3.Up * 3, 24, 6, .3f, Earth);
+    }
+
+    /// <summary>What an order says stands over whoever gives it, for as long as the warning lasts.</summary>
+    void SayAloud(Enemy e, AttackDef a, ActorView v)
+    {
+        if (a.Says is { } key) _hud.Pop(v.Feet + Vector3.Up * (e.Height + .7f), _world.Context.Content.Get<TextDef>(new(key)).Text, "", Golden[0], e.Boss ? 58 : 34);
+    }
+
+    string? PassagePrompt() => _world.Passages.Near(_world.Context, _hero) is { AskKey: { } key } ? _world.Context.Content.Get<TextDef>(new(key)).Text : null;
+    void TakePassage(PassageTaken p)
+    {
+        if (_views.TryGetValue(p.Hero, out var v)) v.Anim.StopAction();
+        if (!Mine(p.Hero)) return;
+        _hud.Blink(); _camera.Snap(); _sound.PlayAt("hit.block", Conv.View(_hero.Feet), .5f);
     }
 
     void MarkGround(GroundMarked g)
@@ -85,7 +100,7 @@ public sealed partial class FieldGame
     {
         for (int k = _waves.Count - 1; k >= 0; k--)
         {
-            var w = _waves[k]; w.Reach += w.Speed * delta; float left = w.Most - w.Reach; if (left <= 0) { w.Drawn.QueueFree(); _waves.RemoveAt(k); continue; }
+            var w = _waves[k]; w.Reach += w.Speed * delta; float left = (w.Most - w.Reach) * MathF.Sign(w.Speed); if (left <= 0) { w.Drawn.QueueFree(); _waves.RemoveAt(k); continue; }
             float high = .62f * Mathf.Clamp(left / 2.5f, 0, 1), wide = Mathf.Tau * w.Reach / WaveCubes * .82f;          // as high as a jump clears easily
             for (int i = 0; i < WaveCubes; i++)
             {

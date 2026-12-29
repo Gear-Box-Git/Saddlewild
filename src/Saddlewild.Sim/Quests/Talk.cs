@@ -40,8 +40,9 @@ public sealed record TalkDef(ContentId Id, ContentId Npc, IReadOnlyList<TalkNode
 /// <param name="Starts">A quest that begins when this is said.</param>
 /// <param name="Gives">Handed over the first time this is said, which is when the first of its Facts becomes true.</param>
 /// <param name="SetsCube">They set one cube on the hero's weapon.</param>
+/// <param name="Sound">Heard as this is said, with the music held back so that it can be.</param>
 public sealed record TalkNode(string Name, IReadOnlyList<string> Lines, bool Open = false, IReadOnlyList<When>? When = null, IReadOnlyList<string>? Facts = null,
-    ContentId? Starts = null, IReadOnlyList<TalkChoice>? Choices = null, string? Then = null, IReadOnlyList<Gift>? Gives = null, bool SetsCube = false);
+    ContentId? Starts = null, IReadOnlyList<TalkChoice>? Choices = null, string? Then = null, IReadOnlyList<Gift>? Gives = null, bool SetsCube = false, string? Sound = null);
 public sealed record Gift(ContentId Item, int Count);
 /// <param name="Go">The node that answers, or null to end the talk.</param>
 public sealed record TalkChoice(string TextKey, string? Go = null, IReadOnlyList<When>? When = null);

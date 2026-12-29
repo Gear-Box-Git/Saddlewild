@@ -46,6 +46,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         {
             _fighter ??= new(world, hero, 0.8f) { OnFootOnly = true }; _fighter.Pack = world.PackNumber(den.Id.Value);
             foreach (var a in _ctx.Actors) if (a is Enemy { Alive: true } e && e.Pack == _fighter.Pack) { var f = _fighter.Next(); CameraYaw = _fighter.CameraYaw; return f; }
+            if (off < 8 && goal.Count > 1) _empty[den] = t;
         }
         // Set upon by a pack on the way: fight it properly, on foot, and then go on.
         if (foe is { Pack: > 0 } && hero.Riding is null && (_chased[foe.Id] = _chased.GetValueOrDefault(foe.Id) + 1) < 2700) { _fighter ??= new(world, hero, 0.8f) { OnFootOnly = true }; _fighter.Pack = foe.Pack; var f = _fighter.Next(); CameraYaw = _fighter.CameraYaw; return f; }
@@ -62,7 +63,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         if ((foe is null || hero.Riding is not null) && goal is not null && world.Quests.Talk.Near(_ctx, hero) is { } n && Tells(n, goal.Fact) && t % 30 == 0) held |= Buttons.Interact;
         if (to is { } at)
         {
-            if (foe is null && Vector3.Distance(at, hero.Feet) > 6) at = Along(ByRoad(at));
+            if ((foe is null || at != foe.Feet) && Vector3.Distance(at, hero.Feet) > 6) at = Along(ByRoad(at));
             var way = Angles.Flat(at - hero.Feet); CameraYaw = Angles.Towards(CameraYaw, Angles.Of(way), .05f); if (way.Length() > near) { var u = Vector3.Normalize(way); move = new(u.X, u.Z); }
             // A wall on the way: square on to it, jump and hold, and up.
             if (hero.Riding is null && foe is null && at.Y - hero.Feet.Y > 1.3f && way.Length() < 3.4f) { move = MathF.Abs(way.X) > MathF.Abs(way.Z) ? new(MathF.Sign(way.X), 0) : new(0, MathF.Sign(way.Z)); if (t % 50 < 34) held |= Buttons.Jump; if ((_wall += 2) > 600) { _path.Clear(); _wall = 0; _tired = t + 3600; } return new(t, held, move, CameraYaw, 0); }
@@ -95,8 +96,14 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     /// <summary>The next corner on the way to somewhere far, worked out once and again when stuck.</summary>
     Vector3 Along(Vector3 goal)
     {
-        bool walks = hero.Riding is null; if (_on >= _path.Count || Vector3.Distance(_aim, goal) > 12 || walks != _walks) { _path = hero.Riding is { } m ? World.Footpath.Find(_ctx.World, m.Feet, goal, m.HalfWidth + .15f, m.Height + 1.2f, 80000) : World.Footpath.Find(_ctx.World, hero.Feet, goal, most: 80000); if (walks && _ctx.Tick > _tired && Angles.Flat(_path[^1] - goal).Length() > 12) _path = World.Footpath.Find(_ctx.World, hero.Feet, goal, most: 80000, climb: 7); _on = 0; _aim = goal; _walks = walks; if (_road.Count == 0 && Angles.Flat(_path[^1] - goal).Length() > 12) _detour = true; }      // cannot be got to from here: back to the road and in by the front
-        while (_on < _path.Count - 1 && Angles.Flat(_path[_on] - hero.Feet).Length() < (hero.Riding is null ? 1.6f : 5) && (!walks || _path[_on].Y - hero.Feet.Y < 1.3f)) _on++;
+        bool walks = hero.Riding is null; if (_on >= _path.Count || Vector3.Distance(_aim, goal) > 12 || walks != _walks)
+        {
+            List<Vector3> Find(float spare, float climb = 0) => hero.Riding is { } m ? World.Footpath.Find(_ctx.World, m.Feet, goal, m.HalfWidth + spare, m.Height + 1.2f, 80000) : World.Footpath.Find(_ctx.World, hero.Feet, goal, .3f + spare, most: 80000, climb: climb);
+            _path = Find(.15f); if (_path.Count == 1) _path = Find(0);       // with a shoulder against a wall there is nothing to spare
+            if (walks && _ctx.Tick > _tired && Angles.Flat(_path[^1] - goal).Length() > 12) _path = Find(.15f, 7);
+            _on = 0; _aim = goal; _walks = walks; if (_road.Count == 0 && Angles.Flat(_path[^1] - goal).Length() > 12) _detour = true;      // cannot be got to from here: back to the road and in by the front
+        }
+        while (_on < _path.Count - 1 && Angles.Flat(_path[_on] - hero.Feet).Length() < (walks ? 1.6f : Clear(_path[_on + 1] + Vector3.UnitY) ? 5 : 2) && _path[_on].Y - hero.Feet.Y is > -2 and var rise && rise < (walks ? 1.3f : 2)) _on++;
         return _on == _path.Count - 1 && Angles.Flat(_path[_on] - hero.Feet).Length() < 2 ? goal : _path[_on];      // boxed in: push on and hop, and look again
     }
 
@@ -111,7 +118,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     bool Offers(QuestDef q) => _ctx.Content.All<TalkDef>().Where(t => t.Npc == q.Giver).SelectMany(t => t.Nodes).FirstOrDefault(n => n.Open && When.All(n.When, hero.Facts))?.Choices?.Any(c => c.Go is { } go && TalkSystem.Find(_ctx.Content, q.Giver!.Value, go)?.Starts == q.Id) == true;
 
     bool Tells(NpcDef n, string fact) => fact.StartsWith("quest.started.", StringComparison.Ordinal) ? _ctx.Content.Get<QuestDef>(new(fact[14..])).Giver == n.Id : fact == "did.place_cube" ? n.Id.Value == "npc.bettany" : _ctx.Content.All<TalkDef>().Any(t => t.Npc == n.Id && t.Nodes.Any(x => x.Facts?.Contains(fact) == true));
-    PackDef? Den(FactGoal g) => g.Fact == Facts.Level ? Practice() : QuestLog.Den(_ctx.Content, g.Fact, null);
+    PackDef? Den(FactGoal g) => g.Fact == Facts.Level ? Practice() : QuestLog.Den(_ctx.Content, g.Fact, null) is { } d && !(_empty.TryGetValue(d, out uint at) && _ctx.Tick - at < 7200) ? d : null;
     PackDef? _practice; bool _round; uint _chosen, _walk; readonly HashSet<PackDef> _tried = [];
     /// <summary>Told only to get stronger: the nearest pack not yet beaten that is no match for the hero. One that takes more than two and a half minutes to get at is left for later.</summary>
     IEnumerable<PackDef> Open() => _ctx.Content.All<PackDef>().Where(d => _ctx.Content.Get<World.LocationDef>(d.Location) is { Kind: not World.LocationKind.Dungeon } l && l.Region == Region);
@@ -123,7 +130,9 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         var at = new Vector2(hero.Feet.X, hero.Feet.Z); var left = Open().Where(d => !hero.Facts.Has("cleared." + d.Id.Value)).ToList(); if (_round = left.Count == 0) left = [.. Open().Where(d => Vector2.Distance(d.Centre, at) > 60)]; if (left.All(_tried.Contains)) _tried.Clear();
         return _practice = left.Where(d => d.Level <= hero.Level + 1 && !_tried.Contains(d)).MinBy(d => Vector2.Distance(d.Centre, at)) ?? left.Where(d => !_tried.Contains(d)).MinBy(d => d.Level);
     }
-    bool Sees(PackDef den) => Clear(world.OnGround(den.Centre.X, den.Centre.Y) + Vector3.UnitY * 1.5f);
+    /// <summary>When each home was last found with nobody in.</summary>
+    readonly Dictionary<PackDef, uint> _empty = [];
+    bool Sees(PackDef den) { var at = world.OnGround(den.Centre.X, den.Centre.Y); return MathF.Abs(at.Y - hero.Feet.Y) < 5 && Clear(at + Vector3.UnitY * 1.5f); }      // seen up on a wall is not yet reached
     bool Clear(Vector3 to) => !world.Terrain.Raycast(hero.Centre, to - hero.Centre, Vector3.Distance(to, hero.Centre), out _);
     Vector3? Where(FactGoal g)
     {
@@ -135,6 +144,8 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         Enemy? best = null; float d = float.MaxValue; foreach (var a in _ctx.Actors) if (a is Enemy { Alive: true } e && "killed." + e.Def.Value == g.Fact && Vector3.Distance(e.Feet, hero.Feet) < d) { d = Vector3.Distance(e.Feet, hero.Feet); best = e; }
         if (best is not null) return best.Feet;
         // None is awake near here, so go to where the weakest of them live.
-        var home = _ctx.Content.All<PackDef>().Where(p => p.Members.Contains(g.Fact[7..])).OrderBy(p => _ctx.Content.Get<World.LocationDef>(p.Location).Region != Region).ThenBy(p => p.Level).FirstOrDefault(); return home is null ? null : world.OnGround(home.Centre.X, home.Centre.Y);
+        var home = _ctx.Content.All<PackDef>().Where(p => p.Needs is null && p.Members.Contains(g.Fact[7..])).OrderBy(p => _ctx.Content.Get<World.LocationDef>(p.Location).Region != Region).ThenBy(p => _empty.GetValueOrDefault(p)).ThenBy(p => p.Level).FirstOrDefault();
+        if (home is not null && Vector2.Distance(home.Centre, new(hero.Feet.X, hero.Feet.Z)) < 8) _empty[home] = _ctx.Tick;        // nobody in: on to the next, and round again
+        return home is null ? null : world.OnGround(home.Centre.X, home.Centre.Y);
     }
 }

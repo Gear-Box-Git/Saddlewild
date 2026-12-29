@@ -1,5 +1,5 @@
 { "kind": "person", "items": [
-  {"id": "npc.tuff", "nameKey": "npc.tuff", "spot": "spot.foremans_rest.post", "look": "tuff"},
+  {"id": "npc.tuff", "nameKey": "npc.tuff", "spot": "spot.foremans_rest.post", "look": "tuff", "when": [{"fact": "told.ames.ways", "atLeast": 0, "below": 1}]},
   {"id": "npc.nessa", "nameKey": "npc.nessa", "spot": "spot.foremans_rest.cart", "look": "tea_seller"},
   {"id": "npc.corin", "nameKey": "npc.corin", "spot": "spot.foremans_rest.tent", "look": "under_clerk"},
   {"id": "npc.hitch", "nameKey": "npc.hitch", "spot": "spot.rust_bell.bell", "look": "tied_rope"},

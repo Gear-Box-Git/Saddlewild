@@ -1,0 +1,20 @@
+{ "kind": "person", "items": [
+  {"id": "npc.ames_toll", "nameKey": "npc.ames_toll", "spot": "spot.tollkeepers_house.ames_toll", "look": "guest_ames", "when": [{"fact": "quest.started.quest.main.17"}]},
+  {"id": "npc.tuff_gate", "nameKey": "npc.tuff_gate", "spot": "spot.copperhold_keep.tuff_gate", "look": "tuff", "when": [{"fact": "told.ames.ways"}]},
+  {"id": "npc.dorrit_drain", "nameKey": "npc.dorrit_drain", "spot": "spot.sewer_mouth.dorrit_drain", "look": "guest_dorrit", "when": [{"fact": "quest.started.quest.main.17"}]},
+  {"id": "npc.hesper_knoll", "nameKey": "npc.hesper_knoll", "spot": "spot.watchers_knoll.hesper_knoll", "look": "guest_hesper", "when": [{"fact": "quest.started.quest.main.17"}]},
+  {"id": "npc.vane_after", "nameKey": "npc.vane_after", "spot": "spot.copperhold_keep.vane_after", "look": "castellan", "when": [{"fact": "killed.enemy.castellan_vane"}]},
+  {"id": "npc.odile_pit", "nameKey": "npc.odile_pit", "spot": "spot.copperhold_keep.odile_pit", "look": "odile", "when": [{"fact": "killed.enemy.castellan_vane"}, {"fact": "told.bettany.recast", "atLeast": 0, "below": 1}]},
+  {"id": "npc.maud_forge", "nameKey": "npc.maud_forge", "spot": "spot.marrow_ford.maud_forge", "look": "guest_maud", "when": [{"fact": "quest.done.quest.main.19"}, {"fact": "told.odile.ring", "atLeast": 0, "below": 1}]},
+  {"id": "npc.odile_home", "nameKey": "npc.odile_home", "spot": "spot.marrow_ford.odile_home", "look": "odile", "when": [{"fact": "told.bettany.recast"}]},
+  {"id": "npc.maud_end", "nameKey": "npc.maud_end", "spot": "spot.marrow_ford.maud_end", "look": "guest_maud", "when": [{"fact": "told.odile.ring"}]},
+  {"id": "npc.tuff_end", "nameKey": "npc.tuff_end", "spot": "spot.marrow_ford.tuff_end", "look": "tuff", "when": [{"fact": "told.odile.ring"}]},
+  {"id": "npc.dorrit_end", "nameKey": "npc.dorrit_end", "spot": "spot.marrow_ford.dorrit_end", "look": "guest_dorrit", "when": [{"fact": "told.odile.ring"}]},
+  {"id": "npc.hesper_end", "nameKey": "npc.hesper_end", "spot": "spot.marrow_ford.hesper_end", "look": "guest_hesper", "when": [{"fact": "told.odile.ring"}]},
+  {"id": "npc.ames_end", "nameKey": "npc.ames_end", "spot": "spot.marrow_ford.ames_end", "look": "guest_ames", "when": [{"fact": "told.odile.ring"}]},
+  {"id": "npc.vane_end", "nameKey": "npc.vane_end", "spot": "spot.marrow_ford.vane_end", "look": "castellan", "when": [{"fact": "told.odile.ring"}]},
+  {"id": "npc.wick_end", "nameKey": "npc.wick_end", "spot": "spot.marrow_ford.tower_door", "look": "apprentice", "when": [{"fact": "told.odile.ring"}, {"fact": "told.maud.hello"}]},
+  {"id": "npc.fox_end", "nameKey": "npc.fox_end", "spot": "spot.marrow_ford.fox_end", "look": "fox", "when": [{"fact": "told.odile.ring"}]},
+  {"id": "npc.owl_end", "nameKey": "npc.owl_end", "spot": "spot.marrow_ford.owl_end", "look": "owl", "when": [{"fact": "told.odile.ring"}]},
+  {"id": "npc.hare_end", "nameKey": "npc.hare_end", "spot": "spot.marrow_ford.hare_end", "look": "hare", "when": [{"fact": "told.odile.ring"}]}
+] }

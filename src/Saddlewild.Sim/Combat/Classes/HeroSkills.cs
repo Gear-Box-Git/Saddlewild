@@ -48,7 +48,8 @@ public sealed partial class HeroSystem
 
     static void Backspring(Hero h)
     {
-        h.SafeLeft = 0.4f; h.Rush = -h.Forward * (h.Riding is null ? 13.5f : 12); h.RushLeft = 0.42f;
+        h.SafeLeft = 0.4f; if (h.Seat == 1) return;                              // a passenger is not the one to move the mount
+        h.Rush = -h.Forward * (h.Riding is null ? 13.5f : 12); h.RushLeft = 0.42f;
         if (h.Riding is { } m) m.Velocity.Y = 6; else h.Velocity.Y = 5.2f;
     }
 
@@ -56,13 +57,13 @@ public sealed partial class HeroSystem
 
     void Thunderstep(SimContext ctx, Hero h, ActionDef def)
     {
-        Actor body = (Actor?)h.Riding ?? h; var way = Wish(h, body.Forward); var from = body.Feet; var at = from; float far = h.Riding is null ? 7.5f : 11;
+        Actor body = (Actor?)h.Riding ?? h; var way = Wish(h, body.Forward); var from = body.Feet; var at = from; float far = h.Seat == 1 ? 0 : h.Riding is null ? 7.5f : 11;
         for (float went = 0; went < far; went += 0.5f)
         {
             var step = ctx.World.Move(at, body.HalfWidth, body.Height, way * 0.5f, 1.05f); if (step.HitWall) break;
             at = step.Feet;
         }
-        body.Feet = at; h.Feet = at; h.SafeLeft = 0.35f; if (h.Riding is { } m) m.Yaw = Angles.Of(way); else h.Yaw = Angles.Of(way);
+        body.Feet = at; h.Feet = at; h.SafeLeft = 0.35f; if (h is { Seat: 0, Riding: { } m }) m.Yaw = Angles.Of(way); else h.Yaw = Angles.Of(way);
         ctx.Events.Add(new Blinked(ctx.Tick, h.Id, from, at)); Wave(ctx, from, def.Range, def);
         Strike(ctx, h, def, from, h.Yaw, def.Range, 1, DamageSource.ClassSkill);
     }
@@ -127,7 +128,7 @@ public sealed partial class HeroSystem
         // On foot the player's own screen settled the way and the distance as the skill began, so a poor connection cannot change where the dash ends.
         if (h.Riding is null) { if (h.LungeGap >= 0) far = MathF.Min(def.Range, h.LungeGap + 2 * (ctx.Find(h.Focus)?.HalfWidth ?? 0.5f) + h.HalfWidth + 1.95f); }
         else if (ctx.Find(h.Focus) is Enemy { Alive: true } e) { var to = Angles.Flat(e.Feet - h.Feet); way = Angles.FlatUnit(to, way); far = MathF.Min(def.Range, to.Length() + e.HalfWidth + 1.4f); }
-        h.Yaw = Angles.Of(way); h.Rush = way * (far / def.Active); h.RushLeft = def.Active; h.SafeLeft = def.Active + 0.12f; h.Action.HitIds?.Clear(); if (h.Riding is { } m) m.Yaw = h.Yaw;
+        h.Yaw = Angles.Of(way); h.Rush = way * (far / def.Active); h.RushLeft = def.Active; h.SafeLeft = def.Active + 0.12f; h.Action.HitIds?.Clear(); if (h is { Seat: 0, Riding: { } m }) m.Yaw = h.Yaw;
     }
 
     /// <summary>Every tick of the dash: whoever it passes is cut once.</summary>

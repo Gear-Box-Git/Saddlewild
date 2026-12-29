@@ -22,7 +22,7 @@ public sealed partial class Hud : Control
     Font _font = null!, _bold = null!; readonly StyleBoxFlat _panel = new(), _bar = new();
     sealed class Number { public Vector3 At; public string Text = "", Under = ""; public float Age, Size; public Color Colour; public Vector2 Drift; public bool Used; }
     readonly Number[] _numbers = new Number[40]; int _nextNumber;
-    float _shownHealth = 1, _hurt, _refused; string _refusal = ""; string _banner = "", _bannerUnder = ""; float _bannerLeft; readonly float[] _ready = new float[4];
+    float _shownHealth = 1, _hurt, _dark, _refused; string _refusal = ""; string _banner = "", _bannerUnder = ""; float _bannerLeft; readonly float[] _ready = new float[4];
     sealed class Heard { public string Text = ""; public Vector3? At; public float Left; }
     readonly List<Heard> _captions = []; public bool Captions;
     /// <summary>How far down the left side the boss's bar reaches. Cards there move below it, and captions keep to three lines.</summary>
@@ -51,6 +51,8 @@ public sealed partial class Hud : Control
     public void Banner(string text, string under) { _banner = text; _bannerUnder = under; _bannerLeft = 2.8f; }
     public void Refuse(string why) { _refusal = char.ToUpperInvariant(why[0]) + why[1..]; _refused = 1.2f; }
     public void Hurt() => _hurt = 1;
+    /// <summary>Goes dark and clears again, for stepping from one place to another.</summary>
+    public void Blink() => _dark = 1;
     /// <summary>The same sound again only refreshes its line, so a pack does not fill the screen.</summary>
     public void Caption(string text, Vector3? at)
     {
@@ -60,7 +62,7 @@ public sealed partial class Hud : Control
 
     public void Refresh(float delta)
     {
-        _hurt = MathF.Max(0, _hurt - delta * 2.2f); _refused -= delta; _bannerLeft -= delta; for (int i = _captions.Count - 1; i >= 0; i--) if ((_captions[i].Left -= delta) <= 0) _captions.RemoveAt(i);
+        _hurt = MathF.Max(0, _hurt - delta * 2.2f); _dark = MathF.Max(0, _dark - delta * 1.3f); _refused -= delta; _bannerLeft -= delta; for (int i = _captions.Count - 1; i >= 0; i--) if ((_captions[i].Left -= delta) <= 0) _captions.RemoveAt(i);
         float share = (float)Hero.Health / Hero.MaxHealth; _shownHealth = share > _shownHealth ? share : Mathf.MoveToward(_shownHealth, share, delta * .5f);
         for (int i = 0; i < 4; i++) _ready[i] = Hero.Cooldowns[i] > 0 ? 1 : MathF.Max(0, _ready[i] - delta * 3);
         foreach (var n in _numbers) if (n.Used && (n.Age += delta) > 1.15f) n.Used = false;
@@ -79,6 +81,7 @@ public sealed partial class Hud : Control
     {
         TextureFilter = TextureFilterEnum.Nearest; float k = TextScale; var size = Size;
         Target(); Numbers(); Foes(); Friends();
+        if (_dark > 0) DrawRect(new(Vector2.Zero, size), new(Dark, MathF.Min(1, _dark * 2)));
         if (_hurt > 0) { var c = new Color(Red, _hurt * .28f * Flash); float e = 90 * _hurt; DrawRect(new(0, 0, size.X, e * .5f), c); DrawRect(new(0, size.Y - e * .5f, size.X, e * .5f), c); DrawRect(new(0, 0, e * .5f, size.Y), c); DrawRect(new(size.X - e * .5f, 0, e * .5f, size.Y), c); }
 
         DrawSetTransform(new(40, 36), 0, Vector2.One * k);
@@ -98,7 +101,7 @@ public sealed partial class Hud : Control
         int mounted = MountRules.MountedClassSkills(Hero.SaddleStrike); string now = Hero.Action.Def?.Id.Value ?? "";
         Tile(Hero.Class switch { HeroClass.Fletcher => "bow", HeroClass.Stormhand => "staff", HeroClass.Slipknife => "blades", _ => "mace" }, Buttons.Attack, 0, 1, true, now.StartsWith("attack", StringComparison.Ordinal), 0);
         for (int i = 0; i < 4; i++) if (!ride || i < mounted) Tile(Skills[i].Id.Value["skill.".Length..], i switch { 0 => Buttons.Skill1, 1 => ride ? Buttons.AltSkill : Buttons.Skill2, 2 => Buttons.Skill3, _ => Buttons.Skill4 }, Hero.Cooldowns[i], Skills[i].Cooldown, Hero.Level >= Skills[i].UnlockLevel, now == Skills[i].Id.Value, _ready[i] < 1 ? _ready[i] : 0);
-        if (ride) { var m = Hero.Riding!; Tile(m.Kind.SaddleSkill.Value["skill.".Length..], Buttons.Dodge, 0, 1, World.Kits.Of(m).Ready(m), m.Charging, 0); Tile("leap", Buttons.Skill2, 0, 1, true, false, 0); }
+        if (ride) { var m = Hero.Riding!; if (Hero.Seat == 0) Tile(m.Kind.SaddleSkill.Value["skill.".Length..], Buttons.Dodge, 0, 1, World.Kits.Of(m).Ready(m), m.Charging || m.Doing == MountDoing.Shelled, 0); Tile("leap", Buttons.Skill2, 0, 1, true, false, 0); }
         else Tile("dodge", Buttons.Dodge, 0, 1, Hero.DodgeWait <= 0, Hero.DodgeLeft > 0, 0);
 
         // With large text both groups do not fit side by side, so the mounts stand above the skills.
@@ -118,6 +121,7 @@ public sealed partial class Hud : Control
         Panel(new(458, -62, 88, 52), Indigo, null, 12); Icon("potion", new(468, -56, 38, 38), Hero.Potions > 0 ? 1 : .35f); Say(_bold, new(512, -28), Hero.Potions.ToString(), 24, White);
         if (Hero.Meal is { } meal) { Panel(new(330, -62, 120, 52), Indigo, null, 12); Icon(PixelIcons.For(meal.Id.Value), new(340, -56, 38, 38)); Say(_bold, new(386, -28), Hero.MealLeft > 60 ? $"{MathF.Ceiling(Hero.MealLeft / 60)} min" : $"{MathF.Ceiling(Hero.MealLeft)} s", 20, Hero.MealLeft > 60 ? White : Gold); }
 
+        Beside(size, k); Breath(size, k);
         float y = size.Y - (raised > 0 ? 380 : 226) * k;             // clear of the tiles on either side
         DrawSetTransform(new(size.X / 2, y), 0, Vector2.One * k);
         if (_refused > 0) Pill(_refusal, null, 0, MathF.Min(1, _refused * 3), -76);
@@ -134,6 +138,25 @@ public sealed partial class Hud : Control
             Outline(_bold, new(-500, 0), _banner, 62, new(Gold, a), 14, 1000, a); Outline(_bold, new(-500, 40), _bannerUnder, 28, new(White, a), 9, 1000, a);
         }
         DrawSetTransform(Vector2.Zero);
+    }
+
+    /// <summary>Whoever shares your saddle, top right.</summary>
+    void Beside(Vector2 size, float k)
+    {
+        if (Hero.Riding is not { } on || (Hero.Seat == 1 ? on.Rider ?? on.Owner : on.Passenger) is not { } friend) return;
+        DrawSetTransform(new(size.X - 40 - 330 * k, 36), 0, Vector2.One * k); Panel(new(0, 0, 330, 106), Indigo); Panel(new(14, 14, 78, 78), Teal, null, 10);
+        Icon(friend.Class switch { HeroClass.Fletcher => "bow", HeroClass.Stormhand => "staff", HeroClass.Slipknife => "blades", _ => "mace" }, new(25, 25, 56, 56));
+        Say(_bold, new(108, 40), friend.Name, 25, White, HorizontalAlignment.Left, 210); Say(_font, new(108, 65), $"{friend.Class}, level {friend.Level}", 19, White);
+        Bar(new(108, 74, 200, 7), (float)friend.Health / Math.Max(1, friend.MaxHealth), Red); Say(_font, new(108, 99), Hero.Seat == 0 ? "Riding with you" : on.Rider is null ? "Their turtle carries you" : "You ride with them", 16, Gold);
+    }
+
+    /// <summary>What is left of the turtle's breath, in the middle where it cannot be missed, while it is being used.</summary>
+    void Breath(Vector2 size, float k)
+    {
+        if (Hero is not { Seat: 0, Riding: { Kind.Swims: true } m } || m.Doing is not (MountDoing.Diving or MountDoing.Shelled)) return;
+        bool low = m.WarnedLow; float beat = low ? .75f + .25f * MathF.Sin(Time.GetTicksMsec() * .012f) : 1; DrawSetTransform(new(size.X / 2, size.Y - 262 * k), 0, Vector2.One * k);
+        Panel(new(-150, 0, 300, 30), Indigo, null, 15); for (int i = 0; i < 10; i++) DrawRect(new(-138 + i * 27.8f, 8, 25, 14), Dark);
+        for (int i = 0; i < 10; i++) { float full = Mathf.Clamp(m.Meter * 10 - i, 0, 1); if (full > 0) DrawRect(new(-138 + i * 27.8f, 8, 25 * full, 14), low ? new Color(Gold, beat) : Teal); }
     }
 
     /// <summary>A white mark on the end of a bar that has run low, so that the colour is not the only sign.</summary>

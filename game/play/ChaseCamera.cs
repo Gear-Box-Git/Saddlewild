@@ -9,6 +9,10 @@ public sealed partial class ChaseCamera : Camera3D
 {
     public VoxelWorld Terrain = null!;
     public bool ReducedMotion;
+    /// <summary>The rider steers up and down by looking, so the view must not level itself.</summary>
+    public bool FreeLook;
+    /// <summary>The water line, while whoever it follows is above it: the lens stays above it too. Null when they are under water or over land.</summary>
+    public float? Waterline;
     /// <summary>How strongly blows shake the view, 0 to 1.</summary>
     public float Shake = 1;
     /// <summary>How firmly the view swings in behind a mount when the player leaves it alone.</summary>
@@ -43,7 +47,7 @@ public sealed partial class ChaseCamera : Camera3D
         {   // ease round behind; never when the rider turns to face the lens, which would spin the view
             float off = Mathf.Wrap(heading - Yaw, -Mathf.Pi, Mathf.Pi), ease = Smooth((_alone - .7f) / 1.2f) * Mathf.Clamp(speed / 13, 0, 1);
             if (MathF.Abs(off) < 2.3f) Yaw += off * (1 - MathF.Exp(-Trail * ease * delta));
-            Pitch += (-.19f - .2f * _aloft - Pitch) * (1 - MathF.Exp(-.8f * ease * delta));
+            if (!FreeLook) Pitch += (-.19f - .2f * _aloft - Pitch) * (1 - MathF.Exp(-.8f * ease * delta));
         }
         if (Climbing && _alone > .7f) Pitch += (.24f - Pitch) * (1 - MathF.Exp(-1.3f * Smooth((_alone - .7f) / 1.2f) * delta));
         var want = feet + new Vector3(0, riding ? 2.25f : 1.55f, 0);
@@ -65,7 +69,7 @@ public sealed partial class ChaseCamera : Camera3D
         float wide = side.Length(); var from = wide < .02f ? _pivot : _pivot + side * (Clear(_pivot, side, wide) / wide);
         float reach = Clear(from, back, _distance);
         _pulled = reach < _pulled ? reach : _pulled + (reach - _pulled) * (1 - MathF.Exp(-5 * delta));     // in at once, out gently
-        var at = from + back * _pulled;
+        var at = from + back * _pulled; float wet = Waterline is { } line ? MathF.Max(0, line + .4f - at.Y) : 0; _raised += (wet - _raised) * (1 - MathF.Exp(-12 * delta)); at.Y += _raised;
 
         _trauma = MathF.Max(0, _trauma - delta * 1.9f); _kick *= MathF.Exp(-9 * delta);
         float shake = ReducedMotion ? 0 : _trauma * _trauma;
@@ -74,7 +78,7 @@ public sealed partial class ChaseCamera : Camera3D
         float fov = 62 + (ReducedMotion ? 0 : Mathf.Clamp((speed - 6) / 7, 0, 1) * 7 + (charging ? 9 : 0) - _kick);
         Fov += (fov - Fov) * (1 - MathF.Exp(-(charging ? 12 : 5) * delta));
     }
-    float _rise, _off, _shoulder = 1;
+    float _rise, _raised, _off, _shoulder = 1;
     /// <summary>How far back the camera could stand if it looked this way, up to five metres.</summary>
     public float Room(float yaw) => Clear(_pivot, Basis.FromEuler(new(-.2f, yaw, 0)).Z, 5);
     static float Smooth(float t) { t = Mathf.Clamp(t, 0, 1); return t * t * (3 - 2 * t); }
