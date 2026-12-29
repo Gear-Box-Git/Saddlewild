@@ -67,7 +67,18 @@ sealed partial class Structure
                 case "old_mill": s.Mill(); break;
                 case "fallen_giant": s.Box(Cube.Wood, -26, 0, 5, 22, 7, 13); s.Box(Cube.Moss, -20, 7, 6, 12, 8, 12); s.Box(Cube.Wood, 22, -1, 2, 28, 11, 16); s.Box(Cube.Air, -26, 2, 7, 18, 5, 11); break;
                 case "echo_arch": s.Box(Cube.Rust, -20, -3, -4, -11, 24, 5); s.Box(Cube.Rust, 12, -3, -4, 21, 22, 5); s.Box(Cube.Rust, -20, 21, -4, 21, 30, 5); s.Box(Cube.Rust, -14, 30, -2, 12, 33, 3); break;
-                case "icefall": s.Crag(Cube.Ice, 9, 22); break;
+                case "last_lantern": s.LastLantern(); break;
+                case "frozen_belfry": s.FrozenBelfry(); break;
+                case "antler_hall": s.AntlerHall(); break;
+                case "pale_crown": s.PaleCrown(land); break;
+                case "frostmoss_ledge": s.FrostmossLedge(); break;
+                case "ram_stair": s.RamStair(); break;
+                case "ogres_larder": s.OgresLarder(); break;
+                case "snowblind_camp": s.SnowblindCamp(land); break;
+                case "icefall": s.Icefall(); break;
+                case "wolf_cairn": s.WolfCairn(); break;
+                case "archers_notch": s.ArchersNotch(); break;
+                case "avalanche_run": s.AvalancheRun(); break;
                 case "mushroom_ring": for (int k = 0; k < 8; k++) { var (x, z) = Round(k, 8, 15); int t = 5 + s._r.Range(0, 5); s.Box(Cube.Masonry, x - 1, 0, z - 1, x + 1, t, z + 1); s.Add(Shape.Disc, Cube.RoofOrange, x - 4, t, z - 4, x + 4, t + 2, z + 4); s.Add(Shape.Disc, Cube.RoofOrange, x - 2, t + 2, z - 2, x + 2, t + 3, z + 2); } break;
                 default:
                     switch (l.Kind)
@@ -152,8 +163,6 @@ sealed partial class Structure
         for (int k = 0; k < 4; k++) Add(Shape.Disc, k == 3 && rock == Cube.Stone ? Cube.Moss : rock, -14 + k * 3, k == 0 ? -3 : k * 4, -32 + k * 3, 14 - k * 3, k * 4 + 4, -4 - k * 3);
         Box(Cube.Air, -4, 0, -17, 4, 7, -3); for (int k = 0; k < 4; k++) { var (x, z) = Round(k * 2 + 1, 8, 13); if (z > -3) Add(Shape.Disc, rock, x - 2, -2, z - 2, x + 2, 2 + k % 3, z + 2); }
     }
-
-    void Crag(Cube c, int half, int tall) { for (int k = 0; k < 5; k++) { int h = tall - k * 4, x = (k * 7 % 5 - 2) * 5; Add(Shape.Spire, c, x - half + k, -2, -18 - k * 2, x + half - k, h, -2 - k * 2); } }
 
     void Ship(int length)
     {

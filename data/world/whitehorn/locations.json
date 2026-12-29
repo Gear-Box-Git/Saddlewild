@@ -1,14 +1,14 @@
 { "kind": "location", "items": [
-  {"id": "location.antler_hall", "nameKey": "location.antler_hall", "region": "Whitehorn", "kind": "Dungeon", "centre": [720, -1090], "flatRadius": 22, "minLevel": 18, "maxLevel": 18, "mountHint": "Cragram"},
-  {"id": "location.frozen_belfry", "nameKey": "location.frozen_belfry", "region": "Whitehorn", "kind": "Dungeon", "centre": [450, -880], "flatRadius": 20, "minLevel": 16, "maxLevel": 16, "mountHint": "Cragram"},
-  {"id": "location.pale_crown", "nameKey": "location.pale_crown", "region": "Whitehorn", "kind": "Den", "centre": [650, -850], "flatRadius": 24, "minLevel": 20, "maxLevel": 20, "mountHint": "Cragram"},
-  {"id": "location.frostmoss_ledge", "nameKey": "location.frostmoss_ledge", "region": "Whitehorn", "kind": "Landmark", "centre": [880, -760], "flatRadius": 14, "minLevel": 14, "maxLevel": 16, "mountHint": "Cragram"},
-  {"id": "location.last_lantern", "nameKey": "location.last_lantern", "region": "Whitehorn", "kind": "Camp", "centre": [530, -550], "flatRadius": 18, "minLevel": 14, "maxLevel": 15, "mountHint": null},
-  {"id": "location.ram_stair", "nameKey": "location.ram_stair", "region": "Whitehorn", "kind": "Landmark", "centre": [340, -1060], "flatRadius": 14, "minLevel": 15, "maxLevel": 17, "mountHint": "Cragram"},
-  {"id": "location.ogres_larder", "nameKey": "location.ogres_larder", "region": "Whitehorn", "kind": "Den", "centre": [960, -1170], "flatRadius": 16, "minLevel": 17, "maxLevel": 19, "mountHint": null},
-  {"id": "location.snowblind_camp", "nameKey": "location.snowblind_camp", "region": "Whitehorn", "kind": "Camp", "centre": [1080, -900], "flatRadius": 14, "minLevel": 16, "maxLevel": 18, "mountHint": null},
-  {"id": "location.icefall", "nameKey": "location.icefall", "region": "Whitehorn", "kind": "Landmark", "centre": [560, -1270], "flatRadius": 14, "minLevel": 16, "maxLevel": 18, "mountHint": null},
-  {"id": "location.wolf_cairn", "nameKey": "location.wolf_cairn", "region": "Whitehorn", "kind": "Den", "centre": [1080, -690], "flatRadius": 14, "minLevel": 14, "maxLevel": 16, "mountHint": null},
-  {"id": "location.archers_notch", "nameKey": "location.archers_notch", "region": "Whitehorn", "kind": "Ruin", "centre": [270, -790], "flatRadius": 14, "minLevel": 15, "maxLevel": 17, "mountHint": null},
-  {"id": "location.avalanche_run", "nameKey": "location.avalanche_run", "region": "Whitehorn", "kind": "RaceStart", "centre": [800, -520], "flatRadius": 14, "minLevel": 14, "maxLevel": 20, "mountHint": "Cragram"}
+  {"id": "location.antler_hall", "nameKey": "location.antler_hall", "region": "Whitehorn", "kind": "Dungeon", "centre": [720, -1090], "flatRadius": 22, "yard": {"offset": [20, -96], "radius": 86}, "minLevel": 18, "maxLevel": 18, "mountHint": "Cragram"},
+  {"id": "location.frozen_belfry", "nameKey": "location.frozen_belfry", "region": "Whitehorn", "kind": "Dungeon", "centre": [450, -880], "flatRadius": 20, "yard": {"offset": [0, 88], "radius": 84}, "minLevel": 16, "maxLevel": 16, "mountHint": "Cragram"},
+  {"id": "location.pale_crown", "nameKey": "location.pale_crown", "region": "Whitehorn", "kind": "Den", "centre": [650, -850], "flatRadius": 36, "minLevel": 20, "maxLevel": 20, "mountHint": "Cragram"},
+  {"id": "location.frostmoss_ledge", "nameKey": "location.frostmoss_ledge", "region": "Whitehorn", "kind": "Landmark", "centre": [880, -760], "flatRadius": 30, "minLevel": 14, "maxLevel": 16, "mountHint": "Cragram"},
+  {"id": "location.last_lantern", "nameKey": "location.last_lantern", "region": "Whitehorn", "kind": "Camp", "centre": [530, -550], "flatRadius": 36, "minLevel": 14, "maxLevel": 15, "mountHint": null},
+  {"id": "location.ram_stair", "nameKey": "location.ram_stair", "region": "Whitehorn", "kind": "Landmark", "centre": [340, -1060], "flatRadius": 28, "minLevel": 15, "maxLevel": 17, "mountHint": "Cragram"},
+  {"id": "location.ogres_larder", "nameKey": "location.ogres_larder", "region": "Whitehorn", "kind": "Den", "centre": [960, -1170], "flatRadius": 30, "minLevel": 17, "maxLevel": 19, "mountHint": null},
+  {"id": "location.snowblind_camp", "nameKey": "location.snowblind_camp", "region": "Whitehorn", "kind": "Camp", "centre": [1080, -900], "flatRadius": 28, "minLevel": 16, "maxLevel": 18, "mountHint": null},
+  {"id": "location.icefall", "nameKey": "location.icefall", "region": "Whitehorn", "kind": "Landmark", "centre": [560, -1270], "flatRadius": 30, "minLevel": 16, "maxLevel": 18, "mountHint": null},
+  {"id": "location.wolf_cairn", "nameKey": "location.wolf_cairn", "region": "Whitehorn", "kind": "Den", "centre": [1080, -690], "flatRadius": 28, "minLevel": 14, "maxLevel": 16, "mountHint": null},
+  {"id": "location.archers_notch", "nameKey": "location.archers_notch", "region": "Whitehorn", "kind": "Ruin", "centre": [270, -790], "flatRadius": 28, "minLevel": 15, "maxLevel": 17, "mountHint": null},
+  {"id": "location.avalanche_run", "nameKey": "location.avalanche_run", "region": "Whitehorn", "kind": "RaceStart", "centre": [800, -520], "flatRadius": 28, "minLevel": 14, "maxLevel": 20, "mountHint": "Cragram"}
 ] }
