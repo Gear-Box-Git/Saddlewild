@@ -67,6 +67,8 @@ public sealed partial class ChaseCamera : Camera3D
         Fov += (fov - Fov) * (1 - MathF.Exp(-(charging ? 12 : 5) * delta));
     }
     float _rise;
+    /// <summary>How far back the camera could stand if it looked this way, up to five metres.</summary>
+    public float Room(float yaw) => Clear(_pivot, Basis.FromEuler(new(-.2f, yaw, 0)).Z, 5);
     static float Smooth(float t) { t = Mathf.Clamp(t, 0, 1); return t * t * (3 - 2 * t); }
 
     float Clear(Vector3 from, Vector3 dir, float far)

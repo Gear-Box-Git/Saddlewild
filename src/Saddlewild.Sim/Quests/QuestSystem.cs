@@ -59,6 +59,9 @@ public sealed class QuestSystem : ISimSystem
             case ActorDefeated d when ctx.Find(d.Actor) is Enemy foe:
                 foreach (var a in ctx.Actors) if (a is Hero h && Vector3.Distance(h.Feet, foe.Feet) < ShareReach) { h.Facts.Add(_killed[foe.Def], 1); h.Facts.Add("killed.any", 1); if (h.Riding is not null) h.Facts.Add("killed.mounted", 1); }
                 break;
+            case PackCleared p:
+                var den = ctx.Content.Get<PackDef>(p.Pack); foreach (var a in ctx.Actors) if (a is Hero h && Vector2.Distance(new(h.Feet.X, h.Feet.Z), den.Centre) < ShareReach) Once(ctx, h.Id, "cleared." + p.Pack.Value);
+                break;
             case ActionStarted s: Did(ctx, s.Actor, s.Action.Value); break;
             case MountedUp m: Did(ctx, m.Hero, "mount_up"); break;
             case MountCalled c: Did(ctx, c.Hero, "whistle"); break;

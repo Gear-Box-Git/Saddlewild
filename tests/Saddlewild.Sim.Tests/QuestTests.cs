@@ -86,7 +86,7 @@ public class QuestTests
     {
         var (w, h) = Start(3); Skip(h, "quest.main.01", "quest.main.02"); int Cubes() => ItemIds.Cubes.Values.Sum(h.Items!.Count);
         QuestView Now() => QuestLog.View(Db.Get<QuestDef>(new("quest.main.03")), h.Facts); var to = QuestLog.Where(Db, Now())!.Value; Assert.True(Vector2.Distance(to, new(TalkSystem.PlaceOf(w.Context, Npc("npc.bettany")).X, TalkSystem.PlaceOf(w.Context, Npc("npc.bettany")).Z)) < 1);
-        Chat(w, h, "npc.bettany"); Assert.Equal(Db.Get<LocationDef>(new("location.orchard_ruin")).Centre, QuestLog.Where(Db, Now())); Kill(w, h, "enemy.snapper_bruiser"); Assert.Equal(0, Cubes());
+        Chat(w, h, "npc.bettany"); Assert.Equal(Db.Get<PackDef>(new("pack.orchard_ruin.1")).Centre, QuestLog.Where(Db, Now())); Kill(w, h, "enemy.snapper_bruiser"); Assert.Equal(0, Cubes());
         Chat(w, h, "npc.bettany", 1); Assert.Equal(6, Cubes()); Assert.Empty(h.Items!.Worn(Slots.Weapon)!.Cubes);        // "I'll do it myself"
         Chat(w, h, "npc.bettany"); Assert.Equal(5, Cubes()); Assert.Single(h.Items.Worn(Slots.Weapon)!.Cubes);
         h.Place(w.OnGround(0, 4), 0); for (int i = 0; i < 31; i++) w.Step(); Assert.True(h.Facts.Has("did.place_cube")); Chat(w, h, "npc.bettany");
@@ -100,9 +100,31 @@ public class QuestTests
         Assert.True(State(h, "quest.main.03") == QuestState.Done, $"at {h.Feet} on step {QuestLog.View(Db.Get<QuestDef>(new("quest.main.03")), h.Facts).Step}"); Assert.NotEmpty(h.Items!.Worn(Slots.Weapon)!.Cubes);
     }
 
+    [Fact] public void TheHollowCanBePlayed()
+    {
+        var c = CharacterSave.Fresh("a", HeroClass.Warden) with { Level = 7 }; var (w, h) = Story.Create(c, WorldSave.Fresh("w", FirstField.Seed)); Skip(h, "quest.main.01", "quest.main.02", "quest.main.03"); var bot = new StoryBot(w, h); int t = 0;
+        for (; t < 60 * 900 && State(h, "quest.main.04") != QuestState.Done; t++) { h.Input = bot.Next(); w.Step(); }
+        Assert.True(State(h, "quest.main.04") == QuestState.Done, $"at {h.Feet} on step {QuestLog.View(Db.Get<QuestDef>(new("quest.main.04")), h.Facts).Step}");
+    }
+
+    [Fact] public void TheWholeOfMarrowFordCanBePlayed()
+    {
+        var (w, h) = Story.Create(CharacterSave.Fresh("a", HeroClass.Warden), WorldSave.Fresh("w", FirstField.Seed)); var bot = new StoryBot(w, h); int t = 0, falls = 0;
+        for (; t < 60 * 5400 && Db.All<QuestDef>().Any(q => State(h, q.Id.Value) != QuestState.Done); t++) { h.Input = bot.Next(); w.Step(); foreach (var e in w.Events) if (e is ActorDefeated d && d.Actor == h.Id) falls++; }
+        Assert.True(t < 60 * 5400, $"level {h.Level} at {h.Feet} after {falls} falls: " + string.Join(", ", QuestLog.All(Db, h.Facts).Where(v => v.State != QuestState.Done).Select(v => $"{v.Def.Id} {v.State} step {v.Step}")));
+    }
+
+    [Fact] public void ClearingAPackIsRememberedByThoseNearby()
+    {
+        var (w, h) = Start(9); w.AddPacksFromData(); for (int i = 0; i < 61; i++) w.Step();
+        var bot = new FieldBot(w, h) { Pack = w.PackNumber("pack.clover_rest.1"), OnFootOnly = true }; bool cleared = false;
+        for (int i = 0; i < 1800 && !cleared; i++) { h.Input = bot.Next(); w.Step(); cleared = w.Events.Any(e => e is PackCleared); Assert.Equal(cleared, h.Facts.Has("cleared.pack.clover_rest.1")); }
+        Assert.True(cleared);
+    }
+
     // ---- the content itself ----
 
-    static IEnumerable<string> Facts0() => Db.All<EnemyDef>().Select(e => "killed." + e.Id.Value).Concat(Db.All<LocationDef>().Select(l => "visited." + l.Id.Value)).Concat(["killed.any", "killed.mounted", "did.saddle_hit", "did.leap_off", "did.place_cube", "tamed.any", "tamed.emberjack", "freed.emberjack", "level"]);
+    static IEnumerable<string> Facts0() => Db.All<EnemyDef>().Select(e => "killed." + e.Id.Value).Concat(Db.All<LocationDef>().Select(l => "visited." + l.Id.Value)).Concat(Db.All<PackDef>().Select(p => "cleared." + p.Id.Value)).Concat(["killed.any", "foraged.food.ember_pepper", "killed.mounted", "did.saddle_hit", "did.leap_off", "did.place_cube", "tamed.any", "tamed.emberjack", "freed.emberjack", "level"]);
 
     [Fact] public void EveryKeyHasWordsAndEveryNameLeadsSomewhere()
     {
@@ -114,7 +136,7 @@ public class QuestTests
             foreach (var s in q.Steps) { Key(s.TextKey); Assert.NotEmpty(s.Goals); if (s.MapLocation is { } l) Db.Get<LocationDef>(l); foreach (var g in s.Goals) if (!known.Contains(g.Fact) || g.Count < 1) bad.Add($"{q.Id}: nothing makes {g.Fact}"); }
             if (q.Giver is { } who && !Db.All<TalkDef>().Any(t => t.Npc == who && t.Nodes.Any(n => n.Starts == q.Id))) bad.Add($"{who} never offers {q.Id}");
         }
-        foreach (var n in Db.All<NpcDef>()) { Key(n.NameKey); Db.Get<LocationDef>(n.Place); Assert.Single(Db.All<TalkDef>(), t => t.Npc == n.Id); }
+        foreach (var n in Db.All<NpcDef>()) { Key(n.NameKey); n.At(Db); Assert.Single(Db.All<TalkDef>(), t => t.Npc == n.Id); }
         foreach (var t in Db.All<TalkDef>())
         {
             Db.Get<NpcDef>(t.Npc); if (!t.Nodes.Any(n => n.Open && n.When is null)) bad.Add($"{t.Id} can leave someone with nothing to say"); Assert.Equal(t.Nodes.Count, t.Nodes.Select(n => n.Name).Distinct().Count());
@@ -140,7 +162,7 @@ public class QuestTests
                 int what = r.Range(0, 20);
                 if (what == 0) { var s = HeroSave.Capture(h, CharacterSave.Fresh("a", HeroClass.Warden), Guid.Empty, 0); w.Context.Actors.Clear(); h = w.AddHero(HeroClass.Warden, 1, h.Feet); HeroSave.Apply(h, s, w, Guid.Empty); }
                 else if (what == 1) { h.Health = 0; Settle(w); Assert.False(h.Talk.Going); h.Health = 1; }
-                else if (what < 8) { string f = todo[r.Range(0, todo.Count)]; h.Facts.Add(f, 1); Settle(w); }
+                else if (what < 8) { string f = todo[r.Range(0, todo.Count)]; h.Facts.Add(f, r.Range(1, 6)); Settle(w); }
                 else
                 {
                     var n = people[r.Range(0, people.Count)]; Go(w, h, n); if (!When.All(n.When, h.Facts)) continue; Press(w, h);
