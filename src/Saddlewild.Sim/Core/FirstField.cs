@@ -18,6 +18,7 @@ public static class FirstField
             w.AddPack(-46, -66, 9, b, s, s, p);
             w.AddPack(-70, 30, 9, s, s, s, p, p);
             w.AddPack(-14, 66, 10, b, s, s, s, p);
+            w.AddPacksFromData();
         }
         return (w, h, m);
     }

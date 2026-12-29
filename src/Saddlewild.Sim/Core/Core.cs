@@ -58,6 +58,7 @@ public sealed class SimContext
     public List<Actors.Actor> Actors { get; } = [];
     public List<Actors.Projectile> Projectiles { get; } = [];
     public List<Actors.Hazard> Hazards { get; } = [];
+    public List<Actors.Ring> Rings { get; } = [];
     /// <summary>Allows for the delay of distant players. Null unless someone has joined over a network.</summary>
     public Net.ILagPolicy? Lag { get; set; }
     uint _nextId = 1, _nextHit = 1;

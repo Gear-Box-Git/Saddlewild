@@ -7,7 +7,7 @@ namespace Saddlewild.Sim.Combat;
 /// <summary>The only place health goes down. A distant player's own hits are judged against what they saw, and hits on them may be held: see SimContext.Lag.</summary>
 public sealed class CombatResolver : ICombatResolver
 {
-    public const float PerfectBrace = 0.2f;
+    public const float PerfectBrace = 0.2f, ToppledBonus = 1.3f, ToppleSeconds = 3.2f, BracePoise = 3;
 
     public HitResult Resolve(SimContext ctx, in HitRequest r)
     {
@@ -18,12 +18,14 @@ public sealed class CombatResolver : ICombatResolver
 
         double damage = Formulas.Mitigate(r.Power, target.Armour);
         if (attacker is Hero h) damage *= h.DamageBonus;
+        if (target is Enemy { Boss: true, StaggerLeft: > 0 }) damage *= ToppledBonus;
         bool blocked = false; float knock = r.Knock, launch = r.Launch, stagger = r.Stagger;
         if (target is Hero hero && hero.Bracing && Vector3.Dot(hero.Riding?.Forward ?? hero.Forward, -Angles.FlatUnit(r.Direction, -hero.Forward)) > 0.05f)
         {
             blocked = true; damage = 0; knock *= 0.25f; launch = 0; stagger = 0;
             bool perfect = hero.Action.Time - hero.Action.Def!.Windup <= PerfectBrace;
-            if (perfect && attacker is Enemy e && Vector3.Distance(e.Feet, hero.Feet) < 5) { Interrupt(e, 1.6f); e.Velocity += Angles.FlatUnit(e.Feet - hero.Feet, hero.Forward) * 5; hero.Cooldowns[0] = 0; }
+            if (perfect && attacker is Enemy { Boss: true } big) { hero.Cooldowns[0] = 0; Shake(ctx, big, BracePoise); }
+            else if (perfect && attacker is Enemy e && Vector3.Distance(e.Feet, hero.Feet) < 5) { Interrupt(e, 1.6f); e.Velocity += Angles.FlatUnit(e.Feet - hero.Feet, hero.Forward) * 5; hero.Cooldowns[0] = 0; }
         }
         int dealt = blocked ? 0 : Math.Max(1, (int)Math.Round(damage));
         target.Health = Math.Max(0, target.Health - dealt);
@@ -31,12 +33,13 @@ public sealed class CombatResolver : ICombatResolver
         if (target is Hero hurt) { hurt.SinceHurt = 0; if (hurt.Riding is not null) knock = launch = stagger = 0; if (hurt.Leaping) stagger = 0; stagger = MathF.Min(stagger, 0.35f); }
         if (target is Enemy foe)
         {
+            if (foe.Boss) { knock = launch = 0; if (!killed) { Shake(ctx, foe, stagger); stagger = 0; } }
             bool elite = foe.Kind.Rank != Content.EnemyRank.Normal;
             if (elite && !killed) { knock *= 0.25f; launch = 0; stagger = stagger >= 0.9f ? stagger * 0.5f : 0; }
             // A creature that has committed to an attack finishes it unless the hit is a heavy one.
             if (stagger >= (foe.Attack is not null ? 0.5f : 0.01f) || killed) Interrupt(foe, stagger); else stagger = 0;
-            if (killed) { launch = MathF.Max(launch, 5); knock = MathF.Max(knock, 6); }
-            foe.Tumbling |= launch >= 6 || killed;
+            if (killed && !foe.Boss) { launch = MathF.Max(launch, 5); knock = MathF.Max(knock, 6); }
+            foe.Tumbling |= launch >= 6 || killed && !foe.Boss;
         }
         else if (stagger > 0) { target.StaggerLeft = MathF.Max(target.StaggerLeft, stagger); target.Action = default; }
         if (knock > 0 || launch > 0)
@@ -51,7 +54,18 @@ public sealed class CombatResolver : ICombatResolver
         return result;
     }
 
+    /// <summary>Hard blows add up until a boss loses its footing.</summary>
+    static void Shake(SimContext ctx, Enemy boss, float by)
+    {
+        if (boss.StaggerLeft > 0 || boss.Kind.Poise <= 0) return;
+        boss.Poise += by; if (boss.Poise >= boss.Kind.Poise) Topple(ctx, boss, ToppleSeconds);
+    }
+    public static void Topple(SimContext ctx, Enemy boss, float seconds) { boss.Poise = 0; Interrupt(boss, seconds); ctx.Events.Add(new Toppled(ctx.Tick, boss.Id, seconds)); }
+
     static void Interrupt(Enemy e, float stagger) { e.Attack = null; e.AttackTime = 0; e.StaggerLeft = MathF.Max(e.StaggerLeft, stagger); e.AttackWait = MathF.Max(e.AttackWait, 0.4f); }
+
+    /// <summary>How far from its middle a creature's attack reaches. A lunge only hits what it touches.</summary>
+    public static float ReachOf(Enemy e, Content.AttackDef a) => a.Lunge <= 0 && a.Style != Content.AttackStyle.Rush ? a.Range : e.HalfWidth < 0.6f ? 0.85f : e.HalfWidth + 1;
 
     /// <summary>True if any part of the target is inside a flat arc in front of the attacker.</summary>
     public static bool InArc(in Vector3 from, float yaw, float height, Actor target, float range, float arcDegrees)

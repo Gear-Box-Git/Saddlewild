@@ -7,7 +7,7 @@ namespace Saddlewild.Game.Models.Viewer;
 
 /// <summary>Draws models and clips to a picture, for checking art without playing. See tools/models/README.md.
 /// Each row after "--" is subject:clip:frames[:turn]. A subject is a class (warden, fletcher, stormhand, slipknife),
-/// emberjack, wild, snapper, spitter, bruiser, a weapon id, or a class riding: warden@emberjack.
+/// emberjack, wild, snapper, spitter, bruiser, mother, a weapon id, or a class riding: warden@emberjack.
 /// With only "test" after "--" it checks every model and clip instead.</summary>
 public sealed partial class ModelViewer : Node3D
 {
@@ -29,7 +29,7 @@ public sealed partial class ModelViewer : Node3D
         var size = GetViewport().GetVisibleRect().Size;
         int most = rows.Max(r => int.Parse(r[2]));
         bool big = rows.Any(r => r[0].Contains("ember") || r[0].Contains("wild"));
-        float cell = big ? 4.2f : 2.7f, high = big ? 3.4f : 2.6f;
+        float cell = big ? 4.2f : 2.7f, high = big ? 3.4f : 2.6f; if (rows.Any(r => r[0] == "mother")) (cell, high) = (6.6f, 4.6f);
         var tilt = Basis.FromEuler(new Vector3(-.3f, 0, 0));
         for (int r = 0; r < rows.Length; r++)
         {
@@ -125,7 +125,7 @@ public sealed partial class ModelViewer : Node3D
             if (c.Length > 2) Act(rider, c[2], at);
             return;
         }
-        var m = what is "emberjack" or "wild" or "snapper" or "spitter" or "bruiser" ? Beast(what) : Hero(what);
+        var m = what is "emberjack" or "wild" or "snapper" or "spitter" or "bruiser" or "mother" ? Beast(what) : Hero(what);
         stand.AddChild(m);
         var both = clip.Split('+');
         Show(m, both[0], at);
@@ -136,6 +136,7 @@ public sealed partial class ModelViewer : Node3D
     {
         "snapper" => BoxModel.Create("enemy.snapper"),
         "spitter" or "bruiser" => BoxModel.Create("enemy.snapper_" + what),
+        "mother" => BoxModel.Create("enemy.mother_snapper"),
         "wild" => BoxModel.Create("mount.emberjack", null, "tack"),
         _ => BoxModel.Create("mount.emberjack"),
     };

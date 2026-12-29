@@ -22,3 +22,17 @@ public sealed record HeroReturned(uint Tick, EntityId Hero, string Why) : ISimEv
 public sealed record PackStirred(uint Tick, EntityId Enemy) : ISimEvent;
 /// <summary>The button was understood but nothing could happen, such as a skill still cooling down.</summary>
 public sealed record Refused(uint Tick, EntityId Hero, string Why) : ISimEvent;
+/// <summary>A boss has entered a new phase, counted from 1.</summary>
+public sealed record PhaseBegan(uint Tick, EntityId Enemy, int Phase) : ISimEvent;
+/// <summary>A boss has lost its footing: by hard blows, or by running into something.</summary>
+public sealed record Toppled(uint Tick, EntityId Enemy, float Seconds) : ISimEvent;
+/// <summary>A wave runs out along the ground. Whoever stands on the ground when it passes is hit.</summary>
+public sealed record RingLaid(uint Tick, Vector3 At, float Speed, float Range) : ISimEvent;
+/// <summary>Something will land here.</summary>
+public sealed record GroundMarked(uint Tick, Vector3 At, float Radius, float Seconds) : ISimEvent;
+/// <summary>Marked ground has been struck.</summary>
+public sealed record Burst(uint Tick, Vector3 At, float Radius) : ISimEvent;
+/// <summary>The last of a pack from data has fallen.</summary>
+public sealed record PackCleared(uint Tick, ContentId Pack) : ISimEvent;
+/// <summary>A hero has reached a campfire and will wake here if knocked down.</summary>
+public sealed record CampfireLit(uint Tick, EntityId Hero, ContentId Spot) : ISimEvent;

@@ -11,7 +11,7 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import bruiser, emberjack, hero, snapper, weapons  # noqa: E402
+import bruiser, emberjack, hero, mother, snapper, weapons  # noqa: E402
 from boxkit import dump  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "game" / "models"
@@ -22,7 +22,7 @@ def everything():
     out = []
     heroes = [hero.hero(c) for c in hero.OUTFITS]
     hc = hero.clips(heroes[0])
-    sets = [(h, None) for h in heroes] + [(snapper.snapper(), snapper.clips), (snapper.snapper(spitter=True), None), (bruiser.bruiser(), bruiser.clips), (emberjack.emberjack(), emberjack.clips)]
+    sets = [(h, None) for h in heroes] + [(snapper.snapper(), snapper.clips), (snapper.snapper(spitter=True), None), (bruiser.bruiser(), bruiser.clips), (mother.mother(), mother.clips), (emberjack.emberjack(), emberjack.clips)]
     for m, make in sets:
         out.append((m.id, m.to_json(), m, None))
         if make:

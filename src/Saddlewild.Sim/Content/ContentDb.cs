@@ -11,7 +11,7 @@ public sealed class ContentDb : IContentDb
     {
         ["action"] = typeof(ActionDef), ["enemy"] = typeof(EnemyDef), ["mount"] = typeof(Mounts.MountDef),
         ["heroTuning"] = typeof(HeroTuning), ["rideTuning"] = typeof(RideTuning),
-        ["location"] = typeof(World.LocationDef), ["text"] = typeof(TextDef),
+        ["location"] = typeof(World.LocationDef), ["spot"] = typeof(World.SpotDef), ["pack"] = typeof(PackDef), ["text"] = typeof(TextDef),
     };
     static readonly JsonSerializerOptions Options = new()
     {
