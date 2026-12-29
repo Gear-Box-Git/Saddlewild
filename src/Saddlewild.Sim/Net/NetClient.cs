@@ -264,10 +264,11 @@ public sealed class NetClient : ISession
         if (!live) { _seen.Restore(); _mind.Hazards.Clear(); }
     }
 
+    InputFrame Aimed(in InputFrame input) { var f = SentInput.Round(input); return _heroes.Facing(_mind, Me!, f) is { } to ? f with { Facing = SentInput.RoundFacing(to) } : f; }
     void Predict(in InputFrame input)
     {
         _tick++; _lead = (float)(_tick - _clock); _leads[_tick % Ring] = _lead;
-        _inputs[_tick % Ring] = new(SentInput.Round(input) with { Tick = _tick }, (byte)Math.Clamp(MathF.Round(_hostEarly * 2), 0, 255));
+        _inputs[_tick % Ring] = new(Aimed(input) with { Tick = _tick }, (byte)Math.Clamp(MathF.Round(_hostEarly * 2), 0, 255));
         _w.Clear(); _w.U8((byte)Msg.Inputs); _w.U32(_tick); int n = (int)Math.Min(Protocol.InputRedundancy, _tick); _w.U8((byte)n); for (uint i = 0; i < n; i++) _inputs[(_tick - i) % Ring].Write(_w);
         _net.Send(0, Channel.Input, _w.Written);
 

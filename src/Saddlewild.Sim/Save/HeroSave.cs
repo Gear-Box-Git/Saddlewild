@@ -49,7 +49,7 @@ public static class HeroSave
         ["Input"] = "this moment only", ["Previous"] = "this moment only", ["Buffered"] = "this moment only", ["BufferLeft"] = "this moment only", ["Cooldowns"] = "this moment only",
         ["DodgeLeft"] = "this moment only", ["DodgeWait"] = "this moment only", ["Coyote"] = "this moment only", ["AimYaw"] = "this moment only", ["RallyLeft"] = "this moment only",
         ["HealLeft"] = "this moment only", ["DefeatedLeft"] = "this moment only", ["SinceHurt"] = "this moment only", ["LeapPower"] = "this moment only", ["DodgeDirection"] = "this moment only",
-        ["Combo"] = "this moment only", ["ComboLeft"] = "this moment only", ["Leaping"] = "this moment only", ["JumpHeld"] = "this moment only", ["WantsMount"] = "this moment only", ["Focus"] = "this moment only",
+        ["Combo"] = "this moment only", ["ComboLeft"] = "this moment only", ["Leaping"] = "this moment only", ["JumpHeld"] = "this moment only", ["WantsMount"] = "this moment only", ["LungeGap"] = "this moment only",
         ["Gear"] = "worked out from the items", ["Look"] = "worked out from the items",
         ["LastSafe"] = "set from the place", ["Talk"] = "this moment only", ["Interact"] = "this moment only",
         ["LastCommand"] = "counts from the start of each visit",

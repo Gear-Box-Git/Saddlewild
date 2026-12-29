@@ -35,7 +35,7 @@ public class PartyTests(ITestOutputHelper say)
     [Fact] public void CorrectionsAreRarelySeen()
     {
         var all = new List<float>(); Parallel.For(1, 7, seed => { using var p = new Party(2, 150, 20, 0.02f, (ulong)seed); p.Run(60); lock (all) foreach (var c in p.Clients) all.AddRange(c.Stats.CorrectionSizes); });
-        say.WriteLine($"95% {At(all, .95f):0.000} m, 99% {At(all, .99f):0.000} m"); Assert.True(At(all, 0.95f) < 0.02f && At(all, 0.99f) < 0.4f, $"{At(all, .95f)} {At(all, .99f)}");
+        say.WriteLine($"95% {At(all, .95f):0.000} m, 99% {At(all, .99f):0.000} m, {all.Count(x => x > .3f)} of {all.Count} over 30 cm, {all.Count(x => x > 1)} over 1 m, largest {all.Max():0.0} m"); Assert.True(At(all, 0.95f) < 0.02f && At(all, 0.99f) < 0.1f, $"{At(all, .95f)} {At(all, .99f)}");
     }
 
     [Fact] public void FourPlayersOnAPoorLineKeepPlaying()
