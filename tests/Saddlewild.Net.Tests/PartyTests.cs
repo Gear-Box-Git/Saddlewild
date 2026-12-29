@@ -1,3 +1,4 @@
+using Saddlewild.Sim.Quests;
 using Saddlewild.Sim.Save;
 using System.Diagnostics; using System.Numerics;
 using Saddlewild.Net; using Saddlewild.Sim.Actors; using Saddlewild.Sim.Combat; using Saddlewild.Sim.Core; using Saddlewild.Sim.Items; using Saddlewild.Sim.Net;
@@ -117,6 +118,21 @@ public class PartyTests(ITestOutputHelper say)
         }
         finally { Volatile.Write(ref stop, true); elsewhere.Join(); }
         Assert.Equal(SessionState.Ended, c.State); Assert.Equal(99, c.Character!.Xp); NothingLost(c.Character);
+    }
+    /// <summary>A guest with a new character plays the first quest in someone else's story, seeing only what the host sends.</summary>
+    [Fact] public void AGuestCanPlayQuests()
+    {
+        var (world, _) = Story.Create(CharacterSave.Fresh("Host", HeroClass.Warden), WorldSave.Fresh("Theirs", FirstField.Seed)); using var p = new Party(0, 150, 20, 0.02f, world: world);
+        var c = p.Join("Ada", character: CharacterSave.Fresh("Ada", HeroClass.Warden)); StoryBot? bot = null; int talks = 0, finished = 0; const string done = "quest.done.quest.main.01";
+        p.Script = _ =>
+        {
+            if (c.World is not { } w || c.Me is not { } me) return default; bot ??= new(w, me); var next = bot.Next();
+            foreach (var (_, order) in w.Context.Commands) c.Do(order); w.Context.Commands.Clear(); return next;
+        };
+        p.After = _ => { foreach (var e in c.World?.Events ?? []) { if (e is TalkTurned { Node: not "" }) talks++; if (e is QuestCompleted) finished++; } };
+        int seconds = 0; for (; seconds < 240 && c.Me?.Facts.Has(done) != true; seconds += 5) p.Run(5);
+        Assert.True(c.Me!.Facts.Has(done), $"{c.State} {c.Ended}: " + string.Join(", ", c.Me.Facts.All)); Assert.True(p.OnHost(c).Facts.Has(done)); say.WriteLine($"done after {seconds} s and {talks} lines"); Assert.True(talks >= 2); Assert.Equal(1, finished);
+        Assert.Null(c.Me.Companion); c.Leave(); p.Run(2); Assert.Equal(1, c.Character!.Facts[done]);
     }
     [Fact] public void ADamagedCharacterIsRefused()
     {
