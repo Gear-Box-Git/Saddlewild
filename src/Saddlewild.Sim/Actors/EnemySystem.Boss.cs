@@ -7,20 +7,22 @@ namespace Saddlewild.Sim.Actors;
 /// <summary>What bosses do beyond an ordinary creature: phases, rushes, rings, volleys and calls. All of it is read from their AttackDefs, so a new boss is mostly data.</summary>
 public sealed partial class EnemySystem
 {
-    const float CallEvery = 24, RoarSeconds = 1.7f, GiveUp = 5, FirstStrike = 1.6f;
+    const float RoarSeconds = 1.7f, GiveUp = 5;
 
     static void Phases(SimContext ctx, Enemy e)
     {
-        e.SinceCall += Dt; if (e.Target is null) return;
+        if (e.Target is null) return;
         int now = e.Kind.PhaseAt(e.Health, e.MaxHealth); if (now <= e.Phase) return;
-        e.Phase = now; e.Attack = null; e.Roar = RoarSeconds; e.StaggerLeft = 0; e.Poise = 0; e.AttackWait = RoarSeconds + 0.3f; e.SinceCall = 99; e.LastAttack = null; ctx.Events.Add(new PhaseBegan(ctx.Tick, e.Id, now));
+        for (int p = e.Phase + 1; p <= now; p++) if (e.Kind.Stage(p).Sheds is { } part && e.Kind.Parts is { } parts) for (int i = 0; i < parts.Count; i++) if (parts[i].Name == part) CombatResolver.Break(ctx, e, i, false);
+        e.Phase = now; e.ReadyAt = null; e.Next = e.Kind.Named(e.Kind.Stage(now).Opens); e.GuardDown = e.GuardLeft = 0; e.Attack = null; e.Roar = RoarSeconds; e.StaggerLeft = 0; e.Poise = 0; e.AttackWait = RoarSeconds + 0.3f; e.LastAttack = null; ctx.Events.Add(new PhaseBegan(ctx.Tick, e.Id, now));
     }
 
     /// <summary>The fight is over and nobody won: start afresh, without the young ones she called.</summary>
     static void Settle(SimContext ctx, Enemy e)
     {
         if (!e.Boss) return;
-        e.Phase = 1; e.Poise = 0; e.LastAttack = null; e.SinceCall = 99; Dismiss(ctx, e);
+        e.Phase = 1; e.Poise = 0; e.LastAttack = e.Next = null; e.ReadyAt = null; e.GuardDown = e.GuardLeft = 0; e.Wear = null; Dismiss(ctx, e);
+        if (e.Broken != 0) { e.Broken = 0; ctx.Events.Add(new PartBroken(ctx.Tick, e.Id, -1)); }
     }
     /// <summary>The young of a boss leave when it does.</summary>
     internal static void Dismiss(SimContext ctx, Enemy boss) { foreach (var a in ctx.Actors) if (a is Enemy { Alive: true } o && o != boss && o.Pack == boss.Pack) { o.Health = 0; o.Attack = null; } }
@@ -37,25 +39,23 @@ public sealed partial class EnemySystem
     {
         if (ctx.Tick % 240 == 0 && Other(ctx, e) is { } nearest) e.Target = nearest;       // with several heroes, she turns on whoever is close
         var t = e.Target!; var to = Angles.Flat(t.Feet - e.Feet); float gap = to.Length() - t.HalfWidth - e.HalfWidth, off = MathF.Abs(Angles.Wrap(Angles.Of(to) - e.Yaw)); var toward = Angles.FlatUnit(to, e.Forward);
-        if (e.AttackWait <= 0 && e.Grounded && Choose(ctx, e, gap, off) is { } pick)
+        if (e.AttackWait <= 0 && e.Grounded && (Opening(ctx, e, gap, off) ?? (e.Next is null ? Choose(ctx, e, gap, off) : null)) is { } pick)
         {
-            e.Attack = e.LastAttack = pick; e.AttackTime = 0; e.Struck = false; e.Sent = 0; e.AttackDirection = e.Forward; _sinceAttack = 0; if (pick.Style == AttackStyle.Call) e.SinceCall = 0;
-            ctx.Events.Add(new ActionStarted(ctx.Tick, e.Id, new(pick.Name), pick.Windup)); return Vector3.Zero;
+            e.LastAttack = pick; Start(ctx, e, pick, e.Forward); return Vector3.Zero;
         }
-        Face(e, t.Feet, 2.6f); float speed = e.Kind.MoveSpeed * (e.Phase >= 3 ? 1.25f : 1);
+        Face(e, t.Feet, 2.6f); float speed = Speed(e);
         if (gap > 1.6f) return toward * speed * (off > 1 ? 0.4f : 1);
         return new Vector3(-toward.Z, 0, toward.X) * e.OrbitSign * speed * 0.3f;
     }
 
     static AttackDef? Choose(SimContext ctx, Enemy e, float gap, float off)
     {
-        float sum = 0; AttackDef? pick = null; int young = 0; foreach (var a in ctx.Actors) if (a is Enemy { Alive: true } o && o != e && o.Pack == e.Pack) young++;
+        float sum = 0; AttackDef? pick = null;
         foreach (var a in e.Kind.Attacks)
         {
-            if (e.Phase < a.FromPhase || e.Phase > a.ToPhase || gap < a.MinRange || gap > a.Range + a.Lunge) continue;
+            if (gap < a.MinRange || gap > a.Range + a.Lunge && !Anywhere(a) || !Usable(ctx, e, a)) continue;
             bool all = a.ArcDegrees >= 359; if (!all && off > 0.6f) continue;
-            if (a.Style == AttackStyle.Call && (young > 1 || e.SinceCall < CallEvery)) continue;
-            float w = a.Weight; if (a == e.LastAttack) w *= 0.25f; if (a.Style == AttackStyle.Call && e.SinceCall > 90) w *= 50;      // the first call opens the phase
+            float w = a.Weight; if (a == e.LastAttack) w *= 0.25f;
             if (all && a.Style == AttackStyle.Strike && off > 1.3f) w *= 4;                                                          // someone is behind her
             sum += w; if (ctx.Random.NextFloat() * sum < w) pick = a;
         }
@@ -71,6 +71,7 @@ public sealed partial class EnemySystem
                 { e.Struck = true; combat.Resolve(ctx, new(e.Id, h.Id, ctx.NewHit(), ctx.Tick, Damage(e, a), DamageSource.Enemy, e.Forward, a.Knock, a.Launch, 0.3f)); }
             return e.AttackDirection * a.Speed;
         }
+        if (Move(ctx, e, a, t, active, out var going)) return going;
         int due = Math.Min(a.Count, 1 + (int)(active / a.Active * a.Count));
         while (e.Sent < due)
         {
@@ -100,18 +101,23 @@ public sealed partial class EnemySystem
         const float time = 1.25f; var spot = t.Feet + Angles.Flat(t.Velocity) * (n % 2 == 0 ? 0.55f : 0);
         if (n > 0) { float turn = ctx.Random.NextFloat() * MathF.Tau; spot += Angles.Forward(turn) * (1.5f + ctx.Random.NextFloat() * 4); }
         var out_ = Angles.Flat(spot - e.Home); if (out_.Length() > e.Kind.Leash - 8) spot = e.Home + Vector3.Normalize(out_) * (e.Kind.Leash - 8);   // never into the walls
-        spot.Y = e.Home.Y; if (ctx.World.Raycast(spot + new Vector3(0, 3.5f, 0), -Vector3.UnitY, 8, out var floor)) spot = floor.Point;
+        spot.Y = e.Boss ? e.Home.Y : e.Feet.Y; if (ctx.World.Raycast(spot + new Vector3(0, 3.5f, 0), -Vector3.UnitY, 8, out var floor)) spot = floor.Point;
         var from = e.Feet + new Vector3(0, e.Height * 0.85f, 0) + e.Forward * e.HalfWidth; var to = spot - from;
-        var p = new Projectile { Id = ctx.NewId(), From = e.Id, At = from, Previous = from, Velocity = new(to.X / time, to.Y / time + Pull * time / 2, to.Z / time), Power = Damage(e, a), Knock = a.Knock, Radius = 0.5f, Blast = a.Radius };
+        var p = new Projectile { Id = ctx.NewId(), From = e.Id, At = from, Previous = from, Velocity = new(to.X / time, to.Y / time + Pull * time / 2, to.Z / time), Power = Damage(e, a), Knock = a.Knock, Radius = 0.5f, Blast = a.Radius, Linger = a.Linger, LingerPower = Damage(e, a) / MathF.Max(0.001f, a.Power) * a.LingerPower, Attack = a.Name };
         ctx.Projectiles.Add(p); ctx.Events.Add(new Spat(ctx.Tick, e.Id, p.Id)); ctx.Events.Add(new GroundMarked(ctx.Tick, spot, a.Radius, time));
     }
 
-    void Blast(SimContext ctx, Projectile p, Vector3 at)
+    void Land(SimContext ctx, Projectile p, Vector3 at)
     {
-        ctx.Events.Add(new Burst(ctx.Tick, at, p.Blast));
+        Blast(ctx, p.From, at, p.Blast, p.Power, p.Knock, 0, p.Velocity, "goo");
+        if (p.Linger > 0) { ctx.Pools.Add(new() { At = at, Radius = p.Blast, Life = p.Linger, Power = p.LingerPower, From = p.From }); ctx.Events.Add(new PoolLaid(ctx.Tick, at, p.Blast, p.Linger, new(p.Attack))); }
+    }
+    void Blast(SimContext ctx, EntityId from, Vector3 at, float radius, float power, float knock, float launch, Vector3 way, string kind)
+    {
+        ctx.Events.Add(new Burst(ctx.Tick, at, radius, kind));
         foreach (var o in ctx.Actors.ToArray())
-            if (o is Hero { Alive: true } h && Angles.Flat(h.Feet - at).Length() - h.HalfWidth < p.Blast && MathF.Abs(h.Feet.Y - at.Y) < 2.5f)
-                combat.Resolve(ctx, new(p.From, h.Id, ctx.NewHit(), ctx.Tick, p.Power, DamageSource.Enemy, Angles.FlatUnit(h.Feet - at, p.Velocity), p.Knock, 0, 0.2f, new(at, p.Blast, false)));
+            if (o is Hero { Alive: true } h && Angles.Flat(h.Feet - at).Length() - h.HalfWidth < radius && MathF.Abs(h.Feet.Y - at.Y) < 2.5f)
+                combat.Resolve(ctx, new(from, h.Id, ctx.NewHit(), ctx.Tick, power, DamageSource.Enemy, Angles.FlatUnit(h.Feet - at, way), knock, launch, 0.2f, new(at, radius, false)));
     }
 
     /// <summary>The young climb out around the edge of the fight, in turn.</summary>
@@ -121,7 +127,7 @@ public sealed partial class EnemySystem
         var def = ctx.Content.Get<EnemyDef>(new(kind));
         for (int k = 0; k < 12; k++)
         {
-            var at = e.Home + Angles.Forward(e.Yaw + MathF.PI + (n - (of - 1) / 2f) * 0.7f + k * 0.45f) * (e.Kind.Leash - 11); at.Y = w.GroundAt(at.X, at.Z) + 0.01f; if (w.Overlaps(at, def.BodyHalfWidth, def.BodyHeight)) continue;
+            var at = (e.Boss ? e.Home : e.Feet) + Angles.Forward(e.Yaw + MathF.PI + (n - (of - 1) / 2f) * 0.7f + k * 0.45f) * (e.Boss ? MathF.Max(4, e.Kind.Leash - 11) : 7); at.Y = w.GroundAt(at.X, at.Z) + 0.01f; if (w.Overlaps(at, def.BodyHalfWidth, def.BodyHeight)) continue;
             var o = Spawn(ctx, def, e.Level, at, e.Pack, Angles.Of(e.Feet - at)); o.Target = e.Target; o.Mood = EnemyMood.Alert; o.Wait = 0.7f; o.AttackWait = 1.5f + n; ctx.Events.Add(new PackStirred(ctx.Tick, o.Id)); return;
         }
     }
