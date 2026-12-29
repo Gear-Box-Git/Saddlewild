@@ -20,7 +20,7 @@ public sealed partial class SkillScreen : Screen
     public override void Build()
     {
         AddChild(UiKit.Backdrop()); Rider();
-        var head = UiKit.Row(18).At(44, 36); head.AddChild(UiKit.Title($"Level {Book.Level}")); head.AddChild(_points = UiKit.Title("", UiKit.Scale > 1.1f ? 26 : 34)); AddChild(head);
+        var head = UiKit.Row(18).At(44, 36); head.AddChild(UiKit.Title($"Level {Book.Level}")); head.AddChild(_points = UiKit.Title("", UiKit.Scale > 1.1f ? 24 : 28)); AddChild(head);
         int most = Shown.Max(c => Book.Skills.Nodes.Count(n => Place(n) == c)); float high = Size.Y - 130 - 220 - 66 * UiKit.Scale, cell = MathF.Min(100, (high - (most - 1) * 12) / most);
         float tall = 126 * MathF.Max(1, UiKit.Scale), room = Size.Y - 130 - 40 - tall - 16; var scroll = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever }.At(44, 130, 862, room); AddChild(scroll); var columns = UiKit.Row(26); scroll.AddChild(columns);
         foreach (var column in Shown)
@@ -47,7 +47,7 @@ public sealed partial class SkillScreen : Screen
 
     void Fill()
     {
-        int left = Book.Skills.Left(Book.Level); _points.Text = left switch { 0 => "No skill points to spend", 1 => "1 skill point to spend", _ => $"{left} skill points to spend" };
+        int left = Book.Skills.Left(Book.Level); _points.Text = left switch { 0 => "No skill points to spend", 1 => "1 skill point to spend", _ => $"{left} points to spend" };
         foreach (var r in _rows) { string? needs = Book.Skills.Needs(r.Node, Book.Level); int rank = Book.Skills.Rank(r.Node.Id); r.Under.Text = needs ?? (r.Node.Column != SkillColumn.Path ? $"{rank} / {r.Node.MaxRank}" : rank > 0 ? "Chosen" : "Choose one"); r.Whole.Modulate = new(1, 1, 1, needs is null ? 1 : .5f); }
         if (_at is not { } n) return; _name.Text = Book.Text(n.NameKey); _about.Text = $"{Book.Text(n.NameKey + ".about")} {Book.Skills.PerRank(n)}".TrimEnd();
         _state.Text = Book.Skills.CannotRaise(n, Book.Level) ?? (n.Column == SkillColumn.Path ? "Free" : $"Rank {Book.Skills.Rank(n.Id)} of {n.MaxRank}");

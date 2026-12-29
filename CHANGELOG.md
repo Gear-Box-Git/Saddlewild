@@ -4,6 +4,10 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Signs float over places, with a line down to the spot: towns and dungeons from far off, with the level of a dungeon, and other places when you are near. A place you have not found yet reads "Somewhere new". They step back in a fight and can be turned off in the settings.
+- Each kind of mount keeps its own place in the row at the bottom right, and mounts are swapped in that order.
+- Snow no longer clings to sheer cliffs: they are bare banded rock, with white ledges to rest on.
+- The map shows the whole Reach without cutting off its southern edge, its sea has the colour of the sea, and Whitehorn and the Belltide Sea show the levels they are made for.
 - Eleven places that were still plain huts are now themselves: Odile's Tower with a red stair you can climb, Pinkstripe Den, Miller's Rise and its duck, Reedbank Camp, Bandit Weir, Haywain Start, Hare Warren, the Orchard Ruin, Ember Glade, Southwater Landing and Saltwind Point. Clover Rest, where you wake, has Juniper's cart, a shelter and a signpost.
 - The whole story has been read as one and put right: dates agree in every region, directions point the right way, and no two people share a name.
 - The Far Reach: ride the causeway east of Copperhold Keep to a land with no end. Ring its old bells, hold out until each is answered, and follow the light to the next. Hoards with keepers, echoes of old enemies, and creatures that grow stronger with every league. It carries you from level 20 to 30, and on from there. A quest from Dorrit, and music of its own.
