@@ -64,9 +64,9 @@ jobs:
         shell: pwsh
         run: |
           $exe = 'server\saddlewild-server.exe'
-          $server = Start-Process $exe -ArgumentList '--port','28001' -PassThru -RedirectStandardOutput server.txt
+          $server = Start-Process $exe -ArgumentList '--port','28001','--key','4EA5-EFG' -PassThru -RedirectStandardOutput server.txt
           $line = Start-Process $exe -ArgumentList '--bad-line','28002' -PassThru -RedirectStandardOutput line.txt
           Start-Sleep 3
-          & $exe --join 127.0.0.1:28002 --seconds 10 | Tee-Object join.txt
+          & $exe --join "127.0.0.1:28002 4EA5-EFG" --seconds 10 | Tee-Object join.txt
           $server.Kill(); $line.Kill(); Get-Content server.txt
           if (-not (Select-String -Path join.txt -Pattern 'JOINED OK' -Quiet)) { throw 'Could not join the server' }
