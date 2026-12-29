@@ -1,0 +1,9 @@
+{ "kind": "look", "items": [
+  {"id": "look.dorrit", "model": "hero.fletcher", "size": 1.06, "colours": {"cloth": "2f5f86", "cloth_dark": "21466a", "hair": "b9b4aa", "trim": "f0e4c4", "skin": "c98f68", "skin_shade": "b27a56"}},
+  {"id": "look.oakum", "model": "hero.warden", "size": 1.0, "colours": {"cloth": "8a6a42", "cloth_dark": "64492b", "trim": "d9b36a", "steel": "6d5237", "steel_dark": "523c27", "steel_light": "8a6a48", "skin": "5d3b28", "skin_shade": "4c2f20"}},
+  {"id": "look.tolly", "model": "hero.slipknife", "size": 0.94, "colours": {"cloth": "e0a83a", "cloth_dark": "b37f25", "hair": "c25a2c", "hair_light": "db7a48", "trim": "35608c"}},
+  {"id": "look.hythe", "model": "enemy.drowned_deckhand", "size": 1.04, "colours": {"stripe": "8a3f4c", "weed": "7f9f5c", "weed_dark": "5f7f45"}},
+  {"id": "look.quill", "model": "hero.stormhand", "size": 0.98, "colours": {"cloth": "d8d8d2", "cloth_dark": "a9aeb0", "trim": "e07a3a"}},
+  {"id": "look.nell", "model": "hero.fletcher", "size": 0.92, "colours": {"cloth": "5f8f5a", "cloth_dark": "446b42", "hair": "3a2a22", "trim": "e8c9a0", "skin": "8a5a3c", "skin_shade": "764a30"}},
+  {"id": "look.merrin", "model": "hero.slipknife", "size": 1.02, "colours": {"cloth": "c94f5c", "cloth_dark": "97343f", "hair": "f0d9a0", "hair_light": "fff0c4", "trim": "fff6e4"}}
+] }

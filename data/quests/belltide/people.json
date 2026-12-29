@@ -1,0 +1,9 @@
+{ "kind": "person", "items": [
+  {"id": "npc.dorrit", "nameKey": "npc.dorrit", "spot": "spot.belltide_harbour.dorrit", "look": "dorrit"},
+  {"id": "npc.oakum", "nameKey": "npc.oakum", "spot": "spot.belltide_harbour.oakum", "look": "oakum"},
+  {"id": "npc.tolly", "nameKey": "npc.tolly", "spot": "spot.lantern_shoals.lamplighter", "look": "tolly"},
+  {"id": "npc.hythe", "nameKey": "npc.hythe", "spot": "spot.long_vesper.bosun", "look": "hythe", "when": [{"fact": "told.hythe.rest", "atLeast": 0, "below": 1}]},
+  {"id": "npc.quill", "nameKey": "npc.quill", "spot": "spot.gull_isle.counter", "look": "quill"},
+  {"id": "npc.nell", "nameKey": "npc.nell", "spot": "spot.turtle_strand.keeper", "look": "nell"},
+  {"id": "npc.merrin", "nameKey": "npc.merrin", "spot": "spot.saltwind_point.racer", "look": "merrin"}
+] }

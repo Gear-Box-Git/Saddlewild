@@ -4,6 +4,9 @@ Newest first. Each entry says what was decided and why.
 
 - **2026-12-29. Whitehorn's packs are level 13 to 15 and follow the hero up to 18 or 19**, so the region can come second, third or fourth. An ordinary place there is not easier than its dungeons, only shorter.
 - **2026-12-29. Snow leaves grass showing.** A slope of plain white has no scale; patches of green show which way it runs.
+- **2026-12-29. The tide has gone out in the Belltide Sea, so the story can be walked.** Sandbars join the harbour, the wreck and Tidemaw's pool. Rival: isles that need a Pondback, which would stop anyone who has not tamed one. The outer isles still ask for a swim or a mount.
+- **2026-12-29. Tidemaw is fought in a wading pool, not in deep water.** Every class, on foot or riding, then has all its moves. Scripted players of each class won all their fights both ways, in about 3 to 5 minutes.
+- **2026-12-29. The drowned see badly (11 to 13 m).** The holds of the Long Vesper lie 10 m apart. At the usual 16 m each fight woke the next room, and scripted players fell 6 to 12 times there; now it is 2 to 6.
 - **2026-12-29. Fernreach asks for level 10 before the Thornworks.** Scripted heroes who went at level 8 fell again and again. The side quests and packs on the way carry a hero there without repeating anything.
 - **2026-12-29. Bramble Bully is beaten by where you stand.** His rush topples him on any post of his own court, so every class, on foot or riding, has the same answer to him.
 - **2026-12-29. People stand where the talk camera has room.** The view swings to one side during a talk; in a hollow log or between hives it showed a wall. `--record ... meet.<name> --story` checks it.

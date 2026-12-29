@@ -59,7 +59,7 @@ public class PondbackTests
 
     [Fact] public void ItDoesNotDiveInTheShallows()
     {
-        var (w, h, m) = ShoreField.Create(packs: false); MountSystem.Climb(w.Context, m, h); float z = 500; while (w.Terrain.GroundAt(560, z) > w.Terrain.WaterLevel - 0.9f) z += 0.25f;
+        var (w, h, m) = ShoreField.Create(packs: false); MountSystem.Climb(w.Context, m, h); float z = ShoreField.Shore; while (w.Terrain.GroundAt(560, z) > w.Terrain.WaterLevel - 0.9f) z += 0.25f;
         m.Feet = new(560, w.Terrain.WaterLevel - 0.55f, z); m.Grounded = false; Run(w, h, 0.4f); Assert.DoesNotContain(Run(w, h, 0.05f, Buttons.Jump), e => e is Dived); Assert.NotEqual(MountDoing.Diving, m.Doing);
     }
 
@@ -95,7 +95,7 @@ public class PondbackTests
 
     [Fact] public void AFriendClimbsOnFightsAndHopsOff()
     {
-        var (w, h, m) = ShoreField.Create(packs: false); var f = Friend(w, w.OnGround(563, 499)); MountSystem.Climb(w.Context, m, h); f.Input = new(0, Buttons.Interact, default, 0, 0); var seen = Run(w, h, 1f / 60);
+        var (w, h, m) = ShoreField.Create(packs: false); var f = Friend(w, w.OnGround(ShoreField.X + 3, ShoreField.Shore - 1)); MountSystem.Climb(w.Context, m, h); f.Input = new(0, Buttons.Interact, default, 0, 0); var seen = Run(w, h, 1f / 60);
         Assert.Same(m, f.Riding); Assert.Same(f, m.Passenger); Assert.Equal(1, f.Seat); Assert.Same(h, m.Rider); Assert.Contains(seen, e => e is MountedUp u && u.Hero == f.Id);
         f.Input = new(0, 0, new(1, 0), 0, 0); var at = m.Feet; Run(w, h, 1); Assert.InRange(Vector3.Distance(at, m.Feet), 0, 0.3f);                       // their stick does nothing
         Run(w, h, 1.6f, 0, new(0, -1)); Assert.True(Vector3.Distance(at, m.Feet) > 3); Assert.Equal(m.Feet, f.Feet);
@@ -105,14 +105,14 @@ public class PondbackTests
 
     [Fact] public void ThePassengerStaysWhenTheDriverLeavesAndIsSetDownWhenTheMountGoes()
     {
-        var (w, h, m) = ShoreField.Create(packs: false); var f = Friend(w, w.OnGround(562, 498)); MountSystem.Climb(w.Context, m, h); SecondSeat.Board(w.Context, m, f); Run(w, h, 0.05f, Buttons.Whistle); Assert.Null(h.Riding); Assert.Same(f, m.Passenger);
+        var (w, h, m) = ShoreField.Create(packs: false); var f = Friend(w, w.OnGround(ShoreField.X + 2, ShoreField.Shore - 2)); MountSystem.Climb(w.Context, m, h); SecondSeat.Board(w.Context, m, f); Run(w, h, 0.05f, Buttons.Whistle); Assert.Null(h.Riding); Assert.Same(f, m.Passenger);
         Run(w, h, 3, 0, new(0, -1)); Assert.InRange(Vector3.Distance(m.Feet, h.Feet), 0, 9); Assert.Equal(m.Feet, f.Feet); var foe = w.AddEnemy("enemy.snapper", 9, m.Feet + m.Forward * 9); Strike(w, new(), m, m.Forward, foe); Assert.Equal(m.MaxHealth, m.Health); Assert.True(f.Health < f.MaxHealth); foe.Health = 0;
         Run(w, h, 0.05f, Buttons.SwapNext); Assert.Equal(MountKind.Emberjack, h.Companion!.Kind.Kind); Assert.Null(f.Riding); Assert.Equal(0, f.Seat); Run(w, h, 0.5f); Assert.True(f.Grounded); Assert.InRange(Vector3.Distance(f.Feet, h.Feet), 0, 14);
     }
 
     [Fact] public void AFallenPassengerLiesWhereTheyFell()
     {
-        var (w, h, m) = ShoreField.Create(packs: false); var f = Friend(w, w.OnGround(562, 498)); MountSystem.Climb(w.Context, m, h); SecondSeat.Board(w.Context, m, f); var foe = w.AddEnemy("enemy.snapper", 9, w.OnGround(560, 470)); f.Health = 1; f.SafeLeft = 0; Strike(w, new(), f, m.Forward, foe);
+        var (w, h, m) = ShoreField.Create(packs: false); var f = Friend(w, w.OnGround(ShoreField.X + 2, ShoreField.Shore - 2)); MountSystem.Climb(w.Context, m, h); SecondSeat.Board(w.Context, m, f); var foe = w.AddEnemy("enemy.snapper", 9, w.OnGround(560, 470)); f.Health = 1; f.SafeLeft = 0; Strike(w, new(), f, m.Forward, foe);
         Run(w, h, 0.05f); Assert.False(f.Alive); Assert.Null(f.Riding); Assert.Null(m.Passenger); Assert.Same(h, m.Rider);
     }
 
@@ -155,7 +155,7 @@ public class PondbackTests
         int raised = 0;
         for (uint seed = 1; seed < 5; seed++)
         {
-            var (w, h, m) = ShoreField.Create(kind: HeroClass.Fletcher, packs: false); MountSystem.Climb(w.Context, m, h); var bot = new FieldBot(w, h, 1, seed); int under = 0;
+            var (w, h, m) = ShoreField.Create(kind: HeroClass.Warden, packs: false); MountSystem.Climb(w.Context, m, h); var bot = new FieldBot(w, h, 1, seed); int under = 0;
             w.AddPack(h.Feet.X, h.Feet.Z - 20, h.Level, "enemy.snapper", "enemy.snapper", "enemy.snapper_bruiser");
             for (int i = 0; i < 60 * 40; i++) { h.Input = bot.Next(); w.Step(); foreach (var e in w.Events) if (e is ShellRaised) raised++; if (m.Doing == MountDoing.Shelled) under++; }
             Assert.True(under < 60 * 20, "hid all day");

@@ -759,6 +759,100 @@
    "tell": 0.75,
    "caption": "[the Bully drops a horn]"
   },
+  "caller.alert": {
+   "files": [
+    "sfx/caller.alert.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[a conch sounds]"
+  },
+  "caller.defeat": {
+   "files": [
+    "sfx/caller.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the conch falls silent]"
+  },
+  "caller.fill": {
+   "files": [
+    "sfx/caller.fill.1.ogg",
+    "sfx/caller.fill.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 55,
+   "loop": false,
+   "tell": 0.7,
+   "caption": "[a caller draws water]"
+  },
+  "caller.horn": {
+   "files": [
+    "sfx/caller.horn.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 80,
+   "loop": false,
+   "tell": 1.2,
+   "caption": "[a caller mends the crew]"
+  },
+  "caller.hurt": {
+   "files": [
+    "sfx/caller.hurt.1.ogg",
+    "sfx/caller.hurt.2.ogg",
+    "sfx/caller.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "caller.idle": {
+   "files": [
+    "sfx/caller.idle.1.ogg",
+    "sfx/caller.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "caller.shoot": {
+   "files": [
+    "sfx/caller.shoot.1.ogg",
+    "sfx/caller.shoot.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "caller.windup": {
+   "files": [
+    "sfx/caller.windup.1.ogg",
+    "sfx/caller.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 70,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[the water draws back]"
+  },
   "calm.done": {
    "files": [
     "sfx/calm.done.1.ogg"
@@ -793,6 +887,80 @@
    "loop": false,
    "tell": 0.7,
    "caption": "[captain draws back]"
+  },
+  "crab.alert": {
+   "files": [
+    "sfx/crab.alert.1.ogg",
+    "sfx/crab.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 38,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[crab clacks a warning]"
+  },
+  "crab.defeat": {
+   "files": [
+    "sfx/crab.defeat.1.ogg",
+    "sfx/crab.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 38,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[crab defeated]"
+  },
+  "crab.drum": {
+   "files": [
+    "sfx/crab.drum.1.ogg",
+    "sfx/crab.drum.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 42,
+   "loop": false,
+   "tell": 0.85,
+   "caption": "[crab drums its legs]"
+  },
+  "crab.hurt": {
+   "files": [
+    "sfx/crab.hurt.1.ogg",
+    "sfx/crab.hurt.2.ogg",
+    "sfx/crab.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 38,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "crab.idle": {
+   "files": [
+    "sfx/crab.idle.1.ogg",
+    "sfx/crab.idle.2.ogg",
+    "sfx/crab.idle.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 38,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "crab.windup": {
+   "files": [
+    "sfx/crab.windup.1.ogg",
+    "sfx/crab.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 38,
+   "loop": false,
+   "tell": 0.55,
+   "caption": "[crab opens its claw]"
   },
   "cragram.answer": {
    "files": [
@@ -904,6 +1072,80 @@
    "loop": false,
    "tell": 0.0,
    "caption": "[Cragram strains]"
+  },
+  "drowned.alert": {
+   "files": [
+    "sfx/drowned.alert.1.ogg",
+    "sfx/drowned.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 42,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the drowned stir]"
+  },
+  "drowned.defeat": {
+   "files": [
+    "sfx/drowned.defeat.1.ogg",
+    "sfx/drowned.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 42,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[drowned sailor sinks]"
+  },
+  "drowned.heave": {
+   "files": [
+    "sfx/drowned.heave.1.ogg",
+    "sfx/drowned.heave.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 50,
+   "loop": false,
+   "tell": 0.95,
+   "caption": "[a drowned sailor heaves]"
+  },
+  "drowned.hurt": {
+   "files": [
+    "sfx/drowned.hurt.1.ogg",
+    "sfx/drowned.hurt.2.ogg",
+    "sfx/drowned.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 42,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "drowned.idle": {
+   "files": [
+    "sfx/drowned.idle.1.ogg",
+    "sfx/drowned.idle.2.ogg",
+    "sfx/drowned.idle.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 42,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "drowned.windup": {
+   "files": [
+    "sfx/drowned.windup.1.ogg",
+    "sfx/drowned.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 42,
+   "loop": false,
+   "tell": 0.65,
+   "caption": "[a drowned sailor draws back]"
   },
   "drummer.alert": {
    "files": [
@@ -1063,6 +1305,66 @@
    "loop": false,
    "tell": 0.0,
    "caption": "[Emberjack pants]"
+  },
+  "finback.alert": {
+   "files": [
+    "sfx/finback.alert.1.ogg",
+    "sfx/finback.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[a fin cuts the water]"
+  },
+  "finback.defeat": {
+   "files": [
+    "sfx/finback.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[finback rolls over]"
+  },
+  "finback.hurt": {
+   "files": [
+    "sfx/finback.hurt.1.ogg",
+    "sfx/finback.hurt.2.ogg",
+    "sfx/finback.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "finback.idle": {
+   "files": [
+    "sfx/finback.idle.1.ogg",
+    "sfx/finback.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "finback.windup": {
+   "files": [
+    "sfx/finback.windup.1.ogg",
+    "sfx/finback.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 50,
+   "loop": false,
+   "tell": 0.6,
+   "caption": "[finback gathers itself]"
   },
   "fire.trail": {
    "files": [
@@ -1262,6 +1564,77 @@
    "loop": false,
    "tell": 0.0,
    "caption": ""
+  },
+  "hull.alert": {
+   "files": [
+    "sfx/hull.alert.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[hull crab rears its timbers]"
+  },
+  "hull.defeat": {
+   "files": [
+    "sfx/hull.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 80,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[hull crab breaks up]"
+  },
+  "hull.drum": {
+   "files": [
+    "sfx/hull.drum.1.ogg",
+    "sfx/hull.drum.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 70,
+   "loop": false,
+   "tell": 0.95,
+   "caption": "[hull crab stamps]"
+  },
+  "hull.hurt": {
+   "files": [
+    "sfx/hull.hurt.1.ogg",
+    "sfx/hull.hurt.2.ogg",
+    "sfx/hull.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "hull.idle": {
+   "files": [
+    "sfx/hull.idle.1.ogg",
+    "sfx/hull.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "hull.windup": {
+   "files": [
+    "sfx/hull.windup.1.ogg",
+    "sfx/hull.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 65,
+   "loop": false,
+   "tell": 0.85,
+   "caption": "[hull crab heaves up]"
   },
   "hushwing.answer": {
    "files": [
@@ -1546,6 +1919,88 @@
    "loop": false,
    "tell": 0.85,
    "caption": "[bramble knight raises its sword]"
+  },
+  "mate.alert": {
+   "files": [
+    "sfx/mate.alert.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the mate shouts all hands]"
+  },
+  "mate.call": {
+   "files": [
+    "sfx/mate.call.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 100,
+   "loop": false,
+   "tell": 1.1,
+   "caption": "[the mate calls the watch]"
+  },
+  "mate.defeat": {
+   "files": [
+    "sfx/mate.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the mate goes under]"
+  },
+  "mate.heave": {
+   "files": [
+    "sfx/mate.heave.1.ogg",
+    "sfx/mate.heave.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 75,
+   "loop": false,
+   "tell": 0.95,
+   "caption": "[the mate heaves the anchor]"
+  },
+  "mate.hurt": {
+   "files": [
+    "sfx/mate.hurt.1.ogg",
+    "sfx/mate.hurt.2.ogg",
+    "sfx/mate.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "mate.idle": {
+   "files": [
+    "sfx/mate.idle.1.ogg",
+    "sfx/mate.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "mate.windup": {
+   "files": [
+    "sfx/mate.windup.1.ogg",
+    "sfx/mate.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 65,
+   "loop": false,
+   "tell": 0.7,
+   "caption": "[the mate draws back]"
   },
   "mother.alert": {
    "files": [
@@ -1977,6 +2432,80 @@
    "loop": false,
    "tell": 0.0,
    "caption": "[Pondback needs air]"
+  },
+  "seal.alert": {
+   "files": [
+    "sfx/seal.alert.1.ogg",
+    "sfx/seal.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught seal barks]"
+  },
+  "seal.defeat": {
+   "files": [
+    "sfx/seal.defeat.1.ogg",
+    "sfx/seal.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[seal lies still]"
+  },
+  "seal.drum": {
+   "files": [
+    "sfx/seal.drum.1.ogg",
+    "sfx/seal.drum.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 55,
+   "loop": false,
+   "tell": 0.85,
+   "caption": "[seal slaps the ground]"
+  },
+  "seal.hurt": {
+   "files": [
+    "sfx/seal.hurt.1.ogg",
+    "sfx/seal.hurt.2.ogg",
+    "sfx/seal.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "seal.idle": {
+   "files": [
+    "sfx/seal.idle.1.ogg",
+    "sfx/seal.idle.2.ogg",
+    "sfx/seal.idle.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "seal.windup": {
+   "files": [
+    "sfx/seal.windup.1.ogg",
+    "sfx/seal.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 50,
+   "loop": false,
+   "tell": 0.6,
+   "caption": "[seal lifts a flipper]"
   },
   "shard.alert": {
    "files": [
@@ -3071,6 +3600,172 @@
    "tell": 0.48,
    "caption": "[thornling creaks back]"
   },
+  "tidemaw.alert": {
+   "files": [
+    "sfx/tidemaw.alert.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 160,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Tidemaw sings]"
+  },
+  "tidemaw.bite": {
+   "files": [
+    "sfx/tidemaw.bite.1.ogg",
+    "sfx/tidemaw.bite.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "tidemaw.call": {
+   "files": [
+    "sfx/tidemaw.call.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 130,
+   "loop": false,
+   "tell": 1.1,
+   "caption": "[Tidemaw calls the drowned]"
+  },
+  "tidemaw.defeat": {
+   "files": [
+    "sfx/tidemaw.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 160,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Tidemaw is at rest]"
+  },
+  "tidemaw.gurgle": {
+   "files": [
+    "sfx/tidemaw.gurgle.1.ogg",
+    "sfx/tidemaw.gurgle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 100,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[Tidemaw draws in the sea]"
+  },
+  "tidemaw.hurt": {
+   "files": [
+    "sfx/tidemaw.hurt.1.ogg",
+    "sfx/tidemaw.hurt.2.ogg",
+    "sfx/tidemaw.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "tidemaw.idle": {
+   "files": [
+    "sfx/tidemaw.idle.1.ogg",
+    "sfx/tidemaw.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "tidemaw.rear": {
+   "files": [
+    "sfx/tidemaw.rear.1.ogg",
+    "sfx/tidemaw.rear.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 110,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[Tidemaw heaves itself up]"
+  },
+  "tidemaw.ring": {
+   "files": [
+    "sfx/tidemaw.ring.1.ogg",
+    "sfx/tidemaw.ring.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "tidemaw.roar": {
+   "files": [
+    "sfx/tidemaw.roar.1.ogg",
+    "sfx/tidemaw.roar.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 160,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Tidemaw is furious]"
+  },
+  "tidemaw.shoot": {
+   "files": [
+    "sfx/tidemaw.shoot.1.ogg",
+    "sfx/tidemaw.shoot.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "tidemaw.splat": {
+   "files": [
+    "sfx/tidemaw.splat.1.ogg",
+    "sfx/tidemaw.splat.2.ogg",
+    "sfx/tidemaw.splat.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 75,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "tidemaw.topple": {
+   "files": [
+    "sfx/tidemaw.topple.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Tidemaw is stranded]"
+  },
+  "tidemaw.windup": {
+   "files": [
+    "sfx/tidemaw.windup.1.ogg",
+    "sfx/tidemaw.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 100,
+   "loop": false,
+   "tell": 0.8,
+   "caption": "[Tidemaw opens its jaw]"
+  },
   "toll.alert": {
    "files": [
     "sfx/toll.alert.1.ogg"
@@ -3611,6 +4306,17 @@
   }
  },
  "music": {
+  "belltide": {
+   "layers": {
+    "bed": "music/belltide.bed.ogg",
+    "lead": "music/belltide.lead.ogg",
+    "ride": "music/belltide.ride.ogg",
+    "fight": "music/belltide.fight.ogg"
+   },
+   "seconds": 87.27272727272728,
+   "beatsPerMinute": 66,
+   "beatsPerBar": 2
+  },
   "bramble_bully": {
    "layers": {
     "bed": "music/bramble_bully.bed.ogg",
@@ -3698,6 +4404,17 @@
    "seconds": 45.0,
    "beatsPerMinute": 128,
    "beatsPerBar": 2
+  },
+  "tidemaw": {
+   "layers": {
+    "bed": "music/tidemaw.bed.ogg",
+    "lead": "music/tidemaw.lead.ogg",
+    "ride": "music/tidemaw.ride.ogg",
+    "fight": "music/tidemaw.fight.ogg"
+   },
+   "seconds": 72.72727272727272,
+   "beatsPerMinute": 132,
+   "beatsPerBar": 4
   },
   "whitehorn": {
    "layers": {

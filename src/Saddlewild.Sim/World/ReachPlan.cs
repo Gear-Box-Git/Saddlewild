@@ -8,6 +8,8 @@ public sealed class ReachPlan
     public IReadOnlyList<LocationDef> Locations { get; }
     /// <summary>Pairs of places joined by a road. Together they connect every place that is not an isle.</summary>
     public IReadOnlyList<(int From, int To)> Roads { get; }
+    /// <summary>Banks of sand that join isles to the shore, so that nobody needs a mount to reach them.</summary>
+    public IReadOnlyList<SandbarDef> Sandbars { get; }
     /// <summary>River courses, from source to mouth.</summary>
     public IReadOnlyList<(float X, float Z)[]> Rivers { get; } =
     [
@@ -23,7 +25,7 @@ public sealed class ReachPlan
 
     public ReachPlan(IContentDb content)
     {
-        Locations = content.All<LocationDef>(); Roads = Join(Locations);
+        Locations = content.All<LocationDef>(); Roads = Join(Locations); Sandbars = content.All<SandbarDef>();
     }
 
     /// <summary>The shortest set of roads that joins everything, then a few more so that journeys can be loops.</summary>

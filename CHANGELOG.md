@@ -8,6 +8,11 @@ This project follows [semantic versioning](https://semver.org).
 - Four creatures of the cold: ice shards that burst where they fall, wolves that howl for each other and can be calmed, frost archers, and snow ogres that throw the ground at you.
 - The Pale Antler, the boss of Whitehorn: three phases, a stolen bell, and two antlers to lose.
 - Two new pieces of music, for the snow and for the hunt, and voices for everything that lives there.
+- The Belltide Sea, for levels 12 to 18: a harbour the tide has left, sandbars you can walk, isles and wrecks to find, and 64 packs. New creatures: wreck crabs, hull crabs, the drowned crew and their mate, fraught seals, finbacks and tide callers.
+- The Long Vesper, a dungeon in a ferry broken in three, and Tidemaw, a boss fought knee-deep in its own pool: three phases, a dive, water jets, and a rush that ends badly for it if coral is in the way.
+- Three main quests, six side quests and seven people in the Belltide Sea, with twelve chests, plants to gather, and music and voices of its own.
+- Shallow water is clear on computers that draw with OpenGL. It used to be covered in foam.
+- Creatures that swim can fight while they swim.
 - Fernreach, the autumn forest, for levels 8 to 12: Amberfall and twelve more places to find, seven new creatures in 53 packs, plants to gather, chests, and music of its own.
 - The Thornworks, a dungeon of five halls that ends with the Head Gardener.
 - Bramble Bully, the second boss: a hedge with horns who can be made to run into his own gateposts. Three phases and his own music.

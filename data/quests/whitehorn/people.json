@@ -1,6 +1,6 @@
 { "kind": "person", "items": [
   {"id": "npc.hesper", "nameKey": "npc.hesper", "place": "location.last_lantern", "offset": [-14.5, -10.6], "yaw": 3.14, "look": "lampkeeper"},
-  {"id": "npc.nell", "nameKey": "npc.nell", "place": "location.last_lantern", "offset": [-12, 20], "yaw": 3.14, "look": "cook"},
+  {"id": "npc.greta", "nameKey": "npc.greta", "place": "location.last_lantern", "offset": [-12, 20], "yaw": 3.14, "look": "cook"},
   {"id": "npc.teague", "nameKey": "npc.teague", "place": "location.frostmoss_ledge", "offset": [-9.6, 8], "yaw": -1.57, "look": "herder"},
   {"id": "npc.corrin", "nameKey": "npc.corrin", "place": "location.archers_notch", "offset": [-4, 9.8], "yaw": 0, "look": "archer"},
   {"id": "npc.dunmore", "nameKey": "npc.dunmore", "place": "location.avalanche_run", "offset": [9.5, 3], "yaw": 1.2, "look": "ice_racer"},

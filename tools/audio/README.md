@@ -19,8 +19,10 @@ The OGG files are committed, so the game and CI need none of this. Run `build.py
 | `hushwing.py` | the owl's voice, wings and Talon Drop |
 | `whitehorn.py`, `antler.py` | the wolf, ice shard, archer and ogre of the snow cliffs; The Pale Antler |
 | `calm.py` | humming to a fraught beast, and moves any creature may borrow |
+| `tide.py` | the creatures of the Belltide Sea, and Tidemaw |
 | `music.py`, `boss.py` | the score, as chords and notes: the town, and Mother Snapper |
 | `whitehorn_theme.py`, `antler_theme.py` | the snow cliffs, and the hunt on the Pale Crown. Choose a tempo that makes the loop a round number of samples, or it renders and checks many times slower |
+| `belltide.py`, `tidemaw.py` | the score of the Belltide Sea and its boss |
 | `check.py` | clipping, clicks, late hits, loop seams, levels, small speakers, friend against foe |
 
 A new script is picked up by itself: `@sound` adds a sound, and a script with `PARTS`, `MANIFEST`, `LENGTH` and `render` is a theme. The check finds friend and foe voices from the game's own data.

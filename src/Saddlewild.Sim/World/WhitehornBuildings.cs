@@ -27,7 +27,6 @@ sealed partial class Structure
 
     internal readonly record struct Room(int X0, int Z0, int X1, int Z1);
 
-    void Lump(Cube c, int x, int z, int r, int y0, int y1) => Add(Shape.Disc, c, x - r, y0, z - r, x + r, y1, z + r);
     void Icicle(int x, int z, int half, int tall) { Add(Shape.Spire, Cube.Ice, x - half, -2, z - half, x + half, tall, z + half); Lump(Cube.Snow, x, z, half + 2, -1, 1); }
     void Drift(int x, int z, int r) { Lump(Cube.Snow, x, z, r, 0, 1); if (r > 4) Lump(Cube.Snow, x + 1, z, r - 3, 1, 2); }
     void Brazier(int x, int z) { Box(Cube.Masonry, x - 1, 0, z - 1, x + 2, 3, z + 2); Box(Cube.Copper, x - 2, 3, z - 2, x + 3, 4, z + 3); Box(Cube.Glow, x - 1, 4, z - 1, x + 2, 6, z + 2); }

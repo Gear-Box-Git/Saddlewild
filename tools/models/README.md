@@ -20,6 +20,7 @@ It needs only Python 3.10 or later. Never edit the JSON by hand.
 | `fraught.py`, `bandit.py` | the fraught hare and boar, which share their marks and many poses; the reed bandit, on the hero's skeleton |
 | `mother.py` | Mother Snapper; a boss may use a larger unit |
 | `whitehorn.py`, `antler.py` | the wolf, ice shard, frost archer and snow ogre, a note on a post and a brass plate; The Pale Antler |
+| `crab.py`, `drowned.py`, `seal.py`, `finback.py`, `caller.py`, `tidemaw.py` | the creatures of the Belltide Sea, and its boss |
 | `wildwood.py` | Fernreach's fraught stag and badger |
 | `bramble.py`, `drummer.py` | the thornlings, the hedge knight and the Head Gardener; the drummer |
 | `bully.py` | Bramble Bully |
