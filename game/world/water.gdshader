@@ -6,6 +6,9 @@ float hash(vec2 p) { uvec2 q = uvec2(ivec2(p)); uint h = q.x * 374761393u + q.y 
 void vertex() { world_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	float d = texture(depth_image, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	d = d * 2.0 - 1.0;          // OpenGL keeps depth from -1 to 1
+#endif
 	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, d, 1.0);
 	float depth = clamp((VERTEX.z - v.z / v.w) / 4.0, 0.0, 1.0);
 	// White flecks: thin dashes that appear, drift and fade.

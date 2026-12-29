@@ -1,0 +1,74 @@
+{ "kind": "talk", "items": [
+  {"id": "talk.dorrit", "npc": "npc.dorrit", "nodes": [
+    {"name": "shard", "open": true, "when": [{"fact": "quest.done.quest.main.12"}, {"fact": "killed.enemy.tidemaw"}, {"fact": "told.hythe.rest"}, {"fact": "told.dorrit.shard", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.shard.1", "talk.dorrit.shard.2", "talk.dorrit.shard.3", "talk.dorrit.shard.4", "talk.dorrit.shard.5"], "facts": ["told.dorrit.shard"]},
+    {"name": "note", "open": true, "when": [{"fact": "quest.done.quest.main.11"}, {"fact": "told.hythe.log"}, {"fact": "told.dorrit.note", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.note.1", "talk.dorrit.note.2", "talk.dorrit.note.3", "talk.dorrit.note.4"], "facts": ["told.dorrit.note"]},
+    {"name": "bell", "open": true, "when": [{"fact": "told.dorrit.hello"}, {"fact": "told.tolly.hello"}, {"fact": "cleared.pack.sunkbell_isle.tower"}, {"fact": "told.dorrit.bell", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.bell.1", "talk.dorrit.bell.2", "talk.dorrit.bell.3", "talk.dorrit.bell.4"], "facts": ["told.dorrit.bell"]},
+    {"name": "hello", "open": true, "when": [{"fact": "quest.done.quest.main.04"}, {"fact": "told.dorrit.hello", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.hello.1", "talk.dorrit.hello.2", "talk.dorrit.hello.3"], "facts": ["told.dorrit.hello"], "choices": [{"textKey": "talk.dorrit.ask.where", "go": "where"}, {"textKey": "talk.dorrit.ask.bell", "go": "sunkbell"}]},
+    {"name": "where", "lines": ["talk.dorrit.where.1"], "then": "sunkbell"},
+    {"name": "sunkbell", "lines": ["talk.dorrit.sunkbell.1", "talk.dorrit.sunkbell.2"]},
+    {"name": "callers_done", "open": true, "when": [{"fact": "quest.started.quest.belltide.callers"}, {"fact": "cleared.pack.callers_spire.pool"}, {"fact": "cleared.pack.callers_spire.east"}, {"fact": "told.dorrit.callers", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.callers_done.1", "talk.dorrit.callers_done.2"], "facts": ["told.dorrit.callers"]},
+    {"name": "callers_offer", "open": true, "when": [{"fact": "told.dorrit.bell"}, {"fact": "quest.started.quest.belltide.callers", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.callers_offer.1", "talk.dorrit.callers_offer.2"], "choices": [{"textKey": "talk.dorrit.callers_yes", "go": "callers_go"}, {"textKey": "talk.dorrit.callers_no"}]},
+    {"name": "callers_go", "lines": ["talk.dorrit.callers_go.1"], "starts": "quest.belltide.callers"},
+    {"name": "callers_wait", "open": true, "when": [{"fact": "quest.started.quest.belltide.callers"}, {"fact": "told.dorrit.callers", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.callers_wait.1"]},
+    {"name": "go13", "open": true, "when": [{"fact": "quest.done.quest.main.12"}, {"fact": "killed.enemy.tidemaw", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.go13.1"]},
+    {"name": "ring", "open": true, "when": [{"fact": "quest.done.quest.main.12"}, {"fact": "killed.enemy.tidemaw"}, {"fact": "told.hythe.rest", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.ring.1"]},
+    {"name": "go12", "open": true, "when": [{"fact": "told.dorrit.bell"}, {"fact": "told.dorrit.note", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.go12.1"], "choices": [{"textKey": "talk.dorrit.ask.letter", "go": "letter"}, {"textKey": "talk.bye"}]},
+    {"name": "after", "open": true, "when": [{"fact": "told.dorrit.shard"}], "lines": ["talk.dorrit.after.1"], "choices": [{"textKey": "talk.dorrit.ask.letter2", "go": "letter"}, {"textKey": "talk.bye"}]},
+    {"name": "go11", "open": true, "when": [{"fact": "told.dorrit.hello"}, {"fact": "told.dorrit.bell", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.go11.1"], "choices": [{"textKey": "talk.dorrit.ask.letter3", "go": "letter"}, {"textKey": "talk.bye"}]},
+    {"name": "letter", "lines": ["talk.dorrit.letter.1", "talk.dorrit.letter.2", "talk.dorrit.letter.3"]},
+    {"name": "early", "open": true, "lines": ["talk.dorrit.early.1"]}
+  ]},
+  {"id": "talk.oakum", "npc": "npc.oakum", "nodes": [
+    {"name": "boats_done", "open": true, "when": [{"fact": "quest.started.quest.belltide.boats"}, {"fact": "killed.enemy.wreck_crab", "atLeast": 12}, {"fact": "killed.enemy.hull_crab", "atLeast": 2}, {"fact": "told.oakum.boats", "atLeast": 0, "below": 1}], "lines": ["talk.oakum.boats_done.1", "talk.oakum.boats_done.2"], "facts": ["told.oakum.boats"]},
+    {"name": "boats_offer", "open": true, "when": [{"fact": "quest.done.quest.main.04"}, {"fact": "quest.started.quest.belltide.boats", "atLeast": 0, "below": 1}], "lines": ["talk.oakum.boats_offer.1", "talk.oakum.boats_offer.2"], "choices": [{"textKey": "talk.oakum.boats_yes", "go": "boats_go"}, {"textKey": "talk.oakum.boats_no"}]},
+    {"name": "boats_go", "lines": ["talk.oakum.boats_go.1"], "starts": "quest.belltide.boats"},
+    {"name": "boats_wait", "open": true, "when": [{"fact": "quest.started.quest.belltide.boats"}, {"fact": "told.oakum.boats", "atLeast": 0, "below": 1}], "lines": ["talk.oakum.boats_wait.1"]},
+    {"name": "after", "open": true, "when": [{"fact": "told.dorrit.shard"}], "lines": ["talk.oakum.after.1"]},
+    {"name": "built", "open": true, "when": [{"fact": "told.oakum.boats"}], "lines": ["talk.oakum.built.1"]},
+    {"name": "early", "open": true, "lines": ["talk.oakum.early.1"]}
+  ]},
+  {"id": "talk.tolly", "npc": "npc.tolly", "nodes": [
+    {"name": "hello", "open": true, "when": [{"fact": "told.dorrit.hello"}, {"fact": "told.tolly.hello", "atLeast": 0, "below": 1}], "lines": ["talk.tolly.hello.1", "talk.tolly.hello.2", "talk.tolly.hello.3", "talk.tolly.hello.4"], "facts": ["told.tolly.hello"]},
+    {"name": "lamps_done", "open": true, "when": [{"fact": "quest.started.quest.belltide.lamps"}, {"fact": "cleared.pack.lantern_shoals.west"}, {"fact": "cleared.pack.lantern_shoals.poles"}, {"fact": "cleared.pack.lantern_shoals.wreckers"}, {"fact": "told.tolly.lamps", "atLeast": 0, "below": 1}], "lines": ["talk.tolly.lamps_done.1", "talk.tolly.lamps_done.2"], "facts": ["told.tolly.lamps"]},
+    {"name": "lamps_offer", "open": true, "when": [{"fact": "quest.done.quest.main.11"}, {"fact": "quest.started.quest.belltide.lamps", "atLeast": 0, "below": 1}], "lines": ["talk.tolly.lamps_offer.1"], "choices": [{"textKey": "talk.tolly.lamps_yes", "go": "lamps_go"}, {"textKey": "talk.tolly.lamps_no"}]},
+    {"name": "lamps_go", "lines": ["talk.tolly.lamps_go.1"], "starts": "quest.belltide.lamps"},
+    {"name": "lamps_wait", "open": true, "when": [{"fact": "quest.started.quest.belltide.lamps"}, {"fact": "told.tolly.lamps", "atLeast": 0, "below": 1}], "lines": ["talk.tolly.lamps_wait.1"]},
+    {"name": "rest", "open": true, "when": [{"fact": "told.hythe.rest"}], "lines": ["talk.tolly.rest.1"]},
+    {"name": "bell", "open": true, "when": [{"fact": "told.tolly.hello"}], "lines": ["talk.tolly.bell.1"]},
+    {"name": "early", "open": true, "lines": ["talk.tolly.early.1"]}
+  ]},
+  {"id": "talk.hythe", "npc": "npc.hythe", "nodes": [
+    {"name": "rest", "open": true, "when": [{"fact": "quest.done.quest.main.12"}, {"fact": "killed.enemy.tidemaw"}, {"fact": "told.hythe.rest", "atLeast": 0, "below": 1}], "lines": ["talk.hythe.rest.1", "talk.hythe.rest.2", "talk.hythe.rest.3", "talk.hythe.rest.4", "talk.hythe.rest.5", "talk.hythe.rest.6"], "facts": ["told.hythe.rest"]},
+    {"name": "log", "open": true, "when": [{"fact": "told.hythe.hello"}, {"fact": "opened.treasure.long_vesper.cabin"}, {"fact": "cleared.pack.long_vesper.mate"}, {"fact": "told.hythe.log", "atLeast": 0, "below": 1}], "lines": ["talk.hythe.log.1", "talk.hythe.log.2", "talk.hythe.log.3", "talk.hythe.log.4"], "facts": ["told.hythe.log"]},
+    {"name": "hello", "open": true, "when": [{"fact": "quest.done.quest.main.11"}, {"fact": "told.hythe.hello", "atLeast": 0, "below": 1}], "lines": ["talk.hythe.hello.1", "talk.hythe.hello.2", "talk.hythe.hello.3", "talk.hythe.hello.4"], "facts": ["told.hythe.hello"], "choices": [{"textKey": "talk.hythe.ask.fight", "go": "fight"}, {"textKey": "talk.hythe.ask.go"}]},
+    {"name": "fight", "lines": ["talk.hythe.fight.1"]},
+    {"name": "mate", "open": true, "when": [{"fact": "told.hythe.hello"}, {"fact": "opened.treasure.long_vesper.cabin"}, {"fact": "cleared.pack.long_vesper.mate", "atLeast": 0, "below": 1}], "lines": ["talk.hythe.mate.1"]},
+    {"name": "wait", "open": true, "when": [{"fact": "told.hythe.hello"}, {"fact": "told.hythe.log", "atLeast": 0, "below": 1}], "lines": ["talk.hythe.wait.1"]},
+    {"name": "deep", "open": true, "when": [{"fact": "told.hythe.log"}], "lines": ["talk.hythe.deep.1"]},
+    {"name": "early", "open": true, "lines": ["talk.hythe.early.1"]}
+  ]},
+  {"id": "talk.quill", "npc": "npc.quill", "nodes": [
+    {"name": "gulls_done", "open": true, "when": [{"fact": "quest.started.quest.belltide.gulls"}, {"fact": "visited.location.seal_rocks"}, {"fact": "visited.location.callers_spire"}, {"fact": "visited.location.magpie_wreck"}, {"fact": "told.quill.gulls", "atLeast": 0, "below": 1}], "lines": ["talk.quill.gulls_done.1", "talk.quill.gulls_done.2"], "facts": ["told.quill.gulls"]},
+    {"name": "gulls_offer", "open": true, "when": [{"fact": "quest.done.quest.main.04"}, {"fact": "quest.started.quest.belltide.gulls", "atLeast": 0, "below": 1}], "lines": ["talk.quill.gulls_offer.1", "talk.quill.gulls_offer.2"], "choices": [{"textKey": "talk.quill.gulls_yes", "go": "gulls_go"}, {"textKey": "talk.quill.gulls_no"}]},
+    {"name": "gulls_go", "lines": ["talk.quill.gulls_go.1"], "starts": "quest.belltide.gulls"},
+    {"name": "gulls_wait", "open": true, "when": [{"fact": "quest.started.quest.belltide.gulls"}, {"fact": "told.quill.gulls", "atLeast": 0, "below": 1}], "lines": ["talk.quill.gulls_wait.1"]},
+    {"name": "after", "open": true, "when": [{"fact": "told.quill.gulls"}], "lines": ["talk.quill.after.1"]},
+    {"name": "early", "open": true, "lines": ["talk.quill.early.1"]}
+  ]},
+  {"id": "talk.nell", "npc": "npc.nell", "nodes": [
+    {"name": "seals_done", "open": true, "when": [{"fact": "quest.started.quest.belltide.seals"}, {"fact": "calmed.enemy.fraught_seal", "atLeast": 5}, {"fact": "told.nell.seals", "atLeast": 0, "below": 1}], "lines": ["talk.nell.seals_done.1", "talk.nell.seals_done.2"], "facts": ["told.nell.seals"]},
+    {"name": "seals_offer", "open": true, "when": [{"fact": "quest.done.quest.main.04"}, {"fact": "quest.started.quest.belltide.seals", "atLeast": 0, "below": 1}], "lines": ["talk.nell.seals_offer.1", "talk.nell.seals_offer.2"], "choices": [{"textKey": "talk.nell.seals_yes", "go": "seals_go"}, {"textKey": "talk.nell.seals_no"}]},
+    {"name": "seals_go", "lines": ["talk.nell.seals_go.1", "talk.nell.seals_go.2"], "starts": "quest.belltide.seals"},
+    {"name": "seals_wait", "open": true, "when": [{"fact": "quest.started.quest.belltide.seals"}, {"fact": "told.nell.seals", "atLeast": 0, "below": 1}], "lines": ["talk.nell.seals_wait.1"]},
+    {"name": "after", "open": true, "when": [{"fact": "told.nell.seals"}], "lines": ["talk.nell.after.1"]},
+    {"name": "early", "open": true, "lines": ["talk.nell.early.1"]}
+  ]},
+  {"id": "talk.merrin", "npc": "npc.merrin", "nodes": [
+    {"name": "mile_done", "open": true, "when": [{"fact": "quest.started.quest.belltide.mile"}, {"fact": "cleared.pack.saltwind_point.shore"}, {"fact": "cleared.pack.saltwind_point.rocks"}, {"fact": "told.merrin.mile", "atLeast": 0, "below": 1}], "lines": ["talk.merrin.mile_done.1", "talk.merrin.mile_done.2"], "facts": ["told.merrin.mile"]},
+    {"name": "mile_offer", "open": true, "when": [{"fact": "quest.done.quest.main.04"}, {"fact": "quest.started.quest.belltide.mile", "atLeast": 0, "below": 1}], "lines": ["talk.merrin.mile_offer.1", "talk.merrin.mile_offer.2"], "choices": [{"textKey": "talk.merrin.mile_yes", "go": "mile_go"}, {"textKey": "talk.merrin.mile_no"}]},
+    {"name": "mile_go", "lines": ["talk.merrin.mile_go.1"], "starts": "quest.belltide.mile"},
+    {"name": "mile_wait", "open": true, "when": [{"fact": "quest.started.quest.belltide.mile"}, {"fact": "told.merrin.mile", "atLeast": 0, "below": 1}], "lines": ["talk.merrin.mile_wait.1"]},
+    {"name": "after", "open": true, "when": [{"fact": "told.merrin.mile"}], "lines": ["talk.merrin.after.1"]},
+    {"name": "early", "open": true, "lines": ["talk.merrin.early.1"]}
+  ]}
+] }

@@ -2,7 +2,7 @@
 
 Read this first when picking the work up. Keep it true: change it in the same pull request as the work.
 
-**Milestone:** 0.1 First field. **Playable:** the first field with any of the four classes (start the practice field with `-- --class fletcher`, `stormhand` or `slipknife`), the Emberjack and six snapper packs, standing in the whole 3 x 3 km Reach, and Marrow Ford: the town, a valley of packs for levels 1 to 7, Snapper Hollow and its boss. The other five regions are there to ride through, but empty of creatures.
+**Milestone:** 0.1 First field. **Playable:** the first field with any of the four classes (start the practice field with `-- --class fletcher`, `stormhand` or `slipknife`), the Emberjack and six snapper packs, standing in the whole 3 x 3 km Reach, and Marrow Ford: the town, a valley of packs for levels 1 to 7, Snapper Hollow and its boss. The Belltide Sea is complete too, for levels 12 to 18. The other four regions are there to ride through, but empty of creatures.
 
 ## Works
 - Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four classes with four skills each on foot and riding, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
@@ -12,6 +12,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - Land (`Sim/World`): `ReachPlan` holds what no seed changes (70 places from `data/world`, roads, rivers), `ReachLayout` what one seed makes of it, `ReachGenerator` the cubes, `Structure` simple buildings. A test checks 1,000 seeds: every road can be walked, no place is flooded, places lie in their regions, the keep shows from the town.
 - Marrow Ford (`data/world/marrow`, `Sim/World/MarrowBuildings.cs`): `packs.json` says which creatures stand where, asleep until a hero is near; `spots.json` marks doors, people, campfires and chests for other systems to use. Reaching a campfire makes it the place you wake. `SimWorld.AddPacksFromData` places every pack, `PackCleared` says when one is beaten.
 - Bosses (`EnemySystem.Boss.cs`): phases, ground waves, marked shots, rushes that walls stop, calls for help, and toppling. Each attack is a row in `data/enemies` with a `style`, so a new boss is mostly data plus a model and a voice. Drawn by `FieldGame.Boss.cs` and `BossBar`.
+- The Belltide Sea (`data/*/belltide*`, `Sim/World/BelltideBuildings.cs`): harbour, isles, sandbars (`sandbars.json`: a course and a width, always above the water), the Long Vesper, Tidemaw in a pool (`basin` of a location), nine kinds of creature, three main and six side quests. `BelltideTests` plays the main quests, checks that everyone and every chest can be reached, and fights the boss.
 - Creature toolkit (`EnemySystem.Moves.cs`, `EnemySystem.Tactics.cs`): four ways to move, nine kinds of attack, follow-ups, ground that goes on hurting, shields, parts that break off, and what each boss phase changes, all from data.
 - Calming (`CalmSystem.cs`): tire a fraught beast or daze it, stand close, hum and keep still. It counts as beaten, for more experience. Works for guests at 150 ms.
 - Network (`src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`) and console server (`src/Saddlewild.Server`): scripted players share the field at 150 ms with jitter and loss. From the Friends page of the menu a player can let friends join, or join one by invite or address. Characters travel to the host and back; they come from the save files and return to them. Friends can help each other up, creatures gain health with the number of heroes, friends of different levels are matched, invites carry the address and a key, and a host can remove a player (`NetHost.Dismiss`).
@@ -21,7 +22,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - Drawing (`game/`): `TerrainView` draws full cubes nearby and rings of 1, 2 and 4 m cubes to the horizon; `FieldGame` steps the rules and turns events into sound, cubes and numbers.
 - Every pull request is tested, exported for Windows and started on a Windows machine without graphics.
 
-- Cooking and crafting (`Items/Recipes.cs`, `data/recipes`, `data/forage`): see [docs/items.md](docs/items.md). Only Marrow Ford has plants and a smith; a new region needs patches in `data/forage` and a `Smith` spot.
+- Cooking and crafting (`Items/Recipes.cs`, `data/recipes`, `data/forage`): see [docs/items.md](docs/items.md). Marrow Ford and the Belltide Sea have plants and a smith; a new region needs patches in `data/forage` and a `Smith` spot.
 - Menus (`game/ui`): `ClassStart` first, then `ScreenHost` over the running game. A screen reads and asks only through `IBook`, so it never changes the rules itself. Skill points live in `Sim/Progression/SkillBook.cs`, controls in `game/play/ControlMap.cs`.
 
 - Sky (`Sim/World/WorldSky.cs`, `data/world/climate.json`): time of day and weather, the same on every machine. `SimContext.Now` is the time in days and `WorldSky.IsNight(ctx.Now)` says whether it is night. Drawn by `SkyView`, `WeatherView` and `FieldGame.Sky.cs`. Weather changes no rules yet.

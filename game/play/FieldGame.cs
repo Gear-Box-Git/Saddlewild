@@ -418,7 +418,7 @@ public sealed partial class FieldGame : Node3D
         GD.Print(FormattableString.Invariant($"CAMERA trail {_trail}, frames fights {_frameFights}: nearest enemy in view {_seen / (float)Math.Max(1, _fights):0%} of {_fights} mounted fighting ticks, view turned {_turned / _time * 57.3f:0} degrees a second")); GetTree().Quit();
     }
 
-    /// <summary>Recordings can start somewhere other than the campfire: "pack3", "boss", "river", "cubes", "chest", "chest4", "menu", "fly", "skills", "saddle", "calm", "foes", "travel", "cliff", "cliff.side", "cliff.slide", "cliff.moss" and "cliff.butt" (the Cragram), or a pack in data/world such as "hare_warren.1".</summary>
+    /// <summary>Recordings can start somewhere other than the campfire: "pack3", "boss", "river", "cubes", "chest", "chest4", "menu", "fly", "skills", "saddle", "calm", "foes", "travel", "cliff", "cliff.side", "cliff.slide", "cliff.moss" and "cliff.butt" (the Cragram), a person such as "npc.oakum" (with --story), or a pack in data/world such as "hare_warren.1".</summary>
     void Tour()
     {
         if (_tour == "travel") { StartTravel(); return; }
@@ -442,9 +442,10 @@ public sealed partial class FieldGame : Node3D
         {
             var c = _world.Treasure.All[_tour.Length > 5 ? int.Parse(_tour[5..], CultureInfo.InvariantCulture) : 0]; var at = _world.Treasure.PlaceOf(_world.Context, c); float s = MathF.Sin(c.Yaw), k = MathF.Cos(c.Yaw); Go(at.X - s * 1.5f, at.Z - k * 1.5f); _hero.Place(_hero.Feet with { Y = at.Y + .05f }, c.Yaw + MathF.PI); _bot!.Pack = -1; _camera.Yaw = c.Yaw + 4.0f;
         }
+        else if (_tour.StartsWith("npc.", StringComparison.Ordinal)) { var n = _world.Context.Content.Get<Sim.Quests.NpcDef>(new(_tour)); var at = Sim.Quests.TalkSystem.PlaceOf(_world.Context, n); float y = n.Facing(_world.Context.Content); Go(at.X - MathF.Sin(y) * 3, at.Z - MathF.Cos(y) * 3); _camera.Yaw = y + MathF.PI; }
         else if (_tour == "menu") _menu.Open("Menu");
         else if (_world.PackNumber("pack." + _tour) is > 0 and var den) { var def = _world.Context.Content.Get<PackDef>(new("pack." + _tour)); _bot!.Pack = den; Go(def.Centre.X, def.Centre.Y + 18); }
-        void Go(float x, float z) { _hero.Place(_world.OnGround(x, z), 0); _hero.Companion!.Place(_world.OnGround(x + 2, z), 0); foreach (var v in _views.Values) v.Ticked(); }
+        void Go(float x, float z) { _hero.Place(_world.OnGround(x, z), 0); _hero.Companion?.Place(_world.OnGround(x + 2, z), 0); foreach (var v in _views.Values) v.Ticked(); }
     }
 
     /// <summary>For checks: says who shared the world, keeps a picture if asked, and stops.</summary>

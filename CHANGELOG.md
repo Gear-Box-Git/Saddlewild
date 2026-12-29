@@ -4,6 +4,11 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The Belltide Sea, for levels 12 to 18: a harbour the tide has left, sandbars you can walk, isles and wrecks to find, and 64 packs. New creatures: wreck crabs, hull crabs, the drowned crew and their mate, fraught seals, finbacks and tide callers.
+- The Long Vesper, a dungeon in a ferry broken in three, and Tidemaw, a boss fought knee-deep in its own pool: three phases, a dive, water jets, and a rush that ends badly for it if coral is in the way.
+- Three main quests, six side quests and seven people in the Belltide Sea, with twelve chests, plants to gather, and music and voices of its own.
+- Shallow water is clear on computers that draw with OpenGL. It used to be covered in foam.
+- Creatures that swim can fight while they swim.
 - Day and night: a day lasts 24 minutes, with dusk, a square moon, stars, fireflies and a little light around you. The world remembers the time.
 - Weather for each region: cloud, rain, thunderstorms, mist, snow in Whitehorn and blown dust in the Rustlands, with their own sounds. Rain stops at roofs and tree tops.
 - Difficulty: Story, Gentle, Normal and Fierce change the damage you take and deal. Friends can each play at their own.

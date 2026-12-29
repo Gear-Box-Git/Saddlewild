@@ -5,24 +5,29 @@ namespace Saddlewild.Sim.World;
 public sealed class ReachLayout
 {
     internal struct Segment { public float Ax, Az, Dx, Dz, Ha, Dh, Inverse; public int Road; }
-    internal struct Pad { public float X, Z, Height, Flat2, Reach2; public bool Isle; }
-    internal readonly struct Column(float height, float fern, float rust, float white, float road, float pad)
-    { public readonly float Height = height, Fern = fern, Rust = rust, White = white, Road = road, Pad = pad; }
+    internal struct Pad { public float X, Z, Height, Flat2, Reach2, Basin; public bool Isle; }
+    internal readonly struct Column(float height, float fern, float rust, float white, float road, float pad, byte sand = 0)
+    { public readonly float Height = height, Fern = fern, Rust = rust, White = white, Road = road, Pad = pad; 
+        /// <summary>1 on a bank of sand, where nothing grows; 2 on the beach of an isle, where palms do; 3 in a pool, which has a floor of rock and weed.</summary>
+        public readonly byte Sand = sand; }
 
     const int Cell = 128, Half = 25, Across = Half * 2;               // index squares of 64 m
-    const float RiverReach = 64, RoadReach = 26, Steepest = 0.32f;
+    const float RiverReach = 64, RoadReach = 26, SandReach = 62, BasinFloor = ReachGenerator.WaterCube - 1.5f, BasinSlope = 26, Steepest = 0.32f;
     public const float RoadHalf = 5;
 
     public uint Seed { get; }
     public ReachPlan Plan { get; }
     /// <summary>One for each place, in the plan's order, then the yards.</summary>
-    internal readonly Pad[] Pads; internal readonly Segment[] Rivers, Roads; internal readonly Structure[] Structures;
-    readonly int[][] _pads, _rivers, _roads;
+    internal readonly Pad[] Pads; internal readonly Segment[] Rivers, Roads, Sands; internal readonly Structure[] Structures;
+    readonly int[][] _pads, _rivers, _roads, _sands;
 
     public ReachLayout(ReachPlan plan, uint seed)
     {
         Plan = plan; Seed = seed;
-        _pads = Empty(); _rivers = Empty(); _roads = Empty(); Roads = [];
+        _pads = Empty(); _rivers = Empty(); _roads = Empty(); _sands = Empty(); Roads = []; var made = new List<Segment>();
+        // Sandbars first of all, for they are part of the sea bed. The number of the road holds which bar, the height its half width.
+        for (int i = 0; i < plan.Sandbars.Count; i++) { var bar = plan.Sandbars[i]; for (int k = 0; k + 1 < bar.Course.Count; k++) made.Add(Line((bar.Course[k].X * 2, bar.Course[k].Y * 2), (bar.Course[k + 1].X * 2, bar.Course[k + 1].Y * 2), bar.Width, bar.Width)); }
+        Sands = [.. made]; Index(_sands, Sands, SandReach + 46); made.Clear();
         // Places first: each takes the height of the land it stands on.
         Pads = new Pad[plan.Locations.Count];
         for (int i = 0; i < Pads.Length; i++)
@@ -30,7 +35,7 @@ public sealed class ReachLayout
             var l = plan.Locations[i]; float x = l.Centre.X * 2, z = l.Centre.Y * 2, flat = l.FlatRadius * 2, reach = flat * 1.5f + (l.Isle ? 84 : 34);
             float h = l.Height > 0 ? l.Height * 2 : Natural(x, z).Height;
             h = l.Isle ? ReachGenerator.WaterCube + 5 + Noise.Unit(i, 3, seed + 91) * 4 : Math.Max(h, ReachGenerator.WaterCube + 4);
-            Pads[i] = new() { X = x, Z = z, Height = h, Flat2 = flat * flat, Reach2 = reach * reach, Isle = l.Isle };
+            Pads[i] = new() { X = x, Z = z, Height = h, Flat2 = flat * flat, Reach2 = reach * reach, Isle = l.Isle, Basin = l.Basin * 2 };
         }
         // Roads must never be too steep to walk, so neighbours pull each other down.
         for (int pass = 0; pass < 60; pass++)
@@ -49,11 +54,10 @@ public sealed class ReachLayout
         // Yards share the height of their place, once that is settled.
         var yards = new List<Pad>();
         for (int i = 0; i < Pads.Length; i++)
-            if (plan.Locations[i].Yard is { } y) { float flat = y.Radius * 2, reach = flat * 1.25f + 30; yards.Add(Pads[i] with { X = Pads[i].X + y.Offset.X * 2, Z = Pads[i].Z + y.Offset.Y * 2, Flat2 = flat * flat, Reach2 = reach * reach }); }
+            if (plan.Locations[i].Yard is { } y) { float flat = y.Radius * 2, reach = flat * 1.25f + 30; yards.Add(Pads[i] with { Basin = 0, X = Pads[i].X + y.Offset.X * 2, Z = Pads[i].Z + y.Offset.Y * 2, Flat2 = flat * flat, Reach2 = reach * reach }); }
         Pads = [.. Pads, .. yards];
         for (int i = 0; i < Pads.Length; i++) { float r = ReachOf(Pads[i]); Put(_pads, i, Pads[i].X - r, Pads[i].Z - r, Pads[i].X + r, Pads[i].Z + r); }
 
-        var made = new List<Segment>();
         foreach (var course in plan.Rivers)
             for (int k = 0; k + 1 < course.Length; k++)
             {
@@ -163,13 +167,20 @@ public sealed class ReachLayout
         float ex = x / 2960, ez = z / 2960; ex *= ex; ez *= ez;
         float edge = Noise.Smooth((ex * ex + ez * ez + warp * 0.55f + (fine - 0.5f) * 0.03f - 0.86f) / 0.10f); float rim = Noise.Smooth((Math.Max(ex, ez) - 0.955f) / 0.045f); if (rim > edge) edge = rim; if (edge > 0) h = Noise.Mix(h, 5 + middle * 4, edge);
 
-        int sq = Square(x, z); float pad = 0;
+        int sq = Square(x, z); float pad = 0; byte sand = 0;
+        if (_sands[sq].Length > 0)
+        {   // the bank winds because the land under it is asked for a little to one side
+            float bx = x + (Noise.At(x, z, 75, s + 14) - 0.5f) * 40, bz = z + (Noise.At(x, z, 75, s + 15) - 0.5f) * 40, off = float.MaxValue, half = 0;
+            foreach (int i in _sands[sq]) { float d2 = Near(Sands[i], bx, bz, out _); if (d2 < off) (off, half) = (d2, Sands[i].Ha); }
+            if (off < SandReach * SandReach) { off = RootOf(off); half *= 0.85f + Noise.At(x, z, 40, s + 16) * 0.5f; h = Math.Max(h, Noise.Mix(20.2f + middle * 1.6f, 5, Noise.Smooth((off - half) / (SandReach - half)))); sand = (byte)(h < 23 ? 1 : 0); }
+        }
         foreach (int i in _pads[sq])
         {
             ref readonly var p = ref Pads[i]; float dx = x - p.X, dz = z - p.Z, d2 = dx * dx + dz * dz; if (d2 >= p.Reach2) continue;
             float ragged = p.Isle ? (Noise.At(x, z, 34, s + 9) - 0.5f) * 0.5f : 0, w = 1 - Noise.Smooth((d2 - p.Flat2) / (p.Reach2 - p.Flat2) + (d2 > p.Flat2 ? ragged : 0));
             h = Noise.Mix(h, p.Height, w); if (p.Isle) h += 4 * w * (1 - w) * (Noise.At(x, z, 60, s + 12) * 24 - 1);
-            if (w > pad) pad = w;
+            if (p.Basin > 0) h = Math.Min(h, Noise.Mix(BasinFloor, Math.Max(h, p.Height), Noise.Smooth((Length(dx, dz) - p.Basin) / BasinSlope))); if (p.Basin > 0 && dx * dx + dz * dz < (p.Basin + BasinSlope) * (p.Basin + BasinSlope)) sand = 3;
+            if (w > pad) pad = w; if (w > 0.75f && dx * dx + dz * dz > (p.Basin + BasinSlope) * (p.Basin + BasinSlope)) sand = 0; if (p.Isle && w > 0.03f && w + ragged * 0.5f < 0.88f && sand == 0) sand = 2;
         }
         float near = RiverReach * RiverReach;
         foreach (int i in _rivers[sq]) near = Math.Min(near, Near(Rivers[i], x, z, out _));
@@ -177,7 +188,7 @@ public sealed class ReachLayout
         {
             float half = 3 + Noise.At(x, z, 90, s + 10) * 9, w = Noise.Smooth((near - half * half) / (RiverReach * RiverReach * 0.7f)); h = Math.Min(h, Noise.Mix(14, Math.Max(h, 22), w));
         }
-        return new(h, fern, rust, white, 0, pad);
+        return new(h, fern, rust, white, 0, pad, sand);
     }
 
     static float Near(in Segment s, float x, float z, out float t)
@@ -204,7 +215,7 @@ public sealed class ReachLayout
         }
         if (share <= 0) return c;
         level = sum / share; float w = 1 - Noise.Smooth((near - Core2) / (Edge2 - Core2));
-        return new(Noise.Mix(c.Height, level, w), c.Fern, c.Rust, c.White, near < RoadHalf * RoadHalf ? 1 : w * 0.99f, c.Pad);
+        return new(Noise.Mix(c.Height, level, w), c.Fern, c.Rust, c.White, near < RoadHalf * RoadHalf ? 1 : w * 0.99f, c.Pad, c.Sand);
     }
 
     internal bool ClearOfRoads(float x, float z, float gap)

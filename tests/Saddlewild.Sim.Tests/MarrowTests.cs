@@ -9,7 +9,7 @@ public class MarrowTests
     static LocationDef Place(string id) => Plan.Locations.First(l => l.Id.Value == "location." + id);
 
     /// <summary>Every half metre a person could walk to from a point, by the real collision, climbing one cube at a time.</summary>
-    static HashSet<(int X, int Z)> Walk(SimWorld w, Vector3 from, Vector2 middle, float within)
+    internal static HashSet<(int X, int Z)> Walk(SimWorld w, Vector3 from, Vector2 middle, float within)
     {
         var land = w.Terrain; bool Free(int x, int y, int z) => !land.Overlaps(new(x * .5f + .25f, y * .5f + .01f, z * .5f + .25f), .4f, 1.7f);
         var start = ((int)MathF.Floor(from.X * 2), (int)MathF.Round(from.Y * 2), (int)MathF.Floor(from.Z * 2)); var seen = new HashSet<(int, int, int)> { start }; var todo = new Queue<(int X, int Y, int Z)>([start]); var flat = new HashSet<(int, int)>();
@@ -25,7 +25,7 @@ public class MarrowTests
         }
         return flat;
     }
-    static bool Reached(HashSet<(int X, int Z)> flat, Vector2 at, float gap) { int r = (int)(gap * 2); for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (flat.Contains(((int)MathF.Floor(at.X * 2) + x, (int)MathF.Floor(at.Y * 2) + z))) return true; return false; }
+    internal static bool Reached(HashSet<(int X, int Z)> flat, Vector2 at, float gap) { int r = (int)(gap * 2); for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (flat.Contains(((int)MathF.Floor(at.X * 2) + x, (int)MathF.Floor(at.Y * 2) + z))) return true; return false; }
 
     [Theory] [InlineData(7u)] [InlineData(41u)] [InlineData(20261229u)]
     public void EveryDoorAndGateInTownCanBeWalkedTo(uint seed)
@@ -66,7 +66,7 @@ public class MarrowTests
         {
             var home = db.Get<LocationDef>(p.Location); Assert.InRange(p.Level, 1, 20); Assert.True(p.Level >= home.MinLevel - 1 && p.Level <= home.MaxLevel + 1, $"{p.Id} is level {p.Level} in a place for {home.MinLevel} to {home.MaxLevel}");
             foreach (string m in p.Members) { var kind = db.Get<EnemyDef>(new(m)); Assert.NotEmpty(db.Get<TextDef>(new(kind.NameKey)).Text); }
-            var at = w.OnGround(p.Centre.X, p.Centre.Y); Assert.True(at.Y > w.Terrain.WaterLevel, $"{p.Id} stands in water");
+            var at = w.OnGround(p.Centre.X, p.Centre.Y); bool swims = p.Members.All(m => db.Get<EnemyDef>(new(m)).Swims); if (home.Basin == 0) Assert.True(swims ? at.Y < w.Terrain.WaterLevel - 1.5f : at.Y > w.Terrain.WaterLevel, swims ? $"{p.Id} is aground" : $"{p.Id} stands in water");
         }
         foreach (var s in db.All<SpotDef>())
         {

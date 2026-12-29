@@ -20,11 +20,11 @@ def need(ok, what):
 
 
 def decode(rel):
-    info = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=channels,sample_rate,codec_name", "-of", "csv=p=0", str(OUT / rel)],
+    info = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=channels,sample_rate,codec_name,duration_ts", "-of", "csv=p=0", str(OUT / rel)],
                           capture_output=True, text=True, check=True).stdout.strip().split(",")
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(OUT / rel), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     need(info[0] == "vorbis" and int(info[1]) == SR, f"{rel}: format {info}")
-    return np.frombuffer(raw, "<f4").reshape(-1, int(info[2])).T.astype(float)
+    return np.frombuffer(raw, "<f4").reshape(-1, int(info[2])).T.astype(float)[:, :int(info[3])]      # the file says where it ends; the last block may run past it
 
 
 def envelope(x, ms=5):
