@@ -33,7 +33,7 @@ Add `game/audio/SoundBank.cs` as an autoload. It makes the Music, Sfx, Ui and Am
 |---|---|
 | swing starts / lands | `swing.mace`, then `hit.flesh`, `hit.heavy` (skills, staggers), `hit.block`, `hit.defeat` |
 | Warden skills | `skill.brace`, `skill.whirl`, `skill.quake`, `skill.rally` |
-| Charge | `emberjack.charge` and `skill.charge` together, `skill.charge.hit` per pack struck, loop `fire.trail` on the fire |
+| Charge | `emberjack.charge` as it crouches, `skill.charge` at the launch 0.15 s later, `skill.charge.hit` per pack struck, loop `fire.trail` on the fire |
 | hero | `player.jump`, `.land`, `.dodge`, `.hurt`, `.defeat`, `.whistle`, `.potion` |
 | each foot contact | `step.hero.*`, `step.emberjack.*` with `grass`, `stone`, `wood` or `water` |
 | mount | `mount.up`, `mount.leap_off`, `mount.leap_hit`; after a whistle, `emberjack.answer` about 0.9 s later |
