@@ -14,8 +14,8 @@ public readonly record struct FarSite(int CellX, int CellZ, FarSiteKind Kind, Ve
 public sealed class FarLand
 {
     /// <summary>Where the far side of the sea begins, where the squares begin, how wide they are, and where the land ends again.</summary>
-    public const int West = 3100, FirstX = 3400, Cell = 800, End = 61000;
-    const int RowZ = -280, Bucket = 100; const float Shore = 3195, RoadReach = 26, MostRise = 58;
+    public const int West = 3100, FirstX = 3400, FirstZ = -280, Cell = 800, End = 61000;
+    const int RowZ = FirstZ, Bucket = 100; const float Shore = 3195, RoadReach = 26, MostRise = 58;
     /// <summary>Metres between one league and the next.</summary>
     public const float LeagueMetres = 400;
 

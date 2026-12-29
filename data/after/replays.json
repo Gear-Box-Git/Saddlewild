@@ -1,0 +1,3 @@
+{ "kind": "replay", "items": [
+  {"id": "replay.snapper_hollow", "location": "location.snapper_hollow", "bell": [24, -285], "packs": ["snapper_hollow.nursery", "snapper_hollow.ledge", "snapper_hollow.west", "snapper_hollow.eggs", "snapper_hollow.boss"], "last": "snapper_hollow.boss", "par": 8}
+] }

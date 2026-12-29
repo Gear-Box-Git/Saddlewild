@@ -1,3 +1,8 @@
 { "kind": "text", "items": [
-  {"id": "location.answering_shore", "text": "The Answering Shore"}
+  {"id": "location.answering_shore", "text": "The Answering Shore"},
+  {"id": "race.haywain_downs", "text": "Haywain Downs"},
+  {"id": "race.canyon_run", "text": "The Canyon Run"},
+  {"id": "race.avalanche_run", "text": "The Avalanche Run"},
+  {"id": "race.saltwind_swim", "text": "The Saltwind Swim"},
+  {"id": "race.amber_rings", "text": "The Amber Rings"}
 ] }

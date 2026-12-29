@@ -221,6 +221,15 @@ public sealed class ReachLayout
         return new(Noise.Mix(c.Height, level, w), c.Fern, c.Rust, c.White, near < RoadHalf * RoadHalf ? 1 : w * 0.99f, c.Pad);
     }
 
+    /// <summary>The road from one place to a neighbour, as points in metres, about seven apart.</summary>
+    public IReadOnlyList<System.Numerics.Vector2> Way(ContentId from, ContentId to)
+    {
+        var at = Plan.Locations; int road = -1; bool back = false; for (int i = 0; i < Plan.Roads.Count; i++) { var (a, b) = Plan.Roads[i]; if (at[a].Id == from && at[b].Id == to) (road, back) = (i, false); if (at[b].Id == from && at[a].Id == to) (road, back) = (i, true); }
+        if (road < 0) throw new ArgumentException($"no road joins {from} and {to}");
+        var way = new List<System.Numerics.Vector2>(); foreach (var s in Roads) if (s.Road == road) { if (way.Count == 0) way.Add(new(s.Ax / 2, s.Az / 2)); way.Add(new((s.Ax + s.Dx) / 2, (s.Az + s.Dz) / 2)); }
+        if (back) way.Reverse(); return way;
+    }
+
     internal bool ClearOfRoads(float x, float z, float gap)
     { foreach (var s in Roads) if (Near(s, x, z, out _) < gap * gap) return false; return true; }
     /// <summary>Ground cube at the middle of a place.</summary>
