@@ -21,6 +21,10 @@ This project follows [semantic versioning](https://semver.org).
 - Three more classes, each with its own weapon, four skills on foot and riding, sounds and effects: Fletcher (bow), Stormhand (staff) and Slipknife (twin blades). Choose one on the class screen.
 - Menus for skills, the smithy, the bag, the journal, friends and settings, and a screen to choose who you are. They work with a pad, the keyboard or the mouse.
 - Every key and pad button can be changed, sticks can be swapped, and music and effects have their own loudness.
+- Skill points now improve every class skill, up to five ranks each, and the skills menu says what the next rank brings. At level 10 each hero chooses one of two paths, free, and can change it by a campfire: Bulwark or Rockbreaker, Longshot or Harrier, Thunderhead or Rainkeeper, Shade or Dancer.
+- Rally now reaches friends near you, as its card always said.
+- Climb by hand: jump at a wall, keep the button held to catch it, and climb until your arms tire. From level 5 you have a glider: jump again when high in the air.
+- The Adventure column of skills works: climbing, gliding, swimming and foraging.
 - Skill points: spend them in the skills menu and take them back by a campfire. Saddle Strike is the first skill whose ranks do something.
 - With friends: help each other up when one falls, and creatures that last longer against more of you. The console server can remove a player.
 - The fourth main quest, which ends the story of Marrow Ford with Mother Snapper, and five side quests. The reeve, a retired racer and the miller have moved in, and the smith has found her forge.
