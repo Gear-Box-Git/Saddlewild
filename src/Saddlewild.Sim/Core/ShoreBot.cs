@@ -17,7 +17,7 @@ public sealed class ShoreBot
 
     public ShoreBot(SimWorld world, Hero hero)
     {
-        (_world, _hero) = (world, hero); _friend = world.AddHero(HeroClass.Fletcher, 11, world.OnGround(hero.Feet.X - 2, hero.Feet.Z + 2), 0); _friend.Name = "Mara";
+        (_world, _hero) = (world, hero); _friend = world.AddHero(HeroClass.Fletcher, 11, world.OnGround(hero.Feet.X - 3, hero.Feet.Z + 3), 0); _friend.Name = "Mara";
     }
 
     public InputFrame Next()
@@ -27,7 +27,7 @@ public sealed class ShoreBot
         switch (Doing)
         {
             case "call": if (h.Riding is not null) To(1); else if (_t % 120 == 30) b = Buttons.Whistle; break;
-            case "board": if (_friend.Seat == 1 && t > 1.5f) To(2); else if (_t % 20 < 3) mate = mate with { Held = Buttons.Interact }; if (t > 8) To(2); break;
+            case "board": if (_friend.Seat == 1 && t > 1.5f) To(2); else { var to = Angles.FlatUnit(h.Feet - _friend.Feet, _friend.Forward); mate = mate with { Held = _t % 20 < 3 ? Buttons.Interact : 0, Move = new(to.X, to.Z) }; } if (t > 8) To(2); break;
             case "out": Look(MathF.PI, -0.3f); move = new(MathF.Sin(t * 0.8f) * 0.35f, 1); if (m!.InWater && _world.Terrain.GroundAt(m.Feet.X, m.Feet.Z) < 5.5f && m.Feet.Z > 572) To(3); break;
             case "dive": Look(MathF.PI, t < 1.4f ? -0.42f : -0.19f); move = new(0, 1); if (t < 0.1f) b = Buttons.Jump; if (t > 2.2f) To(4); break;
             case "cruise": Look(MathF.PI - t * 0.5f, -0.16f); move = Along(0.9f); if (t > 3.4f) To(5); break;

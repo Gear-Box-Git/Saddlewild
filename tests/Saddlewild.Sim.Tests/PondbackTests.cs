@@ -140,12 +140,20 @@ public class PondbackTests
     /// <summary>The whole trip with a friend aboard: out to sea, under, up with a leap, and home to a fight behind the wall.</summary>
     [Theory] [InlineData(HeroClass.Warden)] [InlineData(HeroClass.Stormhand)] public void TheScriptedRiderEnjoysTheBeach(HeroClass kind)
     {
-        var (w, h, m) = ShoreField.Create(kind: kind); var bot = new ShoreBot(w, h); var seen = new HashSet<string>(); var stages = new List<string>(); int blocked = 0, tick = 0;
+        var (w, h, m) = ShoreField.Create(kind: kind); var bot = new ShoreBot(w, h); var seen = new HashSet<string>(); var stages = new List<string>(); int blocked = 0, tick = 0; bool rode = false;
         for (; tick < 60 * 150 && !bot.Done; tick++)
         {
-            h.Input = bot.Next(); if (stages.Count == 0 || stages[^1] != bot.Doing) stages.Add(bot.Doing); w.Step(); foreach (var e in w.Events) { seen.Add(e is Surfaced { Leapt: true } ? "Leapt" : e.GetType().Name); if (e is ShellStruck) blocked++; }
+            h.Input = bot.Next(); if (stages.Count == 0 || stages[^1] != bot.Doing) stages.Add(bot.Doing); w.Step(); rode |= m.Passenger is not null; foreach (var e in w.Events) { seen.Add(e is Surfaced { Leapt: true } ? "Leapt" : e.GetType().Name); if (e is ShellStruck) blocked++; }
             foreach (var a in w.Context.Actors) Assert.True(float.IsFinite(a.Feet.Length()));
         }
-        Assert.True(bot.Done, string.Join(" ", stages)); foreach (string what in new[] { "MountedUp", "Dived", "Leapt", "ShellRaised", "ShellDropped", "ShotLoosed" }) Assert.Contains(what, seen); Assert.True(blocked > 0, "nothing hit the wall");
+        Assert.True(rode, "nobody climbed on behind"); Assert.True(bot.Done, string.Join(" ", stages)); foreach (string what in new[] { "MountedUp", "Dived", "Leapt", "ShellRaised", "ShellDropped", "ShotLoosed" }) Assert.Contains(what, seen); Assert.True(blocked > 0, "nothing hit the wall");
+    }
+
+    /// <summary>The scripted fighter used to judge balance knows what the wall is for.</summary>
+    [Fact] public void TheScriptedFighterRaisesTheWall()
+    {
+        var (w, h, m) = ShoreField.Create(kind: HeroClass.Fletcher); var bot = new FieldBot(w, h); int raised = 0, under = 0;
+        for (int i = 0; i < 60 * 60; i++) { h.Input = bot.Next(); w.Step(); foreach (var e in w.Events) if (e is ShellRaised) raised++; if (m.Doing == MountDoing.Shelled) under++; }
+        Assert.True(raised > 1, $"raised {raised}"); Assert.True(under < 60 * 20, "hid all day"); Assert.True(h.Alive); Assert.DoesNotContain(w.Context.Actors, a => a is Enemy { Alive: true });
     }
 }

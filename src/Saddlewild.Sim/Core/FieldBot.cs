@@ -1,6 +1,7 @@
 using System.Numerics;
 using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Combat;
+using Saddlewild.Sim.Mounts;
 namespace Saddlewild.Sim.Core;
 
 /// <summary>A scripted player for tests, balance runs and recordings: whistle, ride at a pack, charge, leap off, fight on foot, repeat.
@@ -14,6 +15,18 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
     /// <summary>Head for this pack only; 0 means the nearest.</summary>
     public int Pack { get; set; }
     public float CameraYaw => _camera;
+
+    /// <summary>Whether to have the Shell Wall up: just before a blow or a rush from ahead, held until it has landed.</summary>
+    bool Walls(Mount m, Enemy? danger)
+    {
+        if (m.Doing != MountDoing.Shelled && m.Meter < 0.25f) return false;
+        if (danger is not null && _willReact && danger.Attack!.Windup - danger.AttackTime < 0.35f && Ahead(danger)) return true;
+        foreach (var a in world.Context.Actors)
+            if (a is Enemy { Alive: true, Attack: { } atk } e && Ahead(e) && (atk.Style == Content.AttackStyle.Rush && e.AttackTime > atk.Windup * 0.7f && e.AttackTime < atk.Windup + atk.Active && Vector3.Distance(e.Feet, m.Feet) < 10
+                || m.Doing == MountDoing.Shelled && e.Target == hero && e.AttackTime < atk.Windup + atk.Active && Vector3.Distance(e.Feet, m.Feet) < e.HalfWidth + atk.Range + atk.Lunge + 1.5f)) return true;
+        return false;
+        bool Ahead(Enemy e) => MathF.Abs(Angles.Wrap(Angles.Of(e.Feet - m.Feet) - m.Yaw)) < 1.1f;
+    }
 
     public InputFrame Next()
     {
@@ -33,13 +46,14 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
         {
             move = to; float off = MathF.Abs(Angles.Wrap(Angles.Of(to) - m.Yaw));
             if (foe.Mood == EnemyMood.Idle && gap > 24) { }
-            else if (gap is < 15 and > 6 && off < 0.25f && m.Meter >= m.Tuning.ChargeCost && _style != 2) b |= Buttons.Dodge;
+            else if (m.Kind.Kind == MountKind.Pondback && Walls(m, danger)) { b |= Buttons.Dodge; if (gap < 4) move = Vector3.Zero; }       // turn to it and take it on the shell
+            else if (m.Kind.Kind == MountKind.Emberjack && gap is < 15 and > 6 && off < 0.25f && m.Meter >= m.Tuning.ChargeCost && _style != 2) b |= Buttons.Dodge;
             else if (m.Charging && gap > 3) { }
             else if (_shoots && gap < 22 && _style == 1)
             {   // circle and shoot
                 if (gap < 12) move = Vector3.Normalize(new Vector3(-to.Z, 0, to.X) - to * (gap < 7 ? 0.8f : 0)); if (_think <= 0) { _think = 0.12f; b |= h.Cooldowns[1] <= 0 && h.SaddleStrike > 0 ? Buttons.AltSkill : Buttons.Attack; }
             }
-            else if (gap < 9 && off < 0.6f && (h.Health > h.MaxHealth * 0.4f) && !m.Charging && _style != 1) { b |= Buttons.Skill2; }
+            else if (gap < 9 && off < 0.6f && (h.Health > h.MaxHealth * 0.4f) && !m.Charging && _style != 1 && (_style != 2 || m.Kind.Kind != MountKind.Pondback)) { b |= Buttons.Skill2; }     // a turtle is worth staying on
             else if (gap < 4) b |= Buttons.Attack;
             if (gap < 5 && off > 1.2f) move = m.Forward;                       // ride through, then come round
         }
