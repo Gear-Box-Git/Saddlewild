@@ -146,7 +146,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
     }
 
     /// <summary>Where to keep company: beside the hero, never between them and their player's view. Standing still, it only stirs to get out of the way.</summary>
-    static (Vector3 Goal, float Speed, float Arrive) Heel(Mount m, Hero o)
+    internal static (Vector3 Goal, float Speed, float Arrive) Heel(Mount m, Hero o)
     {
         var ahead = Angles.Forward(o.AimYaw); var right = new Vector3(-ahead.Z, 0, ahead.X); var from = Angles.Flat(m.Feet - o.Feet);
         float gap = from.Length(), across = Vector3.Dot(from, right), front = Vector3.Dot(from, ahead), pace = Angles.Flat(o.Velocity).Length(); bool inView = front is < 0.5f and > -8 && MathF.Abs(across) < 2;
@@ -159,6 +159,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
     {
         var before = m.Feet; float vy = m.Velocity.Y; bool leaving = false;
         if (trying && m.StuckFor is > 0.12f and < 0.15f && m.Grounded) { vy = m.Tuning.JumpSpeed; leaving = true; }
+        if (m.Kind.Wingbeats > 0) vy = MathF.Max(vy, -1.8f);                          // owls glide, whatever else they are doing
         HeroSystem.MoveBody(ctx, m, flat, vy, m.Tuning.Gravity, 1.15f, leaving, StepUp);
         float went = Angles.Flat(m.Feet - before).Length();
         m.StuckFor = trying && went < flat.Length() * Dt * 0.3f ? m.StuckFor + Dt : 0;
@@ -175,7 +176,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
                 combat.Resolve(ctx, new(m.Owner!.Id, e.Id, ctx.NewHit(), ctx.Tick, power, DamageSource.Mount, m.Forward, d.Knock, 0, d.Stagger));
     }
 
-    static Enemy? Foe(SimContext ctx, Mount m, Hero o)
+    internal static Enemy? Foe(SimContext ctx, Mount m, Hero o)
     {
         Enemy? best = null; float near = 12;
         foreach (var a in ctx.Actors)
@@ -248,6 +249,11 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
             for (int up = 0; up < 3 && w.Overlaps(at, m.HalfWidth, m.Height); up++) at.Y += 0.5f;
             if (at.Y < w.WaterLevel || MathF.Abs(at.Y - h.Feet.Y) > MathF.Max(4, reach * 0.7f) || w.Overlaps(at, m.HalfWidth, m.Height)) continue;    // not on the roof above, or down a cliff
             m.Place(at, Angles.Of(h.Feet - at)); m.StuckFor = 0; m.Speed = 0; m.Grounded = true; if (m.State == MountState.Waiting) m.State = MountState.Following; return true;
+        }
+        if (m.Kind.Wingbeats > 0)
+        {   // no ground to stand on: it comes on the wing
+            var at = h.Feet - Angles.Forward(h.AimYaw) * distance; at.Y = MathF.Max(at.Y, MathF.Max(w.GroundAt(at.X, at.Z), w.WaterLevel)) + 3;
+            if (!w.Overlaps(at, m.HalfWidth, m.Height)) { m.Place(at, Angles.Of(h.Feet - at)); m.StuckFor = 0; m.Speed = 5; m.Grounded = false; if (m.State == MountState.Waiting) m.State = MountState.Following; return true; }
         }
         if (m.Feet.Y < -20 || !float.IsFinite(m.Feet.Length())) m.Place(h.LastSafe, h.Yaw);
         m.StuckFor = 0; m.Speed = 0; if (m.State is MountState.Retreated or MountState.Waiting) return false;

@@ -34,6 +34,8 @@ This project follows [semantic versioning](https://semver.org).
 - Taming: find the food a wild mount likes, hold it out and keep still while it makes up its mind, in four parts. An Emberjack caught in a snare can be rescued, and wild ones graze at Ember Glade.
 - Mounts can be driven off by a beating and come back rested, and wait near by when they cannot follow.
 - Change between the mounts in your stable at any time, even at a gallop. A tired or beaten one rests while it is away.
+- The Hushwing, a blue owl you can ride. Five wingbeats gain height, then it glides and never drops. Its Talon Drop dives on a foe and hits harder from higher up. Wild ones roost in Fernreach and eat moonmoths.
+- An owl from your stable can catch you in mid-air, or lift you out of deep water.
 - A mount that follows you keeps to your side, out of the picture, and thins out if it does get in front of you.
 - Play together: up to four players, from the pause menu or by address. You bring your own character and keep what they earn. Includes a console server, a client that hides delay, and tools to try a poor connection.
 - The game now begins with the story: people to talk to, the first two main quests, up to riding your own Emberjack, a side quest, a quest card, and saving by itself. `-- --field` still opens the practice field.
