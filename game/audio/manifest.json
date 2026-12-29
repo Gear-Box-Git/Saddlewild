@@ -23,6 +23,259 @@
    "tell": 0.0,
    "caption": "[river]"
   },
+  "antler.alert": {
+   "files": [
+    "sfx/antler.alert.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[The Pale Antler lifts its head]"
+  },
+  "antler.bell": {
+   "files": [
+    "sfx/antler.bell.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 140,
+   "loop": false,
+   "tell": 1.1,
+   "caption": "[The stolen bell calls the ice]"
+  },
+  "antler.bite": {
+   "files": [
+    "sfx/antler.bite.1.ogg",
+    "sfx/antler.bite.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "antler.defeat": {
+   "files": [
+    "sfx/antler.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[The Pale Antler is beaten]"
+  },
+  "antler.hurt": {
+   "files": [
+    "sfx/antler.hurt.1.ogg",
+    "sfx/antler.hurt.2.ogg",
+    "sfx/antler.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "antler.idle": {
+   "files": [
+    "sfx/antler.idle.1.ogg",
+    "sfx/antler.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "antler.rear": {
+   "files": [
+    "sfx/antler.rear.1.ogg",
+    "sfx/antler.rear.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 110,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[The Pale Antler rears]"
+  },
+  "antler.ring": {
+   "files": [
+    "sfx/antler.ring.1.ogg",
+    "sfx/antler.ring.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "antler.roar": {
+   "files": [
+    "sfx/antler.roar.1.ogg",
+    "sfx/antler.roar.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[The Pale Antler is furious]"
+  },
+  "antler.scrape": {
+   "files": [
+    "sfx/antler.scrape.1.ogg",
+    "sfx/antler.scrape.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 110,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[The Pale Antler paws the ice]"
+  },
+  "antler.snort": {
+   "files": [
+    "sfx/antler.snort.1.ogg",
+    "sfx/antler.snort.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 100,
+   "loop": false,
+   "tell": 0.9,
+   "caption": "[The Pale Antler snorts frost]"
+  },
+  "antler.splat": {
+   "files": [
+    "sfx/antler.splat.1.ogg",
+    "sfx/antler.splat.2.ogg",
+    "sfx/antler.splat.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 75,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "antler.topple": {
+   "files": [
+    "sfx/antler.topple.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[The Pale Antler falls]"
+  },
+  "antler.windup": {
+   "files": [
+    "sfx/antler.windup.1.ogg",
+    "sfx/antler.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 90,
+   "loop": false,
+   "tell": 0.75,
+   "caption": "[The Pale Antler swings its head]"
+  },
+  "archer.alert": {
+   "files": [
+    "sfx/archer.alert.1.ogg",
+    "sfx/archer.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[archer calls out]"
+  },
+  "archer.defeat": {
+   "files": [
+    "sfx/archer.defeat.1.ogg",
+    "sfx/archer.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[archer beaten]"
+  },
+  "archer.draw": {
+   "files": [
+    "sfx/archer.draw.1.ogg",
+    "sfx/archer.draw.2.ogg",
+    "sfx/archer.draw.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 55,
+   "loop": false,
+   "tell": 0.75,
+   "caption": "[bow creaks]"
+  },
+  "archer.hurt": {
+   "files": [
+    "sfx/archer.hurt.1.ogg",
+    "sfx/archer.hurt.2.ogg",
+    "sfx/archer.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "archer.idle": {
+   "files": [
+    "sfx/archer.idle.1.ogg",
+    "sfx/archer.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "archer.shoot": {
+   "files": [
+    "sfx/archer.shoot.1.ogg",
+    "sfx/archer.shoot.2.ogg",
+    "sfx/archer.shoot.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "archer.windup": {
+   "files": [
+    "sfx/archer.windup.1.ogg",
+    "sfx/archer.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 36,
+   "loop": false,
+   "tell": 0.45,
+   "caption": "[archer steps in to kick]"
+  },
   "bandit.alert": {
    "files": [
     "sfx/bandit.alert.1.ogg",
@@ -900,6 +1153,79 @@
    "tell": 0.0,
    "caption": ""
   },
+  "ogre.alert": {
+   "files": [
+    "sfx/ogre.alert.1.ogg",
+    "sfx/ogre.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[snow ogre bellows]"
+  },
+  "ogre.defeat": {
+   "files": [
+    "sfx/ogre.defeat.1.ogg",
+    "sfx/ogre.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[snow ogre beaten]"
+  },
+  "ogre.heave": {
+   "files": [
+    "sfx/ogre.heave.1.ogg",
+    "sfx/ogre.heave.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 80,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[ogre tears up a boulder]"
+  },
+  "ogre.hurt": {
+   "files": [
+    "sfx/ogre.hurt.1.ogg",
+    "sfx/ogre.hurt.2.ogg",
+    "sfx/ogre.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "ogre.idle": {
+   "files": [
+    "sfx/ogre.idle.1.ogg",
+    "sfx/ogre.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "ogre.windup": {
+   "files": [
+    "sfx/ogre.windup.1.ogg",
+    "sfx/ogre.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 70,
+   "loop": false,
+   "tell": 0.9,
+   "caption": "[ogre raises its fists]"
+  },
   "player.defeat": {
    "files": [
     "sfx/player.defeat.1.ogg"
@@ -982,6 +1308,69 @@
    "loop": false,
    "tell": 0.0,
    "caption": "[whistle]"
+  },
+  "shard.alert": {
+   "files": [
+    "sfx/shard.alert.1.ogg",
+    "sfx/shard.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[ice cracks and stands up]"
+  },
+  "shard.defeat": {
+   "files": [
+    "sfx/shard.defeat.1.ogg",
+    "sfx/shard.defeat.2.ogg",
+    "sfx/shard.defeat.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[ice shard shatters]"
+  },
+  "shard.hurt": {
+   "files": [
+    "sfx/shard.hurt.1.ogg",
+    "sfx/shard.hurt.2.ogg",
+    "sfx/shard.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "shard.idle": {
+   "files": [
+    "sfx/shard.idle.1.ogg",
+    "sfx/shard.idle.2.ogg",
+    "sfx/shard.idle.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "shard.windup": {
+   "files": [
+    "sfx/shard.windup.1.ogg",
+    "sfx/shard.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 42,
+   "loop": false,
+   "tell": 0.8,
+   "caption": "[ice shard creaks]"
   },
   "shot.arrow": {
    "files": [
@@ -1788,6 +2177,81 @@
    "loop": true,
    "tell": 0.0,
    "caption": ""
+  },
+  "wolf.alert": {
+   "files": [
+    "sfx/wolf.alert.1.ogg",
+    "sfx/wolf.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught wolf growls]"
+  },
+  "wolf.defeat": {
+   "files": [
+    "sfx/wolf.defeat.1.ogg",
+    "sfx/wolf.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught wolf beaten]"
+  },
+  "wolf.howl": {
+   "files": [
+    "sfx/wolf.howl.1.ogg",
+    "sfx/wolf.howl.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 90,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[wolf howls to the pack]"
+  },
+  "wolf.hurt": {
+   "files": [
+    "sfx/wolf.hurt.1.ogg",
+    "sfx/wolf.hurt.2.ogg",
+    "sfx/wolf.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "wolf.idle": {
+   "files": [
+    "sfx/wolf.idle.1.ogg",
+    "sfx/wolf.idle.2.ogg",
+    "sfx/wolf.idle.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "wolf.windup": {
+   "files": [
+    "sfx/wolf.windup.1.ogg",
+    "sfx/wolf.windup.2.ogg",
+    "sfx/wolf.windup.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 42,
+   "loop": false,
+   "tell": 0.5,
+   "caption": "[wolf snarls]"
   }
  },
  "music": {
@@ -1811,6 +2275,28 @@
    },
    "seconds": 51.42857142857143,
    "beatsPerMinute": 112,
+   "beatsPerBar": 2
+  },
+  "pale_antler": {
+   "layers": {
+    "bed": "music/pale_antler.bed.ogg",
+    "lead": "music/pale_antler.lead.ogg",
+    "ride": "music/pale_antler.ride.ogg",
+    "fight": "music/pale_antler.fight.ogg"
+   },
+   "seconds": 45.0,
+   "beatsPerMinute": 128,
+   "beatsPerBar": 2
+  },
+  "whitehorn": {
+   "layers": {
+    "bed": "music/whitehorn.bed.ogg",
+    "lead": "music/whitehorn.lead.ogg",
+    "ride": "music/whitehorn.ride.ogg",
+    "fight": "music/whitehorn.fight.ogg"
+   },
+   "seconds": 102.4,
+   "beatsPerMinute": 75,
    "beatsPerBar": 2
   }
  }

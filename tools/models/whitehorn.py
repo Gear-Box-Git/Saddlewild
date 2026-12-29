@@ -58,7 +58,7 @@ def wolf_clips(m):
     def lope(u):
         return dict(body_p=(0, wave(u, 1.3, .02, -2), 0), body=(wave(u, 8, .43, -2), 0, 0), head=(wave(u, -7, .4, -6), 0, 0), jaw=(-12, 0, 0), bell=(wave(u, 24, .2, -36), 0, 0), tail1=(wave(u, 12, .3, 4), 0, 0), **ears(-50))
     k.gait("walk", .62, trot(.7, -14), phases=(0, .5, .5, 0), stride=.8, stance=.5, lift=1.8)
-    k.gait("run", .36, lope, phases=(.5, .6, 0, .08), stride=1.8, stance=.13, lift=3.6, over=3, toe=60)
+    k.gait("run", .36, lope, phases=(.5, .6, 0, .08), stride=1.8, stance=.11, lift=3.6, over=3, toe=60)
     c = k.add("alert", .7).key(0, _pose=REST).key(.2, "o", P(**dict(k.calm, body_p=(0, -2.4, .8), body=(-6, 0, 0), head=(-4, 0, 0), jaw=(-14, 0, 0), **ears(-50)))).key(.45, "s", jaw=(-24, 0, 0), head=(4, 0, 0)).key(.7, "s", REST).event(.1, "growl")
     # Bite: the whole beast rocks back on its haunches with its lips off its teeth.
     c = k.add("bite", .95, active=.5, recover=.66).key(0, _pose=REST)
