@@ -1,4 +1,5 @@
 { "kind": "person", "items": [
   {"id": "npc.juniper", "nameKey": "npc.juniper", "place": "location.clover_rest", "offset": [-3, -4.5], "yaw": 2.6, "look": "stablehand"},
-  {"id": "npc.wick", "nameKey": "npc.wick", "place": "location.odiles_tower", "offset": [3, 9.5], "yaw": 0.4, "look": "apprentice"}
+  {"id": "npc.wick", "nameKey": "npc.wick", "place": "location.odiles_tower", "offset": [3, 9.5], "yaw": 0.4, "look": "apprentice"},
+  {"id": "npc.bettany", "nameKey": "npc.bettany", "place": "location.marrow_ford", "offset": [38, 8], "yaw": -1.2, "look": "smith"}
 ] }
