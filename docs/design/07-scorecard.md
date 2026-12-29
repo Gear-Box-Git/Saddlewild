@@ -13,7 +13,7 @@ A few pictures of things that did not change afterwards come from slightly earli
 ## The concept pictures
 | Picture | First look | Now | What changed, and what still differs |
 |---|---|---|---|
-| cover, e2: riding out | 7 | 9 | Signs over places were missing. The keep is farther off than in the picture, on purpose |
+| cover, e2: riding out | 7 | 8.5 | Signs over places were missing. The best of eight spots filmed matches the picture; in the woods, trunks hide the view. The keep is farther off than in the picture, on purpose |
 | e1: Choose who you are | 7 | 8.5 | A brighter spot, larger heroes |
 | e3: Skills | 5 | 9 | The title was under the tabs. The points line was in the way |
 | e4: Taming | 8 | 8 | The wild ram often eats with its head down, so its face is seen less |
