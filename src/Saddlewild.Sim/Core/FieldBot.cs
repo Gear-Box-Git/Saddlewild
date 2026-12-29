@@ -59,13 +59,13 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
                 var side = new Vector3(-to.Z, 0, to.X); move = gap > 15 ? to : gap < 6 ? Vector3.Normalize(side - to) : side * 0.4f;
                 if (_think <= 0 && gap < 19) { _think = 0.1f + (1 - skill) * 0.3f; b |= Cast(h, foe, gap); }
             }
-            else if (h.Class == HeroClass.Slipknife && gap is > 2.3f and < 6 && h.Cooldowns[1] <= 0 && !h.Action.Running) { b |= Buttons.Skill2; move = to; }
+            else if (h.Class == HeroClass.Slipknife && gap is > 2.3f and < 6 && Ready(h, 1) && !h.Action.Running) { b |= Buttons.Skill2; move = to; }
             else if (gap > 2.3f) move = to;
             else if (_think <= 0)
             {
                 _think = 0.12f + (1 - skill) * (h.Class == HeroClass.Slipknife ? 0.25f : 0.35f); if (h.Class == HeroClass.Slipknife) { b |= Cast(h, foe, gap); return Frame(b, to * 0.3f); }
                 int close = world.Context.Actors.Count(a => a is Enemy { Alive: true } && Vector3.Distance(a.Feet, h.Feet) < 4.5f);
-                b |= close >= 2 && h.Cooldowns[1] <= 0 ? Buttons.Skill2 : close >= 2 && h.Cooldowns[2] <= 0 ? Buttons.Skill3 : h.Cooldowns[3] <= 0 && h.Health < h.MaxHealth * 0.7f ? Buttons.Skill4 : Buttons.Attack; move = to * 0.3f;
+                bool worth = close >= 2 || foe.Health > foe.MaxHealth * 0.5f || foe.Kind.Rank != Content.EnemyRank.Normal; b |= worth && Ready(h, 1) ? Buttons.Skill2 : worth && Ready(h, 2) ? Buttons.Skill3 : Ready(h, 3) && h.Health < h.MaxHealth * 0.7f ? Buttons.Skill4 : Buttons.Attack; move = to * 0.3f;
             }
             else move = to * 0.3f;
         }
