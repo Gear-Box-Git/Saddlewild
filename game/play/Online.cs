@@ -9,7 +9,7 @@ using Saddlewild.Sim.Save;
 namespace Saddlewild.Game.Play;
 
 /// <summary>What the next world should be: alone, open to friends, or someone else's. Kept while the scene is reloaded.
-/// Options after "--": "--host [port]", "--join address", "--name Ada", and for checks "--bot" and "--for seconds [picture.jpg]".</summary>
+/// Options after "--": "--host [port]" (add "--invite" to let in only those with one), "--join" and an invite or address, "--name Ada", and for checks "--bot" and "--for seconds [picture.jpg]".</summary>
 public static class Online
 {
     public static string? Join { get; set; }
@@ -20,6 +20,10 @@ public static class Online
     public static Sim.Combat.HeroClass? Kind { get; set; }
     /// <summary>Something to tell the player once the next world opens.</summary>
     public static string? Notice { get; set; }
+    /// <summary>The invite and the open port, while friends can join.</summary>
+    public static Doorway? Door { get; private set; }
+    /// <summary>A world opened from the command line lets in anyone with the address, for checks.</summary>
+    static bool _anyone;
     public static bool Bot { get; private set; }
     public static float For { get; private set; }
     public static string? Picture { get; private set; }
@@ -36,7 +40,8 @@ public static class Online
         if (_read) return;
         _read = true; var a = OS.GetCmdlineUserArgs(); string? After(string key, int skip = 1) { int i = Array.IndexOf(a, key); return i >= 0 && i + skip < a.Length && !a[i + skip].StartsWith("--", StringComparison.Ordinal) ? a[i + skip] : null; }
         Join = After("--join"); var kept = new ConfigFile(); kept.Load("user://options.cfg"); Name = After("--name") ?? (kept.GetValue("online", "name", "").AsString().Trim() is { Length: > 0 } n ? n : Name); Bot = Array.IndexOf(a, "--bot") >= 0; Rescue = Array.IndexOf(a, "--rescue") >= 0 || Array.IndexOf(a, "rescue") >= 0;
-        if (Array.IndexOf(a, "--host") >= 0) HostPort = int.TryParse(After("--host"), out int p) ? p : Protocol.DefaultPort;
+        if (Enum.TryParse<Sim.Combat.HeroClass>(After("--class"), true, out var kind)) Kind = kind;
+        if (Array.IndexOf(a, "--host") >= 0) { _anyone = Array.IndexOf(a, "--invite") < 0; HostPort = int.TryParse(After("--host"), out int p) ? p : Protocol.DefaultPort; }
         if (float.TryParse(After("--for"), CultureInfo.InvariantCulture, out float s)) { For = s; Picture = After("--for", 2); }
     }
 
@@ -47,7 +52,7 @@ public static class Online
         if (Join is { } address)
         {
             Join = null;
-            try { return new NetClient(UdpTransport.Join(address), new(Name, Character?.Class ?? Kind ?? default, Character)); } catch (System.IO.IOException e) { Notice = e.Message; }
+            try { var (net, key) = UdpTransport.JoinBy(address); return new NetClient(net, new(Name, Character?.Class ?? Kind ?? default, Character, key)); } catch (System.IO.IOException e) { Notice = e.Message; }
         }
         SimWorld world; Sim.Actors.Hero hero;
         if (own is not null) (world, hero) = own(); else { (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create(kind: Character?.Class ?? Kind ?? default); if (Character is { } c) HeroSave.Apply(hero, c, world, Home); }
@@ -64,12 +69,12 @@ public static class Online
             while (client.State != SessionState.Ended && System.Environment.TickCount64 < until) { client.Step(default); System.Threading.Thread.Sleep(5); }
             Character = client.Character ?? Character;
         }
-        session.Dispose();
+        session.Dispose(); Door?.Dispose(); Door = null;
     }
 
     /// <summary>Lets friends into the world being played. False with a notice if the port is taken.</summary>
     public static bool Open(NetHost host)
     {
-        try { host.Open(UdpTransport.Listen(HostPort ??= Protocol.DefaultPort)); return true; } catch (System.IO.IOException e) { Notice = e.Message; HostPort = null; return false; }
+        try { if (!_anyone) host.Key = Invite.NewKey(); host.Open(UdpTransport.Listen(HostPort ??= Protocol.DefaultPort)); if (!_anyone) Door = new(HostPort.Value, host.Key); return true; } catch (System.IO.IOException e) { Notice = e.Message; HostPort = null; return false; }
     }
 }

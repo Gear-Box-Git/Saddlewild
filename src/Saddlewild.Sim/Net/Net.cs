@@ -36,7 +36,7 @@ public interface ITransport : IDisposable
 [Flags]
 public enum ActorFlags : ushort
 {
-    None = 0, Grounded = 1, InWater = 2, Staggered = 4, Reeling = 8, Tumbling = 16, Leaping = 32, Dodging = 64, Charging = 128, ChargeWindup = 256, Rallied = 512, Skidding = 1024, Wild = 2048,
+    None = 0, Grounded = 1, InWater = 2, Staggered = 4, Reeling = 8, Tumbling = 16, Leaping = 32, Dodging = 64, Charging = 128, ChargeWindup = 256, Rallied = 512, Skidding = 1024, Wild = 2048, Hidden = 4096, Hawk = 8192, Raining = 16384,
 }
 /// <param name="ActionIndex">0 for none; otherwise one more than the place in the sorted action list, or in the creature's own attacks.</param>
 /// <param name="RidingOn">A hero's mount, or the hero a creature is after.</param>
@@ -57,7 +57,8 @@ public sealed record Welcome(ushort ProtocolVersion, uint WorldSeed, ulong Terra
 
 /// <summary>What a player asks for when joining. The host decides what they get.</summary>
 /// <param name="Character">Who they bring, or null for someone the host makes up. Players own their characters, so the host checks that one is sound, not that it was earned.</param>
-public sealed record JoinRequest(string Name, HeroClass Class, Save.CharacterSave? Character = null);
+/// <param name="Key">The world's key, from an invite. 0 for none.</param>
+public sealed record JoinRequest(string Name, HeroClass Class, Save.CharacterSave? Character = null, uint Key = 0);
 
 /// <summary>Lets the rules allow for the delay of distant players. Null in solo play and on clients.</summary>
 public interface ILagPolicy

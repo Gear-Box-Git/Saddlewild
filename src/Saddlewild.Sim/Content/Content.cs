@@ -26,9 +26,11 @@ public enum EnemyRank : byte { Normal, Elite, Boss }
 /// <param name="Leash">How far from home it will fight.</param>
 /// <param name="Poise">Seconds of stagger a boss takes before it topples.</param>
 /// <param name="Phases">Shares of health, falling, at which the next phase of a boss begins.</param>
+/// <param name="Standoff">Metres it keeps away while it waits its turn. Creatures that only shoot keep their own distance.</param>
+/// <param name="Circling">Share of its speed at which it goes round you while it waits.</param>
 public sealed record EnemyDef(ContentId Id, string NameKey, Region Region, EnemyRank Rank, float HealthScale, float DamageScale,
     float MoveSpeed, bool Calmable, IReadOnlyList<AttackDef> Attacks, ContentId LootTable, string Voice = "snapper", float HalfWidth = 0, float Height = 0, float HalfLength = 0,
-    float Sight = 13, float Leash = 42, float Poise = 0, IReadOnlyList<float>? Phases = null) : IContentDef
+    float Sight = 13, float Leash = 42, float Poise = 0, IReadOnlyList<float>? Phases = null, float Standoff = 4.2f, float Circling = 0.45f) : IContentDef
 {
     public float BodyHalfWidth => HalfWidth > 0 ? HalfWidth : Rank == EnemyRank.Normal ? 0.45f : 0.75f;
     public float BodyHeight => Height > 0 ? Height : Rank == EnemyRank.Normal ? 0.85f : 1.8f;
@@ -64,7 +66,19 @@ public sealed record PackDef(ContentId Id, ContentId Location, System.Numerics.V
 /// <param name="Move">Share of normal running speed kept while the action plays.</param>
 /// <param name="Hits">How many times the active part strikes, evenly spaced.</param>
 public sealed record ActionDef(ContentId Id, float Windup, float Active, float Recovery, float Range, float ArcDegrees, float Power,
-    float Knock, float Launch, float Stagger, float Move = 0.35f, float Lunge = 0, int Hits = 1, float Cooldown = 0, int UnlockLevel = 1) : IContentDef;
+    float Knock, float Launch, float Stagger, float Move = 0.35f, float Lunge = 0, int Hits = 1, float Cooldown = 0, int UnlockLevel = 1,
+    ShotDef? Shot = null, bool Aimed = false) : IContentDef
+{
+    /// <summary>Picks its target from where the player looks, not from who is within arm's reach.</summary>
+    public bool Far => Aimed || Shot is not null;
+}
+
+/// <summary>What an action sends through the air. The action's Range is how far it flies, and its Power is for each one.</summary>
+/// <param name="Seek">How sharply it bends towards its target; 0 flies straight.</param>
+/// <param name="Burst">Radius in metres that takes a share of the hit where it ends.</param>
+/// <param name="Pin">Seconds a struck creature is held to the spot.</param>
+/// <param name="Through">How many creatures it passes through first.</param>
+public sealed record ShotDef(string Kind, float Speed, float Radius = 0.25f, int Count = 1, float SpreadDegrees = 0, float Fall = 0, float Seek = 0, float Burst = 0, float Pin = 0, int Through = 0);
 
 /// <summary>How the hero moves on foot. AimReach and AimCone say how far away, and how far off the stick's direction in radians, a swing still finds its target.</summary>
 public sealed record HeroTuning(ContentId Id, float Acceleration, float AirAcceleration, float Gravity, float JumpSpeed, float FallScale, float TurnRate,

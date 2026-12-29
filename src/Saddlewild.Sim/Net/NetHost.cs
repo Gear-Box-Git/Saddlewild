@@ -40,6 +40,8 @@ public sealed class NetHost : ISession
     public int LateInputs { get; private set; }
     public IEnumerable<(string Name, int PingMs)> Players => _peers.Values.Where(p => p.Hero is not null).Select(p => (p.Hero!.Name, _net!.PingMs(p.Id)));
 
+    /// <summary>What an invite must carry to be let in, or 0 to let in anyone who finds the address.</summary>
+    public uint Key { get; set; }
     /// <summary>Everyone who joined.</summary>
     public IEnumerable<Hero> Guests => _peers.Values.Where(p => p.Hero is not null).Select(p => p.Hero!);
     readonly HashSet<Guid> _unwelcome = [];
@@ -73,8 +75,7 @@ public sealed class NetHost : ISession
     static (Hero, Mount?) DefaultSpawn(SimWorld w, JoinRequest r)
     {
         int n = 0; foreach (var a in w.Context.Actors) if (a is Hero) n++;
-        // Every class fights as a Warden until the others are built.
-        var h = w.AddHero(HeroClass.Warden, FirstField.HeroLevel, w.OnGround(n * 1.6f - 2.4f, 5.5f)); FirstField.Gift(h); return (h, w.AddMount("mount.emberjack", h, w.OnGround(n * 1.6f - 2.4f, 8.5f)));
+        var h = w.AddHero(r.Class, FirstField.HeroLevel, w.OnGround(n * 1.6f - 2.4f, 5.5f)); FirstField.Gift(h); return (h, w.AddMount("mount.emberjack", h, w.OnGround(n * 1.6f - 2.4f, 8.5f)));
     }
 
     public uint Do(IHeroCommand command)
@@ -101,6 +102,7 @@ public sealed class NetHost : ISession
         {
             if (p.Stage != Stage.Playing) { if (ctx.Tick - p.Since > PatienceTicks) { Refuse(p, "The host waited too long for an answer."); } continue; }
             Tell(p); Pack(p); if ((ctx.Tick + (uint)p.Id) % Protocol.TicksPerSnapshot == 0) Show(p);
+            foreach (var e in ctx.Events) if (e is Items.TradeEnded { Made: true } t && t.Hero == p.Hero!.Id) { Return(p, Channel.Events); break; }          // so that a lost connection cannot leave a thing with both
             if ((ctx.Tick - p.Since) % (Protocol.KeepEverySeconds * SimConst.TicksPerSecond) == 0 && ctx.Tick != p.Since) Return(p, Channel.Bulk);
         }
         foreach (var s in ctx.Projectiles) _lastShot = Math.Max(_lastShot, s.Id.Value);
@@ -150,7 +152,8 @@ public sealed class NetHost : ISession
                     ushort version = r.U16(); ulong stamp = version == Protocol.Version ? r.U64() : 0;
                     if (stamp != WorldCheck.BuildStamp) { Refuse(p, "You and the host have different versions of the game."); return; }
                     if (_peers.Values.Count(o => o.Stage != Stage.New) >= _seats) { Refuse(p, "This world is full."); return; }
-                    string name = Clean(r.Text(Protocol.MaxNameLength * 2)); var kind = (HeroClass)r.U8(); p.Asked = new(name, Enum.IsDefined(kind) ? kind : HeroClass.Warden); p.Stage = Stage.Checking;
+                    string name = Clean(r.Text(Protocol.MaxNameLength * 2)); var kind = (HeroClass)r.U8(); uint key = r.U32(); if (Key != 0 && key != Key) { Refuse(p, key == 0 ? "This world needs an invite. Ask the host for one." : "That invite is for another time. Ask the host for a new one."); return; }
+                    p.Asked = new(name, Enum.IsDefined(kind) ? kind : HeroClass.Warden); p.Stage = Stage.Checking;
                     _w.Clear(); _w.U8((byte)Msg.Welcome); _w.U16(Protocol.Version); _w.U32(_world.Terrain.Seed); _w.U64(_terrain); _w.U32(ctx.Tick); _w.Signed(p.Id); Span<byte> g = stackalloc byte[16]; WorldId.TryWriteBytes(g); _w.Raw(g);
                     _net!.Send(p.Id, Channel.Events, _w.Written); break;
                 }
@@ -241,7 +244,7 @@ public sealed class NetHost : ISession
             if (e is IPersonalEvent && about != p.Hero.Id || e is FireLaid && mine || about != EntityId.None && !p.Known.ContainsKey(about) && ctx.Find(about) is not null) continue;      // they laid it themselves, or it is out of sight
             _w.U8(mine ? (byte)2 : (byte)1); EventCodec.Write(_w, e);
         }
-        foreach (var s in ctx.Projectiles) if (s.Id.Value > _lastShot) { _w.U8(3); _w.Id(s.Id); _w.Exact(s.At); _w.Exact(s.Velocity); _w.F32(s.Radius); _w.F32(s.Life); }
+        foreach (var s in ctx.Projectiles) if (s.Id.Value > _lastShot && s.From != p.Hero.Id) { _w.U8(3); _w.Id(s.Id); _w.Exact(s.At); _w.Exact(s.Velocity); _w.F32(s.Radius); _w.F32(s.Life); _w.F32(s.Fall); _w.Text(s.Kind); }
         if (_w.Length > start) { _w.U8(0); _net!.Send(p.Id, Channel.Events, _w.Written); }
         _gone.Clear(); foreach (var id in p.Known.Keys) if (ctx.Find(id) is not { } a || a is Enemy && Vector3.DistanceSquared(a.Feet, at) > FarForgotten * FarForgotten) _gone.Add(id);
         if (_gone.Count == 0) return;

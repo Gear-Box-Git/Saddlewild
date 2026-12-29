@@ -19,7 +19,7 @@ public sealed class SimWorld
     public IReadOnlyList<ISimEvent> Events => Context.Events;
     public Saddlewild.Sim.Quests.QuestSystem Quests { get; }
     public TreasureSystem Treasure { get; }
-    public IReadOnlyList<ActionDef> ClassSkills => _heroes.Skills;
+    public IReadOnlyList<ActionDef> SkillsOf(HeroClass c) => _heroes.Kit(c).Skills;
 
     sealed class PackSpawn { public Vector3 At; public int Level; public IReadOnlyList<string> Members = []; public float Empty, Again = 40; public int Id; public PackDef? Def; public bool Asleep; }
 
@@ -29,8 +29,8 @@ public sealed class SimWorld
         Terrain = new VoxelWorld(generator ?? new ReachGenerator(), seed, ReachGenerator.WaterCube * SimConst.CubeSize + 0.35f);
         Context = new() { World = Terrain, Content = content, Random = new(seed), Loot = new(seed ^ 0x100715) };
         var combat = new CombatResolver(); _heroes = new(content, combat, heroTuning);
-        // Order is part of the contract: input and skills, mounts, enemies, friends, taming, treasure, items, loot, rewards, then quests.
-        _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), new FriendSystem(), _taming = new(content), Treasure = new(content), new ItemSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
+        // Order is part of the contract: input and skills, mounts, enemies, friends, taming, treasure, items, trades, loot, rewards, then quests.
+        _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), new FriendSystem(), _taming = new(content), Treasure = new(content), new ItemSystem(), new TradeSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
     }
 
     public void Step()
@@ -97,12 +97,15 @@ public sealed class SimWorld
         }
         p.Empty = 0; p.Asleep = false;
     }
-    /// <summary>Standing room at or just above the ground, so nothing starts inside a rock or a tree.</summary>
+    /// <summary>The nearest standing room, so nothing starts inside a rock, a tree or a tent.</summary>
     Vector3 Room(Vector3 at, EnemyDef kind)
     {
-        at = OnGround(at.X, at.Z); var up = at;
-        for (int i = 0; i < 8; i++) { if (!Terrain.Overlaps(up, kind.BodyHalfWidth, kind.BodyHeight)) return up; up.Y += SimConst.CubeSize; }
-        return at;
+        for (int k = 0; k < 41; k++)
+        {
+            var near = k == 0 ? at : at + Angles.Forward(k * MathF.Tau / 8) * (0.75f * ((k - 1) / 8 + 1)); near = OnGround(near.X, near.Z);
+            for (int i = 0; i < (k == 0 ? 8 : 3); i++) { if (!Terrain.Overlaps(near, kind.BodyHalfWidth, kind.BodyHeight)) return near; near.Y += SimConst.CubeSize; }
+        }
+        return OnGround(at.X, at.Z);
     }
 
     /// <summary>Tells when the last of a pack has fallen. The young of a boss go when it does.</summary>
@@ -155,7 +158,7 @@ public sealed class RewardSystem : ISimSystem
         {
             if (ctx.Events[i] is not ActorDefeated d || ctx.Find(d.Actor) is not Enemy e) continue;
             foreach (var a in ctx.Actors)
-                if (a is Hero h && (h.Alive || h.DownLeft > 0) && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, Formulas.EnemyXp(e.Level) * (e.Kind.Rank switch { EnemyRank.Elite => 5, EnemyRank.Boss => 25, _ => 1 }), e.Centre);
+                if (a is Hero h && (h.Alive || h.DownLeft > 0) && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, Formulas.EnemyXp(h.RewardLevel(e.Level)) * (e.Kind.Rank switch { EnemyRank.Elite => 5, EnemyRank.Boss => 25, _ => 1 }), e.Centre);
         }
     }
     public static void Grant(SimContext ctx, Hero h, int xp, Vector3 at)

@@ -33,12 +33,14 @@ Add `game/audio/SoundBank.cs` as an autoload. It makes the Music, Sfx, Ui and Am
 |---|---|
 | swing starts / lands | `swing.mace`, then `hit.flesh`, `hit.heavy` (skills, staggers), `hit.block`, `hit.defeat` |
 | Warden skills | `skill.brace`, `skill.whirl`, `skill.quake`, `skill.rally` |
+| the other classes | `swing.bow`, `.staff`, `.blades` as an attack starts; `shot.arrow`, `.heavy`, `.bolt`, `.knife` as it leaves; `hit.arrow` in the ground, `hit.bolt`; and a `skill.*` each |
 | Charge | `emberjack.charge` as it crouches, `skill.charge` at the launch 0.15 s later, `skill.charge.hit` per pack struck, loop `fire.trail` on the fire |
 | hero | `player.jump`, `.land`, `.dodge`, `.hurt`, `.defeat`, `.whistle`, `.potion` |
 | each foot contact | `step.hero.*`, `step.emberjack.*` with `grass`, `stone`, `wood` or `water` |
 | mount | `mount.up`, `mount.leap_off`, `mount.leap_hit`; after a whistle, `emberjack.answer` about 0.9 s later |
 | Emberjack | `.idle` now and then, `.happy`, `.tired` with a low meter, `.hurt`, `.retreat` |
 | snappers | `snapper.idle`, `.alert`, `.windup`, `.bite`, `.hurt`, `.defeat`; `spitter.windup`, `.spit`, `.splat`; `bruiser.windup`, `.slam` |
+| hare, boar, bandit | `.idle`, `.alert`, `.windup`, `.hurt`, `.defeat`; before the big attack `hare.drum`, `boar.scrape`, `bandit.vault` |
 | Mother Snapper | `mother.idle`, `.alert`, `.roar` on a new phase, `.windup`, `.rear`, `.gurgle`, `.call`, `.bite`, `.ring`, `.splat`, `.hurt`, `.topple`, `.defeat`; theme `mother_snapper`, its fight layer up with each phase |
 | interface | `ui.move`, `.accept`, `.back`, `.xp`, `.level_up`, `.meter_low`, `.skill_ready`, `.loot`, `.quest` |
 | loops | `wind.ride`, `amb.meadow`, `amb.river` |

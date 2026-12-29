@@ -9,7 +9,7 @@ namespace Saddlewild.Sim.Net;
 /// everyone else is shown a tenth of a second in the past, where their path is already known.</summary>
 public sealed class NetClient : ISession
 {
-    const int Ring = 128; const float Dt = SimConst.Dt, Interpolation = Protocol.InterpolationMs * SimConst.TicksPerSecond / 1000f;
+    const int Ring = 128; const uint MyIds = 0x80000000; const float Dt = SimConst.Dt, Interpolation = Protocol.InterpolationMs * SimConst.TicksPerSecond / 1000f;
 
     sealed class Track { public readonly ActorState[] States = new ActorState[16]; public readonly uint[] Ticks = new uint[16]; public int Count; public EntityId Owner; public Vector3 Blend; public uint DeadAt; }
     /// <summary>A creature you have just struck, thrown here and now rather than when the host's word arrives.</summary>
@@ -51,7 +51,7 @@ public sealed class NetClient : ISession
     void Changed(int peer, bool joined)
     {
         if (!joined) { End(State == SessionState.Connecting ? "Could not reach the host." : "The connection to the host was lost."); return; }
-        _w.Clear(); _w.U8((byte)Msg.Hello); _w.U16(Protocol.Version); _w.U64(WorldCheck.BuildStamp); _w.Text(_ask.Name, Protocol.MaxNameLength); _w.U8((byte)_ask.Class); _net.Send(0, Channel.Events, _w.Written); State = SessionState.Joining;
+        _w.Clear(); _w.U8((byte)Msg.Hello); _w.U16(Protocol.Version); _w.U64(WorldCheck.BuildStamp); _w.Text(_ask.Name, Protocol.MaxNameLength); _w.U8((byte)_ask.Class); _w.U32(_ask.Key); _net.Send(0, Channel.Events, _w.Written); State = SessionState.Joining;
     }
     void End(string why) { if (State == SessionState.Ended) return; State = SessionState.Ended; Ended = why; }
     public uint Do(IHeroCommand command)
@@ -115,7 +115,7 @@ public sealed class NetClient : ISession
                     ushort version = r.U16(); uint seed = r.U32(); ulong hash = r.U64(); r.U32(); r.Signed(); Span<byte> g = stackalloc byte[16]; for (int i = 0; i < 16; i++) g[i] = r.U8(); _worldId = new(g);
                     if (version != Protocol.Version) { End("You and the host have different versions of the game."); return; }
                     _world = _build(seed); _world.Context.Actors.Clear(); var c = _world.Context.Content; _codec = new(c); var combat = new CombatResolver();
-                    _mind = new() { World = _world.Terrain, Content = c }; _heroes = new(c, combat); _mounts = new(c, combat);
+                    _mind = new() { World = _world.Terrain, Content = c, FirstId = MyIds }; _heroes = new(c, combat); _mounts = new(c, combat);
                     _hash = WorldCheck.TerrainHash(_world.Terrain.Generator, _world.Terrain.Seed); if (_hash != hash) End("Your world came out differently from the host's.");
                     _w.Clear(); _w.U8((byte)Msg.Ready); _w.U64(_hash); var who = Character is { } mine ? SaveFormats.Character.Write(mine) : []; _w.Var((ulong)who.Length); _w.Raw(who); _net.Send(0, Channel.Events, _w.Written); _asked = _clock; break;
                 }
@@ -165,7 +165,7 @@ public sealed class NetClient : ISession
         while (r.Left > 0)
         {
             byte kind = r.U8(); if (kind == 0) return;
-            if (kind == 3) { var id = r.Id(); var at = r.Exact(); _later.Enqueue((tick, new Shot(new() { Id = id, At = at, Previous = at, Velocity = r.Exact(), Radius = r.F32(), Life = r.F32() }))); continue; }
+            if (kind == 3) { var id = r.Id(); var at = r.Exact(); _later.Enqueue((tick, new Shot(new() { Id = id, At = at, Previous = at, Velocity = r.Exact(), Radius = r.F32(), Life = r.F32(), Fall = r.F32(), Kind = r.Text() }))); continue; }
             var e = EventCodec.Read(ref r); bool mine = kind == 2 || AboutMe(e);
             if (e is DamageDealt { Hit: var hit } d && hit.Attacker == Me?.Id) Wounded(d, tick);
             if (e is ActorDefeated f && f.By == Me?.Id) Killed(f, tick);
@@ -258,11 +258,13 @@ public sealed class NetClient : ISession
         _mind.Tick = tick; _mind.Events.Clear(); Me!.Input = _inputs[tick % Ring].Frame;
         foreach (var a in _mind.Actors) if (a is Enemy e) e.SafeLeft = live ? 0 : 9;
         if (!live) _seen.Rewind(_mind.Actors, tick);
+        if (!live) { _flying.AddRange(_mind.Projectiles); _mind.Projectiles.Clear(); }          // shots already loosed are not flown, or loosed, a second time
         foreach (var g in _ghosts.Values) if (g.Doomed && tick > g.At) { g.Health = g.Body.Health; g.Body.Health = 0; }
         _heroes.Step(_mind); _mounts.Step(_mind);
         foreach (var g in _ghosts.Values) if (g.Doomed && tick > g.At) g.Body.Health = g.Health;
-        if (!live) { _seen.Restore(); _mind.Hazards.Clear(); }
+        if (!live) { _seen.Restore(); _mind.Hazards.Clear(); _mind.Projectiles.Clear(); _mind.Projectiles.AddRange(_flying); _flying.Clear(); }
     }
+    readonly List<Projectile> _flying = [];
 
     InputFrame Aimed(in InputFrame input) { var f = SentInput.Round(input); return _heroes.Facing(_mind, Me!, f) is { } to ? f with { Facing = SentInput.RoundFacing(to) } : f; }
     void Predict(in InputFrame input)
@@ -273,7 +275,7 @@ public sealed class NetClient : ISession
         _net.Send(0, Channel.Input, _w.Written);
 
         _seen.Record(_tick, _mind.Actors); Think(_tick, true); var ctx = _world!.Context; ctx.Tick = _tick;
-        ctx.Hazards.AddRange(_mind.Hazards); _mind.Hazards.Clear();
+        ctx.Hazards.AddRange(_mind.Hazards); _mind.Hazards.Clear(); ctx.Projectiles.RemoveAll(static p => p.Id.Value >= MyIds); ctx.Projectiles.AddRange(_mind.Projectiles);
         foreach (var e in _mind.Events)
         {
             if (e is ActorDefeated) continue;                                   // only the host may say so
@@ -289,7 +291,7 @@ public sealed class NetClient : ISession
         _mind.Events.Clear();
     }
 
-    static object? Detail(ISimEvent e) => e switch { DamageDealt d => d.Source, ActionStarted a => a.Action, Shockwave s => s.Kind, ChargeBegan c => c.Launched, Healed h => h.Why, HeroReturned r => r.Why, _ => null };
+    static object? Detail(ISimEvent e) => e switch { DamageDealt d => d.Source, ActionStarted a => a.Action, Shockwave s => s.Kind, ShotLoosed s => s.Kind, ShotEnded s => s.Kind, ChargeBegan c => c.Launched, Healed h => h.Why, HeroReturned r => r.Why, _ => null };
     void Guessed(ISimEvent e) { if (e is not FireLaid) _guesses.Add(new() { Kind = e.GetType().Name, About = EventCodec.Subject(e), Detail = Detail(e), Tick = _tick }); }
     /// <summary>True if this was already shown when it was guessed.</summary>
     bool Expected(ISimEvent e)
@@ -342,7 +344,8 @@ public sealed class NetClient : ISession
         _guesses.RemoveAll(g => _tick > g.Tick + 90);
         for (int i = ctx.Projectiles.Count - 1; i >= 0; i--)
         {
-            var p = ctx.Projectiles[i]; p.Previous = p.At; p.Life -= Dt; p.Velocity.Y -= 12 * Dt; var step = p.Velocity * Dt;
+            var p = ctx.Projectiles[i]; if (p.Id.Value >= MyIds) continue;             // your own are flown in Predict
+            p.Previous = p.At; p.Life -= Dt; p.Velocity.Y -= p.Fall * Dt; var step = p.Velocity * Dt;
             if (p.Life <= 0 || ctx.World.Raycast(p.At, step, step.Length(), out _)) ctx.Projectiles.RemoveAt(i); else p.At += step;
         }
         for (int i = ctx.Hazards.Count - 1; i >= 0; i--) if ((ctx.Hazards[i].Life -= Dt) <= 0) ctx.Hazards.RemoveAt(i);
@@ -386,7 +389,7 @@ public sealed class NetClient : ISession
                 e.Attack = now.ActionIndex > 0 && now.ActionIndex <= e.Kind.Attacks.Count ? e.Kind.Attacks[now.ActionIndex - 1] : null; if (e.Attack is { } k && acting > k.Windup + k.Active + k.Recovery) e.Attack = null; e.AttackTime = e.Attack is null ? 0 : acting; break;
             case Hero h:
                 (h.DownLeft, h.Help) = now.Mood == 0 ? (0, 0) : (1, (now.Mood - 1) / 200f);          // the time left is only told to the one waiting
-                h.Health = s.Health; h.MaxHealth = s.MaxHealth; h.Level = s.Level; Act(ref h.Action, now, acting); h.Leaping = (now.Flags & ActorFlags.Leaping) != 0; h.DodgeLeft = (now.Flags & ActorFlags.Dodging) != 0 ? 0.1f : 0; h.RallyLeft = (now.Flags & ActorFlags.Rallied) != 0 ? 0.1f : 0;
+                h.Health = s.Health; h.MaxHealth = s.MaxHealth; h.Level = s.Level; Act(ref h.Action, now, acting); h.Leaping = (now.Flags & ActorFlags.Leaping) != 0; h.DodgeLeft = (now.Flags & ActorFlags.Dodging) != 0 ? 0.1f : 0; h.RallyLeft = (now.Flags & ActorFlags.Rallied) != 0 ? 0.1f : 0; h.HiddenLeft = (now.Flags & ActorFlags.Hidden) != 0 ? 0.1f : 0; h.HawkLeft = (now.Flags & ActorFlags.Hawk) != 0 ? 0.1f : 0; h.RainLeft = (now.Flags & ActorFlags.Raining) != 0 ? 0.1f : 0;
                 var on = ctx.Find(now.RidingOn) as Mount; if (h.Riding is { } old && old != on && old.Rider == h) old.Rider = null; h.Riding = on; if (on is not null) on.Rider = h; break;
             case Mount m:
                 m.Owner ??= ctx.Find(t.Owner) as Hero; if (m.Owner is { } o) o.Companion ??= m; Act(ref m.Action, now, acting); m.State = (Mounts.MountState)now.Mood; m.Speed = Angles.Flat(speed).Length(); m.YawRate = Angles.Wrap(m.Yaw - m.PrevYaw) / Dt;
@@ -428,7 +431,7 @@ public sealed class NetClient : ISession
                 case Shot s: ctx.Projectiles.Add(s.Body); break;
                 case ISimEvent e:
                     if (e is FireLaid f) ctx.Hazards.Add(new() { At = f.At });
-                    if (e is Splashed sp) Burst(ctx, sp.At);
+                    if (e is Splashed sp) Burst(ctx, sp.At); if (e is ShotEnded end) ctx.Projectiles.RemoveAll(p => p.Id == end.Shot);
                     Say(ctx, e); break;
             }
         }
