@@ -16,7 +16,7 @@ public sealed partial class PlaceSignView : Control
     sealed class Sign { public LocationDef Place = null!; public string Name = "", Line = ""; public Vector3 Top; public float Shown, Wide; public bool Wanted; public Color Ink; }
     public Hero Hero = null!; public Hud Hud = null!; public Camera3D Camera = null!; public SimWorld World = null!;
     /// <summary>Set while something else needs the player's eyes: a talk, a boss, an animal being tamed.</summary>
-    public bool Hushed; public bool On = true;
+    public bool Hushed; public QuestCard? Card; public bool On = true;
     const int Most = 8, AtOnce = 3;
     readonly List<Sign> _signs = []; readonly List<LocationDef> _best = []; readonly List<Rect2> _taken = []; readonly Dictionary<ContentId, string> _facts = []; readonly HashSet<ContentId> _fires = []; IReadOnlyList<LocationDef> _places = []; Font _bold = null!; readonly StyleBoxFlat _box = new() { AntiAliasing = true }; float _look; bool _fight;
 
@@ -56,7 +56,7 @@ public sealed partial class PlaceSignView : Control
     {
         float k = Hud.TextScale; const float tall = 84, pin = 46; _taken.Clear(); int drawn = 0;
         // The cards along the top keep their room; so do the tiles along the bottom.
-        _taken.Add(new(0, 0, 40 + 402 * k + 14, 36 + (Hero.Riding is { Kind.Wingbeats: > 0 } ? 248 : 116) * k)); _taken.Add(new(Size.X - 40 - 414 * k, 0, 40 + 414 * k, 36 + 176 * k)); _taken.Add(new(0, Size.Y - 240 * k, Size.X, 240 * k));
+        _taken.Add(new(0, 0, 40 + 402 * k + 14, 36 + (Hero.Riding is { Kind.Wingbeats: > 0 } ? 248 : 116) * k)); _taken.Add(new(Size.X - 40 - 414 * k, 0, 40 + 414 * k, MathF.Max(36 + 176 * k, Card is { Visible: true } c ? c.Bottom + 8 : 0))); _taken.Add(new(0, Size.Y - 240 * k, Size.X, 240 * k));
         foreach (var s in _signs)
         {
             if (s.Shown <= 0 || Camera.IsPositionBehind(s.Top)) continue; var at = Camera.UnprojectPosition(s.Top); if (at.X < 0 || at.X > Size.X || at.Y < 40 || at.Y > Size.Y) continue;

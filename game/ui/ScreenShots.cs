@@ -58,6 +58,7 @@ public sealed partial class ScreenShots : Node
         [
             new("bellringer", "The silent bell", "Odile Marrow has not rung the evening bell for nine days. Someone in Marrow Ford must have seen her go.", true, 2, PageState.Active, _tracked == "bellringer", [new("Ask about Odile in Marrow Ford", true, false, 1, 1), new("Search her tower", false, true, 0, 1)], 220),
             new("pinkstripes", "Pink stripes in the barley", "Snappers have moved into the lower field, and the harvest cannot wait.", false, 3, PageState.Active, _tracked == "pinkstripes", [new("Drive off snappers in the lower field", false, true, 5, 8)], 90),
+            new("camp", _db.Text("quest.copperhold.camp"), "The longest step in the game, to see that it fits.", false, 17, PageState.Active, _tracked == "camp", [new(_db.Text("quest.copperhold.camp.1"), false, true, 1, 4)], 304),
             new("ferry", "The ferry rope", "", false, 1, PageState.Done, false, [new("Bring rope to the ferry", true, false, 1, 1)], 40),
             .. GameBook.RecordsOf(_db, Records()),
         ];
