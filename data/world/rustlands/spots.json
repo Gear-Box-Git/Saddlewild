@@ -2,7 +2,7 @@
   {"id": "spot.foremans_rest.campfire", "location": "location.foremans_rest", "kind": "Campfire", "centre": [-560, -510], "yaw": 0},
   {"id": "spot.deepcut_quarry.campfire", "location": "location.deepcut_quarry", "kind": "Campfire", "centre": [-876, -942], "yaw": 0},
   {"id": "spot.dry_cistern.campfire", "location": "location.dry_cistern", "kind": "Campfire", "centre": [-487, -973], "yaw": 0},
-  {"id": "spot.quarrys_cradle.campfire", "location": "location.quarrys_cradle", "kind": "Campfire", "centre": [-946, -1168], "yaw": 0},
+  {"id": "spot.quarrys_cradle.campfire", "location": "location.quarrys_cradle", "kind": "Campfire", "centre": [-950, -1170], "yaw": 0},
   {"id": "spot.palm_sink.campfire", "location": "location.palm_sink", "kind": "Campfire", "centre": [-1001, -768], "yaw": 0},
   {"id": "spot.rust_bell.campfire", "location": "location.rust_bell", "kind": "Campfire", "centre": [-690, -800], "yaw": 0},
   {"id": "spot.echo_arch.campfire", "location": "location.echo_arch", "kind": "Campfire", "centre": [-642, -1129], "yaw": 0},

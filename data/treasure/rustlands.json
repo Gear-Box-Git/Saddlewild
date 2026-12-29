@@ -8,7 +8,7 @@
   {"id": "treasure.skitter_hole", "spot": "spot.skitter_hole.chest", "loot": "loot.treasure"},
   {"id": "treasure.lizard_shelf", "spot": "spot.lizard_shelf.chest", "loot": "loot.treasure"},
   {"id": "treasure.quarrys_cradle.boss", "spot": "spot.quarrys_cradle.boss", "loot": "loot.treasure_boss", "needs": "killed.enemy.old_quarry"},
-  {"id": "treasure.copper_seam", "place": "location.copper_seam", "offset": [0, -6.2], "yaw": 3.14, "loot": "loot.treasure"},
+  {"id": "treasure.copper_seam", "place": "location.copper_seam", "offset": [8, -1.5], "yaw": 3.14, "loot": "loot.treasure"},
   {"id": "treasure.palm_sink", "place": "location.palm_sink", "offset": [-9.5, -8], "yaw": 0.8, "loot": "loot.treasure"},
   {"id": "treasure.echo_arch", "place": "location.echo_arch", "offset": [9, -3.5], "yaw": 2.6, "loot": "loot.treasure"},
   {"id": "treasure.canyon_run", "place": "location.canyon_run", "offset": [-10, 7], "yaw": 3.9, "loot": "loot.treasure"}
