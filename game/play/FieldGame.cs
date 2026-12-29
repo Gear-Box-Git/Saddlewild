@@ -58,7 +58,7 @@ public sealed partial class FieldGame : Node3D
         var layer = new CanvasLayer(); AddChild(layer);
         layer.AddChild(_hud = new() { Hero = _hero, Input = _input, Camera = _camera, World = _world, Skills = _world.ClassSkills });
         var card = new TrustCard { Hero = _hero, Hud = _hud, World = _world.Context }; layer.AddChild(card); AddChild(_taming = new() { World = _world.Context, Hero = _hero, Hud = _hud, Card = card, Sound = _sound, Cubes = _cubes, Views = _views });
-        UiKit.Sound = id => _sound.Play(id); _friends = new() { Joined = _session is NetClient, IsOpen = _session is NetHost { IsOpen: true } }; layer.AddChild(_menu = new() { Input = _input, Options = Options, Friends = _friends, Book = new GameBook(_session, new TrialGoods(_hero.Class, _hero.Level)) });
+        UiKit.Sound = id => _sound.Play(id); _friends = new() { Joined = _session is NetClient, IsOpen = _session is NetHost { IsOpen: true } }; layer.AddChild(_menu = new() { Input = _input, Options = Options, Friends = _friends, Book = new GameBook(_session) });
         _menu.Shown += Pause; _menu.Quit += () => GetTree().Quit(); _menu.Unstick += () => _session.Do(new Unstick()); Options.Changed += Option; Options.Announce();
         _friends.Open += OpenToFriends; _friends.Join += a => { Online.HostPort = null; Online.Join = a; Leave(null); }; _friends.Named += n => { Online.Name = n; if (_session is NetHost) _hero.Name = n; }; _friends.Leave += () => Leave(null);
         _sound.Caption += (text, _) => _hud.Caption(text);

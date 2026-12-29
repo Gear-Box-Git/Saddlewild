@@ -14,32 +14,29 @@ public interface IBook
     /// <summary>Skill points can only be taken back by a campfire.</summary>
     bool ByCampfire { get; }
     string? Raise(ContentId node); string? Respec();
-    IGoods Goods { get; }
+    /// <summary>To read. Changes go through Ask.</summary>
+    Inventory Items { get; }
+    /// <summary>Does something with the hero's things, or says why not.</summary>
+    string? Ask(ItemOrder order);
     IReadOnlyList<JournalPage> Pages { get; } string? Track(string quest);
     /// <summary>What the journal says when it has no pages.</summary>
     string NoPages { get; }
     string Text(string key);
 }
 
-/// <summary>What the bag and smithy screens need from the item rules.</summary>
-public interface IGoods
-{
-    /// <summary>Everything carried, worn things too. Chest holds what did not fit.</summary>
-    IReadOnlyList<ItemInstance> Bag { get; } IReadOnlyList<ItemInstance> Chest { get; }
-    IReadOnlyDictionary<string, Guid> Equipped { get; }
-    ItemFace Face(ItemInstance item);
-    string? Equip(Guid item); string? Unequip(string slot); string? TakeFromChest(Guid item);
-    /// <summary>Why a cube cannot go there, or null.</summary>
-    string? CannotPlace(Guid weapon, WeaponCube cube); string? Place(Guid weapon, WeaponCube cube); string? Remove(Guid weapon, sbyte x, sbyte y, sbyte z);
-    /// <summary>True where the bare weapon itself is.</summary>
-    bool Solid(ItemInstance weapon, int x, int y, int z);
-    int Stock(CubeMaterial material);
-}
-
-/// <param name="Kind">In a few words, such as "Mace" or "Potion".</param>
+/// <summary>How an item is spoken of on the screens.</summary>
+/// <param name="Kind">In a few words, such as "weapon" or "head".</param>
 /// <param name="Slot">Where it is worn, or empty.</param>
-/// <param name="Model">Model id for a weapon, or empty.</param>
-public sealed record ItemFace(string Name, string Kind, string About, string Icon, string Slot, string Model);
+public sealed record ItemFace(string Name, string Kind, string About, string Icon, string Slot, ItemDef? Def)
+{
+    public bool Weapon => Def is { Kind: ItemKind.Weapon };
+    public static ItemFace Of(IBook book, ItemInstance i)
+    {
+        if (book.Items.Def(i) is not { } d) return new("Something new", "thing", "This version of the game does not know it. It is kept safe.", "unknown", "", null);
+        string about = book.Text(d.NameKey + ".about"); if (about == d.NameKey + ".about") about = d.Kind switch { ItemKind.Material => "Brings gear up to your level.", ItemKind.Food => "Something a mount may like.", ItemKind.Potion => "Drink one to heal.", _ => "" };
+        return new(book.Text(d.NameKey), d.Slot is { } s ? book.Text("slot." + s).ToLowerInvariant() : d.Kind.ToString().ToLowerInvariant(), about, PixelIcons.For(i.Def.Value), d.Slot ?? "", d);
+    }
+}
 
 public enum PageState : byte { Offered, Active, Done }
 public sealed record JournalStep(string Text, bool Done, bool Now, int Have, int Need);

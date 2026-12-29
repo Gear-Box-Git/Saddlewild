@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using Saddlewild.Game.Ui;
 using Saddlewild.Sim.Core;
@@ -13,9 +14,9 @@ public sealed partial class FieldGame
 
     (SimWorld, Sim.Actors.Hero) BeginStory()
     {
-        // A recording must not touch, or depend on, anyone's saves.
+        // A recording or a check must not touch, or depend on, anyone's saves.
         CharacterSave character; WorldSave world;
-        if (_folder != "") (character, world) = (CharacterSave.Fresh("Rider", Online.Kind ?? default), WorldSave.Fresh("The Reach", FirstField.Seed));
+        if (_folder != "" || Array.IndexOf(OS.GetCmdlineUserArgs(), "--screens") >= 0) (character, world) = (CharacterSave.Fresh("Rider", Online.Kind ?? default) with { Level = _folder == "" ? FirstField.HeroLevel : 1 }, WorldSave.Fresh("The Reach", FirstField.Seed));
         else { _store = new(ProjectSettings.GlobalizePath("user://saves")); (character, world) = Story.Continue(_store, out _note, Online.Kind); _autosave = new(_store, character, world); }
         return Story.Create(character, world);
     }

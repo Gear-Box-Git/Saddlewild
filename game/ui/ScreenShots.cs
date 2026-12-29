@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using Godot;
 using Saddlewild.Game.Play;
+using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
 using Saddlewild.Sim.Core;
@@ -22,11 +23,18 @@ public sealed partial class ScreenShots : Node
         readonly ContentDb _db = ContentDb.Load(); string _tracked = "bellringer";
         public SampleBook(HeroClass kind)
         {
-            Class = kind; Skills = new(_db, kind, new Dictionary<string, int> { ["riding.saddle_strike"] = 2 }); var g = new TrialGoods(kind, 12); Goods = g; string blade = kind == HeroClass.Warden ? "weapon.sword" : g.Bag[0].Def.Value;
-            var w = new ItemInstance(Guid.NewGuid(), new(blade), 12, Rarity.Rare, 1, []); g.Add(w); g.Equip(w.Uid); for (int i = 0; i < 9; i++) g.Add(new(Guid.NewGuid(), new(i % 2 == 0 ? blade : "weapon.mace"), 8 + i % 5, (Rarity)(i % 5), 1, [])); for (int i = 0; i < 3; i++) g.Add(new(Guid.NewGuid(), new("cube.oak"), 1, Rarity.Common, 7 + i, []), true);
-            var r = new SimRandom(5); int tries = 0; while (g.Bag.First(i => i.Uid == w.Uid).Cubes.Count < 14 && tries++ < 20000) g.Place(w.Uid, new((sbyte)r.Range(-3, 3), (sbyte)r.Range(-4, 23), (sbyte)r.Range(-4, 4), (CubeMaterial)r.Range(0, 4)));
+            _me = new() { Class = kind, Level = 12 }; Skills = new(_db, kind, new Dictionary<string, int> { ["riding.saddle_strike"] = 2 }); Items = Inventory.Fresh(_db, _me); var r = new SimRandom(5); int n = 0;
+            string arm = kind switch { HeroClass.Warden => "weapon.sword", HeroClass.Fletcher => "weapon.bow", HeroClass.Stormhand => "weapon.staff", _ => "weapon.blades" };
+            foreach (var (id, level, rarity) in new[] { (arm + ".second", 12, Rarity.Rare), (arm + ".third", 9, Rarity.Storied), ("gear.head.cap", 10, Rarity.Common), ("gear.head.helm", 12, Rarity.Fine), ("gear.body.coat", 11, Rarity.Rare), ("gear.body.vest", 12, Rarity.Fine), ("gear.charm.clover", 8, Rarity.Common), ("gear.charm.bell", 12, Rarity.Bellforged), ("gear.body.mail", 12, Rarity.Common) })
+            {
+                var i = new ItemInstance(Guid.NewGuid(), new(id), level, rarity, 1, [], rarity >= Rarity.Rare ? [ItemTrait.Hearty, ItemTrait.Nimble] : null); Items.Add(i); if (n++ % 2 == 0 && n < 8) Items.Do(new Equip(i.Uid));
+            }
+            foreach (var (id, count) in new[] { ("cube.skysteel", 18), ("cube.copper", 26), ("cube.oak", 44), ("cube.saddle_gold", 7), ("material.scrap", 23), ("food.ember_pepper", 4), ("food.moonmoth", 2), ("food.frost_moss", 1), ("food.lantern_lily", 3) }) Items.Add(new(id), count);
+            var stored = new ItemInstance(Guid.NewGuid(), new("cube.oak"), 1, Rarity.Common, 7, []); Items.Load(Items.Bag, Items.Equipped, [stored, new(Guid.NewGuid(), new(arm + ".field"), 3, Rarity.Common, 1, [])]);
+            for (int tries = 0; Items.Worn(Slots.Weapon)!.Cubes.Count < 14 && tries < 20000; tries++) Items.Do(new PlaceCube(Items.Worn(Slots.Weapon)!.Uid, new((sbyte)r.Range(-4, 5), (sbyte)r.Range(-4, 24), (sbyte)r.Range(-4, 5), (CubeMaterial)r.Range(0, 4))));
         }
-        public HeroClass Class { get; } public int Level => 12; public SkillBook Skills { get; } public bool ByCampfire => true; public IGoods Goods { get; }
+        readonly Hero _me; public HeroClass Class => _me.Class; public int Level => _me.Level; public SkillBook Skills { get; } public bool ByCampfire => true; public Inventory Items { get; }
+        public string? Ask(ItemOrder order) => Items.Do(order);
         public string? Raise(ContentId n) => Skills.Raise(n, Level); public string? Respec() { Skills.Respec(); return null; }
         public string? Track(string q) { _tracked = q; return null; } public string NoPages => ""; public string Text(string k) => _db.Text(k);
         public IReadOnlyList<JournalPage> Pages =>
@@ -86,8 +94,9 @@ public sealed partial class ScreenShots : Node
         var options = new Options(false); HeroClass? kind = null; var start = new ClassStart { Options = options }; start.Picked += k => kind = k; AddChild(start); await Wait(() => GetViewport().GuiGetFocusOwner() is Card c && start.IsAncestorOf(c), "the class cards"); await Press(JoyButton.A); await Wait(() => kind is not null, "a class to be chosen"); Want(kind == HeroClass.Warden, $"chose {kind}"); start.QueueFree();
         Online.Kind = kind; var game = new FieldGame { Options = options }; AddChild(game); await Wait(() => Find<ScreenHost>(game) is not null, "the game to begin"); var host = Find<ScreenHost>(game)!; var book = host.Book;
         await Press(JoyButton.Start); Want(host.Name0 == "Menu" && host.Visible, "Start did not open the menu"); await Press(JoyButton.B); Want(!host.Visible, "B did not close the menu");
-        await Press(JoyButton.Back); Want(host.Name0 == "Bag" && host.Visible, "View did not open the bag"); await Press(JoyButton.RightShoulder); await Press(JoyButton.RightShoulder); Want(host.Name0 == "Skills", $"RB twice from the bag led to {host.Name0}");
-        int had = book.Skills.Spent; await Press(JoyButton.A); Want(book.Skills.Spent == had + 1, "a skill point was not spent"); await Press(JoyButton.Y); await Press(JoyButton.Y); Want(book.Skills.Spent == 0, "points did not come back"); await Press(JoyButton.Start); Want(!host.Visible, "Start did not close the menu"); Want(!GetViewport().Disable3D, "the world stayed hidden");
+        await Press(JoyButton.Back); Want(host.Name0 == "Bag" && host.Visible, "View did not open the bag"); book.Items.Add(ItemIds.Cubes[CubeMaterial.Skysteel], 3); await Press(JoyButton.RightShoulder); Want(host.Name0 == "Smithy", $"RB from the bag led to {host.Name0}"); await Press(JoyButton.A); Want(book.Items.Worn(Slots.Weapon)!.Cubes.Count == 1 && book.Items.Count(ItemIds.Cubes[CubeMaterial.Skysteel]) == 2, "a cube was not placed");
+        await Press(JoyButton.RightShoulder); Want(host.Name0 == "Skills", $"RB from the smithy led to {host.Name0}");
+        int had = book.Skills.Spent; await Press(JoyButton.A); Want(book.Skills.Spent == had + 1, "a skill point was not spent"); await Press(JoyButton.Y); await Press(JoyButton.Y); Want(book.Skills.Spent == 0, "points did not come back"); await Press(JoyButton.RightShoulder); Want(host.Name0 == "Journal" && book.Pages.Any(p => p.Tracked), "the journal does not show the first quest"); await Press(JoyButton.Start); Want(!host.Visible, "Start did not close the menu"); Want(!GetViewport().Disable3D, "the world stayed hidden");
         for (int i = 0; i < 30; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); game.QueueFree();
     }
     static T? Find<T>(Node n) where T : class { foreach (var c in n.GetChildren()) { if (c is T t) return t; if (Find<T>(c) is { } deeper) return deeper; } return null; }

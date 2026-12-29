@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -29,6 +30,27 @@ public static class PixelIcons
         ["copper"] = [".............", ".............", "...zzzzzzz...", "..zzzzzzzzz..", "..zzzzzzzzz..", "..ooooooooo..", "..ooooooooo..", "..ooooooooo..", "..ooooooooo..", "..ooooooooo..", "..ddddddddd..", "...ddddddd...", "............."],
         ["oak"] = [".............", ".............", "...nnnnnnn...", "..nnnnnnnnn..", "..nnnnnnnnn..", "..qqqqqqqqq..", "..qqqqqqqqq..", "..qqqqqqqqq..", "..qqqqqqqqq..", "..qqqqqqqqq..", "..kkkkkkkkk..", "...kkkkkkk...", "............."],
         ["saddle_gold"] = [".............", ".............", "...yyyyyyy...", "..yyyyyyyyy..", "..yyyyyyyyy..", "..ggggggggg..", "..ggggggggg..", "..ggggggggg..", "..ggggggggg..", "..ggggggggg..", "..nnnnnnnnn..", "...nnnnnnn...", "............."],
+        ["sword"] = ["...........ww", "..........wws", ".........wws.", "........wws..", ".......wws...", "......wws....", ".....wws.....", ".g..wws......", ".gggws.......", "..ggg........", ".nngggg......", "nnn...g......", "nn..........."],
+        ["bow"] = ["...nnnn......", "......nnn....", ".s......nn...", "..s......nn..", "...s......n..", "....s.....nn.", ".gggggggggggw", "....s.....nn.", "...s......n..", "..s......nn..", ".s......nn...", "......nnn....", "...nnnn......"],
+        ["staff"] = [".........tt..", "........tttt.", "........twwt.", "........tttt.", ".......n.tt..", "......nn.....", ".....nn......", "....nn.......", "...nn........", "..nn.........", ".nn..........", "nn...........", "............."],
+        ["blades"] = ["w...........w", "ww.........ww", ".ww.......ww.", "..ww.....ww..", "...ww...ww...", "....ww.ww....", ".....www.....", "....ww.ww....", ".g.ww...ww.g.", "..gg.....gg..", "..ngg...ggn..", ".nn.......nn.", "nn.........nn"],
+        ["shield"] = [".............", ".ggggggggggg.", ".gbbbbbbbbbg.", ".gbbbbgbbbbg.", ".gbbbgggbbbg.", ".gbbbgggbbbg.", ".gbbgggggbbg.", ".gbbbbbbbbbg.", "..gbbbgbbbg..", "..gbbbbbbbg..", "...ggbbbgg...", ".....ggg.....", "............."],
+        ["quiver"] = [".w..w..w.....", "www.w.www....", ".w.www.w.....", ".n..w..n.....", ".gggggggg....", ".nnnnnnnn....", ".nnnnnnnn....", "..nngnnnn....", "..nnnnnnn....", "..nngnnnn....", "...nnnnn.....", "...ggggg.....", "............."],
+        ["chime"] = [".............", ".nnnnnnnnnnn.", "..d..d..d..d.", "..t..t..t..t.", "..t..t..t..t.", "..t..t..t..t.", "..t..t..t..t.", "..t..t..t....", "..t..t.......", "..t..........", ".............", ".............", "............."],
+        ["belt"] = [".............", ".............", ".............", ".nnnnnnnnnnn.", ".nnngggggnnn.", ".nnng...gnnn.", ".nnngggggnnn.", ".nnnnnnnnnnn.", "..ww..w..ww..", "..ww..w..ww..", "..w...w...w..", ".............", "............."],
+        ["cap"] = [".............", ".............", "....nnnnn....", "...nnnnnnn...", "..nnnnnnnnn..", "..nnnnnnnnn..", "..ggggggggg..", "..nnnnnnnnnnn", "......nnnnnnn", ".............", ".............", ".............", "............."],
+        ["hood"] = [".............", "....eeeee....", "...eeeeeee...", "..eeeeeeeee..", "..eefffffee..", "..efkkkkkfe..", "..efkkkkkfe..", "..efkkkkkfe..", "..eefkkkfee..", "..eeefffeee..", "...eeeeeee...", ".............", "............."],
+        ["helm"] = ["......g......", ".....ggg.....", "....sssss....", "...sswssss...", "..sswssssss..", "..sssssssss..", "..ggggggggg..", "..skkksskks..", "..skkksskks..", "..sssssssss..", "..sss...sss..", ".............", "............."],
+        ["coat"] = [".............", "..ooo...ooo..", ".ooooogooooo.", ".oooooooooom.", ".o.ooogooo.o.", ".o.ooooooo.o.", ".o.ooogooo.o.", ".o.ooooooo.o.", "...ggggggg...", "...ooogooo...", "...ooo.ooo...", "...oo...oo...", "............."],
+        ["vest"] = [".............", "...cc...cc...", "..cccc.cccc..", "..ccccccccc..", "..cncncncnc..", "..ccccccccc..", "..ncncncncn..", "..ccccccccc..", "..cncncncnc..", "..ccccccccc..", "...ccccccc...", ".............", "............."],
+        ["mail"] = [".............", "..sss...sss..", ".sssssssssss.", ".sdsdsdsdsds.", ".s.dsdsdsd.s.", ".s.sdsdsds.s.", "...dsdsdsd...", "...sdsdsds...", "...ggggggg...", "...dsdsdsd...", "...sdsdsds...", ".............", "............."],
+        ["clover"] = [".............", "....ee.ee....", "...eeeeeee...", "...eefefee...", ".eeeeeeeeeee.", ".eeffeeeffee.", ".eeeee.eeeee.", "..eee.f.eee..", "......f......", ".....ff......", ".....f.......", ".............", "............."],
+        ["tooth"] = [".............", "..nnnnnnnnn..", ".n.........n.", ".n.........n.", "..n.......n..", "...nngggnn...", "....wwwwc....", "....wwwwc....", "....wwwc.....", ".....wwc.....", ".....wc......", "......c......", "............."],
+        ["scrap"] = [".............", ".............", "......sss....", ".....sswss...", ".ooo.sdsds...", ".ozo..sss....", ".ooo.........", "....dd..sss..", "..dddsssswss.", ".ddsdd.ssdds.", "..ddd...sss..", ".............", "............."],
+        ["ember_pepper"] = [".......ff....", "......ff.....", ".....eee.....", "....rrrrr....", "....rzrrr....", "....rzrrr....", "....rzrrr....", ".....rrrr....", ".....rrr.....", "......rrr....", ".......rr....", "........r....", "............."],
+        ["frost_moss"] = [".............", ".............", ".....x.......", "...xxxx.x....", "..xxwxxxxx...", ".xxxxxxwxxx..", ".xhxxxxxxhx..", "hhxxhxxxhhxh.", ".hhhhhhhhhh..", "..dddddddd...", ".............", ".............", "............."],
+        ["lantern_lily"] = [".............", "......y......", "...y.yyy.y...", "...yyygyyy...", "...yygggyy...", "....ygggy....", ".....yyy.....", "......f......", "...f..f..f...", "....f.f.f....", ".....fff.....", "......f......", "............."],
+        ["moonmoth"] = [".............", ".vv.......vv.", ".vvvv.d.vvvv.", ".vwvvvdvvvwv.", ".vvvvvdvvvvv.", "..vvvvdvvvv..", "....vvdvv....", "...vvvdvvv...", "..vvwv.vwvv..", "..vvv...vvv..", "...v.....v...", ".............", "............."],
         ["unknown"] = [".............", "...wwwwwww...", "..ww.....ww..", "..ww.....ww..", ".........ww..", "........ww...", "......www....", "......ww.....", "......ww.....", ".............", "......ww.....", "......ww.....", "............."],
         ["climbing"] = [".............", "......w......", ".....www.....", ".....www.....", "....wwwww....", "....swwss....", "...sssssss...", "...sssssss...", "..ssssssdss..", "..sssssddss..", ".sssssssddss.", ".sssssssssss.", "............."],
         ["gliding"] = [".............", "ww...........", "wwww.........", "bwwwww....ww.", "bwwwwwwwwwww.", "bbwwwwwwwww..", ".bbwwwwwww...", "..bbbwwwww...", "....bbbww....", "......bb.....", ".............", ".............", "............."],
@@ -47,7 +69,8 @@ public static class PixelIcons
     };
     static readonly Dictionary<string, Texture2D> Made = [];
     /// <summary>The picture for a content id, such as "skill.whirl" or "cube.copper"; a question mark until one is drawn.</summary>
-    public static string For(string id) { string name = id[(id.LastIndexOf('.') + 1)..]; return Art.ContainsKey(name) ? name : "unknown"; }
+    /// <summary>The picture for an id such as weapon.mace.third, gear.head.cap or potion.red.</summary>
+    public static string For(string id) { var p = id.Split('.'); foreach (string name in new[] { p[Math.Min(1, p.Length - 1)], p[^1], p[0] }) if (Art.ContainsKey(name)) return name; return "unknown"; }
     public static Texture2D Get(string name)
     {
         if (Made.TryGetValue(name, out var t)) return t;

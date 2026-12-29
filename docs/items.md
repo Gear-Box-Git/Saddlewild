@@ -33,5 +33,7 @@ Each cube adds 1.25%, so a full weapon adds 40% whatever the mix.
 ## Loot
 Tables are in `data/loot`. Gear always suits the hero who finds it. After three times the usual wait with none, the next roll gives a piece. By simulation, the 85 kills to level 5 give about 10 pieces and enough cubes to fill one weapon.
 
+The bag and smithy screens are `game/ui/BagScreen.cs` and `game/ui/SmithyScreen.cs`. An icon is found by id: `gear.head.cap` looks for `head`, then `cap`, in `PixelIcons`.
+
 ## Not here yet
 Opening treasure chests in the world, crafting, cooking, trade, and tack for mounts.
