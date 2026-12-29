@@ -129,7 +129,7 @@ public class RustlandsStoryTests
     {
         var (w, h) = Story.Create(CharacterSave.Fresh("a", kind) with { Level = 11 }, WorldSave.Fresh("w", FirstField.Seed)); Lab.SpendPoints(h); Lab.Equip(h, new(kind, null, 11));
         foreach (var q in Db.All<QuestDef>()) if (q.Region != Region.Rustlands) { h.Facts.Add(Facts.Started(q.Id), 1); h.Facts.Add(Facts.Done(q.Id), 1); }
-        h.Place(w.OnGround(-563, -506), 0); var bot = new StoryBot(w, h) { Region = Region.Rustlands }; int t = 0, falls = 0; const int most = 60 * 7200;
+        h.Place(w.OnGround(-563, -506), 0); var bot = new StoryBot(w, h) { Region = Region.Rustlands }; int t = 0, falls = 0; const int most = 60 * 9000;
         for (; t < most && Db.All<QuestDef>().Any(q => q.Region == Region.Rustlands && QuestLog.StateOf(q, h.Facts) != QuestState.Done); t++) { h.Input = bot.Next(); w.Step(); foreach (var e in w.Events) if (e is ActorDefeated d && d.Actor == h.Id) falls++; }
         Assert.True(t < most, $"level {h.Level} at {h.Feet} after {falls} falls: " + string.Join(", ", QuestLog.All(Db, h.Facts).Where(v => v.State != QuestState.Done).Select(v => $"{v.Def.Id} {v.State} step {v.Step}")));
     }

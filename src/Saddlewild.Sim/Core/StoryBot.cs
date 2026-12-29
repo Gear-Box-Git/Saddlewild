@@ -16,7 +16,8 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     /// <summary>Whatever the plan is, nobody stands in one spot for fifteen seconds unless they are resting: then it is a walk in some other direction.</summary>
     public InputFrame Next()
     {
-        uint t = _ctx.Tick; var f = Plan();
+        uint t = _ctx.Tick; if (hero.Climbing) return new(t, 0, new(hero.Forward.X, hero.Forward.Z), CameraYaw, 0);      // up and over
+        var f = Plan();
         if (Vector3.Distance(_spot, hero.Feet) > 3 || hero.Talk.Going || hero.Health < hero.MaxHealth / 2) (_spot, _since) = (hero.Feet, t);
         if (t - _since > 900 && _lost == 0) { _lost = 150; _way += 2; _path.Clear(); _since = t; }
         if (_lost == 0) return f;
@@ -46,6 +47,8 @@ public sealed class StoryBot(SimWorld world, Hero hero)
             _fighter ??= new(world, hero, 0.8f) { OnFootOnly = true }; _fighter.Pack = world.PackNumber(den.Id.Value);
             foreach (var a in _ctx.Actors) if (a is Enemy { Alive: true } e && e.Pack == _fighter.Pack) { var f = _fighter.Next(); CameraYaw = _fighter.CameraYaw; return f; }
         }
+        // Set upon by a pack on the way: fight it properly, on foot, and then go on.
+        if (foe is { Pack: > 0 } && hero.Riding is null && (_chased[foe.Id] = _chased.GetValueOrDefault(foe.Id) + 1) < 2700) { _fighter ??= new(world, hero, 0.8f) { OnFootOnly = true }; _fighter.Pack = foe.Pack; var f = _fighter.Next(); CameraYaw = _fighter.CameraYaw; return f; }
         if (foe is not null && hero.Riding is not null && goal?.Fact.StartsWith("killed.", StringComparison.Ordinal) == true) { if (t % 60 < 3) held |= Buttons.Whistle; }      // step off and fight
         else if (foe is not null && hero.Riding is null) { to = foe.Feet; near = 1.4f; if (foe.Attack is { } atk && foe.AttackTime > atk.Windup * .6f && foe.AttackTime < atk.Windup && gap < 4) held |= Buttons.Dodge; else if (gap < 2.6f && t % 12 < 6) held |= Buttons.Attack; }
         else if (hero.Health < hero.MaxHealth / 2) { }       // stand and recover, as a careful player would
@@ -59,20 +62,41 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         if ((foe is null || hero.Riding is not null) && goal is not null && world.Quests.Talk.Near(_ctx, hero) is { } n && Tells(n, goal.Fact) && t % 30 == 0) held |= Buttons.Interact;
         if (to is { } at)
         {
-            if (foe is null && Vector3.Distance(at, hero.Feet) > 6) at = Along(at);
+            if (foe is null && Vector3.Distance(at, hero.Feet) > 6) at = Along(ByRoad(at));
             var way = Angles.Flat(at - hero.Feet); CameraYaw = Angles.Towards(CameraYaw, Angles.Of(way), .05f); if (way.Length() > near) { var u = Vector3.Normalize(way); move = new(u.X, u.Z); }
+            // A wall on the way: square on to it, jump and hold, and up.
+            if (hero.Riding is null && foe is null && at.Y - hero.Feet.Y > 1.3f && way.Length() < 3.4f) { move = MathF.Abs(way.X) > MathF.Abs(way.Z) ? new(MathF.Sign(way.X), 0) : new(0, MathF.Sign(way.Z)); if (t % 50 < 34) held |= Buttons.Jump; if ((_wall += 2) > 600) { _path.Clear(); _wall = 0; _tired = t + 3600; } return new(t, held, move, CameraYaw, 0); }
+            _wall = Math.Max(0, _wall - 1);
             // Blocked: hop, and go round to one side for a moment.
             if (move != default && _dodgeFor <= 0 && t - _stuckAt > 40) { if (Vector3.Distance(_was, hero.Feet) < 1) { _dodgeFor = 50; _side = -_side; _path.Clear(); } _was = hero.Feet; _stuckAt = t; }
-            if (_dodgeFor > 0) { _dodgeFor--; if (_dodgeFor > 40) held |= Buttons.Jump; move = new(move.Y * .8f * _side + move.X * .3f, -move.X * .8f * _side + move.Y * .3f); }
+            if (_dodgeFor > 0) { _dodgeFor--; if (_dodgeFor > 40) held |= Buttons.Jump; move = _path.Count == 1 && hero.Riding is null ? Wall(move) : new(move.Y * .8f * _side + move.X * .3f, -move.X * .8f * _side + move.Y * .3f); }
         }
         return new(t, held, move, CameraYaw, 0);
     }
 
+    bool _detour, _walks; World.RoadMap? _map; List<Vector2> _road = []; int _mile; Vector3 _bound; Vector3 _step; int _wall; uint _tired, _across, _aimed;
+    /// <summary>To somewhere far, the road is the way: a stretch of it at a time. Otherwise the goal itself.</summary>
+    Vector3 ByRoad(Vector3 goal)
+    {
+        var at = new Vector2(hero.Feet.X, hero.Feet.Z); if (_ctx.Tick < _across || Angles.Flat(goal - hero.Feet).Length() < 110 && !_detour) { _road.Clear(); return goal; }
+        if (_road.Count == 0 || Vector3.Distance(goal, _bound) > 20 || Vector2.Distance(_road[_mile], at) > 90)
+        {
+            if (world.Terrain.Generator is not World.ReachGenerator land) return goal;
+            _bound = goal; _mile = 0; _road = (_map ??= new(land, world.Terrain.Seed, World.ReachPlan.Default)).Route(at, new(goal.X, goal.Z), _detour); if (_road.Count == 0) return goal; Aim(0);
+        }
+        if (Vector2.Distance(_road[_mile], at) < 12) { if (_mile == _road.Count - 1) { _detour = false; return goal; } Aim(Math.Min(_road.Count - 1, _mile + 5)); }
+        if (_ctx.Tick - _aimed > 1500) { _across = _ctx.Tick + 3600; _detour = false; _road.Clear(); return goal; }      // cannot get to the road either
+        return _step;
+        void Aim(int to) { _mile = to; _aimed = _ctx.Tick; _step = world.OnGround(_road[to].X, _road[to].Y); }
+    }
+    /// <summary>No way out on foot, at the bottom of a canyon perhaps: straight at a wall, to climb it. Walls face one of four ways, so first the one nearest the goal, then the one beside it.</summary>
+    Vector2 Wall(Vector2 way) => MathF.Abs(way.X) > MathF.Abs(way.Y) == _side > 0 ? new(MathF.Sign(way.X), 0) : new(0, MathF.Sign(way.Y));
+
     /// <summary>The next corner on the way to somewhere far, worked out once and again when stuck.</summary>
     Vector3 Along(Vector3 goal)
     {
-        if (_on >= _path.Count || Vector3.Distance(_aim, goal) > 12) { _path = hero.Riding is { } m ? World.Footpath.Find(_ctx.World, m.Feet, goal, m.HalfWidth + .15f, m.Height + 1.2f) : World.Footpath.Find(_ctx.World, hero.Feet, goal); _on = 0; _aim = goal; }
-        while (_on < _path.Count - 1 && Angles.Flat(_path[_on] - hero.Feet).Length() < (hero.Riding is null ? 1.6f : 5)) _on++;
+        bool walks = hero.Riding is null; if (_on >= _path.Count || Vector3.Distance(_aim, goal) > 12 || walks != _walks) { _path = hero.Riding is { } m ? World.Footpath.Find(_ctx.World, m.Feet, goal, m.HalfWidth + .15f, m.Height + 1.2f, 80000) : World.Footpath.Find(_ctx.World, hero.Feet, goal, most: 80000); if (walks && _ctx.Tick > _tired && Angles.Flat(_path[^1] - goal).Length() > 12) _path = World.Footpath.Find(_ctx.World, hero.Feet, goal, most: 80000, climb: 7); _on = 0; _aim = goal; _walks = walks; if (_road.Count == 0 && Angles.Flat(_path[^1] - goal).Length() > 12) _detour = true; }      // cannot be got to from here: back to the road and in by the front
+        while (_on < _path.Count - 1 && Angles.Flat(_path[_on] - hero.Feet).Length() < (hero.Riding is null ? 1.6f : 5) && (!walks || _path[_on].Y - hero.Feet.Y < 1.3f)) _on++;
         return _on == _path.Count - 1 && Angles.Flat(_path[_on] - hero.Feet).Length() < 2 ? goal : _path[_on];      // boxed in: push on and hop, and look again
     }
 

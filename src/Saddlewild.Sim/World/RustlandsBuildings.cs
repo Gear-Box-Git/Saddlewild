@@ -166,7 +166,7 @@ sealed partial class Structure
         void Tent(int x, int z, bool alongX, Cube cloth) { int a = alongX ? 7 : 5, b = alongX ? 5 : 7; Add(alongX ? Shape.GableX : Shape.GableZ, cloth, x - a, 0, z - b, x + a, 9, z + b); if (alongX) Box(Cube.Air, x - a, 0, z - 2, x + a - 2, 5, z + 2); else Box(Cube.Air, x - 2, 0, z - b, x + 2, 5, z + b - 2); }
         Tent(22, 12, true, Cube.RoofOrange); Tent(8, -24, false, Cube.Thatch); Tent(-24, -9, true, Cube.RoofTeal);
         // The tea cart: a quarry cart on its side with an awning, and planks on blocks for a table.
-        Box(Cube.Plank, -20, 0, 14, -12, 4, 20); Box(Cube.Copper, -19, 4, 15, -13, 5, 19); Box(Cube.Wood, -21, 0, 12, -20, 9, 13); Box(Cube.Wood, -12, 0, 12, -11, 9, 13); for (int k = 0; k < 5; k++) Box(k % 2 == 0 ? Cube.RoofOrange : Cube.Plaster, -22 + k * 2, 9, 11, -20 + k * 2, 10, 21);
+        Box(Cube.Plank, -20, 0, 18, -12, 4, 24); Box(Cube.Copper, -19, 4, 19, -13, 5, 23); Box(Cube.Wood, -21, 0, 16, -20, 9, 17); Box(Cube.Wood, -12, 0, 16, -11, 9, 17); for (int k = 0; k < 5; k++) Box(k % 2 == 0 ? Cube.RoofOrange : Cube.Plaster, -22 + k * 2, 9, 15, -20 + k * 2, 10, 25);
         Box(Cube.Masonry, -3, 0, 19, -1, 1, 21); Box(Cube.Masonry, 3, 0, 19, 5, 1, 21); Box(Cube.Plank, -4, 1, 18, 6, 2, 22);
         // The shift post. It has a hook for a bell rope and no rope.
         Box(Cube.Masonry, -9, -1, -16, -5, 2, -12); Box(Cube.Wood, -8, 2, -15, -6, 13, -13); Box(Cube.Wood, -8, 11, -13, -6, 13, -8); Box(Cube.Copper, -7, 9, -9, -6, 11, -8);
