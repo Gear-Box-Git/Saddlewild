@@ -51,7 +51,9 @@ Quests run on the host only. A guest hears `FactRaised` and `TalkTurned` about t
 `TradeSystem` runs on the host. `AskToTrade` opens a table once both have sent it, `OfferItem` puts things on it, and `AgreeToTrade` names the version of the table agreed to. Each side hears `TradeAsked`, `TradeTable` after every change, and `TradeEnded`. After a trade the host sends both characters home at once, so a crash cannot leave a thing with both.
 
 ## Invites
-`Invite` packs one or two IPv4 addresses, the port and `NetHost.Key` into letters and digits, with a check against typing mistakes. `UdpTransport.JoinBy` takes an invite, or an address with or without a key after it, tries every place at once and stays with the first to answer. In the game, `Doorway` asks the router (UPnP) and writes the invite. The console server prints one; give it `--address` for friends elsewhere, and `--key` to keep the same invite. From the command line `--host` lets in anyone; add `--invite` to need one.
+`Invite` packs one or two IPv4 addresses, the port and `NetHost.Key` into letters and digits, with a check against typing mistakes. `UdpTransport.JoinBy` takes an invite, or an address with or without a key after it, tries every place at once and stays with the first to answer. In the game, `Doorway` asks the router (UPnP) and writes the invite. The console server prints one; give it `--address` for friends elsewhere, and `--key` to keep the same invite. It opens the same world as the story, by `Story.Open`. `docs/SERVER.md` is its manual and goes into the release. From the command line `--host` lets in anyone; add `--invite` to need one.
+
+A host remembers where each guest stood until the world closes, so a dropped connection costs nothing but time.
 
 ## Joining
 Hello (version, build stamp, name, class, key), Welcome (seed, terrain hash), Ready (the client's own terrain hash), then the hero appears. A mismatch, or a full world, is refused in plain words.

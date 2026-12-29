@@ -4,6 +4,8 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The console server now opens the whole Reach instead of the practice field, and comes as its own download.
+- A guest who leaves and comes back stands where they were.
 - Invites: letting friends in makes a line of text to send them, which finds your world and lets them in. The game asks your router to open the way.
 - Trading between players, and a page that shows who is riding with you. A host can remove a player there.
 - Friends of different levels fight side by side as equals.
