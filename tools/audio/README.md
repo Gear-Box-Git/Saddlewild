@@ -15,7 +15,7 @@ The OGG files are committed, so the game and CI need none of this. Run `build.py
 |---|---|
 | `dsp.py` | noise, filters, envelopes, reverb, loudness |
 | `instruments.py` | bell, pluck, flute, strings, horn, drum, wooden cube, splash, animal throat |
-| `sfx.py`, `voices.py` | one function per sound, with its bus, loudness, pitch spread, range and caption |
+| `sfx.py`, `voices.py`, `pondback.py` | one function per sound, with its bus, loudness, pitch spread, range and caption |
 | `hushwing.py` | the owl's voice, wings and Talon Drop |
 | `calm.py` | humming to a fraught beast, and moves any creature may borrow |
 | `music.py`, `boss.py` | the score, as chords and notes: the town, and Mother Snapper |
@@ -44,6 +44,8 @@ Add `game/audio/SoundBank.cs` as an autoload. It makes the Music, Sfx, Ui and Am
 | mount | `mount.up`, `mount.leap_off`, `mount.leap_hit`; after a whistle, `emberjack.answer` about 0.9 s later |
 | Cragram | the same as the Emberjack, and `.cling` as it takes hold of a cliff, loop `cragram.slide` out of grip, `skill.headbutt` and `skill.headbutt.hit` |
 | Emberjack | `.idle` now and then, `.happy`, `.tired` with a low meter, `.hurt`, `.retreat` |
+| Pondback | the same names under `pondback.`, and `step.pondback.*`; `skill.shell_wall` as the wall goes up, `shell.block` per blow it stops, `shell.down` |
+| water | `water.splash` on falling in, `.dive`, `.surface`, `.stroke` on each paddle; loop `amb.underwater` while the camera is under |
 | Hushwing | the same names, and `.beat` for each wingbeat; `.charge` as it lifts to dive, `skill.talon_drop` on the way down, `skill.talon_drop.hit` on landing; `step.hushwing.*` |
 | snappers | `snapper.idle`, `.alert`, `.windup`, `.bite`, `.hurt`, `.defeat`; `spitter.windup`, `.spit`, `.splat`; `bruiser.windup`, `.slam` |
 | hare, boar, bandit | `.idle`, `.alert`, `.windup`, `.hurt`, `.defeat`; before the big attack `hare.drum`, `boar.scrape`, `bandit.vault` |

@@ -16,7 +16,7 @@ public sealed class PassageSystem(IContentDb content) : ISimSystem
     /// <summary>The passage this hero could take now, for the prompt and for the button.</summary>
     public SpotDef? Near(SimContext ctx, Hero h)
     {
-        if (!h.Alive || h.Talk.Going || !(h.Riding?.Grounded ?? h.Grounded)) return null;
+        if (!h.Alive || h.Seat == 1 || h.Talk.Going || !(h.Riding?.Grounded ?? h.Grounded)) return null;
         foreach (var s in _ends) if (Vector2.Distance(s.Centre, new(h.Feet.X, h.Feet.Z)) < Reach && MathF.Abs(h.Feet.Y - StandOf(ctx, s).Y) < 3) return s;
         return null;
     }
@@ -28,7 +28,7 @@ public sealed class PassageSystem(IContentDb content) : ISimSystem
         {
             if (ctx.Actors[i] is not Hero { Interact: true } h || Near(ctx, h) is not { } s) continue;
             h.Interact = false; var to = ctx.Content.Get<SpotDef>(s.To!.Value); var at = StandOf(ctx, to); float yaw = to.Yaw * MathF.PI / 180;
-            h.Riding?.Place(at, yaw); h.Place(at, yaw); h.AimYaw = yaw; h.LastSafe = at; h.SafeLeft = MathF.Max(h.SafeLeft, 1.5f); if (h.Riding is { } ridden) ridden.Speed = 0;
+            h.Riding?.Place(at, yaw); h.Place(at, yaw); if (h.Riding?.Passenger is { } friend) { friend.Place(at, yaw); friend.LastSafe = at; } h.AimYaw = yaw; h.LastSafe = at; h.SafeLeft = MathF.Max(h.SafeLeft, 1.5f); if (h.Riding is { } ridden) ridden.Speed = 0;
             else if (h.Companion is { State: Mounts.MountState.Following or Mounts.MountState.Waiting } m) MountSystem.BringClose(ctx, m, h, 3);
             ctx.Events.Add(new PassageTaken(ctx.Tick, h.Id, s.Id));
         }

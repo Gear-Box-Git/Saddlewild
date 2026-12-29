@@ -97,7 +97,7 @@ public sealed partial class HeroSystem : ISimSystem
         bool jumped = false;
         if (canJump && Take(h, Buttons.Jump)) { vy = _t.JumpSpeed; h.Coyote = 0; h.Action = default; h.JumpHeld = jumped = true; ctx.Events.Add(new Jumped(ctx.Tick, h.Id)); }
         if (h.JumpHeld && (held & Buttons.Jump) == 0) { h.JumpHeld = false; if (vy > 3.5f) vy = 3.5f; }
-        MoveBody(ctx, h, flat, vy, _t.Gravity, _t.FallScale, jumped || h.Leaping, StepUp);
+        MoveBody(ctx, h, flat, vy, _t.Gravity, _t.FallScale, jumped || h.Leaping && vy > 0, StepUp);          // a leap ends in the water it falls into
         PushOut(ctx, h);
         if (h.Leaping)
         {
@@ -180,16 +180,17 @@ public sealed partial class HeroSystem : ISimSystem
     void Mounted(SimContext ctx, Hero h)
     {
         var m = h.Riding!; h.Climbing = h.Gliding = false; h.Arms = 1;
-        h.Grounded = m.Grounded; h.Velocity = m.Velocity; h.InWater = false; h.DodgeLeft = 0;
+        h.Grounded = m.Grounded; h.Velocity = m.Velocity; h.InWater = false; h.DodgeLeft = 0; if (h.Seat == 1) h.Feet = m.Feet;
         if (h.StaggerLeft <= 0) StartActions(ctx, h);
         if (h.Riding is null) return;
-        if (Take(h, Buttons.Dodge)) _mounts.Of(m).Skill(ctx, m, h);
+        if (Take(h, Buttons.Dodge) && h.Seat == 0) _mounts.Of(m).Skill(ctx, m, h);
     }
 
     void LeapOff(SimContext ctx, Hero h)
     {
-        var m = h.Riding!; _mounts.Of(m).Stop(m); var v = Angles.Flat(m.Velocity);
-        h.Riding = null; m.Rider = null; m.State = MountState.Following; m.RunOn = 0.8f;
+        var m = h.Riding!; bool deep = PondbackKit.Under(ctx, m); if (h.Seat == 0) { _mounts.Of(m).Stop(m); m.RunOn = deep ? 0 : 0.8f; }
+        var v = Angles.Flat(m.Velocity); SecondSeat.GetOff(h);
+        if (deep) { h.Place(m.Feet + new Vector3(0, 0.6f, 0), m.Yaw); h.Velocity = new(v.X * 0.5f, 3, v.Z * 0.5f); h.Grounded = false; h.Action = default; h.WantsMount = h.RushLeft = 0; return; }          // under water you just let go, and float up
         h.Feet = m.Feet + new Vector3(0, 1.0f, 0);
         if (Overlaps(ctx, h)) h.Feet = m.Feet;
         float speed = v.Length(); h.Yaw = m.Yaw; h.LeapPower = speed;
@@ -229,9 +230,7 @@ public sealed partial class HeroSystem : ISimSystem
         var m = h.Riding!; if (m.Doing == MountDoing.Climbing) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "find a ledge first")); return; }
         if (m.Doing is MountDoing.Gliding or MountDoing.Dropping) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "land first, or leap off")); return; }
         if (Angles.Flat(m.Velocity).Length() > 4) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "slow down to step off")); return; }
-        h.Riding = null; m.Rider = null; m.State = MountState.Following;
-        var side = Angles.Forward(m.Yaw + MathF.PI / 2);
-        h.Feet = m.Feet; var r = ctx.World.Move(m.Feet, h.HalfWidth, h.Height, side * 1.2f, 1.05f); h.Feet = r.Feet; h.Velocity = Vector3.Zero; h.Action = default;
+        SecondSeat.SetDown(ctx, h);
     }
 
     // ---- actions ----
@@ -360,7 +359,7 @@ public sealed partial class HeroSystem : ISimSystem
 
     static void Defeated(SimContext ctx, Hero h)
     {
-        if (h.DefeatedLeft <= 0) { h.DefeatedLeft = 3; h.Action = default; h.Leaping = h.Climbing = h.Gliding = false; h.RushLeft = h.HiddenLeft = h.HawkLeft = h.RainLeft = 0; if (h.Riding is { } m) { m.Rider = null; m.State = MountState.Following; h.Riding = null; } }
+        if (h.DefeatedLeft <= 0) { h.DefeatedLeft = 3; h.Action = default; h.Leaping = h.Climbing = h.Gliding = false; h.RushLeft = h.HiddenLeft = h.HawkLeft = h.RainLeft = 0; SecondSeat.GetOff(h); }
         MoveBody(ctx, h, Angles.Approach(Angles.Flat(h.Velocity), Vector3.Zero, 20 * Dt), h.Velocity.Y, 25, 1, false, StepUp);
         if (h.DownLeft > 0) { h.DefeatedLeft = 1; return; }          // a friend may yet come: see FriendSystem
         h.DefeatedLeft -= Dt; if (h.DefeatedLeft > 0) return;
@@ -370,7 +369,7 @@ public sealed partial class HeroSystem : ISimSystem
     /// <summary>Back to safe ground with nothing lost.</summary>
     public static void Rescue(SimContext ctx, Hero h, string why, Vector3 to)
     {
-        if (h.Riding is { } m) { m.Rider = null; m.State = MountState.Following; h.Riding = null; }
+        SecondSeat.GetOff(h);
         h.Place(to, float.IsFinite(h.Yaw) ? h.Yaw : 0); h.Action = default; h.Leaping = h.Climbing = h.Gliding = false; h.Arms = 1; h.StaggerLeft = 0; h.WantsMount = 0; h.RushLeft = 0;
         if (h.Companion is { } c) MountSystem.BringClose(ctx, c, h, 4);
         ctx.Events.Add(new HeroReturned(ctx.Tick, h.Id, why));

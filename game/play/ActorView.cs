@@ -72,9 +72,10 @@ public sealed partial class ActorView : Node3D
     float _faded; public void Fade(float amount) { if (amount == _faded) return; _faded = amount; Model.SetFade(MathF.Max(amount, MathF.Round(_thin * 16) / 16)); }
     public void Freeze(float seconds) => _freeze = MathF.Max(_freeze, seconds);
 
-    public void SitOn(ActorView? mount)
+    /// <param name="behind">In the second seat, behind whoever steers.</param>
+    public void SitOn(ActorView? mount, bool behind = false)
     {
-        var seat = mount?.Model.Socket("saddle"); if (seat == _seat) return;
+        var seat = mount?.Model.Socket(behind ? "saddle2" : "saddle"); if (seat == _seat) return;
         Model.GetParent()?.RemoveChild(Model); _seat = seat; if (seat is null) AddChild(Model); else seat.AddChild(Model);
         Model.Transform = Transform3D.Identity; Anim.Mounted = seat is not null;
     }
@@ -115,7 +116,7 @@ public sealed partial class ActorView : Node3D
         if (h.Look is not null && !ReferenceEquals(h.Look, _look)) Arm(h.Class, h.Look);
         if (h.Riding is { } m)
         {
-            Glider(false); if (_handsFull) { _handsFull = false; foreach (var b in _held) b.Visible = true; } Anim.SetLocomotion(Cliffs.Climbs(m) ? m.Velocity.Length() > .6f ? "ride_climb" : "ride_cling" : m.Charging || m.ChargeWindup > 0 ? "ride_charge" : !m.Grounded ? "ride_air" : SpeedNow > 6 ? "ride_run" : SpeedNow > .7f ? "ride_walk" : "ride_idle");
+            Glider(false); if (_handsFull) { _handsFull = false; foreach (var b in _held) b.Visible = true; } Anim.SetLocomotion(Cliffs.Climbs(m) ? m.Velocity.Length() > .6f ? "ride_climb" : "ride_cling" : m.Charging || m.ChargeWindup > 0 ? "ride_charge" : !m.Grounded && !m.InWater ? "ride_air" : SpeedNow > 6 ? "ride_run" : SpeedNow > .7f ? "ride_walk" : "ride_idle");
             Anim.SetAim(h.Action.Running ? Mathf.Wrap(h.Yaw - m.Yaw, -Mathf.Pi, Mathf.Pi) : 0, 0); return;
         }
         Anim.SetAim(0, 0);
@@ -134,6 +135,7 @@ public sealed partial class ActorView : Node3D
 
     void DrawMount(Mount m, float delta)
     {
+        if (m.Kind.Swims && (m.InWater || m.Doing != MountDoing.None)) { DrawSwimmer(m, delta); return; }
         if (Stand(m, delta)) return;
         bool wings = m.Kind.Wingbeats > 0, aloft = wings && !m.Grounded && !m.InWater; if (aloft) _airFor += delta; else { if (_airFor > .5f && m.Grounded && Anim.Action is null) Anim.PlayAction("land"); _airFor = 0; }
         if (aloft) Anim.SetLocomotion(m.Doing == MountDoing.Dropping && m.ChargeWindup <= 0 ? "dive" : "glide", 0, m.Doing == MountDoing.Dropping ? .08f : .2f); else if (wings && m.InWater) Anim.SetLocomotion("swim", SpeedNow);
@@ -146,6 +148,16 @@ public sealed partial class ActorView : Node3D
         Anim.SetLean(Mathf.Clamp(m.YawRate * SpeedNow * (aloft ? .02f : .0095f), aloft ? -.6f : -.36f, aloft ? .6f : .36f), _pitch, m.YawRate);
     }
 
+    /// <summary>A turtle afloat, under water, or behind its wall anywhere.</summary>
+    void DrawSwimmer(Mount m, float delta)
+    {
+        bool shell = m.Doing == MountDoing.Shelled, dive = m.Doing == MountDoing.Diving; float fast = m.Velocity.Length();
+        if (shell) Anim.SetLocomotion(m.InWater ? "shell_swim" : "shell", 0, .08f);
+        else if (dive) Anim.SetLocomotion(m.Velocity.Y < -2.5f ? "dive" : fast > 7.5f ? "swim_fast" : fast > 1 ? "swim" : "drift", 0, .2f);
+        else Anim.SetLocomotion(fast > 7.5f ? "swim_fast" : fast > .8f ? "swim" : "tread", 0, .2f);
+        float tilt = shell ? 0 : dive ? Mathf.Clamp(MathF.Atan2(m.Velocity.Y, MathF.Max(2.5f, SpeedNow)), -.8f, .8f) : Mathf.Clamp(m.Velocity.Y * .05f, -.3f, .3f);
+        _pitch += (tilt - _pitch) * (1 - MathF.Exp(-6 * delta)); Anim.SetLean(Mathf.Clamp(m.YawRate * SpeedNow * .013f, -.4f, .4f), _pitch, m.YawRate);
+    }
     /// <summary>Stands a climbing mount on end against the cliff, with its hooves on the rock however the wall leans, and lays it down again at the top.</summary>
     bool Stand(Mount m, float delta)
     {

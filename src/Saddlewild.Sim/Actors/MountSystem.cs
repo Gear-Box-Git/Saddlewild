@@ -21,6 +21,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
             if (!m.Charging) kits.Of(m).Refill(ctx, m, 1 + (m.Owner?.Gear.Breath ?? 0) + m.Gear.Breath);
             if (m.Meter > 0.5f) m.WarnedLow = false;
             if (m.Rider is { } r) Ridden(ctx, m, r); else Loose(ctx, m);
+            if (m.Passenger is { } friend) Carry(ctx, m, friend);
             if (m.Feet.Y < -20 && m.Owner is { } o) BringClose(ctx, m, o, 5);
             if (m.Owner is { } still) ctx.Lag?.Leave(ctx, still);
         }
@@ -33,7 +34,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
     {
         var kit = kits.Of(m); if (kit.Ride(ctx, m, r)) { Carry(ctx, m, r); return; }
         var t = m.Tuning; var wish = new Vector3(r.Input.Move.X, 0, r.Input.Move.Y); float push = MathF.Min(1, wish.Length());
-        float top = m.InWater ? m.Kind.SwimSpeed : m.RunSpeed * ((r.Input.Held & Buttons.Walk) != 0 ? 0.4f : 1);
+        float top = m.InWater ? m.SwimSpeed : m.RunSpeed * ((r.Input.Held & Buttons.Walk) != 0 ? 0.4f : 1);
         var flat = Angles.Flat(m.Velocity); bool leaving = false, steered = false, driven = kit.Drive(ctx, m, r, wish, push, ref flat); float vy = m.Velocity.Y;
         if (driven) { }
         else if (r.RushLeft > 0) flat = r.Rush;                                // a class skill is carrying them both
@@ -54,7 +55,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
     }
 
     /// <summary>The animal runs where it faces, and the stick turns its head: tight turns when slow, wide ones at a gallop, a skid to reverse.</summary>
-    static Vector3 Steered(SimContext ctx, Mount m, Vector3 flat, Vector3 wish, float push, float top)
+    internal static Vector3 Steered(SimContext ctx, Mount m, Vector3 flat, Vector3 wish, float push, float top)
     {
         var t = m.Tuning; float speed = m.Speed, share = Math.Clamp(speed / m.RunSpeed, 0, 1);
         if (push < 0.12f)
@@ -237,7 +238,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
     static void Wait(SimContext ctx, Mount m, Hero o, Vector3 flat)
     {
         m.Speed = 0; Turn(m, m.Yaw, 0, 40); Move(ctx, m, Angles.Approach(flat, Vector3.Zero, 30 * Dt));
-        if (ctx.Tick % 30 != 0 || !o.Alive || o.InWater) return;
+        if (ctx.Tick % 30 != 0 || !o.Alive || o.InWater && !m.Kind.Swims) return;
         float gap = Angles.Flat(o.Feet - m.Feet).Length(); if (gap < 8 && MathF.Abs(o.Feet.Y - m.Feet.Y) < 1.5f) { m.State = MountState.Following; m.StuckFor = 0; return; }
         BringClose(ctx, m, o, 14);
     }
@@ -249,10 +250,11 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
         for (int i = 0; i < 12; i++)
         {
             float turn = MathF.PI + (i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 0.45f; float reach = distance * (1 - i / 12 * 0.5f);
-            var at = h.Feet + Angles.Forward(h.AimYaw + turn) * reach; at.Y = w.GroundAt(at.X, at.Z) + 0.01f;
+            var at = h.Feet + Angles.Forward(h.AimYaw + turn) * reach; at.Y = w.GroundAt(at.X, at.Z) + 0.01f; bool afloat = m.Kind.Swims && at.Y < w.WaterLevel - m.Kind.Draught; if (afloat) at.Y = w.WaterLevel - m.Kind.Draught;
             for (int up = 0; up < 3 && w.Overlaps(at, m.HalfWidth, m.Height); up++) at.Y += 0.5f;
-            if (at.Y < w.WaterLevel || MathF.Abs(at.Y - h.Feet.Y) > MathF.Max(4, reach * 0.7f) || w.Overlaps(at, m.HalfWidth, m.Height)) continue;    // not on the roof above, or down a cliff
-            m.Place(at, Angles.Of(h.Feet - at)); m.StuckFor = 0; m.Speed = 0; m.Grounded = true; if (m.State == MountState.Waiting) m.State = MountState.Following; return true;
+            if (at.Y < w.WaterLevel && !m.Kind.Swims || MathF.Abs(at.Y - h.Feet.Y) > MathF.Max(4, reach * 0.7f) || w.Overlaps(at, m.HalfWidth, m.Height)) continue;    // not on the roof above, or down a cliff
+            if (m.Passenger is { } friend && Vector3.Distance(at, m.Feet) > 20) SecondSeat.SetDown(ctx, friend);      // nobody is whisked across the map
+            m.Place(at, Angles.Of(h.Feet - at)); m.StuckFor = 0; m.Speed = 0; m.Grounded = !afloat; m.InWater = afloat; if (m.State == MountState.Waiting) m.State = MountState.Following; return true;
         }
         if (m.Kind.Wingbeats > 0)
         {   // no ground to stand on: it comes on the wing

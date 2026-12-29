@@ -114,6 +114,8 @@ public sealed class StableSystem(MountKits kits) : ISimSystem
     {
         if (h.Companion?.Record == to.Id) return "already with you";
         if (WhyNot(ctx, h, to) is { } no) return no;
+        if (h.Seat == 1) return "hop off first";
+        if (h.Companion?.Passenger is not null && MediumOf(ctx, h) == Medium.DeepWater) return "your friend is still aboard";
         var old = h.Companion; bool riding = h.Riding is not null, lift = !riding && MediumOf(ctx, h) != Medium.Ground;          // it cannot run up to someone falling or swimming
         Actor from = riding ? h.Riding! : h; var m = Make(ctx, h, to, from.Feet, from.Yaw);
         if (riding || lift)
@@ -134,7 +136,7 @@ public sealed class StableSystem(MountKits kits) : ISimSystem
     /// <summary>Takes a mount out of the world, remembering how it was.</summary>
     void Put(SimContext ctx, Mount m)
     {
-        kits.Of(m).Stop(m); m.Rider = null; ctx.Actors.Remove(m); _away[m.Record] = new(m.Health, m.MaxHealth, m.Meter, m.State == MountState.Retreated ? m.RetreatLeft : 0, ctx.Tick);
+        if (m.Passenger is { } friend) SecondSeat.SetDown(ctx, friend); kits.Of(m).Stop(m); m.Rider = null; ctx.Actors.Remove(m); _away[m.Record] = new(m.Health, m.MaxHealth, m.Meter, m.State == MountState.Retreated ? m.RetreatLeft : 0, ctx.Tick);
     }
 
     Mount Make(SimContext ctx, Hero h, MountRecord to, Vector3 at, float yaw)

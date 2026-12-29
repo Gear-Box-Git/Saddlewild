@@ -81,6 +81,15 @@ public class CopperholdTests(ITestOutputHelper say)
         }
     }
 
+    /// <summary>Whoever steers decides about a passage, and a friend on the second seat comes along.</summary>
+    [Fact] public void AFriendOnTheSecondSeatComesThroughToo()
+    {
+        var w = new SimWorld(7); SpotDef Spot(string id) => w.Context.Content.Get<SpotDef>(new(id)); var from = Spot("spot.sewer_mouth.drain"); var to = Spot(from.To!.Value.Value); var at = w.OnGround(from.Centre.X, from.Centre.Y);
+        var h = w.AddHero(HeroClass.Warden, 18, at); var f = w.AddHero(HeroClass.Fletcher, 18, at); var m = w.AddMount("mount.pondback", h, at, "tuning.ride.pondback"); MountSystem.Climb(w.Context, m, h); Saddlewild.Sim.Mounts.SecondSeat.Board(w.Context, m, f); w.Step();
+        Assert.Null(w.Passages.Near(w.Context, f)); h.Input = new() { Held = Buttons.Interact }; w.Step(); w.Step();
+        foreach (Actor a in new Actor[] { h, f, m }) Assert.True(Vector2.Distance(new(a.Feet.X, a.Feet.Z), to.Centre) < 4, $"{a.GetType().Name} is at {a.Feet}"); Assert.Same(f, m.Passenger);
+    }
+
     /// <summary>From the campfire by the toll road to the end of the story, as each class, with buttons and answers only.</summary>
     [Theory] [InlineData(HeroClass.Warden)] [InlineData(HeroClass.Fletcher)] [InlineData(HeroClass.Stormhand)] [InlineData(HeroClass.Slipknife)] public void TheEndingCanBeReached(HeroClass kind)
     {
