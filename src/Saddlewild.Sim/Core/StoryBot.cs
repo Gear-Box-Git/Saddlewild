@@ -169,7 +169,8 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         if (Den(g) is { } den) return world.OnGround(den.Centre.X, den.Centre.Y);
         foreach (var n in _ctx.Content.All<NpcDef>()) if (When.All(n.When, hero.Facts) && Tells(n, g.Fact)) return TalkSystem.PlaceOf(_ctx, n);
         if (g.Fact.StartsWith("visited.", StringComparison.Ordinal)) { var c = _ctx.Content.Get<World.LocationDef>(new(g.Fact[8..])).Centre; return world.OnGround(c.X, c.Y); }
-        if (g.Fact.StartsWith("foraged.", StringComparison.Ordinal)) return _ctx.Actors.OfType<Forage>().Where(f => "foraged." + f.Kind.Food.Value == g.Fact).MinBy(f => Vector3.Distance(f.Feet, hero.Feet))?.Feet;
+        if (g.Fact.StartsWith("foraged.", StringComparison.Ordinal)) return _ctx.Actors.OfType<Forage>().Where(f => "foraged." + f.Kind.Food.Value == g.Fact).MinBy(f => Vector3.Distance(f.Feet, hero.Feet))?.Feet
+            ?? _ctx.Content.All<Mounts.WildDef>().Where(d => "foraged." + _ctx.Content.Get<Mounts.ForageDef>(d.Forage).Food.Value == g.Fact).SelectMany(d => d.Bushes).OrderBy(b => Vector2.Distance(b, new(hero.Feet.X, hero.Feet.Z))).Select(b => (Vector3?)world.OnGround(b.X, b.Y)).FirstOrDefault();      // none in sight: back to where it grows
         if (Chest(g) is { } chest) return chest;
         if (!g.Fact.StartsWith("killed.", StringComparison.Ordinal) && !g.Fact.StartsWith("calmed.", StringComparison.Ordinal)) return null;
         Enemy? best = null; float d = float.MaxValue; foreach (var a in _ctx.Actors) if (a is Enemy { Alive: true } e && e.Def.Value == g.Fact[7..] && Vector3.Distance(e.Feet, hero.Feet) < d) { d = Vector3.Distance(e.Feet, hero.Feet); best = e; }
