@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Each level needs 100 x level^1.75 experience, not level^1.5.** The brief gives 1.5 and also asks to tune by simulation for level 5 in an hour and level 20 in 15 to 20. At 1.5, scripted play with a person's pauses added reached them in about 30 minutes and, projected, 10 hours. Rival: keep 1.5 and shrink all rewards, which left quests worth two kills. Experience per creature is still 8 + 4 x level.
+- **2026-12-29. Quests, places, elites and bosses are worth a fixed number of ordinary creatures** (side quest 4, main quest 6, place 2, elite 4, boss 15). About half of what Marrow Ford gave before. A test holds new quests to it.
+- **2026-12-29. Creature health grows with the gear an everyday hero has by then, up to 30% from level 10.** Otherwise the weapon cubes would push every kill time below the brief's.
+- **2026-12-29. Cubes drop about a third as often.** A weapon was full after an hour. Now Marrow Ford gives about 30.
+- **2026-12-29. Mother Snapper has twice the health and hits 15% softer.** She fell in two minutes to those who fight close; now she takes three to six from every class.
+- **2026-12-29. The descent into Snapper Hollow opens at level 5, not 6.** At 6, everyone would have had to stop the story and hunt for half an hour.
 - **2026-12-29. All fraught beasts share three marks: a snapped bell-cord with half a bell, plum hackles, and white all round the eyes.** Players can then tell a beast that may one day be calmed from a foe that cannot, whatever its shape.
 - **2026-12-29. Each new foe asks for a different answer.** Hares pounce from outside your reach, boars run in a line and daze themselves on walls, bandits hit from further away than a mace. More creatures that only bite would add nothing.
 - **2026-12-29. In a trade, each side agrees to a numbered table, and any change takes both agreements back.** Nobody can swap something out at the last moment. Everything but worn gear can be traded.

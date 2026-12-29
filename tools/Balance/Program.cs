@@ -17,7 +17,7 @@ static void FirstHour()
     }
     var whole = runs.Where(r => r.R.Finished && r.R.Diary.Script < 45).Select(r => r.R.Diary).ToArray();
     Console.WriteLine($"\nTHE WHOLE STORY, projected from {whole.Length} runs through Marrow Ford (target: level 5 in 1 hour, level 20 in 15-20)\nAverage units: " + string.Join(", ", Enum.GetValues<XpFrom>().Select(f => $"{f} {whole.Average(d => d.Units[(int)f]):0}")));
-    foreach (float size in new[] { 1f, 1.5f, 2f }) foreach (float share in new[] { 0.6f, 0.85f, 1 })
+    foreach (float size in new[] { 1f, 2f, 3f }) foreach (float share in new[] { 0.6f, 0.85f })
         Console.WriteLine($"later regions {size:0.0} x Marrow Ford, player does {share:0%}: " + string.Join("  ", Campaign.Project(whole, me, size, share).Select(l => $"{l.Region} {l.Hours:0.0} h" + (l.Region == "level 20" ? "" : $" lv {l.Level}"))));
 }
 

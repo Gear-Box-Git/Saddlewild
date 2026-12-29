@@ -1,0 +1,46 @@
+# Balance: what is aimed for, what is measured
+
+Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays the real rules with scripted players. `fights` or `first` runs only that part. `BalanceTests` holds the results in place. New mounts, creatures and skill ranks are measured as soon as they are in `data/`.
+
+**Everyday gear** means one level behind, Fine or Rare, with cubes filling the weapon by level 9. **Best** means Bellforged with 32 copper cubes, or saddle gold for riders.
+
+## Fights, everyday gear, levels 1 to 30
+| | Aim | On foot | On an Emberjack |
+|---|---|---|---|
+| Ordinary creature, alone | 3-6 s | 3.6-5.9 s | 2.2-4.0 s |
+| Elite, alone | 20-30 s | 21-29 s | 20-25 s |
+| Mother Snapper, hero of her level | 3-6 min | 3.3-5.6 min | 3.0-4.8 min |
+
+- A charge is meant to nearly finish a lone creature, so riders fall below 3 seconds there. The meter pays for it.
+- With the best gear an ordinary creature lasts 2.6-3.9 s on foot and an elite 14-24 s.
+- Only the Emberjack exists, so this is 8 of the 16 class and mount pairs, and 4 classes on foot. The other mounts join by themselves, but `FieldBot` must learn to use each one's saddle skill.
+- Mother Snapper is the only boss. Her figures at other levels come from placing her there.
+
+## Pace
+A scripted player finishes all of Marrow Ford in 25 to 33 minutes. A person reads, looks round, fumbles and opens menus. `Person` in `Sim/Balance/Journey.cs` adds that: reading at 200 words a minute, 2.2 times as long on the way, 1.3 times as long in fights, and so on. **Those are guesses.** Timing one real player would be worth more than any run here.
+
+| | Aim | Now |
+|---|---|---|
+| Level 5 | 1 hour | 48-59 minutes, 12 runs |
+| Level 20 | 15-20 hours | 15-16 hours, projected |
+
+The second row carries Marrow Ford's measured pace over to regions that do not exist. It is a projection, not a measurement.
+
+## What a region must hold
+XP is counted in ordinary creatures of the hero's level. All of Marrow Ford, without its boss, is worth about 160 in 75 minutes: 95 from fights, 41 from quests, 20 from places, 5 from taming.
+
+| Source | Worth |
+|---|---|
+| Elite, boss | 4, 15 |
+| Finding a place | 2 |
+| Side quest, main quest | 4, 6 (`Formulas.QuestXp`; a test allows half either way) |
+
+If each later region holds as much as Marrow Ford, the story ends after about 6 hours at level 13, not near 20. It needs about **three times** as much to do per region: longer quests, bigger dungeons and more packs, not more XP for each.
+
+## Knobs
+| Where | What |
+|---|---|
+| `Formulas.EnemyHealth`, `GearGrowth` | Kill times at every level |
+| `Formulas.XpToNext`, `RankXp`, `PlaceXp`, `SideQuestXp`, `MainQuestXp` | Pace |
+| `healthScale`, `damageScale` in `data/enemies` | One creature |
+| `data/loot` | How fast a weapon fills with cubes: about 30 in Marrow Ford |
