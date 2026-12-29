@@ -1,0 +1,10 @@
+{ "kind": "treasure", "items": [
+  {"id": "treasure.copperhold_keep.barracks", "spot": "spot.copperhold_keep.barracks", "loot": "loot.treasure"},
+  {"id": "treasure.copperhold_keep.drain_chest", "spot": "spot.copperhold_keep.drain_chest", "loot": "loot.treasure"},
+  {"id": "treasure.copperhold_keep.walk", "spot": "spot.copperhold_keep.walk", "loot": "loot.treasure"},
+  {"id": "treasure.copperhold_keep.court", "spot": "spot.copperhold_keep.court", "loot": "loot.treasure_boss", "needs": "killed.enemy.castellan_vane"},
+  {"id": "treasure.copperhold_keep.pit", "spot": "spot.copperhold_keep.pit", "loot": "loot.treasure_boss", "needs": "killed.enemy.hollow_toll"},
+  {"id": "treasure.siege_line.chest", "spot": "spot.siege_line.chest", "loot": "loot.treasure"},
+  {"id": "treasure.tollkeepers_house.chest", "spot": "spot.tollkeepers_house.chest", "loot": "loot.treasure"},
+  {"id": "treasure.watchers_knoll.chest", "spot": "spot.watchers_knoll.chest", "loot": "loot.treasure"}
+] }

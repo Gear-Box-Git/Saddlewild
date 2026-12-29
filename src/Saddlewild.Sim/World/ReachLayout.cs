@@ -43,7 +43,7 @@ public sealed class ReachLayout
             bool moved = false;
             foreach (var (a, b) in plan.Roads)
             {
-                float dx = Pads[a].X - Pads[b].X, dz = Pads[a].Z - Pads[b].Z, most = Steepest * 0.7f * Length(dx, dz);
+                var (from, to) = (Door(a, b), Door(b, a)); float dx = from.X - to.X, dz = from.Z - to.Z, most = Steepest * 0.7f * Length(dx, dz);
                 int high = Pads[a].Height > Pads[b].Height ? a : b, low = a + b - high;
                 if (Pads[high].Height - Pads[low].Height <= most + 0.01f) continue;
                 if (plan.Locations[high].Height > 0) Pads[low].Height = Pads[high].Height - most; else Pads[high].Height = Pads[low].Height + most;
@@ -68,9 +68,25 @@ public sealed class ReachLayout
                 for (int part = 0; part < Parts; part++) made.Add(Line(On(part), On(part + 1), 0, 0));
             }
         Rivers = [.. made]; Index(_rivers, Rivers, RiverReach);
-        made.Clear(); for (int i = 0; i < plan.Roads.Count; i++) Road(made, i, Pads[plan.Roads[i].From], Pads[plan.Roads[i].To]);
+        made.Clear(); for (int i = 0; i < plan.Roads.Count; i++) Road(made, i, Door(plan.Roads[i].From, plan.Roads[i].To), Door(plan.Roads[i].To, plan.Roads[i].From));
         Roads = [.. made]; Index(_roads, Roads, RoadReach);
+        for (int i = 0; i < plan.Locations.Count; i++) if (Structure.FloorOf(plan.Locations[i].Id) is { } floor) _floors.Add((Pads[i], floor));
         Structures = Structure.Build(this);
+    }
+
+    /// <summary>The end of a road at one place: its middle, or the door nearest to the other end.</summary>
+    Pad Door(int at, int other)
+    {
+        var p = Pads[at]; if (Plan.Locations[at].Doors is not { Count: > 0 } doors) return p;
+        var best = doors[0]; float near = float.MaxValue; foreach (var d in doors) { float x = p.X + d.X * 2 - Pads[other].X, z = p.Z + d.Y * 2 - Pads[other].Z; if (x * x + z * z < near) (near, best) = (x * x + z * z, d); }
+        return p with { X = p.X + best.X * 2, Z = p.Z + best.Y * 2, Flat2 = 16 * 16 };
+    }
+    /// <summary>Places with floors on several levels: each says how high the ground stands at a cube, counted from its own ground level, or null outside.</summary>
+    readonly List<(Pad Pad, Func<int, int, int?> Floor)> _floors = [];
+    Column Floored(in Column c, int cubeX, int cubeZ)
+    {
+        foreach (var (p, floor) in _floors) if (Math.Abs(cubeX - p.X) < 160 && Math.Abs(cubeZ - p.Z) < 160 && floor(cubeX - (int)p.X, cubeZ - (int)p.Z) is { } level) return new(Noise.Floor(p.Height) + level + 0.5f, c.Fern, c.Rust, c.White, c.Road, 1);
+        return c;
     }
 
     static int[][] Empty() { var all = new int[Across * Across][]; Array.Fill(all, []); return all; }
@@ -197,7 +213,8 @@ public sealed class ReachLayout
     }
 
     /// <summary>The finished land at one cube.</summary>
-    internal Column At(int cubeX, int cubeZ)
+    internal Column At(int cubeX, int cubeZ) => _floors.Count == 0 ? Open(cubeX, cubeZ) : Floored(Open(cubeX, cubeZ), cubeX, cubeZ);
+    Column Open(int cubeX, int cubeZ)
     {
         float x = cubeX + 0.5f, z = cubeZ + 0.5f; var c = Natural(x, z);
         // The nearest point of each road counts; where roads meet, their levels blend so that no step is left between them.

@@ -161,7 +161,9 @@ public class QuestTests
     {
         // One region at a time, with the quests of all the others already done.
         var mine = Db.All<QuestDef>().Where(q => q.Region == region).ToList(); if (mine.Count == 0) return; var others = Db.All<QuestDef>().Except(mine).Select(q => q.Id.Value).ToArray();
-        var people = Db.All<NpcDef>().Where(n => Db.Get<LocationDef>(n.Spot is { } s ? Db.Get<SpotDef>(s).Location : n.Place!.Value).Region == region).ToList(); var talks = Db.All<TalkDef>().Where(t => people.Any(n => n.Id == t.Npc)).SelectMany(t => t.Nodes).ToList();
+        var steps = mine.SelectMany(q => q.Steps).SelectMany(s => s.Goals).Select(g => g.Fact).ToHashSet();
+        // The people of this region, and anyone elsewhere whom one of its quests sends you to.
+        var people = Db.All<NpcDef>().Where(n => Db.Get<LocationDef>(n.Spot is { } s ? Db.Get<SpotDef>(s).Location : n.Place!.Value).Region == region || Db.All<TalkDef>().Any(t => t.Npc == n.Id && t.Nodes.Any(x => (x.Facts ?? []).Any(steps.Contains)))).ToList(); var talks = Db.All<TalkDef>().Where(t => people.Any(n => n.Id == t.Npc)).SelectMany(t => t.Nodes).ToList();
         var asked = mine.SelectMany(q => q.Steps).SelectMany(s => s.Goals).Select(g => g.Fact).Concat(talks.SelectMany(n => (n.When ?? []).Concat((n.Choices ?? []).SelectMany(c => c.When ?? []))).Select(x => x.Fact)).ToHashSet(); var todo = Facts0().Where(asked.Contains).ToList();
         for (ulong seed = 1; seed <= 200; seed++)
         {

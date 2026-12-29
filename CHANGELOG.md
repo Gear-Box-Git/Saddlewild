@@ -9,6 +9,10 @@ This project follows [semantic versioning](https://semver.org).
 - Three main quests, six side quests and seven people in the Belltide Sea, with twelve chests, plants to gather, and music and voices of its own.
 - Shallow water is clear on computers that draw with OpenGL. It used to be covered in foam.
 - Creatures that swim can fight while they swim.
+- Copperhold Keep, for levels 18 to 20, and the end of the story. Get in by the gate, by the old drain or by the watchers' winch; face Castellan Vane in his court and the Hollow Toll in its pit; then take the pieces home to Marrow Ford and ring the new bell, once. Four main quests, eleven side quests, closing pages with the credits, and the Reach stays open afterwards.
+- The copper keepguard: spears, crossbows, ringers who keep the rest in step, and captains behind their shields. Break the bell on the belt and they sit down and ask what day it is.
+- Bosses can say what they are about to do, and a wave can close in as well as spread. "Go" and "come" are jumped; "stay" is not.
+- Three pieces of music for the keep, its castellan and the Toll.
 - The Pondback, a giant turtle to tame on the beaches of Belltide with lantern lilies. It swims, and it dives for twenty seconds on one breath: look up or down to steer, jump to rise, and come up fast to leap from the sea.
 - Shell Wall, the Pondback's saddle skill: hold it to block everything from the front for both riders. Raised at the last moment it throws back whoever struck. A boss is too heavy for that, and each of its blows costs breath.
 - A second seat: a friend can climb on behind you, fight from there and hop off whenever they like. The turtle carries them even if you leave the saddle.
