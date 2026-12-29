@@ -126,7 +126,7 @@ public sealed class ActorCodec(IContentDb content)
         bool behind = h.Seat == 1 && h.Riding is not null; w.U8((byte)((h.Riding is not null && !behind ? 1 : 0) | (m is not null ? 2 : 0) | (behind ? 4 : 0))); if (behind) w.Id(h.Riding!.Id);
         if (m is null) return;
         w.Id(m.Id); Common(w, m); w.Var((ulong)m.Level); w.U8((byte)m.State);
-        w.F32(m.Meter); w.F32(m.YawRate); w.F32(m.Speed); w.F32(m.ChargeWindup); w.F32(m.ChargeLeft); w.F32(m.FireTimer); w.F32(m.RunOn); w.F32(m.StuckFor); w.F32(m.BiteWait); w.F32(m.RetreatLeft); w.F32(m.SinceHurt); w.Bool(m.Skidding); w.Bool(m.WarnedLow); w.U8((byte)m.Doing); w.F32(m.ShellFor);
+        w.F32(m.Meter); w.F32(m.YawRate); w.F32(m.Speed); w.F32(m.ChargeWindup); w.F32(m.ChargeLeft); w.F32(m.FireTimer); w.F32(m.RunOn); w.F32(m.StuckFor); w.F32(m.BiteWait); w.F32(m.RetreatLeft); w.F32(m.SinceHurt); w.Bool(m.Skidding); w.Bool(m.WarnedLow); w.U8((byte)m.Doing); w.U8((byte)m.Wingbeats); w.F32(m.BeatWait); w.F32(m.FloatFor); w.F32(m.DropFrom); w.Id(m.DropMark); w.F32(m.ShellFor);
     }
     /// <summary>Returns the id of the mount the state is about, or None. The caller must check it is the one it gave.</summary>
     /// <param name="behind">The friend's mount they are riding on, for the caller to seat them on, or None.</param>
@@ -143,7 +143,7 @@ public sealed class ActorCodec(IContentDb content)
         if ((has & 2) == 0) return EntityId.None;
         if (m is null) throw new WireException("state for a mount that has not appeared");
         var id = r.Id(); Common(ref r, m); m.Level = r.Int(); m.State = (Mounts.MountState)r.U8(); m.Rider = (has & 1) != 0 ? h : null; h.Riding = (has & 1) != 0 ? m : null;
-        m.Meter = r.F32(); m.YawRate = r.F32(); m.Speed = r.F32(); m.ChargeWindup = r.F32(); m.ChargeLeft = r.F32(); m.FireTimer = r.F32(); m.RunOn = r.F32(); m.StuckFor = r.F32(); m.BiteWait = r.F32(); m.RetreatLeft = r.F32(); m.SinceHurt = r.F32(); m.Skidding = r.Bool(); m.WarnedLow = r.Bool(); m.Doing = (Mounts.MountDoing)r.U8(); m.ShellFor = r.F32(); return id;
+        m.Meter = r.F32(); m.YawRate = r.F32(); m.Speed = r.F32(); m.ChargeWindup = r.F32(); m.ChargeLeft = r.F32(); m.FireTimer = r.F32(); m.RunOn = r.F32(); m.StuckFor = r.F32(); m.BiteWait = r.F32(); m.RetreatLeft = r.F32(); m.SinceHurt = r.F32(); m.Skidding = r.Bool(); m.WarnedLow = r.Bool(); m.Doing = (Mounts.MountDoing)r.U8(); m.Wingbeats = r.U8(); m.BeatWait = r.F32(); m.FloatFor = r.F32(); m.DropFrom = r.F32(); m.DropMark = r.Id(); m.ShellFor = r.F32(); return id;
     }
     void Common(WireWriter w, Actor a)
     {

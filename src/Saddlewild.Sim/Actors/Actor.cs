@@ -97,6 +97,8 @@ public sealed class Mount : Actor
     /// <summary>A friend in the second seat. Rider is always whoever steers.</summary>
     public Hero? Passenger;
     public float Meter = 1, YawRate, Speed, ChargeWindup, ChargeLeft, FireTimer, RunOn, StuckFor, BiteWait; public bool Skidding, WarnedLow;
+    /// <summary>For flyers: beats left, the wait before the next, how long it has rested on water, and what a dive is aimed at and from how high.</summary>
+    public int Wingbeats; public float BeatWait, FloatFor, DropFrom; public EntityId DropMark;
     public readonly List<EntityId> ChargeHits = [];
     public MountDoing Doing;
     /// <summary>Seconds a Shell Wall has been up.</summary>

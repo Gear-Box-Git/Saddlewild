@@ -38,7 +38,7 @@ public sealed class SecondSeat : ISimSystem
     /// <summary>Out of either saddle, wherever the hero is. The caller puts them somewhere.</summary>
     public static void GetOff(Hero h)
     {
-        if (h.Riding is { } m) { if (m.Passenger == h) m.Passenger = null; if (m.Rider == h) { m.Rider = null; m.State = MountState.Following; m.ChargeLeft = m.ChargeWindup = m.ShellFor = 0; m.Doing = MountDoing.None; } }
+        if (h.Riding is { } m) { if (m.Passenger == h) m.Passenger = null; if (m.Rider == h) { m.Rider = null; m.State = MountState.Following; m.ChargeLeft = m.ChargeWindup = m.ShellFor = 0; m.DropMark = Core.EntityId.None; m.Doing = MountDoing.None; } }
         h.Riding = null; h.Seat = 0;
     }
 
