@@ -45,5 +45,8 @@ At half health, or while dazed, the beast listens. A hero on foot within 5 m pre
 
 Put the snapped cord, hackles and wide eyes in the model group `fraught`: it is hidden once the beast is calm. Quests can use the facts `calmed.<creature>` and `calmed.any`.
 
+## What it sounds like
+`voice` is the start of its sound names: `wolf` gives `wolf.alert`, `.hurt`, `.idle`, `.defeat`, and `.shoot` if its shots should not sound like spitting. A boss can also have `.roar` (each phase), `.topple`, `.ring`, `.splat` and `.bite`; any it lacks are Mother Snapper's. Music goes by name: a boss's theme is called after it (`enemy.tidemaw` plays `tidemaw`), a region's is `fernreach`, `rustlands`, `belltide`, `whitehorn` or `copperhold`. Until a theme exists, Marrow Ford's plays.
+
 ## See it
 Record with `calm` or `foes` as the last word (see [STATUS.md](../STATUS.md)). `foes` lends the newer moves to creatures that already have models.

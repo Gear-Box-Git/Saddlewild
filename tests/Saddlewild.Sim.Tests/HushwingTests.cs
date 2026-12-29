@@ -113,6 +113,17 @@ public class HushwingTests
         Assert.True(w.Terrain.GroundAt(x, z) <= w.Terrain.WaterLevel - 5, "no deep water found"); return (w, w.AddHero(HeroClass.Warden, 9, new(x, w.Terrain.WaterLevel - 1, z)));
     }
 
+    [Fact] public void TackMakesItGlideFasterAndDropHarder()
+    {
+        (float Speed, int Hit) Fly(string? saddle)
+        {
+            var (w, h, m) = Saddled(); if (saddle is not null) { var i = new Saddlewild.Sim.Items.ItemInstance(Guid.NewGuid(), new(saddle), h.Level, Saddlewild.Sim.Items.Rarity.Common, 1, []); h.Items!.Add(i); int at = h.Stable.FindIndex(r => r.Id == m.Record); h.Stable[at] = h.Stable[at] with { Tack = [i.Uid] }; Run(w, h, 0.5f); }
+            Climb(w, h, m, 4, North); Run(w, h, 1.5f, North); float speed = m.Speed; m.Place(w.OnGround(-120, 40) + new Vector3(0, 12, 0), 0); m.Velocity = default; w.AddEnemy("enemy.snapper_bruiser", 14, w.OnGround(m.Feet.X, m.Feet.Z - 6), 1); int hit = 0;
+            Run(w, h, 0.05f, default, Buttons.Dodge); Run(w, h, 1.5f, default, 0, e => { if (e is DamageDealt { Source: DamageSource.SaddleSkill } d) hit += d.Hit.Damage; }); return (speed, hit);
+        }
+        var plain = Fly(null); Assert.True(plain.Hit > 0, "missed"); Assert.InRange(Fly("tack.saddle.racing").Speed / plain.Speed, 1.05f, 1.09f); Assert.True(Fly("tack.saddle.war").Hit > plain.Hit * 1.04f, $"{Fly("tack.saddle.war").Hit} against {plain.Hit}");
+    }
+
     [Fact] public void ALooseOwlLandsBesideAFoeAndBites()
     {
         var (w, h, m) = Saddled(); h.Companion = m; w.AddEnemy("enemy.snapper_bruiser", 9, w.OnGround(h.Feet.X, h.Feet.Z - 8), 1); Climb(w, h, m, 2); int bites = 0; bool landed = false;

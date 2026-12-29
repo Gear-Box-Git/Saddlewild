@@ -49,6 +49,10 @@ public sealed class Hero : Actor
     public Vector3 Rush; public float RushLeft;
     /// <summary>Seconds left out of sight, with a hawk's eye, and under their own healing rain.</summary>
     public float HiddenLeft, HawkLeft, RainLeft;
+    /// <summary>How fresh the arms are for climbing, 0 to 1.</summary>
+    public float Arms = 1;
+    /// <summary>Seconds after a climb in which a wall is caught without a jump. The arms do not rest until it is over.</summary>
+    public float ClimbOn; public bool Climbing, Gliding;
     public int Combo; public float ComboLeft; public bool Leaping, JumpHeld; public int Potions = 3;
     public Mount? Riding;
     /// <summary>1 while riding behind a friend, on their mount. 0 on foot or in your own saddle.</summary>

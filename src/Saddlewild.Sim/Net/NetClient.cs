@@ -395,7 +395,7 @@ public sealed class NetClient : ISession
                 e.Mood = (EnemyMood)now.Mood; e.Target = ctx.Find(now.RidingOn) as Hero; e.Tumbling = (now.Flags & ActorFlags.Tumbling) != 0;
                 e.Attack = now.ActionIndex > 0 && now.ActionIndex <= e.Kind.Attacks.Count ? e.Kind.Attacks[now.ActionIndex - 1] : null; if (e.Attack is { } k && acting > k.Windup + k.Active + k.Recovery) e.Attack = null; e.AttackTime = e.Attack is null ? 0 : acting; break;
             case Hero h:
-                (h.DownLeft, h.Help) = now.Mood == 0 ? (0, 0) : (1, (now.Mood - 1) / 200f);          // the time left is only told to the one waiting
+                h.Climbing = now.Mood == ActorCodec.ClimbingMood; h.Gliding = now.Mood == ActorCodec.GlidingMood; (h.DownLeft, h.Help) = now.Mood is 0 or >= ActorCodec.ClimbingMood ? (0, 0) : (1, (now.Mood - 1) / 200f);          // the time left is only told to the one waiting
                 h.Health = s.Health; h.MaxHealth = s.MaxHealth; h.Level = s.Level; Act(ref h.Action, now, acting); h.Leaping = (now.Flags & ActorFlags.Leaping) != 0; h.DodgeLeft = (now.Flags & ActorFlags.Dodging) != 0 ? 0.1f : 0; h.RallyLeft = (now.Flags & ActorFlags.Rallied) != 0 ? 0.1f : 0; h.HiddenLeft = (now.Flags & ActorFlags.Hidden) != 0 ? 0.1f : 0; h.HawkLeft = (now.Flags & ActorFlags.Hawk) != 0 ? 0.1f : 0; h.RainLeft = (now.Flags & ActorFlags.Raining) != 0 ? 0.1f : 0;
                 var on = ctx.Find(now.RidingOn) as Mount; if (h.Riding is { } old) { if (old.Rider == h) old.Rider = null; if (old.Passenger == h) old.Passenger = null; }
                 h.Riding = on; h.Seat = (byte)(on is not null && (now.Flags & ActorFlags.SecondSeat) != 0 ? 1 : 0); if (on is null) break; if (h.Seat == 1) on.Passenger = h; else on.Rider = h; break;
