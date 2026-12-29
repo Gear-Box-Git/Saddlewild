@@ -62,9 +62,9 @@ public sealed partial class TrustCard : Control
         float k = Hud.TextScale; Color C(Color c) => new(c, c.A * _alpha);
         void Panel(Rect2 r, Color c, int radius, Color? edge = null) { _box.BgColor = C(c); _box.SetCornerRadiusAll(radius); _box.SetBorderWidthAll(edge is null ? 0 : 4); if (edge is { } e) _box.BorderColor = C(e); DrawStyleBox(_box, r); }
         void Say(float x, float y, string s, int size, Color c, float width = -1) => DrawString(_bold, new(x, y), s, width < 0 ? HorizontalAlignment.Left : HorizontalAlignment.Center, width, size, C(c));
-        string name = Words(m.Kind.NameKey), status = Status(m, w); float wide = MathF.Max(314, _bold.GetStringSize(status, HorizontalAlignment.Left, -1, 24).X + 56);
+        string name = Words(m.Kind.NameKey), status = Status(m, w); float wide = MathF.Max(314, _bold.GetStringSize(status, HorizontalAlignment.Left, -1, 24).X + 56), mid = MathF.Max(Size.X / 2, 54 + (402 + MathF.Max(200, wide / 2)) * k);   // clear of the hero's own panel, however large the text
 
-        DrawSetTransform(new(Size.X / 2, 36), 0, Vector2.One * k); Panel(new(-wide / 2, 0, wide, 148), Indigo, 16, _lost > 0 ? Red : _gained > 0 ? Green : null);
+        DrawSetTransform(new(mid, 36), 0, Vector2.One * k); Panel(new(-wide / 2, 0, wide, 148), Indigo, 16, _lost > 0 ? Red : _gained > 0 ? Green : null);
         Say(-wide / 2, 48, (m.State == MountState.Trapped ? "Trapped " : "Wild ") + name, 32, White, wide);
         for (int i = 0; i < MountRules.TrustParts; i++)
         {
@@ -74,7 +74,7 @@ public sealed partial class TrustCard : Control
         Say(-wide / 2, 125, status, 24, White, wide);
 
         // On a narrow or enlarged screen the facts go under the card instead of beside it.
-        string food = FoodName(World, m); bool beside = Size.X / 2 - wide * k / 2 - 40 > 420 * k; _beside = beside; DrawSetTransform(beside ? new(Size.X - 40 - 400 * k, 36) : new(Size.X / 2 - 200 * k, 36 + 158 * k), 0, Vector2.One * k);
+        string food = FoodName(World, m); bool beside = Size.X - mid - wide * k / 2 - 40 > 420 * k; _beside = beside; DrawSetTransform(beside ? new(Size.X - 40 - 400 * k, 36) : new(mid - 200 * k, 36 + 158 * k), 0, Vector2.One * k);
         Panel(new(0, 0, 400, 180), Indigo, 16); Say(24, 44, name, 28, Gold);
         void Fact(float y, string label, string value) { Say(24, y, label, 24, Teal); Say(24 + _bold.GetStringSize(label, HorizontalAlignment.Left, -1, 24).X + 14, y, value, 24, White); }
         Fact(82, "Kind", Words(World.Content.Get<TamingDef>(m.Def).KindKey)); Fact(119, "Eats", char.ToUpperInvariant(food[0]) + food[1..]); Fact(156, "Saddle skill", Words(m.Kind.SaddleSkill.Value));

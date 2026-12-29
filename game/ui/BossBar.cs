@@ -26,11 +26,17 @@ public sealed partial class BossBar : Control
         if (_seen > 0) QueueRedraw(); else if (Visible && _boss is not null) { _boss = null; QueueRedraw(); }
     }
 
+    /// <summary>Large text leaves no room beside the hero's own panel, so the bar goes below it.</summary>
+    bool Under => Size.X / 2 - (Wide / 2 + 22) * TextScale() < 40 + 402 * TextScale() + 14;
+    float Top => (Under ? 56 + 120 * TextScale() : 46) - 90 * (1 - _seen);
+    /// <summary>How far down the left of the screen the bar reaches, or 0 when it is not there.</summary>
+    public float LeftTaken => _boss is not null && _seen > 0 && Under ? Top + 70 * TextScale() : 0;
+
     public override void _Draw()
     {
         if (_boss is not { } b || _seen <= 0) return;
-        float k = TextScale(), w = Wide, share = (float)b.Health / b.MaxHealth; bool under = Size.X / 2 - (w / 2 + 22) * k < 40 + 402 * k + 14;        // below the hero's own panel when large text leaves no room beside it
-        DrawSetTransform(new(Size.X / 2 - w / 2 * k, (under ? 56 + 120 * k : 46) - 90 * (1 - _seen)), 0, Vector2.One * k);
+        float k = TextScale(), w = Wide, share = (float)b.Health / b.MaxHealth;
+        DrawSetTransform(new(Size.X / 2 - w / 2 * k, Top), 0, Vector2.One * k);
         _panel.BgColor = new(Indigo, .94f * _seen); _panel.SetBorderWidthAll(_pulse > 0 ? 5 : 0); _panel.BorderColor = new(Gold, _pulse); DrawStyleBox(_panel, new(-22, -14, w + 44, 84));
         DrawString(_bold, new(0, 20), _name, HorizontalAlignment.Left, -1, 27, new(White, _seen)); DrawString(_bold, new(0, 20), $"Level {b.Level}", HorizontalAlignment.Right, w, 20, new(Gold, _seen));
         DrawRect(new(0, 34, w, Tall), Dark); DrawRect(new(0, 34, w * _trail, Tall), new("ffd9c9")); DrawRect(new(0, 34, w * share, Tall), Red);

@@ -24,7 +24,9 @@ public sealed partial class Hud : Control
     readonly Number[] _numbers = new Number[40]; int _nextNumber;
     float _shownHealth = 1, _hurt, _refused; string _refusal = ""; string _banner = "", _bannerUnder = ""; float _bannerLeft; readonly float[] _ready = new float[4];
     sealed class Heard { public string Text = ""; public Vector3? At; public float Left; }
-    readonly List<Heard> _captions = []; const int MostCaptions = 4; public bool Captions;
+    readonly List<Heard> _captions = []; public bool Captions;
+    /// <summary>How far down the left side the boss's bar reaches. Cards there move below it, and captions keep to three lines.</summary>
+    public float LeftTaken;
     /// <summary>Signs that need no sense of colour: a mark over whoever is about to strike, and on bars that run low.</summary>
     public bool Marks;
     /// <summary>1 for the full red edge when hurt, less for softer flashes.</summary>
@@ -53,7 +55,7 @@ public sealed partial class Hud : Control
     public void Caption(string text, Vector3? at)
     {
         if (!Captions) return; var same = _captions.Find(c => c.Text == text); if (same is not null) { same.At = at; same.Left = 2.6f; return; }
-        if (_captions.Count >= MostCaptions) _captions.RemoveAt(0); _captions.Add(new() { Text = text, At = at, Left = 2.6f });
+        while (_captions.Count >= (LeftTaken > 0 ? 3 : 4)) _captions.RemoveAt(0); _captions.Add(new() { Text = text, At = at, Left = 2.6f });
     }
 
     public void Refresh(float delta)
@@ -186,14 +188,17 @@ public sealed partial class Hud : Control
         DrawSetTransform(Vector2.Zero);
     }
 
-    /// <summary>For those who shoot: corners round whoever the next shot is for.</summary>
+    /// <summary>For those who shoot, and those on the wing: corners round whoever the next shot or Talon Drop is for.</summary>
     void Target()
     {
-        if (!Hero.Alive || !Skills[1].Far) return; var e = Hero.Action.Def is { Far: true } && World.Context.Find(Hero.Focus) is Enemy { Alive: true } held ? held : HeroSystem.InSight(World.Context, Hero, 26); if (e is null) return;
+        bool wing = Hero.Riding is { Kind.Wingbeats: > 0, Grounded: false, InWater: false }; if (!Hero.Alive || !Skills[1].Far && !wing) return;
+        var e = wing ? Below(Hero.Riding!) : Hero.Action.Def is { Far: true } && World.Context.Find(Hero.Focus) is Enemy { Alive: true } held ? held : HeroSystem.InSight(World.Context, Hero, 26); if (e is null) return;
         var middle = Conv.View(e.PrevFeet) + new Vector3(0, e.Height / 2, 0); if (Camera.IsPositionBehind(middle)) return;
         var at = Camera.UnprojectPosition(middle); float r = MathF.Max(16, Camera.UnprojectPosition(middle + Camera.GlobalBasis.X * MathF.Max(e.HalfWidth, e.Height / 2) * 1.35f).DistanceTo(at)), l = r * .45f;
         for (int i = 0; i < 4; i++) { var s = new Vector2(i % 2 * 2 - 1, i / 2 * 2 - 1); var c = at + s * r; foreach (var (w, col) in new[] { (7f, Indigo), (3.5f, Gold) }) { DrawLine(c, c - new Vector2(s.X * l, 0), col, w); DrawLine(c, c - new Vector2(0, s.Y * l), col, w); } }
     }
+
+    Enemy? Below(Mount m) => World.Kits.Of(m) is not HushwingKit k ? null : World.Context.Find(m.DropMark) as Enemy ?? (k.Ready(m) ? k.Mark(World.Context, m, Hero) : null);
 
     /// <summary>A name and health over each friend, from any distance, so you can find each other.</summary>
     void Friends()

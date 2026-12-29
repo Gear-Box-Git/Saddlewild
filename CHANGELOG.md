@@ -9,7 +9,7 @@ This project follows [semantic versioning](https://semver.org).
 - Difficulty: Story, Gentle, Normal and Fierce change the damage you take and deal. Friends can each play at their own.
 - Reading and seeing: captions stack up and point to where a sound comes from, bolder warning signs that need no sense of colour, brighter nights, and thinner rain and mist. Bars that run low show a mark as well as a colour.
 - Motion and flashes: camera shake has its own strength, and flashes can be softened.
-- Settings can be opened on the first screen, before the game begins. Large text no longer covers the mounts, the boss's health or your own.
+- Settings can be opened on the first screen, before the game begins. Large text no longer covers the mounts, the boss's health, your own, or the cards for wingbeats and wild animals.
 - Balance: ordinary creatures, elites and Mother Snapper last as long as they should for every class, and levels come more slowly: about an hour to level 5. Weapon cubes are rarer, so a weapon takes longer to fill. Snapper Hollow opens at level 5.
 - Fraught beasts can be calmed. Tire one out, stand close, hum and keep still. It counts as beaten, gives more experience, and settles the rest of its pack a little.
 - Mother Snapper opens her second and third phases with a call for help, and is quicker in the last one.
@@ -39,6 +39,8 @@ This project follows [semantic versioning](https://semver.org).
 - Taming: find the food a wild mount likes, hold it out and keep still while it makes up its mind, in four parts. An Emberjack caught in a snare can be rescued, and wild ones graze at Ember Glade.
 - Mounts can be driven off by a beating and come back rested, and wait near by when they cannot follow.
 - Change between the mounts in your stable at any time, even at a gallop. A tired or beaten one rests while it is away.
+- The Hushwing, a blue owl you can ride. Five wingbeats gain height, then it glides and never drops. Its Talon Drop dives on a foe and hits harder from higher up. Wild ones roost in Fernreach and eat moonmoths.
+- An owl from your stable can catch you in mid-air, or lift you out of deep water.
 - A mount that follows you keeps to your side, out of the picture, and thins out if it does get in front of you.
 - Play together: up to four players, from the pause menu or by address. You bring your own character and keep what they earn. Includes a console server, a client that hides delay, and tools to try a poor connection.
 - The game now begins with the story: people to talk to, the first two main quests, up to riding your own Emberjack, a side quest, a quest card, and saving by itself. `-- --field` still opens the practice field.

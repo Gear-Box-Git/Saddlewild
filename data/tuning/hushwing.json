@@ -1,0 +1,4 @@
+{ "kind": "rideTuning", "items": [
+  { "id": "tuning.ride.hushwing", "acceleration": 14, "coast": 10, "brake": 26, "turnSlow": 8, "turnFast": 4.2, "turnSnap": 11, "grip": 9, "gravity": 15, "jumpSpeed": 12, "chargeSpeed": 32, "chargeSeconds": 1.6, "chargeWindup": 0.26, "chargeTurn": 0, "chargeCost": 0.5, "meterRefill": 9, "callSpeed": 19 }
+] }
+

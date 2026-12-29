@@ -89,7 +89,7 @@ public sealed partial class FieldGame
         Enemy? boss = null; foreach (var a in _world.Context.Actors) if (a is Enemy { Boss: true, Alive: true, Mood: EnemyMood.Alert or EnemyMood.Fight } b && (b.Feet - _hero.Feet).Length() < 60) boss = b;
         if (boss is not null) { _boss = boss; _bossBar.Show(boss, _world.Context.Content.Get<TextDef>(new(boss.Kind.NameKey)).Text); } else { if (_boss is { Alive: false }) _bossBar.Fallen(); else _bossBar.Leave(); _boss = null; }
         string theme = boss is null ? "marrow_ford" : "mother_snapper"; if (theme != _theme) { _theme = theme; _sound.FadeTo(theme); }
-        _bossBar.Refresh(delta);
+        _bossBar.Refresh(delta); _hud.LeftTaken = _bossBar.LeftTaken;
     }
     /// <summary>In a boss fight the music's fight layer follows its phases.</summary>
     float BossMusic(float otherwise) => _boss is { Alive: true } b ? .25f + .375f * (b.Kind.PhaseAt(b.Health, b.MaxHealth) - 1) : otherwise;

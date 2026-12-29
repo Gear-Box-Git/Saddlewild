@@ -5,15 +5,15 @@ Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays th
 **Everyday gear** means one level behind, Fine or Rare, with cubes filling the weapon by level 9. **Best** means Bellforged with 32 copper cubes, or saddle gold for riders.
 
 ## Fights, everyday gear, levels 1 to 30
-| | Aim | On foot | On an Emberjack |
-|---|---|---|---|
-| Ordinary creature, alone | 3-6 s | 3.6-5.9 s | 2.2-4.0 s |
-| Elite, alone | 20-30 s | 21-29 s | 20-25 s |
-| Mother Snapper, hero of her level | 3-6 min | 3.3-5.6 min | 3.0-4.8 min |
+| | Aim | On foot | On an Emberjack | On a Hushwing |
+|---|---|---|---|---|
+| Ordinary creature, alone | 3-6 s | 3.6-5.9 s | 2.2-4.0 s | 3.5-4.2 s |
+| Elite, alone | 20-30 s | 21-29 s | 20-25 s | 19-25 s |
+| Mother Snapper, hero of her level | 3-6 min | 3.3-5.6 min | 3.0-4.8 min | 3.0-4.6 min |
 
 - A charge is meant to nearly finish a lone creature, so riders fall below 3 seconds there. The meter pays for it.
 - With the best gear an ordinary creature lasts 2.6-3.9 s on foot and an elite 14-25 s.
-- Only the Emberjack exists, so this is 4 of the 16 class and mount pairs, plus the 4 classes on foot. The other mounts join by themselves, but `FieldBot` must learn to use each one's saddle skill.
+- The Emberjack and the Hushwing exist, so this is 8 of the 16 class and mount pairs, plus the 4 classes on foot. The other mounts join by themselves, but `FieldBot` must learn to use each one's saddle skill.
 - Mother Snapper is the only boss. Her figures at other levels come from placing her there.
 
 ## Pace

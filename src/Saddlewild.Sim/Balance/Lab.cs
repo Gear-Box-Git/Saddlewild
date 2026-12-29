@@ -88,7 +88,7 @@ public static class Lab
             foreach (var e in w.Events)
                 switch (e)
                 {
-                    case ActionStarted a when start < 0 && a.Actor == h.Id: case ChargeBegan when start < 0: start = t; break;
+                    case ActionStarted a when start < 0 && a.Actor == h.Id: case ChargeBegan or DropBegan when start < 0: start = t; break;
                     case DamageDealt d when d.Hit.Target == h.Id: lost += d.Hit.Damage / (float)h.MaxHealth; break;
                     case ActorDefeated d when w.Context.Find(d.Actor) is Enemy: kills++; break;
                 }
