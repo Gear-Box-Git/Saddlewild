@@ -9,9 +9,9 @@ namespace Saddlewild.Sim.Net;
 enum Msg : byte
 {
     // client to host
-    Hello = 1, Ready, Inputs, Command,
+    Hello = 1, Ready, Inputs, Command, Leaving,
     // host to client
-    Welcome = 32, Refused, Spawned, Appear, Gone, Events, Snapshot, Closing, Bag,
+    Welcome = 32, Refused, Spawned, Appear, Gone, Events, Snapshot, Closing, Character, Bag,
 }
 
 /// <summary>One tick of input as sent, with how far in the past the player saw everyone else, in half ticks.</summary>
