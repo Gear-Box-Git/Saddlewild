@@ -26,6 +26,22 @@ public class BelltideTests
         Assert.True(bad.Count == 0, $"seed {seed}: no dry way along {string.Join(", ", bad)}");
     }
 
+    /// <summary>In some worlds an islet stood where the Caller's Spire's finbacks live, and they began ashore.</summary>
+    [Fact] public void SwimmersStartInDeepWaterInAThousandWorlds()
+    {
+        var schools = Db.All<PackDef>().Where(p => p.Members.All(m => Db.Get<EnemyDef>(new(m)).Swims)).ToArray(); Assert.NotEmpty(schools); var ashore = new System.Collections.Concurrent.ConcurrentBag<string>();
+        Parallel.For(1, 1001, seed =>
+        {
+            var land = new ReachGenerator();
+            foreach (var p in schools) for (int k = 0; k < 9; k++)
+                {
+                    var (z, x) = MathF.SinCos(k * MathF.PI / 4); var at = (p.Centre + new Vector2(x, z) * (k == 0 ? 0 : 6)) * 2;
+                    if (land.SurfaceCube((uint)seed, (int)at.X, (int)at.Y) > ReachGenerator.WaterCube - 4) { ashore.Add($"{p.Id} in world {seed}"); break; }
+                }
+        });
+        Assert.True(ashore.IsEmpty, string.Join(", ", ashore.Take(20)));
+    }
+
     /// <summary>The keenest of them sees 14 m, and a pack stands about 3 m wide.</summary>
     [Fact] public void NobodyWakesUpNextToAPack()
     {

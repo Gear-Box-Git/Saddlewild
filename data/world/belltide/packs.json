@@ -72,5 +72,5 @@
   {"id": "pack.gull_isle.water", "location": "location.gull_isle", "centre": [322, 1040], "level": 12, "upTo": 17, "members": ["enemy.finback", "enemy.finback"]},
   {"id": "pack.magpie_wreck.water", "location": "location.magpie_wreck", "centre": [395, 1145], "level": 13, "upTo": 17, "members": ["enemy.finback", "enemy.finback", "enemy.finback"]},
   {"id": "pack.seal_rocks.water", "location": "location.seal_rocks", "centre": [925, 1240], "level": 13, "upTo": 17, "members": ["enemy.finback", "enemy.finback", "enemy.finback"]},
-  {"id": "pack.callers_spire.water", "location": "location.callers_spire", "centre": [1050, 1040], "level": 13, "upTo": 18, "members": ["enemy.finback", "enemy.finback", "enemy.finback"]}
+  {"id": "pack.callers_spire.water", "location": "location.callers_spire", "centre": [1005, 995], "level": 13, "upTo": 18, "members": ["enemy.finback", "enemy.finback", "enemy.finback"]}
 ] }
