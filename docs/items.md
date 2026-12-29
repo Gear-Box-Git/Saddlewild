@@ -38,5 +38,13 @@ The bag and smithy screens are `game/ui/BagScreen.cs` and `game/ui/SmithyScreen.
 ## Treasure chests
 Add a row to `data/treasure`: the place, metres east and south of its centre, which way the front faces, and a loot table. Or name a Chest spot instead of a place, and it stands there. `needs` names a fact, such as a boss beaten, without which it stays shut. No code is needed. A hero opens each chest once, remembered as the fact `opened.<chest>`, and other players still find it full. Its gear is of the hero's level, within the levels of the place. A test checks that every chest stands in the open. `TreasureSystem` has the rules, `game/play/TreasureView.cs` draws them.
 
+## Tack
+
+Tack is gear for mounts: a saddle, a barding (coat) and a bell. It lies in the hero's bag like other gear, has a level and a rarity, and can be tempered or broken down. `MountRecord.Tack` holds the ids of the pieces a mount wears, and `Inventory.IsWorn` counts them. One piece of gear in seven is tack for a hero with a mount.
+
+`data/items/tack.json` says what each piece does (`perks`: fractions, but armour in points) for a common piece of the hero's level, and which palette colours it changes. `MountCare.GearOf` adds up tack, bond and the Riding skills into `Mount.Gear`, which is sent to the rider so that both sides move the mount alike.
+
+A mount's model needs three box groups for tack to show: `tack` (the saddle), `barding` and `bell`, with the palette names `saddle`, `saddle_dark`, `roll`, `roll_dark`, `buckle`, `barding`, `barding_dark` and `bell`. See `tools/models/emberjack.py`.
+
 ## Not here yet
-Crafting, cooking, trade, and tack for mounts.
+Crafting and cooking.

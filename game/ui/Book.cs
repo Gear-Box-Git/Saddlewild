@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Core;
 using Saddlewild.Sim.Items;
+using Saddlewild.Sim.Mounts;
 using Saddlewild.Sim.Progression;
 
 namespace Saddlewild.Game.Ui;
@@ -18,6 +19,11 @@ public interface IBook
     Inventory Items { get; }
     /// <summary>Does something with the hero's things, or says why not.</summary>
     string? Ask(ItemOrder order);
+    IReadOnlyList<MountRecord> Mounts { get; }
+    /// <summary>Which of them is by the hero's side.</summary>
+    Guid WithMe { get; }
+    MountDef? Kind(MountRecord m); (MountGear Gear, float Armour) GearOf(MountRecord m); ItemInstance? Worn(MountRecord m, string slot); int TackSkill { get; }
+    string? Ask(MountOrder order);
     IReadOnlyList<JournalPage> Pages { get; } string? Track(string quest);
     /// <summary>What the journal says when it has no pages.</summary>
     string NoPages { get; }
@@ -33,8 +39,20 @@ public sealed record ItemFace(string Name, string Kind, string About, string Ico
     public static ItemFace Of(IBook book, ItemInstance i)
     {
         if (book.Items.Def(i) is not { } d) return new("Something new", "thing", "This version of the game does not know it. It is kept safe.", "unknown", "", null);
-        string about = book.Text(d.NameKey + ".about"); if (about == d.NameKey + ".about") about = d.Kind switch { ItemKind.Material => "Brings gear up to your level.", ItemKind.Food => "Something a mount may like.", ItemKind.Potion => "Drink one to heal.", _ => "" };
-        return new(book.Text(d.NameKey), d.Slot is { } s ? book.Text("slot." + s).ToLowerInvariant() : d.Kind.ToString().ToLowerInvariant(), about, PixelIcons.For(i.Def.Value), d.Slot ?? "", d);
+        string about = book.Text(d.NameKey + ".about"); if (about == d.NameKey + ".about") about = d.Kind switch { ItemKind.Material => "Brings gear up to your level.", ItemKind.Food => "Something a mount may like.", ItemKind.Potion => "Drink one to heal.", ItemKind.Tack => "For a mount. Put it on in the stable.", _ => "" };
+        return new(book.Text(d.NameKey), d.Slot is { } s ? book.Text("slot." + s).ToLowerInvariant() : d.Tack is { } t ? book.Text("tack." + t).ToLowerInvariant() : d.Kind.ToString().ToLowerInvariant(), about, PixelIcons.For(i.Def.Value), d.Slot ?? "", d);
+    }
+}
+
+/// <summary>What tack does, in words.</summary>
+public static class TackWords
+{
+    /// <summary>Each perk of this piece for this hero now, with its size.</summary>
+    public static IEnumerable<(string Name, float Size, string Said)> Of(IBook book, ItemInstance i)
+    {
+        if (book.Items.Def(i)?.Perks is not { } p) yield break; float q = MountCare.PieceIsWorth(i, book.Level) * (1 + MountCare.TackMore * book.TackSkill);
+        foreach (var (key, size) in new[] { ("speed", p.Speed), ("breath", p.Breath), ("rush", p.Rush), ("bite", p.Bite), ("health", p.Health) }) if (size > 0) yield return (book.Text("perk." + key), size * q, $"+{size * q * 100:0.#}%");
+        if (p.Armour > 0) yield return (book.Text("perk.armour"), p.Armour * q, $"+{p.Armour * q:0}");
     }
 }
 
