@@ -89,9 +89,9 @@ for id, s in SOUNDS.items():
             need(c < .98, f"{id}: takes {a + 1} and {b + 1} are the same")
     tone_of[id] = np.mean([centroid(x) for x in takes])
 
-friend = min(v for k, v in tone_of.items() if k.startswith("emberjack.") and k != "emberjack.idle")
+friend = min(v for k, v in tone_of.items() if k.startswith(("emberjack.", "hushwing.")) and not k.endswith(".idle"))
 foe = max(tone_of[k] for k in ("snapper.alert", "snapper.windup", "bruiser.windup", "snapper.idle", "mother.alert", "mother.windup", "mother.rear"))
-need(friend > foe, f"Emberjack ({friend:.0f} Hz) and snappers ({foe:.0f} Hz) overlap in tone")
+need(friend > foe, f"Mounts ({friend:.0f} Hz) and snappers ({foe:.0f} Hz) overlap in tone")
 
 for source in THEMES:
     theme = next(iter(source.MANIFEST))
