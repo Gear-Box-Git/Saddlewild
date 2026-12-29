@@ -30,7 +30,8 @@ public sealed record NpcDef(ContentId Id, string NameKey, string Look, ContentId
 }
 
 /// <summary>How somebody is drawn: a model, its size, and palette colours to change, by name. The rules never read it.</summary>
-public sealed record LookDef(ContentId Id, string Model, float Size = 1, IReadOnlyDictionary<string, string>? Colours = null) : IContentDef;
+/// <param name="Still">A thing to read or look at, which does not turn to face anyone.</param>
+public sealed record LookDef(ContentId Id, string Model, float Size = 1, IReadOnlyDictionary<string, string>? Colours = null, bool Still = false) : IContentDef;
 
 /// <summary>Everything one person can say. Nodes marked Open are tried in order when the player walks up, and the first whose conditions hold begins.</summary>
 public sealed record TalkDef(ContentId Id, ContentId Npc, IReadOnlyList<TalkNode> Nodes) : IContentDef;

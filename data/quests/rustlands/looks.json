@@ -1,0 +1,12 @@
+{ "kind": "look", "items": [
+  {"id": "look.tuff", "model": "person.tuff", "size": 1.12},
+  {"id": "look.pebble", "model": "person.tuff", "size": 0.7, "colours": {"rust": "d08a5a", "rust_dark": "a8653f", "rust_light": "e3ab78"}},
+  {"id": "look.tea_seller", "model": "hero.slipknife", "size": 1.0, "colours": {"cloth": "d9803a", "cloth_dark": "a85c28", "hair": "b9b2a8", "hair_light": "d6d0c6", "skin": "8a5a3c", "skin_shade": "74492f", "trim": "f2e2bd"}},
+  {"id": "look.under_clerk", "model": "hero.slipknife", "size": 0.98, "colours": {"cloth": "54616e", "cloth_dark": "3d4852", "hair": "3a2a22", "hair_light": "523c30", "trim": "b8733c"}},
+  {"id": "look.prospector", "model": "hero.fletcher", "size": 0.92, "colours": {"cloth": "8c7b52", "cloth_dark": "6a5c3c", "hair": "cfc7b8", "skin": "c98d62", "skin_shade": "b07850", "trim": "4fa58c"}},
+  {"id": "look.lizard_keeper", "model": "hero.slipknife", "size": 1.03, "colours": {"cloth": "b8a24a", "cloth_dark": "8c7a34", "hair": "5a2f1e", "hair_light": "7a4229", "skin": "6e4630", "skin_shade": "5c3926", "trim": "4f8f7a"}},
+  {"id": "look.steward", "model": "hero.fletcher", "size": 1.06, "colours": {"cloth": "b83e34", "cloth_dark": "8a2c26", "hair": "e0a03c", "trim": "ffffff"}},
+  {"id": "look.red_note", "model": "prop.red_note", "still": true},
+  {"id": "look.tied_rope", "model": "prop.tied_rope", "still": true},
+  {"id": "look.shift_ledger", "model": "prop.shift_ledger", "still": true}
+] }

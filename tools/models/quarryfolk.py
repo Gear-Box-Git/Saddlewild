@@ -81,6 +81,20 @@ def hewer():
     return m
 
 
+def tuff():
+    """One who put the pick down: moss on the shoulders, a chipped brow, and a scarf somebody knitted."""
+    m = small("person.tuff", [c for c in STONE if c not in ("iron", "iron_light", "copper", "copper_dark", "wood", "wood_dark")])
+    m.palette.update(moss="#7f9a48", moss_light="#a3b85e", wool="#3f8f96", wool_dark="#2c6b72")
+    m.box("head", -4.6, 33, -4.4, 6.2, 1, 6.3, "moss")
+    m.box("head", -3.4, 34, -2.8, 3, 1.2, 3.2, "moss_light")
+    m.box("chest", -8.4, 24.7, -3.4, 5, 1, 6.8, "moss")
+    m.box("chest", 4.4, 24.7, -1.6, 3.4, .8, 4.4, "moss_light")
+    m.mid("chest", 23.3, -5.6, 12.4, 2, 11, "wool")
+    m.box("chest", 2.6, 15.8, -5.7, 3.4, 7.6, .8, "wool")
+    m.box("chest", 2.6, 14.6, -5.65, 3.4, 1.2, .7, "wool_dark")
+    return m
+
+
 def slinger():
     m = small("enemy.quarryfolk_slinger", [c for c in STONE if c not in ("iron", "iron_light", "copper", "copper_dark")])
     # a basket of throwing stones on the back, a chipped crown, and one long throwing hand
@@ -289,6 +303,8 @@ def small_clips(m):
     k = Stone(m, SMALL, dict(arm_r=(2, 0, 8), fore_r=(24, 0, 0), hand_r=(-14, 0, 0), arm_l=(8, 0, -8), fore_l=(18, 0, 0), hand_l=(0, 0, 0)))
     on, REST = k.on, k.rest
     k.common()
+    # A slow nod, one hand out, palm up.
+    k.add("interact", 1.1).key(0, _pose=REST).key(.35, "s", on(body_p=(0, -.6, 0), chest=(-6, 8, 0), head=(-12, 0, 0), arm_r=(42, 0, 10), fore_r=(46, 0, 0))).key(.7, "s", on(body_p=(0, -.4, 0), chest=(-3, 8, 0), head=(4, 0, 0), arm_r=(46, 0, 12), fore_r=(40, 0, 0))).key(1.1, "s", REST)
     k.add("alert", .8).key(0, _pose=REST).key(.2, "o", on(body_p=(0, -1.6, 0), chest=(-14, 0, 0), head=(-10, 0, 0))).key(.4, "o", on(3, -3, body_p=(0, -.2, 0), chest=(10, 0, 0), head=(12, 0, 0), arm_r=(120, 0, 24), fore_r=(40, 0, 0), arm_l=(30, 0, -50), fore_l=(60, 0, 0))).key(.55, "s", head=(12, 10, 0)).key(.8, "s", REST).event(.2, "chirp")
     # Chop: the pick goes right back over the head and waits there; then it is in the ground.
     c = k.add("chop", 1.45, active=.7, recover=.86).key(0, _pose=REST)
@@ -404,4 +420,4 @@ def quarry_clips(m):
     return k.done()
 
 
-MODELS = [(hewer, small_clips), (slinger, None), (foreman, foreman_clips), (quarry, quarry_clips)]
+MODELS = [(hewer, small_clips), (slinger, None), (tuff, None), (foreman, foreman_clips), (quarry, quarry_clips)]
