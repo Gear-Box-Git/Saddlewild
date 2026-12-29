@@ -58,7 +58,7 @@ public static class HeroSave
         ["ClimbOn"] = "this moment only", ["Arms"] = "this moment only", ["Climbing"] = "this moment only", ["Gliding"] = "this moment only", ["Combo"] = "this moment only", ["ComboLeft"] = "this moment only", ["Leaping"] = "this moment only", ["JumpHeld"] = "this moment only", ["WantsMount"] = "this moment only", ["PartyLow"] = "this moment only", ["PartyHigh"] = "this moment only", ["DownLeft"] = "this moment only", ["Help"] = "this moment only", ["Focus"] = "this moment only", ["LungeGap"] = "this moment only",
         ["Gear"] = "worked out from the items", ["Look"] = "worked out from the items",
         ["LastSafe"] = "set from the place", ["Talk"] = "this moment only", ["Interact"] = "this moment only", ["Swap"] = "this moment only",
-        ["LastCommand"] = "counts from the start of each visit",
+        ["Difficulty"] = "belongs to the player's own settings, not the character", ["LastCommand"] = "counts from the start of each visit",
     };
     /// <summary>Fields of Hero that Capture and Apply carry.</summary>
     public static readonly IReadOnlySet<string> Saved = new HashSet<string> { "Character", "Name", "Class", "Xp", "Potions", "Facts", "Tracked", "Campfire", "Stable", "Items", "Skills", "Meal", "MealLeft" };

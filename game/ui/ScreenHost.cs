@@ -35,6 +35,8 @@ public sealed partial class ScreenHost : Control
     public PlayerInput Input { get; init; } = null!; public IBook Book { get; init; } = null!; public Options Options { get; init; } = null!; public Friends Friends { get; init; } = new();
     /// <summary>True while a menu is up. Whole says it covers the world, so the world need not be drawn.</summary>
     public event Action<bool, bool>? Shown; public event Action? Unstick, Quit;
+    /// <summary>Set to one menu before the game has begun, when there is nothing else to show.</summary>
+    public string? Only { get; init; }
     public Screen? Current { get; private set; } public string Name0 { get; private set; } = "";
     readonly PromptBar _prompts = new(); readonly PanelContainer _note = UiKit.Panel(14, UiKit.Indigo, 30); readonly Label _said = UiKit.Say("", 24); float _noteLeft; HBoxContainer? _tabs; Vector2 _builtFor; float _repeat;
 
@@ -70,7 +72,7 @@ public sealed partial class ScreenHost : Control
 
     void BuildTabs()
     {
-        _tabs?.QueueFree(); _tabs = null; if (Name0 == "Trade") return; _tabs = UiKit.Row(8); int size = UiKit.Scale > 1.15f ? 18 : 21;
+        _tabs?.QueueFree(); _tabs = null; if (Only is not null || Name0 == "Trade") return; _tabs = UiKit.Row(8); int size = UiKit.Scale > 1.15f ? 18 : 21;
         _tabs.AddChild(PromptBar.Key(PromptBar.Face(Act.Prev, Input.UsingPad), 18));
         foreach (var (id, name) in Tabs)
         {
@@ -96,7 +98,7 @@ public sealed partial class ScreenHost : Control
         if (!e.IsPressed() || e.IsEcho()) return;
         // Letters belong to a name or address while one is being written.
         if (e is InputEventKey typed && GetViewport().GuiGetFocusOwner() is LineEdit) { if (typed.PhysicalKeycode == Key.Escape && Current.Do(Act.Back)) GetViewport().SetInputAsHandled(); return; }
-        if (Input.Opens(e) is { } id && ActOf(e) != Act.Back) { GetViewport().SetInputAsHandled(); if (id == "Menu" || id == Name0) Close(); else Open(id); return; }
+        if (Input.Opens(e) is { } id && ActOf(e) != Act.Back) { GetViewport().SetInputAsHandled(); if (id == "Menu" || id == Name0) Close(); else if (Only is null) Open(id); return; }
         var a = ActOf(e); if (a != 0 && Press(a)) GetViewport().SetInputAsHandled();
     }
     bool Press(Act a)
@@ -105,6 +107,7 @@ public sealed partial class ScreenHost : Control
         switch (a)
         {
             case Act.Back: Close(); return true;
+            case Act.Prev or Act.Next when Only is not null: return false;
             case Act.Prev: Turn(-1); return true;
             case Act.Next: Turn(1); return true;
             // A click on the prompt presses whatever is chosen. From a pad or key the card hears it itself.
@@ -116,7 +119,7 @@ public sealed partial class ScreenHost : Control
     public override void _Process(double step)
     {
         if (Current is null) return; if (Size != _builtFor) { Rebuild(); return; }
-        if (_tabsPad != Input.UsingPad) BuildTabs();
+        if (_tabsPad != Input.UsingPad && Only is null) BuildTabs();
         _prompts.Show(Input.UsingPad, Current.Prompts()); var at = Current.PromptAt; _prompts.Position = at - new Vector2(_prompts.Size.X / 2, _prompts.Size.Y);
         if (_noteLeft > 0 && (_noteLeft -= (float)step) <= 0) _note.Visible = false; _note.Position = new(at.X - _note.Size.X / 2, at.Y - _prompts.Size.Y - 78); _note.Modulate = new(1, 1, 1, Mathf.Clamp(_noteLeft * 3, 0, 1));
         Scroll((float)step);

@@ -110,7 +110,7 @@ public static class SaveFormats
     }
     public static WorldSave Tidy(WorldSave s) => s.Id == Guid.Empty ? throw new FormatException("a world without an id") : s with
     {
-        Version = SaveVersions.World, Name = string.IsNullOrWhiteSpace(s.Name) ? "The Reach" : s.Name, Facts = Counts(s.Facts), TimeOfDay = double.IsFinite(s.TimeOfDay) ? s.TimeOfDay - Math.Floor(s.TimeOfDay) : 0.35,
+        Version = SaveVersions.World, Name = string.IsNullOrWhiteSpace(s.Name) ? "The Reach" : s.Name, Facts = Counts(s.Facts), TimeOfDay = double.IsFinite(s.TimeOfDay) && s.TimeOfDay is >= 0 and < 1e6 ? s.TimeOfDay : 0.35,
     };
     static Dictionary<string, int> Counts(IReadOnlyDictionary<string, int>? c) => (c ?? new Dictionary<string, int>()).Where(p => p.Value > 0).ToDictionary();
 }

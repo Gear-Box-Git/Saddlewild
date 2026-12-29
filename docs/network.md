@@ -56,7 +56,7 @@ Quests run on the host only. A guest hears `FactRaised` and `TalkTurned` about t
 A host remembers where each guest stood until the world closes, so a dropped connection costs nothing but time.
 
 ## Joining
-Hello (version, build stamp, name, class, key), Welcome (seed, terrain hash), Ready (the client's own terrain hash), then the hero appears. A mismatch, or a full world, is refused in plain words.
+Hello (version, build stamp, name, class, key), Welcome (seed, terrain hash, time of day at the first tick; the weather follows from these), Ready (the client's own terrain hash), then the hero appears. A mismatch, or a full world, is refused in plain words.
 
 ## Not here yet
 Invites have never been tried with a real home router.

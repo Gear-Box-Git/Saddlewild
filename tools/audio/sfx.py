@@ -626,3 +626,59 @@ def _(rng):
     place(x, drum(rng, 62, .5, .1, .5, 3), .29, .9)
     place(x, sum(a * tone(.6, f) * decay(.6, d, .001) for f, a, d in ((2349, .5, .13), (3520, .3, .09), (4699, .2, .06))), .28, .25)
     return fade(x)
+
+
+# ---- weather and night ------------------------------------------------------------------------------------------
+
+@sound("amb.rain", 1, "Ambience", lufs=-25, jitter=0, range=0, loop=True, caption="[rain]")
+def _(rng):
+    """A soft wash with single drops standing out of it. The game raises the volume with the rain."""
+    sec = 12.0
+    wash = filt(filt(loop_noise(sec, rng, -1.5, 2), "bp", 2600, .45, True), "hp", 250, circular=True)
+    x = wash / wash.std() * loop_wander(sec, rng, 16, .75, 1)
+    for _i in range(900):                   # drops on leaves and wood: tiny falling ticks
+        f, d = np.exp(rng.uniform(np.log(900), np.log(4200))), rng.uniform(.008, .03)
+        place(x, pan(tone(d, f, f * .7, d) * np.hanning(n(d)), rng.uniform(-.9, .9)), rng.uniform(0, sec), rng.uniform(.3, 2.2), wrap=True)
+    return x
+
+
+@sound("amb.wind", 1, "Ambience", lufs=-26, jitter=0, range=0, loop=True, caption="[strong wind]")
+def _(rng):
+    """Weather wind: slow, low and hollow, so it is not taken for the wind of riding."""
+    sec = 14.0
+    low = filt(loop_noise(sec, rng, -4, 2), "bp", 260, .7, True)
+    howl = filt(loop_noise(sec, rng, -2, 2), "bp", 620, 3.5, True)
+    return low / low.std() * loop_wander(sec, rng, 9, .4, 1) + .5 * howl / howl.std() * loop_wander(sec, rng, 7, .0, 1) ** 2
+
+
+@sound("amb.night", 1, "Ambience", lufs=-32, jitter=0, range=0, loop=True)
+def _(rng):
+    """Crickets near and far over still air, and now and then an invented night bird: two low, round notes."""
+    sec = 24.0
+    air = filt(loop_noise(sec, rng, -4, 2), "bp", 300, .5, True)
+    x = air / air.std() * .16
+    t = tt(sec)
+    for p, f, rate, gate, g in ((-.7, 4350, 15, .8, .16), (.6, 4720, 18, .62, .13), (.1, 3900, 12, 1.1, .08)):
+        chirp = np.clip(np.sin(TAU * rate * t), 0, 1) ** 2 * np.clip(np.sin(TAU * t * (round(sec * gate) / sec)), 0, 1) ** .4
+        x += pan(np.sin(TAU * f * t) * chirp, p) * g
+    calls = np.zeros((2, n(sec)))
+    for at, p in ((4.2, -.5), (15.6, .7)):
+        for k, (f, d) in enumerate(((587.3, .32), (440.0, .55))):       # D then A, in the key of the score
+            place(calls, pan(np.sin(phase(f * (1 + .006 * np.sin(TAU * 6 * tt(d))))) * np.hanning(n(d)), p), at + k * .42, .30, wrap=True)
+    return x + calls * .5 + .6 * convolve(calls, room(1.6, rng, .45, 2500), True)
+
+
+@sound("weather.thunder", 3, "Ambience", lufs=-19, jitter=.08, range=0, caption="[thunder]")
+def _(rng):
+    """Thunder some way off: a soft-edged roll in several waves. Never a sudden crack, which belongs to the Stormhand."""
+    sec = 5.0
+    x = np.zeros(n(sec))
+    at = .05
+    for i in range(int(rng.integers(4, 7))):
+        d = rng.uniform(1.0, 1.9)
+        body = filt(rng.standard_normal(n(d)), "lp", rng.uniform(110, 240), .6)
+        place(x, body / body.std() * np.exp(-tt(d) / (d * .35)) * np.clip(tt(d) / .09, 0, 1), at, rng.uniform(.5, 1) * .8 ** i)
+        at += rng.uniform(.25, .75)
+    x = x + .25 * filt(x, "hp", 200)
+    out = pan(x, rng.uniform(-.4, .4))
+    return fade(out + .5 * convolve(out, room(1.8, rng, .6, 1200)), .02, .8)

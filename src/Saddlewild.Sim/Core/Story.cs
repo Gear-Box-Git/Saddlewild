@@ -7,7 +7,7 @@ public static class Story
 {
     public static (SimWorld World, Hero Hero) Create(CharacterSave character, WorldSave world)
     {
-        var w = new SimWorld(world.Seed); var h = w.AddHero(character.Class, character.Level, w.OnGround(0, 4)); HeroSave.Apply(h, character, w, world.Id);
+        var w = new SimWorld(world.Seed); w.Sky.Start = world.TimeOfDay; var h = w.AddHero(character.Class, character.Level, w.OnGround(0, 4)); HeroSave.Apply(h, character, w, world.Id);
         h.Facts.Hear("visited.location.clover_rest", 1);     // you wake there, so it is no discovery
         Fill(w, h.Stable.Count == 0); return (w, h);
     }

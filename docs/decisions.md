@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Difficulty belongs to the player, not the world.** It scales the damage one hero and their mount take and deal, and nothing else. Rival: tougher creatures for the whole world, which would force one setting on everybody in it. Against Mother Snapper on foot at level 7, careless scripted players of the four classes win every time on Story and Gentle, 33 to 96% on Normal and 0 to 54% on Fierce; careful ones win 79 to 100% on both. `tools/Balance difficulty` measures it.
+- **2026-12-29. Weather is worked out from the seed and the clock.** Every machine then agrees without a message, and a saved time brings back the same sky. It changes no rule: rain is to look at and listen to.
+- **2026-12-29. Night lasts 6.7 of 24 minutes and is never black.** Moonlight, and a small light round the hero, keep the ground readable. The first 11 minutes of a new world are always fair, to match the picture of late summer.
+- **2026-12-29. Lightning is one soft pulse, at least 9 seconds after the last.** Fast flicker can harm people. "Softer flashes" takes the pulse away altogether.
+- **2026-12-29. No warning depends on colour alone, whatever the settings.** Bolder signs add black and white rings and a closing diamond over whoever is about to strike.
 - **2026-12-29. The four silent bells were orders, and Marrow Ford's is a small fifth that passed them on.** The town's text counted itself among the four, which would have made five with the plan's. The new bell is hung in the town, so the story ends where it began.
 - **2026-12-29. A pack can wake at the level of the hero who comes near, within limits (`upTo`).** The three shard regions overlap in level but the last one played would be too easy and the first too hard. Rival: scale everything everywhere, which would take away the reason to come back stronger.
 - **2026-12-29. A shard is a fact about a character, not an item.** It cannot be lost, sold or traded, so no save can get stuck without one.

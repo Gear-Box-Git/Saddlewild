@@ -13,7 +13,7 @@ public enum Kitted : byte { Plain, Usual, Best }
 
 /// <param name="Mount">Null for someone who fights on foot.</param>
 /// <param name="Path">Which of the class's two specialisations to take from level 10: 0 or 1.</param>
-public sealed record Fighter(HeroClass Class, MountKind? Mount, int Level, Kitted Gear = Kitted.Usual, float Skill = 0.7f, int Path = 0);
+public sealed record Fighter(HeroClass Class, MountKind? Mount, int Level, Kitted Gear = Kitted.Usual, float Skill = 0.7f, int Path = 0, Difficulty Difficulty = Difficulty.Normal);
 
 /// <param name="Seconds">From the first blow or shot begun to the last creature falling.</param>
 /// <param name="Lost">Health lost, in whole bars.</param>
@@ -74,7 +74,7 @@ public static class Lab
 
     static (SimWorld, Hero) Place(Fighter f, float x, float z)
     {
-        var w = new SimWorld(FirstField.Seed, Db); var h = w.AddHero(f.Class, f.Level, w.OnGround(x, z)); SpendPoints(h, f.Path); Equip(h, f);
+        var w = new SimWorld(FirstField.Seed, Db); var h = w.AddHero(f.Class, f.Level, w.OnGround(x, z)); h.Difficulty = f.Difficulty; SpendPoints(h, f.Path); Equip(h, f);
         if (f.Mount is { } kind) { var m = w.AddMount(Db.All<MountDef>().First(d => d.Kind == kind).Id.Value, h, w.OnGround(x + 2.6f, z), TuningOf(kind)); MountSystem.Climb(w.Context, m, h); }
         return (w, h);
     }

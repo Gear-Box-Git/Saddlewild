@@ -49,7 +49,8 @@ Add `game/audio/SoundBank.cs` as an autoload. It makes the Music, Sfx, Ui and Am
 | calming | `calm.hum` every 2.4 s while it lasts, `calm.done` |
 | any creature | `foe.dig` as it goes under, `foe.erupt` as marked ground is struck, `foe.guard_break` |
 | interface | `ui.move`, `.accept`, `.back`, `.xp`, `.level_up`, `.meter_low`, `.skill_ready`, `.loot`, `.quest` |
-| loops | `wind.ride`, `amb.meadow`, `amb.river` |
+| loops | `wind.ride`, `amb.meadow`, `amb.river`, `amb.night`, `amb.rain`, `amb.wind` |
+| storm | `weather.thunder`, 0.6 to 2.8 s after the flash |
 
 ## Rules that hold the sound together
 - **Everything tuned is in D**, so chimes, the whistle and the Emberjack's calls sit inside the score.

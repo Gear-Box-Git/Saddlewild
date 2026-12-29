@@ -76,7 +76,7 @@ public sealed partial class ScreenShots : Node
     void Next()
     {
         _host?.QueueFree(); _start?.QueueFree(); (_host, _start, _wait) = (null, null, 0); if (!_left.TryDequeue(out string? n)) { GetTree().Quit(); return; } _now = n;
-        if (n == "Class") AddChild(_start = new() { Options = new(false) }); else { _host = Host(HeroClass.Warden); _host.Open(n); }
+        if (n == "Class") AddChild(_start = new() { Options = new(false) }); else { _host = Host(HeroClass.Warden); if (n.StartsWith("Settings", StringComparison.Ordinal) && n.Length > 8) SettingsScreen.StartAt(n[8] - '0'); _host.Open(n.StartsWith("Settings", StringComparison.Ordinal) ? "Settings" : n); }
     }
     public override void _Process(double step)
     {
@@ -112,7 +112,7 @@ public sealed partial class ScreenShots : Node
         async System.Threading.Tasks.Task Press(JoyButton b) { foreach (bool down in new[] { true, false }) { Godot.Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = b, Pressed = down }); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); } await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
         async System.Threading.Tasks.Task Wait(Func<bool> until, string what) { ulong from = Time.GetTicksMsec(); while (!until()) { if (Time.GetTicksMsec() - from > 20000) throw new TimeoutException(what); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); } }
         void Want(bool ok, string what) { if (!ok) bad.Add("whole game: " + what); }
-        var options = new Options(false); HeroClass? kind = null; var start = new ClassStart { Options = options }; start.Picked += k => kind = k; AddChild(start); await Wait(() => GetViewport().GuiGetFocusOwner() is Card c && start.IsAncestorOf(c), "the class cards"); await Press(JoyButton.A); await Wait(() => kind is not null, "a class to be chosen"); Want(kind == HeroClass.Warden, $"chose {kind}"); start.QueueFree();
+        var options = new Options(false); HeroClass? kind = null; var start = new ClassStart { Options = options }; start.Picked += k => kind = k; AddChild(start); await Wait(() => GetViewport().GuiGetFocusOwner() is Card c && start.IsAncestorOf(c), "the class cards"); await Press(JoyButton.Y); Want(Find<ScreenHost>(start) is { Visible: true, Name0: "Settings" }, "Y did not open the settings before the game"); await Press(JoyButton.RightShoulder); await Press(JoyButton.B); Want(Find<ScreenHost>(start) is { Visible: false } && GetViewport().GuiGetFocusOwner() is Card, "the class cards did not come back"); await Press(JoyButton.A); await Wait(() => kind is not null, "a class to be chosen"); Want(kind == HeroClass.Warden, $"chose {kind}"); start.QueueFree();
         Online.Kind = kind; var game = new FieldGame { Options = options }; AddChild(game); await Wait(() => Find<ScreenHost>(game) is not null, "the game to begin"); var host = Find<ScreenHost>(game)!; var book = host.Book;
         await Press(JoyButton.Start); Want(host.Name0 == "Menu" && host.Visible, "Start did not open the menu"); await Press(JoyButton.B); Want(!host.Visible, "B did not close the menu");
         await Press(JoyButton.Back); Want(host.Name0 == "Bag" && host.Visible, "View did not open the bag"); book.Items.Add(ItemIds.Cubes[CubeMaterial.Skysteel], 3); await Press(JoyButton.RightShoulder); Want(host.Name0 == "Smithy", $"RB from the bag led to {host.Name0}"); await Press(JoyButton.A); Want(book.Items.Worn(Slots.Weapon)!.Cubes.Count == 1 && book.Items.Count(ItemIds.Cubes[CubeMaterial.Skysteel]) == 2, "a cube was not placed");

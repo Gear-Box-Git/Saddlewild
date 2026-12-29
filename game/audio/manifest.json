@@ -12,6 +12,28 @@
    "tell": 0.0,
    "caption": ""
   },
+  "amb.night": {
+   "files": [
+    "sfx/amb.night.1.ogg"
+   ],
+   "bus": "Ambience",
+   "jitter": 0,
+   "range": 0,
+   "loop": true,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "amb.rain": {
+   "files": [
+    "sfx/amb.rain.1.ogg"
+   ],
+   "bus": "Ambience",
+   "jitter": 0,
+   "range": 0,
+   "loop": true,
+   "tell": 0.0,
+   "caption": "[rain]"
+  },
   "amb.river": {
    "files": [
     "sfx/amb.river.1.ogg"
@@ -22,6 +44,17 @@
    "loop": true,
    "tell": 0.0,
    "caption": "[river]"
+  },
+  "amb.wind": {
+   "files": [
+    "sfx/amb.wind.1.ogg"
+   ],
+   "bus": "Ambience",
+   "jitter": 0,
+   "range": 0,
+   "loop": true,
+   "tell": 0.0,
+   "caption": "[strong wind]"
   },
   "bandit.alert": {
    "files": [
@@ -1777,6 +1810,19 @@
    "loop": false,
    "tell": 0.0,
    "caption": ""
+  },
+  "weather.thunder": {
+   "files": [
+    "sfx/weather.thunder.1.ogg",
+    "sfx/weather.thunder.2.ogg",
+    "sfx/weather.thunder.3.ogg"
+   ],
+   "bus": "Ambience",
+   "jitter": 0.08,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[thunder]"
   },
   "wind.ride": {
    "files": [

@@ -8,7 +8,9 @@ namespace Saddlewild.Game.Ui;
 /// <summary>Sound, view, reading aids, and every control. Choices take effect and are saved at once.</summary>
 public sealed partial class SettingsScreen : Screen
 {
-    static readonly string[] Pages = ["Controls", "Looking around", "Sound", "Reading and comfort"]; static int _page;
+    static readonly string[] Pages = ["Controls", "Looking around", "Sound", "Reading and seeing", "Motion and flashes", "Difficulty"]; static int _page;
+    /// <summary>Which page opens next time, for pictures.</summary>
+    public static void StartAt(int page) => _page = page;
     readonly List<Card> _tabs = []; PanelContainer _panel = null!; VBoxContainer _list = null!; Card? _first; float _wide;
     // Set while waiting for a new button.
     (string Id, bool Pad)? _waiting; Label? _waitingLabel; float _waitLeft; bool _sure; Card? _waitingCard;
@@ -18,7 +20,7 @@ public sealed partial class SettingsScreen : Screen
         AddChild(UiKit.Backdrop()); AddChild(UiKit.Title("Settings").At(44, 36));
         var left = UiKit.Column(12); AddChild(UiKit.Panel(18).With(left).At(44, 130, 340)); for (int i = 0; i < Pages.Length; i++) { int page = i; var c = Card.Line(Pages[i], 304, () => _first?.GrabFocus()); c.Chosen += () => Fill(page); left.AddChild(c); _tabs.Add(c); }
         _wide = MathF.Min(1000, Size.X - 410 - 44); _panel = UiKit.Panel(18).At(410, 130, _wide, Size.Y - 130 - 130); AddChild(_panel);
-        var scroll = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }; _panel.AddChild(scroll); var inset = new MarginContainer(); inset.AddThemeConstantOverride("margin_right", 24); scroll.AddChild(inset.Wide()); inset.AddChild((_list = UiKit.Column(10)).Wide()); _tabs[_page].GrabFocus();
+        var scroll = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }; _panel.AddChild(scroll); var inset = new MarginContainer(); inset.AddThemeConstantOverride("margin_right", 24); scroll.AddChild(inset.Wide()); inset.AddChild((_list = UiKit.Column(10)).Wide()); _tabs[_page].GrabFocus(); if (_again) { _again = false; _first?.GrabFocus(); }
     }
     void Fill(int page)
     {
@@ -29,10 +31,29 @@ public sealed partial class SettingsScreen : Screen
             case 0: Controls(); break;
             case 1: Slide("Mouse speed", "look", .3f, 2.5f); Slide("Stick speed", "stick", .3f, 2.5f); Switch("Look up is down", "invert"); Switch("Swap the sticks", "sticks"); Switch("Full screen", "full"); Switch("Smooth out tearing", "vsync"); break;
             case 2: Slide("Everything", "volume", 0, 1); Slide("Music", "music", 0, 1); Slide("Effects", "effects", 0, 1); break;
-            default: Slide("Text size", "text", .85f, 1.4f); Switch("Captions for sounds", "captions"); Switch("Less camera motion", "calm"); break;
+            case 3: Slide("Text size", "text", .85f, 1.4f); Switch("Captions for sounds", "captions"); Switch("Bolder warning signs", "marks"); Slide("Brighter nights", "nights", 0, 1); Slide("Rain, mist and dust", "haze", .2f, 1); break;
+            case 4: Switch("Less camera motion", "calm"); Slide("Camera shake", "shake", 0, 1); Switch("Softer flashes", "soft"); break;
+            default: Levels(); break;
         }
     }
     Card Row(string name, float height = 58) { var c = new Card(new(_wide - 60, height * MathF.Max(1, UiKit.Scale)), null, 10); c.Body.AddThemeConstantOverride("margin_left", 20); c.Body.AddThemeConstantOverride("margin_right", 20); _list.AddChild(c); _first ??= c; return c; }
+
+    static readonly (string Name, string About)[] Difficulties = [("Story", "You take a quarter of the damage and hit half as hard again"), ("Gentle", "You take about half the damage and hit a little harder"), ("Normal", "The game as it is meant to be"), ("Fierce", "You take half as much damage again and hit a little softer")];
+    void Levels()
+    {
+        var cards = new List<Card>(); void Mark() { int at = (int)MathF.Round(Host.Options.Get("difficulty")); for (int i = 0; i < cards.Count; i++) cards[i].Marked = i == at; }
+        for (int i = 0; i < Difficulties.Length; i++)
+        {
+            int level = i; var c = Row(Difficulties[i].Name, 92); var words = UiKit.Column(2); words.AddChild(UiKit.Say(Difficulties[i].Name, 26)); words.AddChild(UiKit.Say(Difficulties[i].About, 20, UiKit.Soft, true, true)); var row = UiKit.Row(18); row.AddChild(words.Wide()); var tick = UiKit.Say("", 21, UiKit.Gold); row.AddChild(tick); c.Body.AddChild(row); cards.Add(c);
+            void Draw(string k, float v) { if (IsInstanceValid(tick) && k == "difficulty") { tick.Text = (int)MathF.Round(v) == level ? "Chosen" : ""; Mark(); } } Host.Options.Changed += Draw; tick.TreeExiting += () => Host.Options.Changed -= Draw; Draw("difficulty", Host.Options.Get("difficulty"));
+            c.Pressed += () => { Host.Options.Set("difficulty", level); Sound("ui.accept"); };
+        }
+        _list.AddChild(UiKit.Say("Change this whenever you like. Creatures, experience and loot stay the same, and friends in one world can each play at their own.", 20, UiKit.Soft, true, true));
+    }
+
+    /// <summary>Shows the new text size on this very screen, with the same row still chosen.</summary>
+    void Resize() { if (IsInsideTree() && UiKit.Scale != _scale) { _again = true; Host.Rebuild(); } }
+    static bool _again; readonly float _scale = UiKit.Scale;
 
     void Slide(string name, string key, float low, float high)
     {
@@ -41,7 +62,8 @@ public sealed partial class SettingsScreen : Screen
         void Set(float v) { v = Mathf.Clamp(MathF.Round(v * 20) / 20, low, high); if (MathF.Abs(v - Host.Options.Get(key)) < .001f) return; Host.Options.Set(key, v); Draw(); Sound("ui.move"); }
         c.GuiInput += e =>
         {
-            if (e.IsActionPressed("ui_left", true)) { Set(Host.Options.Get(key) - .05f); c.AcceptEvent(); } else if (e.IsActionPressed("ui_right", true)) { Set(Host.Options.Get(key) + .05f); c.AcceptEvent(); }
+            if (e.IsActionPressed("ui_left", true)) { Set(Host.Options.Get(key) - .05f); c.AcceptEvent(); if (key == "text") CallDeferred(nameof(Resize)); } else if (e.IsActionPressed("ui_right", true)) { Set(Host.Options.Get(key) + .05f); c.AcceptEvent(); if (key == "text") CallDeferred(nameof(Resize)); }
+            else if (e is InputEventMouseButton { Pressed: false } && key == "text") CallDeferred(nameof(Resize));
             else if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } or InputEventMouseMotion { ButtonMask: MouseButtonMask.Left }) { float x = bar.GetLocalMousePosition().X; if (x > -30 && x < bar.Size.X + 30) Set(low + (high - low) * x / bar.Size.X); }
         };
         Draw();
