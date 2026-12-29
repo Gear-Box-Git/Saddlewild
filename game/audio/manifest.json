@@ -361,6 +361,19 @@
    "tell": 0.45,
    "caption": "[hare rears up]"
   },
+  "hit.arrow": {
+   "files": [
+    "sfx/hit.arrow.1.ogg",
+    "sfx/hit.arrow.2.ogg",
+    "sfx/hit.arrow.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 30,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
   "hit.block": {
    "files": [
     "sfx/hit.block.1.ogg",
@@ -370,6 +383,19 @@
    "bus": "Sfx",
    "jitter": 0.05,
    "range": 40.0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "hit.bolt": {
+   "files": [
+    "sfx/hit.bolt.1.ogg",
+    "sfx/hit.bolt.2.ogg",
+    "sfx/hit.bolt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 40,
    "loop": false,
    "tell": 0.0,
    "caption": ""
@@ -686,6 +712,78 @@
    "tell": 0.0,
    "caption": "[whistle]"
   },
+  "shot.arrow": {
+   "files": [
+    "sfx/shot.arrow.1.ogg",
+    "sfx/shot.arrow.2.ogg",
+    "sfx/shot.arrow.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 35,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "shot.bolt": {
+   "files": [
+    "sfx/shot.bolt.1.ogg",
+    "sfx/shot.bolt.2.ogg",
+    "sfx/shot.bolt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 35,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "shot.heavy": {
+   "files": [
+    "sfx/shot.heavy.1.ogg",
+    "sfx/shot.heavy.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "shot.knife": {
+   "files": [
+    "sfx/shot.knife.1.ogg",
+    "sfx/shot.knife.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 30,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "skill.arc": {
+   "files": [
+    "sfx/skill.arc.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[lightning]"
+  },
+  "skill.backspring": {
+   "files": [
+    "sfx/skill.backspring.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 40.0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
   "skill.brace": {
    "files": [
     "sfx/skill.brace.1.ogg"
@@ -720,6 +818,72 @@
    "tell": 0.0,
    "caption": ""
   },
+  "skill.downburst": {
+   "files": [
+    "sfx/skill.downburst.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[storm breaks]"
+  },
+  "skill.fan_of_knives": {
+   "files": [
+    "sfx/skill.fan_of_knives.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 40.0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "skill.finish": {
+   "files": [
+    "sfx/skill.finish.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "skill.hawkeye": {
+   "files": [
+    "sfx/skill.hawkeye.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[hawk cry]"
+  },
+  "skill.mending_rain": {
+   "files": [
+    "sfx/skill.mending_rain.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[gentle rain]"
+  },
+  "skill.pinning_shot": {
+   "files": [
+    "sfx/skill.pinning_shot.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 40.0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
   "skill.quake": {
    "files": [
     "sfx/skill.quake.1.ogg"
@@ -741,6 +905,50 @@
    "loop": false,
    "tell": 0.0,
    "caption": "[rallying call]"
+  },
+  "skill.slipcut": {
+   "files": [
+    "sfx/skill.slipcut.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 40.0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "skill.smoke_fold": {
+   "files": [
+    "sfx/skill.smoke_fold.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 35,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[puff of smoke]"
+  },
+  "skill.split_volley": {
+   "files": [
+    "sfx/skill.split_volley.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 40.0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "skill.thunderstep": {
+   "files": [
+    "sfx/skill.thunderstep.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[thunderclap]"
   },
   "skill.whirl": {
    "files": [
@@ -985,6 +1193,31 @@
    "tell": 0.0,
    "caption": ""
   },
+  "swing.blades": {
+   "files": [
+    "sfx/swing.blades.1.ogg",
+    "sfx/swing.blades.2.ogg",
+    "sfx/swing.blades.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 22,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "swing.bow": {
+   "files": [
+    "sfx/swing.bow.1.ogg",
+    "sfx/swing.bow.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 18,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
   "swing.mace": {
    "files": [
     "sfx/swing.mace.1.ogg",
@@ -994,6 +1227,18 @@
    "bus": "Sfx",
    "jitter": 0.06,
    "range": 25,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "swing.staff": {
+   "files": [
+    "sfx/swing.staff.1.ogg",
+    "sfx/swing.staff.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 22,
    "loop": false,
    "tell": 0.0,
    "caption": ""

@@ -106,6 +106,14 @@ public class MotherSnapperTests(ITestOutputHelper say)
     }
     static int Hurt(SimWorld w, Hero h) => w.Events.Sum(e => e is DamageDealt d && d.Hit.Target == h.Id ? d.Hit.Damage : 0);
 
+    /// <summary>Stepping out through a doorway for a moment does not undo the fight. Staying away does.</summary>
+    [Theory] [InlineData(3, false)] [InlineData(20, true)] public void OnlyStayingAwayLetsHerHeal(int seconds, bool healed)
+    {
+        var (w, h, b) = Arena(); for (int i = 0; i < 120; i++) w.Step(); Assert.Equal(EnemyMood.Fight, b.Mood); b.Health = b.MaxHealth * 9 / 10;
+        void Stay(float z, int ticks) { for (int i = 0; i < ticks; i++) { h.Health = h.MaxHealth; h.Place(w.OnGround(b.Home.X, b.Home.Z + z), 0); w.Step(); } }
+        Stay(40, seconds * 60); Assert.Equal(healed, b.Health == b.MaxHealth); Stay(12, 90); Assert.Equal(EnemyMood.Fight, b.Mood);
+    }
+
     [Theory] [InlineData(false)] [InlineData(true)] public void TheWaveIsJumped(bool jump)
     {
         var (w, h, b) = Arena(); h.Place(w.OnGround(20, -378), 0); Begin(w, b, h, "stomp"); int hurt = 0; Buttons last = 0;

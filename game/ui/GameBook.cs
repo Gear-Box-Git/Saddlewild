@@ -1,0 +1,61 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Saddlewild.Game.Models;
+using Saddlewild.Sim.Actors;
+using Saddlewild.Sim.Combat;
+using Saddlewild.Sim.Content;
+using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Items;
+using Saddlewild.Sim.Net;
+using Saddlewild.Sim.Progression;
+using Saddlewild.Sim.Quests;
+using Saddlewild.Sim.World;
+
+namespace Saddlewild.Game.Ui;
+
+/// <summary>Lets the menus read the hero being played.</summary>
+public sealed class GameBook(ISession session) : IBook
+{
+    Hero Me => session.Me!;
+    public HeroClass Class => Me.Class; public int Level => Me.Level; public SkillBook Skills => Me.Skills!; public bool ByCampfire => SkillOrders.ByCampfire(Me);
+    public string? Raise(ContentId node) => Ask(new RaiseSkill(node)); public string? Respec() => Ask(new Respec());
+    /// <summary>Answers at once, even while the world is paused. In a friend's world the host is asked as well, and has the last word.</summary>
+    string? Ask(IHeroCommand order) { string? why = SkillOrders.Do(Me, order); if (why is null && session is NetClient) session.Do(order); return why; }
+    public Inventory Items => Me.Items!;
+    /// <summary>In your own world this is done here and now, as the world may be paused. In a friend's world the session shows it at once and asks the host.</summary>
+    public string? Ask(ItemOrder order)
+    {
+        if (Items.WhyNot(order) is { } no) return char.ToUpperInvariant(no[0]) + no[1..]; if (session is NetClient) session.Do(order); else { Items.Do(order); HeroStats.Refresh(Me); } return null;
+    }
+    IContentDb Db => session.World!.Context.Content;
+    public string NoPages => "People you meet will ask for help. What they ask is kept here, so you can leave it and come back.";
+    /// <summary>Quests under way, done, or on offer. Steps still to come are not told.</summary>
+    public IReadOnlyList<JournalPage> Pages => PagesOf(Db, Me.Facts, Me.Tracked);
+    public static IReadOnlyList<JournalPage> PagesOf(IContentDb db, IFactStore facts, string pinned)
+    {
+        var all = new List<JournalPage>(); string? following = QuestLog.Tracked(db, facts, pinned)?.Def.Id.Value;
+        foreach (var v in QuestLog.All(db, facts))
+        {
+            var d = v.Def; if (v.State == QuestState.Locked || v.State == QuestState.Offered && d.Giver is null) continue;
+            var steps = new List<JournalStep>(); string about = "";
+            if (v.State == QuestState.Offered) { var who = db.Get<NpcDef>(d.Giver!.Value); about = $"{Words.Of(db, who.NameKey)} has something to ask you, at {Words.Of(db, db.Get<LocationDef>(who.Place ?? db.Get<SpotDef>(who.Spot!.Value).Location).NameKey)}."; }
+            else for (int i = 0; i <= Math.Min(v.Step, d.Steps.Count - 1); i++)
+                {
+                    bool now = i == v.Step; int have = now ? 0 : 1, need = 1;
+                    // One goal shows its count; several show how many are met. When any one will do there is nothing to count.
+                    if (now && !d.Steps[i].AnyGoal) (have, need) = v.Goals.Count == 1 ? (v.Goals[0].Have, v.Goals[0].Goal.Count) : (v.Goals.Count(g => g.Met), v.Goals.Count);
+                    steps.Add(new(Words.Of(db, d.Steps[i].TextKey), !now, now, have, need));
+                }
+            all.Add(new(d.Id.Value, Words.Of(db, d.NameKey), about, d.Main, d.Level, v.State switch { QuestState.Offered => PageState.Offered, QuestState.Active => PageState.Active, _ => PageState.Done }, d.Id.Value == following, steps, d.RewardXp));
+        }
+        return all;
+    }
+    /// <summary>Shown at once. The rules take the same order at the next tick, and save it.</summary>
+    public string? Track(string quest)
+    {
+        if (Db.All<QuestDef>().FirstOrDefault(q => q.Id.Value == quest) is not { } d || QuestLog.StateOf(d, Me.Facts) != QuestState.Active) return "That is not under way"; Me.Tracked = quest; session.Do(new TrackQuest(d.Id)); return null;
+    }
+    public string Text(string key) => session.World!.Context.Content.Text(key);
+}

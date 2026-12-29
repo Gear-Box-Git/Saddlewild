@@ -19,7 +19,7 @@ public sealed class SimWorld
     public IReadOnlyList<ISimEvent> Events => Context.Events;
     public Saddlewild.Sim.Quests.QuestSystem Quests { get; }
     public TreasureSystem Treasure { get; }
-    public IReadOnlyList<ActionDef> ClassSkills => _heroes.Skills;
+    public IReadOnlyList<ActionDef> SkillsOf(HeroClass c) => _heroes.Kit(c).Skills;
 
     sealed class PackSpawn { public Vector3 At; public int Level; public IReadOnlyList<string> Members = []; public float Empty, Again = 40; public int Id; public PackDef? Def; public bool Asleep; }
 
@@ -45,7 +45,7 @@ public sealed class SimWorld
 
     public Hero AddHero(HeroClass kind, int level, Vector3 at, float yaw = 0)
     {
-        var h = new Hero { Id = Context.NewId(), Def = new("hero." + kind.ToString().ToLowerInvariant()), Class = kind, Level = level, Campfire = at, LastSafe = at };
+        var h = new Hero { Id = Context.NewId(), Def = new("hero." + kind.ToString().ToLowerInvariant()), Class = kind, Level = level, Campfire = at, LastSafe = at, Skills = new(Context.Content, kind) };
         h.MaxHealth = h.Health = Formulas.PlayerHealth(level); h.Place(at, yaw); h.AimYaw = yaw; h.Grounded = true; Inventory.Fresh(Context.Content, h); HeroStats.Refresh(h); Context.Actors.Add(h); return h;
     }
 

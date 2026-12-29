@@ -4,6 +4,14 @@ Newest first. Each entry says what was decided and why.
 
 - **2026-12-29. All fraught beasts share three marks: a snapped bell-cord with half a bell, plum hackles, and white all round the eyes.** Players can then tell a beast that may one day be calmed from a foe that cannot, whatever its shape.
 - **2026-12-29. Each new foe asks for a different answer.** Hares pounce from outside your reach, boars run in a line and daze themselves on walls, bandits hit from further away than a mace. More creatures that only bite would add nothing.
+- **2026-12-29. Those who shoot aim where the player looks; those who strike aim where the player runs.** A bow has to work while backing away. Gold corners show who the next shot is for, and nobody behind a hill is chosen.
+- **2026-12-29. Each class has one trick of its own.** Fletcher holds creatures to the spot, Stormhand wets them so lightning bites harder, Slipknife hits harder from behind and out of smoke. The Warden keeps the only true block.
+- **2026-12-29. Every defence skill moves or hides the mount too.** It is the one skill everybody has in the saddle, so it must be worth using there.
+- **2026-12-29. Hero shots fly inside the hero's own step.** Creatures are then where that player saw them, so arrows need no allowance of their own for delay.
+- **2026-12-29. A skill whose ranks do nothing yet takes no points.** Its tile says "Coming later". A point spent on nothing would feel like a fault. Whoever makes a rank count sets `works` in `data/progression/skills.json`.
+- **2026-12-29. Taking a control that is in use swaps the two.** Nothing is ever left without a button by accident. Esc and the pad's menu button cannot be given away, so the menu can always be reached.
+- **2026-12-29. One character for each class.** The start screen carries on with whoever was last played in the class you choose, so there is no list of saves to manage.
+- **2026-12-29. The smithy is open from any menu until the town has a smith.** Then building cubes on a weapon may need a visit.
 - **2026-12-29. A fallen player with a friend within 60 m waits 20 seconds to be helped up.** A friend holds the use button beside them for 2.5 seconds, and they rise with 40% health. Holding the same button while down goes to the campfire at once. With nobody near it takes three seconds, as it does alone.
 - **2026-12-29. Creatures gain 60% health for each hero after the first, and hit no harder.** Less than a full share, so company always makes a fight shorter. It grows when a friend arrives during a fight, never shrinks until the fight is over, and keeps the part of the health that was left.
 - **2026-12-29. Creatures notice the nearest hero, and turn to another when theirs falls.** Before, whoever joined last was always noticed first.
