@@ -1,3 +1,4 @@
 { "kind": "mount", "items": [
-  { "id": "mount.emberjack", "kind": "Emberjack", "nameKey": "mount.emberjack", "runSpeed": 13, "swimSpeed": 4, "meterSeconds": 9, "wingbeats": 0, "seats": 1, "saddleSkill": "skill.charge", "food": "food.ember_pepper" }
+  { "id": "mount.emberjack", "kind": "Emberjack", "nameKey": "mount.emberjack", "runSpeed": 13, "swimSpeed": 4, "meterSeconds": 9, "wingbeats": 0, "seats": 1, "saddleSkill": "skill.charge", "food": "food.ember_pepper" },
+  { "id": "mount.pondback", "kind": "Pondback", "nameKey": "mount.pondback", "runSpeed": 7, "swimSpeed": 11, "meterSeconds": 20, "wingbeats": 0, "seats": 2, "saddleSkill": "skill.shell_wall", "food": "food.lantern_lily", "bodyHalfWidth": 0.85, "bodyHeight": 2.3, "draught": 0.55 }
 ] }

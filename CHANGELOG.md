@@ -4,6 +4,10 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The Pondback, a giant turtle to tame on the beaches of Belltide with lantern lilies. It swims, and it dives for twenty seconds on one breath: look up or down to steer, jump to rise, and come up fast to leap from the sea.
+- Shell Wall, the Pondback's saddle skill: hold it to block everything from the front for both riders. Raised at the last moment it throws back whoever struck. A boss is too heavy for that, and each of its blows costs breath.
+- A second seat: a friend can climb on behind you, fight from there and hop off whenever they like. The turtle carries them even if you leave the saddle.
+- The sea from below, with bubbles, moving light and muffled sound, and rings round whatever swims at the top.
 - Day and night: a day lasts 24 minutes, with dusk, a square moon, stars, fireflies and a little light around you. The world remembers the time.
 - Weather for each region: cloud, rain, thunderstorms, mist, snow in Whitehorn and blown dust in the Rustlands, with their own sounds. Rain stops at roofs and tree tops.
 - Difficulty: Story, Gentle, Normal and Fierce change the damage you take and deal. Friends can each play at their own.
