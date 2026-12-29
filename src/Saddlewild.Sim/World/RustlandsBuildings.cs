@@ -171,6 +171,9 @@ sealed partial class Structure
         // The shift post. It has a hook for a bell rope and no rope.
         Box(Cube.Masonry, -9, -1, -16, -5, 2, -12); Box(Cube.Wood, -8, 2, -15, -6, 13, -13); Box(Cube.Wood, -8, 11, -13, -6, 13, -8); Box(Cube.Copper, -7, 9, -9, -6, 11, -8);
         BlockPile(26, -5); Crates(16, 24); Lantern(12, 2); Lantern(-14, 6); Lantern(18, -14); Sleeper(-2, 32);
+        // The field smithy: a hearth of cut stone under a lean-to, an anvil on a block, and a water trough.
+        Box(Cube.Masonry, 22, -1, -31, 29, 3, -26); Box(Cube.Glow, 23, 2, -29, 28, 3, -26); Box(Cube.Masonry, 23, 3, -31, 28, 13, -29); Box(Cube.Wood, 21, 0, -26, 22, 9, -25); Box(Cube.Wood, 29, 0, -26, 30, 9, -25); Box(Cube.RoofOrange, 20, 9, -30, 31, 10, -24);
+        Box(Cube.Wood, 21, 0, -22, 23, 1, -20); Box(Cube.Stone, 20, 1, -22, 24, 2, -20); Box(Cube.Masonry, 27, 0, -22, 31, 1, -19); Box(Cube.Ice, 28, 0, -21, 30, 1, -20);
         // The practice yard to the south-west, where the ground is level.
         Obelisk(-22, 62, 3, 9); Obelisk(-54, 96, 3, 12); BlockPile(-44, 60); Rails(-64, 78, -10, 78); Cart(-24, 78, true);
     }

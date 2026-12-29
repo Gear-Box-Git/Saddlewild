@@ -2,7 +2,7 @@ using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Core;
 namespace Saddlewild.Sim.Items;
 
-public enum ItemKind : byte { Weapon, Gear, Cube, Food, Material, Potion, Tack }
+public enum ItemKind : byte { Weapon, Gear, Cube, Food, Material, Potion, Tack, Meal }
 
 /// <summary>Gifts found on Rare gear and better: one, two or three. None of them is plain damage, so kill times hold.</summary>
 public enum ItemTrait : byte { Hearty, Sturdy, Mending, Breath, Saddlewise, Nimble }
@@ -25,9 +25,10 @@ public static class Slots
 /// <param name="Tack">Where a mount wears it, or null.</param>
 /// <param name="Perks">What it does for that mount.</param>
 /// <param name="MinLevel">Not found from creatures below this level.</param>
+/// <param name="Meal">What eating it does, for a meal.</param>
 public sealed record ItemDef(ContentId Id, string NameKey, ItemKind Kind, string? Slot = null, string? Model = null, IReadOnlyList<HeroClass>? Classes = null,
     IReadOnlyDictionary<string, string>? Colours = null, int Stack = 1, float Armour = 0, float Health = 0, CubeMaterial? Cube = null, int Weight = 0, int MinLevel = 1,
-    string? Tack = null, Mounts.TackPerks? Perks = null) : Content.IContentDef
+    string? Tack = null, Mounts.TackPerks? Perks = null, MealEffect? Meal = null) : Content.IContentDef
 {
     /// <summary>Worn or held by a hero. Tack is not.</summary>
     public bool Wearable => Slot is not null;

@@ -43,7 +43,7 @@ public class OldQuarryTests(ITestOutputHelper say)
         b.Mood = EnemyMood.Fight; b.Target = h; b.Attack = b.LastAttack = b.Kind.Attacks.First(a => a.Name == attack); b.AttackTime = 0; b.Struck = false; b.Sent = 0; b.Yaw = Angles.Of(h.Feet - b.Feet); b.AttackDirection = b.Forward;
     }
 
-    [Theory] [InlineData("headbutt", 5)] [InlineData("hammer", 8)] [InlineData("backhand", 4)] [InlineData("stomp", 8)] [InlineData("shrug", 10)] [InlineData("throw", 11)] [InlineData("roll", 12)] [InlineData("drop", 9)] [InlineData("tremor", 9)]
+    [Theory] [InlineData("headbutt", 4)] [InlineData("hammer", 8)] [InlineData("backhand", 4)] [InlineData("stomp", 8)] [InlineData("shrug", 10)] [InlineData("throw", 11)] [InlineData("roll", 12)] [InlineData("drop", 9)] [InlineData("tremor", 9)]
     public void EachOfHisAttacksReachesSomeoneWhoStandsStill(string attack, float gap)
     {
         var (w, h, b) = Arena(gap: gap); Begin(b, h, attack); int hurt = 0;

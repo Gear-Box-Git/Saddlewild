@@ -12,7 +12,8 @@ namespace Saddlewild.Sim.Balance;
 public enum Kitted : byte { Plain, Usual, Best }
 
 /// <param name="Mount">Null for someone who fights on foot.</param>
-public sealed record Fighter(HeroClass Class, MountKind? Mount, int Level, Kitted Gear = Kitted.Usual, float Skill = 0.7f);
+/// <param name="Path">Which of the class's two specialisations to take from level 10: 0 or 1.</param>
+public sealed record Fighter(HeroClass Class, MountKind? Mount, int Level, Kitted Gear = Kitted.Usual, float Skill = 0.7f, int Path = 0, Difficulty Difficulty = Difficulty.Normal);
 
 /// <param name="Seconds">From the first blow or shot begun to the last creature falling.</param>
 /// <param name="Lost">Health lost, in whole bars.</param>
@@ -29,9 +30,10 @@ public static class Lab
     public static IReadOnlyList<MountKind?> Mounts { get; } = [null, .. Db.All<MountDef>().Select(m => (MountKind?)m.Kind).Order()];
 
     /// <summary>Spreads every point the hero has over whatever works, dearest first: class skills and Saddle Strike in turn, then the rest.</summary>
-    public static void SpendPoints(Hero h)
+    public static void SpendPoints(Hero h, int path = 0)
     {
         if (h.Skills is not { } book) return; bool any = true;
+        if (book.Nodes.Where(n => n.Column == SkillColumn.Path).ElementAtOrDefault(path) is { } way) book.Raise(way.Id, h.Level);
         while (any && book.Left(h.Level) > 0) { any = false; foreach (var n in book.Nodes) any |= book.Raise(n.Id, h.Level) is null; }
     }
 
@@ -72,7 +74,7 @@ public static class Lab
 
     static (SimWorld, Hero) Place(Fighter f, float x, float z)
     {
-        var w = new SimWorld(FirstField.Seed, Db); var h = w.AddHero(f.Class, f.Level, w.OnGround(x, z)); SpendPoints(h); Equip(h, f);
+        var w = new SimWorld(FirstField.Seed, Db); var h = w.AddHero(f.Class, f.Level, w.OnGround(x, z)); h.Difficulty = f.Difficulty; SpendPoints(h, f.Path); Equip(h, f);
         if (f.Mount is { } kind) { var m = w.AddMount(Db.All<MountDef>().First(d => d.Kind == kind).Id.Value, h, w.OnGround(x + 2.6f, z), TuningOf(kind)); MountSystem.Climb(w.Context, m, h); }
         return (w, h);
     }

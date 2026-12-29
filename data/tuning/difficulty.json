@@ -1,0 +1,6 @@
+{"kind": "difficulty", "items": [
+  {"id": "difficulty.story", "level": "Story", "taken": 0.25, "dealt": 1.5},
+  {"id": "difficulty.gentle", "level": "Gentle", "taken": 0.55, "dealt": 1.2},
+  {"id": "difficulty.normal", "level": "Normal", "taken": 1, "dealt": 1},
+  {"id": "difficulty.fierce", "level": "Fierce", "taken": 1.5, "dealt": 0.9}
+]}

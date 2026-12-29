@@ -1,9 +1,11 @@
-// Measures kill times for every class and mount, and the pace of levelling. Run: dotnet run -c Release --project tools/Balance [fights] [first] [region Fernreach]
+// Measures kill times for every class and mount, and the pace of levelling. Run: dotnet run -c Release --project tools/Balance [fights] [difficulty] [first] [region Fernreach]
 using Saddlewild.Sim.Balance;
 using Saddlewild.Sim.Combat;
+using Saddlewild.Sim.Mounts;
 
 bool all = args.Length == 0;
 if (all || args.Contains("fights")) Fights();
+if (all || args.Contains("difficulty")) Difficulties();
 if (all || args.Contains("first")) FirstHour();
 
 if (args is ["region", var which]) OneRegion(Enum.Parse<Saddlewild.Sim.Content.Region>(which));
@@ -43,5 +45,15 @@ static void Fights()
     Console.WriteLine($"\nBOSS, usual gear, minutes to beat (target 3-6), wins, health bars lost\n{"",-22}{string.Concat(new[] { 7, 14, 20 }.Select(l => $"{"lv " + l,20}"))}");
     foreach (var c in classes) foreach (var m in Lab.Mounts)
         Console.WriteLine($"{c + (m is null ? " on foot" : " " + m),-22}{string.Concat(new[] { 7, 14, 20 }.Select(l => { var s = Lab.Many(12, i => Lab.Boss(new(c, m, l, Kitted.Usual, 0.8f), i)); return $"{s.Seconds / 60,8:0.0} {s.Won,5:0%} {s.Lost,5:0.0}"; }))}");
+    Console.WriteLine($"\nPATHS, usual gear, level 14: seconds for a normal creature, four of them, an elite and Mother Snapper. Both paths should do about as well.");
+    foreach (var c in classes) foreach (var m in new MountKind?[] { null, MountKind.Emberjack }) foreach (int p in new[] { 0, 1 })
+        Console.WriteLine($"{c + (m is null ? " on foot" : " " + m) + " path " + (p + 1),-30}" + string.Concat(new[] { Lab.Many(12, i => Lab.Fight(new(c, m, 14, Path: p), i, [Lab.Snapper])), Lab.Many(12, i => Lab.Fight(new(c, m, 14, Path: p), i, [Lab.Snapper, Lab.Snapper, Lab.Snapper, Lab.Snapper])), Lab.Many(12, i => Lab.Fight(new(c, m, 14, Path: p), i, [Lab.Bruiser])), Lab.Many(12, i => Lab.Boss(new(c, m, 14, Skill: 0.8f, Path: p), i)) }.Select(s => $"{s.Seconds,7:0.0}{(s.Won < 0.9f ? "!" : " ")}")));
+}
+
+static void Difficulties()
+{
+    Console.WriteLine($"\nDIFFICULTY against the boss on foot, level 7, usual gear: wins, minutes, health bars lost\n{"",-22}{string.Concat(Enum.GetValues<Difficulty>().Select(d => $"{d,20}"))}");
+    foreach (var (how, skill) in new[] { ("careless", 0.4f), ("careful", 0.8f) }) foreach (var c in Enum.GetValues<HeroClass>())
+        Console.WriteLine($"{c + " " + how,-22}{string.Concat(Enum.GetValues<Difficulty>().Select(d => { var s = Lab.Many(24, i => Lab.Boss(new(c, null, 7, Kitted.Usual, skill, 0, d), i)); return $"{s.Won,8:0%} {s.Seconds / 60,5:0.0} {s.Lost,5:0.0}"; }))}");
 }
 partial class Program { static readonly int[] Levels = [1, 3, 6, 9, 14, 20, 30]; }

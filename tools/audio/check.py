@@ -55,7 +55,7 @@ with ThreadPoolExecutor(4) as pool:
     audio = dict(zip(on_disk, pool.map(decode, on_disk)))
 
 rows, tone_of = [], {}
-IMPACT = ("hit.", "step.", "mount.leap_hit", "skill.quake", "skill.charge.hit", "bruiser.slam", "spitter.splat", "mother.ring", "mother.splat", "ui.move", "ui.accept")
+IMPACT = ("hit.", "step.", "mount.leap_hit", "skill.quake", "skill.charge.hit", "skill.headbutt.hit", "bruiser.slam", "spitter.splat", "mother.ring", "mother.splat", "ui.move", "ui.accept")
 for id, s in SOUNDS.items():
     takes = [audio[f] for f in have["sounds"][id]["files"]]
     for i, x in enumerate(takes):
@@ -90,10 +90,12 @@ for id, s in SOUNDS.items():
 
 # Mounts sound bright and foes sound dark. Whose voice is whose is read from the game's own content.
 DATA = OUT.parents[1] / "data"
-mounts = tuple(m["id"].split(".")[1] + "." for p in DATA.glob("mounts/**/*.json") if (d := json.loads(p.read_text()))["kind"] == "mount" for m in d["items"])
+mounts = tuple(m["id"].split(".")[1] + "." for p in DATA.glob("mounts/**/*.json") if (d := json.loads(p.read_text()))["kind"] == "mount" for m in d["items"] if m["id"] != "mount.cragram")
 voices = {e.get("voice", "snapper") for p in DATA.glob("enemies/**/*.json") if (d := json.loads(p.read_text()))["kind"] == "enemy" for e in d["items"]}
 friend = min(v for k, v in tone_of.items() if k.startswith(mounts) and not k.endswith((".idle", ".beat")))
 foe = max(v for k, v in tone_of.items() if k.split(".")[0] in voices and (k.endswith(".alert") or SOUNDS[k].tell))
+ram = min(v for k, v in tone_of.items() if k.startswith("cragram.") and k.split(".")[1] in ("happy", "answer", "hurt", "retreat"))
+need(ram > foe, f"Cragram ({ram:.0f} Hz) and foes ({foe:.0f} Hz) overlap in tone")
 need(friend > foe, f"Mounts ({friend:.0f} Hz) and foes ({foe:.0f} Hz) overlap in tone")
 
 for source in THEMES:

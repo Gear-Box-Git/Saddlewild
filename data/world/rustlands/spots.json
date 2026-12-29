@@ -10,6 +10,7 @@
   {"id": "spot.foremans_rest.post", "location": "location.foremans_rest", "kind": "Person", "centre": [-561.5, -517], "yaw": 180},
   {"id": "spot.foremans_rest.tent", "location": "location.foremans_rest", "kind": "Person", "centre": [-554, -504], "yaw": -90},
   {"id": "spot.foremans_rest.board", "location": "location.foremans_rest", "kind": "Board", "centre": [-560, -501.5], "yaw": 0},
+  {"id": "spot.foremans_rest.smithy", "location": "location.foremans_rest", "kind": "Smith", "centre": [-548.5, -518.5], "yaw": 180},
   {"id": "spot.rust_bell.bell", "location": "location.rust_bell", "kind": "Person", "centre": [-706, -795.5], "yaw": 180},
   {"id": "spot.dry_cistern.odile", "location": "location.dry_cistern", "kind": "Person", "centre": [-434.5, -1076], "yaw": 180},
   {"id": "spot.deepcut_quarry.tally", "location": "location.deepcut_quarry", "kind": "Person", "centre": [-1005.5, -933.5], "yaw": 0},
