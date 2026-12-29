@@ -90,7 +90,8 @@ public sealed partial class Hud : Control
         DrawSetTransform(new(size.X - 40 - 546 * k, size.Y - 36 - 94 * k), 0, Vector2.One * k);
         if (Hero.Companion is { } pal)
         {
-            Panel(new(0, 0, 252, 94), Indigo, ride ? Gold : null, 16, 5); Icon("emberjack", new(16, 18, 58, 58)); Say(_bold, new(90, 44), "Emberjack", 25, White);
+            Panel(new(0, 0, 252, 94), Indigo, ride ? Gold : null, 16, 5); Icon("emberjack", new(16, 18, 58, 58)); Say(_bold, new(90, 44), pal.State switch { MountState.Retreated => $"Resting {MathF.Ceiling(pal.RetreatLeft)}", MountState.Waiting => "Waiting", _ => "Emberjack" }, 25, pal.State is MountState.Retreated or MountState.Waiting ? Gold : White);
+            if (pal.Health < pal.MaxHealth) Bar(new(90, 78, 150, 6), (float)pal.Health / pal.MaxHealth, Red);
             bool low = pal.Meter < pal.Tuning.ChargeCost; Bar(new(90, 58, 150, 16), pal.Meter, low ? Gold : Teal); for (int i = 1; i * pal.Tuning.ChargeCost < 1; i++) DrawRect(new(90 + 150 * i * pal.Tuning.ChargeCost, 58, 2, 16), Indigo);
         }
         x = 262; foreach (var other in (ReadOnlySpan<string>)["cragram", "pondback", "hushwing"]) { Panel(new(x, 3, 88, 88), new Color(Indigo, .72f)); Icon(other, new(x + 16, 18, 56, 56), .4f); x += 98; }

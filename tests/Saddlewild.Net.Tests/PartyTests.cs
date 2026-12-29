@@ -23,11 +23,18 @@ public class PartyTests(ITestOutputHelper say)
         foreach (var c in p.Clients)
         {
             Assert.Equal(SessionState.Playing, c.State); Assert.Equal(2, c.World!.Context.Actors.Count(a => a is Hero)); Assert.Equal(2, c.World.Context.Actors.Count(a => a is Mount)); var s = c.Stats; shown += s.HitsShown; confirmed += s.HitsConfirmed;
-            say.WriteLine($"{ping}/{jitter}/{loss}: {s.HitsConfirmed} of {s.HitsShown} hits confirmed, corrections 99% {At(s.CorrectionSizes, .99f):0.000} m, largest {s.LargestCorrection:0.0} m, others {s.BehindTicks:0.0} ticks behind");
-            Assert.True(At(s.CorrectionSizes, 0.95f) < 0.02f && At(s.CorrectionSizes, 0.99f) < 0.6f, "the player's own hero jerks about");
+            say.WriteLine($"{ping}/{jitter}/{loss}: {s.HitsConfirmed} of {s.HitsShown} hits confirmed, corrections 95% {At(s.CorrectionSizes, .95f):0.000} m, 99% {At(s.CorrectionSizes, .99f):0.000} m, largest {s.LargestCorrection:0.0} m, others {s.BehindTicks:0.0} ticks behind");
+            Assert.True(At(s.CorrectionSizes, 0.99f) < 0.6f, "the player's own hero jerks about");
         }
         say.WriteLine($"others drawn within {At(apart, .5f):0.000} m, 99% {At(apart, .99f):0.000} m; {defeated} beaten; largest message {p.Net.LargestUnreliable}, {p.Net.BytesToClients / 1024f / 60 / 2:0.0} KB/s each");
         Assert.True(defeated > 5); Assert.True(shown > 60 && confirmed > shown * 0.75f, $"only {confirmed} of {shown} hits stood"); Assert.True(At(apart, 0.95f) < 0.1f, "the other player is not where they were"); Assert.InRange(p.Net.LargestUnreliable, 1, Protocol.MaxDatagram); Assert.True(p.Net.BytesToClients / 60 / 2 < 32 * 1024);
+    }
+
+    /// <summary>One rider in one fight can be unlucky, so this judges twelve of them together: 19 corrections in 20 must be too small to see.</summary>
+    [Fact] public void CorrectionsAreRarelySeen()
+    {
+        var all = new List<float>(); Parallel.For(1, 7, seed => { using var p = new Party(2, 150, 20, 0.02f, (ulong)seed); p.Run(60); lock (all) foreach (var c in p.Clients) all.AddRange(c.Stats.CorrectionSizes); });
+        say.WriteLine($"95% {At(all, .95f):0.000} m, 99% {At(all, .99f):0.000} m"); Assert.True(At(all, 0.95f) < 0.02f && At(all, 0.99f) < 0.4f, $"{At(all, .95f)} {At(all, .99f)}");
     }
 
     [Fact] public void FourPlayersOnAPoorLineKeepPlaying()
@@ -80,16 +87,17 @@ public class PartyTests(ITestOutputHelper say)
         for (int i = 0; i < 5; i++) { last = c.Do(new Unstick()); p.Run(0.1f); } Assert.Equal(5u, last); p.Run(2); Assert.Equal(5, rescued); Assert.Equal(5u, c.Me!.LastCommand); Assert.Empty(p.World.Context.Commands);
         for (int i = 0; i < 400; i++) c.Do(new Unstick()); p.Run(4); Assert.Equal(SessionState.Ended, c.State); Assert.Contains("too much", c.Ended);          // a flood is refused
     }
-    static CharacterSave Traveller() => CharacterSave.Fresh("Ada", HeroClass.Warden) with { Level = 4, Xp = 70, Potions = 2, Facts = new Dictionary<string, int> { ["met.miller"] = 1 }, PlayedSeconds = 100, Place = new(Guid.NewGuid(), new(5, 6, 7), 1, default),
+    static CharacterSave Traveller() => CharacterSave.Fresh("Ada", HeroClass.Warden) with { Level = 4, Xp = 70, Potions = 2, Facts = new Dictionary<string, int> { ["met.miller"] = 1 }, PlayedSeconds = 100, Place = new(Guid.NewGuid(), new(5, 6, 7), 1, default), Stable = [new(Guid.NewGuid(), Saddlewild.Sim.Mounts.MountKind.Emberjack, 0, "Cinder", 3, 0, 0, [])],
         Bag = [.. Enumerable.Range(0, 400).Select(i => new Saddlewild.Sim.Items.ItemInstance(Guid.NewGuid(), new("item.unknown." + i), 1, default, 1, []))] };
     [Theory, InlineData(false), InlineData(true)] public void YouBringYourCharacterAndTakeThemHome(bool hostCloses)
     {
         using var p = new Party(0, 150, 30, 0.05f, packs: false) { Script = _ => new(0, 0, North, 0, 0) }; var was = Traveller(); int kept = 0; var c = p.Join("Ada", character: was); c.Kept += _ => kept++; p.Run(4);
         var h = p.OnHost(c); Assert.Equal((4, 70L, 2, was.Id, 1), (h.Level, h.Xp, h.Potions, h.Character, h.Facts.All["met.miller"])); Assert.Equal((4, 1), (c.Me!.Level, c.Me.Facts.All["met.miller"]));
+        Assert.Equal(was.Stable[0].Id, h.Companion!.Record); Assert.Equal(h.Companion.Id, c.Me.Companion!.Id); Assert.Single(c.World!.Context.Actors, a => a is Mount);      // their own mount, and only that one
         var twin = p.Join("Ada again", character: was); p.Run(2); Assert.Contains("already here", twin.Ended);
         h.Xp = 90; p.Run(14); Assert.Equal(1, kept); Assert.Equal(90, c.Character!.Xp);                          // every 15 seconds
         h.Xp = 95; h.Potions = 1; if (hostCloses) p.Host.Close(); else c.Leave(); p.Run(2); Assert.Equal(SessionState.Ended, c.State);
-        var now = c.Character; Assert.Equal((was.Id, "Ada", 4, 95L, 1, 400, was.Place), (now.Id, now.Name, now.Level, now.Xp, now.Potions, now.Bag.Count, now.Place)); Assert.InRange(now.PlayedSeconds, 116, 123);
+        var now = c.Character; Assert.Equal((was.Id, "Ada", 4, 95L, 1, 400, was.Place), (now.Id, now.Name, now.Level, now.Xp, now.Potions, now.Bag.Count, now.Place)); Assert.InRange(now.PlayedSeconds, 116, 123); Assert.Equal("Cinder", Assert.Single(now.Stable).Name);
         if (!hostCloses) Assert.DoesNotContain(p.World.Context.Actors, a => a is Hero or Mount);
     }
     /// <summary>The host's program ends straight after closing, over real sockets and a poor line. The player and the line run on their own thread, as on another machine.</summary>

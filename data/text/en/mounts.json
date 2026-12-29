@@ -1,0 +1,6 @@
+{ "kind": "text", "items": [
+  {"id": "mount.emberjack", "text": "Emberjack"},
+  {"id": "mount.kind.runner", "text": "Runner"},
+  {"id": "skill.charge", "text": "Charge"},
+  {"id": "forage.ember_pepper", "text": "ember pepper"}
+] }

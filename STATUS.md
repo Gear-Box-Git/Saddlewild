@@ -6,6 +6,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 
 ## Works
 - Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four Warden skills, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
+- Taming (`Sim/Mounts`): wild and snared mounts, bushes, trust, and what a mount does when hurt or stuck. `SimWorld.AddWild`, `AddRescue` and `AddForage` place them; `RescueField` sets up a whole rescue. A new kind of mount needs a row in `data/mounts` in each of `mounts`, `taming` and `forage`, a `tuning.ride` row, and models for the animal, its bush and its food.
 - Land (`Sim/World`): `ReachPlan` holds what no seed changes (70 places from `data/world`, roads, rivers), `ReachLayout` what one seed makes of it, `ReachGenerator` the cubes, `Structure` simple buildings. A test checks 1,000 seeds: every road can be walked, no place is flooded, places lie in their regions, the keep shows from the town.
 - Network (`src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`) and console server (`src/Saddlewild.Server`): scripted players share the field at 150 ms with jitter and loss. From the pause menu a player can let friends join, or join one by address. Characters travel to the host and back, but only in memory: nothing saves them to disk yet.
 - Saves (`src/Saddlewild.Sim/Save`): characters and worlds, with older copies and checks for damage. The game does not call them yet.
@@ -24,9 +25,10 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --record /tmp/pictures 60 420 90
 godot --headless --path game -- --bench
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --view /tmp/pictures town:-60,12,2,75,2
+xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --record /tmp/pictures 60 2900 230 rescue
 godot --headless --path game -- --ride
 ```
-The first saves pictures of the scripted player from tick 60 to 420, every 90. The second times 20 seconds of play. The third saves pictures of the land from any spot (name:x,z,height,yaw,pitch). The fourth crosses 2 km and times the land's share of each frame.
+The first saves pictures of the scripted player from tick 60 to 420, every 90. The second times 20 seconds of play. The third saves pictures of the land from any spot (name:x,z,height,yaw,pitch). The fourth crosses 2 km and times the land's share of each frame. The fifth records a scripted player winning their first Emberjack; start the game with `-- --rescue` to play that yourself.
 
 `dotnet run -c Release --project tools/Trials` measures handling, kill times and how scripted players fare against each pack.
 
@@ -46,11 +48,13 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 | `tools/models`, `game/models` | Models and animations |
 | `tools/audio`, `game/audio` | Music and sound |
 | `Sim/World`, `game/world`, `data/world`, `data/text` | Full game landscape |
+| `Sim/Mounts`, `MountSystem`, `data/mounts`, `game/play/TamingView.cs`, `game/ui/TrustCard.cs` | Mount taming |
 | `src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`, `src/Saddlewild.Server` | Online co-op |
 | `src/Saddlewild.Sim/Quests`, `src/Saddlewild.Sim/Save`, `data/quests` | Quests and saves |
 | Everything else | First playable field, until this table says otherwise |
 
 ## Not proven
+- How taming feels in the hand. Scripted players finish it in 10 to 28 seconds; nobody has judged whether that is tense or slow.
 - How the land feels to ride, and whether the change between rings catches the eye in motion. Only still pictures have been looked at.
 - Online play between two houses. It has run between separate programs on one machine, over a relay that delays and drops messages.
 - Frame rate on a real graphics card.

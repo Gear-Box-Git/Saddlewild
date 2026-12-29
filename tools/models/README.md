@@ -15,6 +15,7 @@ It needs only Python 3.10 or later. Never edit the JSON by hand.
 | `hero.py` | one skeleton, four class outfits, all hero clips |
 | `emberjack.py`, `snapper.py`, `bruiser.py` | the mount and the first enemies |
 | `weapons.py` | weapons on a whole-cube grid, so hand-placed cubes fit; the bow's own clips |
+| `props.py` | the pepper bush, the snare, food held in the hand |
 | `build.py` | the list of models, and the checks |
 
 ## Conventions
