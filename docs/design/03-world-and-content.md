@@ -8,7 +8,7 @@ Fixed names, ids and places so parallel threads agree. Metres from the map centr
 | **Fernreach** | 8-12 | -850, 700 | 13 | The Thornworks (11) | **Bramble Bully** |
 | **Rustlands** | 10-15 | -700, -800 | 12 | Deepcut Quarry (14), The Dry Cistern (12) | **Old Quarry** |
 | **Belltide Sea** | 12-18 | 500, 1000 | 13 | Wreck of the Long Vesper (16) | **Tidemaw** |
-| **Whitehorn** | 14-20 | 650, -850 | 12 | Antler Hall (18), The Frozen Belfry (16) | **The Pale Antler** |
+| **Whitehorn** | 11-20 | 650, -850 | 12 | Antler Hall (18), The Frozen Belfry (16) | **The Pale Antler** |
 | **Copperhold Keep** | 18-20 | 750, 50 | 6 | **Copperhold Keep** (18) | **Castellan Vane**, the **Hollow Toll** |
 
 That is 70 locations, 8 dungeons and 7 bosses. Sunkbell Isle (level 14, from the concept) is in the Belltide Sea.

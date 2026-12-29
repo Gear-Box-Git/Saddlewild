@@ -31,7 +31,7 @@ This project follows [semantic versioning](https://semver.org).
 - The quarryfolk, whose foremen carry shields and whose slingers throw stones that burst, dust skitters that dig under you, and fraught lizards that can be calmed.
 - Three main quests and six side quests in the Rustlands, with new people to meet and things to read.
 - The Rustlands and Old Quarry have music of their own, on iron and stone.
-- Whitehorn, the snow cliffs, for levels 14 to 20: twelve places from the lit tower of Last Lantern to a crown of ice, two dungeons, 59 packs, three main quests, six side quests and seven people to meet.
+- Whitehorn, the snow cliffs, for levels 11 to 20: twelve places from the lit tower of Last Lantern to a crown of ice, two dungeons, 65 packs, three main quests, six side quests and seven people to meet.
 - Four creatures of the cold: ice shards that burst where they fall, wolves that howl for each other and can be calmed, frost archers, and snow ogres that throw the ground at you.
 - The Pale Antler, the boss of Whitehorn: three phases, a stolen bell, and two antlers to lose.
 - Two new pieces of music, for the snow and for the hunt, and voices for everything that lives there.
