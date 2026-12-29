@@ -1,7 +1,7 @@
 { "kind": "location", "items": [
   {"id": "location.marrow_ford", "nameKey": "location.marrow_ford", "region": "MarrowFord", "kind": "Town", "centre": [-150, 0], "flatRadius": 52, "minLevel": 1, "maxLevel": 8, "mountHint": null},
   {"id": "location.clover_rest", "nameKey": "location.clover_rest", "region": "MarrowFord", "kind": "Camp", "centre": [0, 0], "flatRadius": 14, "minLevel": 1, "maxLevel": 2, "mountHint": null},
-  {"id": "location.snapper_hollow", "nameKey": "location.snapper_hollow", "region": "MarrowFord", "kind": "Dungeon", "centre": [20, -290], "flatRadius": 22, "minLevel": 6, "maxLevel": 6, "mountHint": null, "yard": {"offset": [0, -68], "radius": 62}},
+  {"id": "location.snapper_hollow", "nameKey": "location.snapper_hollow", "region": "MarrowFord", "kind": "Dungeon", "centre": [20, -290], "flatRadius": 22, "minLevel": 6, "maxLevel": 6, "mountHint": null, "yard": {"offset": [0, -68], "radius": 70}},
   {"id": "location.pinkstripe_den", "nameKey": "location.pinkstripe_den", "region": "MarrowFord", "kind": "Den", "centre": [200, -60], "flatRadius": 14, "minLevel": 3, "maxLevel": 5, "mountHint": null},
   {"id": "location.old_mill", "nameKey": "location.old_mill", "region": "MarrowFord", "kind": "Landmark", "centre": [-300, 60], "flatRadius": 16, "minLevel": 2, "maxLevel": 4, "mountHint": null},
   {"id": "location.odiles_tower", "nameKey": "location.odiles_tower", "region": "MarrowFord", "kind": "Shrine", "centre": [-50, 130], "flatRadius": 14, "minLevel": 1, "maxLevel": 4, "mountHint": null},

@@ -108,8 +108,9 @@ public sealed record AttackDef(string Name, float Windup, float Active, float Re
 /// <summary>Creatures that live together at one spot, and come back some time after they are beaten.</summary>
 /// <param name="Again">Seconds until they return, once nobody is near.</param>
 /// <param name="Needs">A fact somebody near must have before they come out, for creatures the story brings.</param>
+/// <param name="From">The level somebody near must have before they come out, so that a newcomer never rides into them.</param>
 /// <param name="Unless">A fact that keeps them away from whoever has it, for somebody the story has moved on.</param>
-public sealed record PackDef(ContentId Id, ContentId Location, System.Numerics.Vector2 Centre, int Level, IReadOnlyList<string> Members, float Again = 180, int UpTo = 0, string? Needs = null, string? Unless = null) : IContentDef
+public sealed record PackDef(ContentId Id, ContentId Location, System.Numerics.Vector2 Centre, int Level, IReadOnlyList<string> Members, float Again = 180, int UpTo = 0, string? Needs = null, string? Unless = null, int From = 0) : IContentDef
 {
     /// <summary>The level it wakes at for a hero of this level: their own, but never below Level or above UpTo. Without UpTo it is always Level.</summary>
     public int LevelFor(int hero) => Math.Clamp(hero, Level, Math.Max(Level, UpTo));

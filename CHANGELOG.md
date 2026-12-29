@@ -5,6 +5,7 @@ This project follows [semantic versioning](https://semver.org).
 ## Unreleased
 
 - Fernreach has more to do before the Thornworks: longer quests, four more packs, and four side quests that can be started sooner. Nobody has to wait outside the gate to reach level 10.
+- Marrow Ford has twice as much to do. Somebody has been selling Mother Snapper's eggs: the fourth main quest now follows the frightened hares to Bandit Weir and the reed captain before it goes down into Snapper Hollow, which has two more rooms. Bettany's tongs and Penn's map take you further too, and 26 more packs live in the valley from level 5 on. You should reach Fernreach at level 8 without having to go looking for fights.
 - Your stable is now the inside of a barn.
 - The Pondback is a broad domed turtle with room for two, and the Hushwing has a wider span. How they swim, fly and fight has not changed.
 - Signs over places step back while big words are on the screen, and the reminder of the buttons that change mounts can be read over water and snow.

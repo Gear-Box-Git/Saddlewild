@@ -3,6 +3,9 @@
 Newest first. Each entry says what was decided and why.
 
 - **2026-12-29. Fernreach's level 10 gate stays, and the quests before it are longer.** Runs of the whole story spent an hour beating packs only to pass it. Rival: lower the gate, which sends heroes into the Thornworks too weak.
+- **2026-12-29. Mother Snapper is awake because of the silence, and angry because of the eggs.** Marrow Ford needed about as much again after level 5, and the brief fixes the number of main quests, so the fourth grew a middle. Reed bandits carrying her eggs out through the Warren gives every late place a reason to be visited.
+- **2026-12-29. A pack can wait for a level (`from`).** The new packs stand near places a newcomer visits, and beating them early brought level 5 eight minutes sooner. Rival: put them all far off, which makes the valley's middle empty again. A test keeps quests from asking for one too soon.
+- **2026-12-29. Most steps of the fourth quest are also met by beating Mother Snapper.** Anyone who goes down early is not sent back to look for eggs.
 - **2026-12-29. Whitehorn starts at level 11 to 14, not 14 to 16**, so that it can be the first shard region. Its main quests now take in the roads, Ram Stair and all of both dungeons instead of paying more for each creature.
 - **2026-12-29. A creature knocked more than 6 metres down goes home** unless the hero follows it down. One archer under a cliff could keep Snowblind Camp from ever being cleared.
 - **2026-12-29. The Belltide Sea starts at level 11 and holds about 490 creatures' worth.** It can be the first shard region. Scripted heroes who came first spent 45 minutes beating packs only for a level; now the quests ask for those packs, and add 157 creatures' worth, so there is no wait and they leave at level 14 after about 2.6 hours. Rival: more XP for each creature, which would unbalance every other region.

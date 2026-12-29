@@ -83,7 +83,7 @@ Counted in ordinary creatures of the hero's level ([05-balance.md](05-balance.md
 
 | | Worth | Hero's level |
 |---|---|---|
-| Marrow Ford (measured) | 175, and some roaming | 1 to 7 or 8 |
+| Marrow Ford (measured) | 360 | 1 to 8 |
 | Fernreach | 400 | 8 to 11 |
 | First shard region | 400 | 11 to 14 |
 | Second | 400 | 14 to 16 |
