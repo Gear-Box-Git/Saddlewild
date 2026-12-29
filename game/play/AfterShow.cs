@@ -184,7 +184,9 @@ public sealed partial class AfterShow : Node3D
             var to = View.Seek(World.Terrain, Hero); if (to != _seek) { _seek = to; if (to is { } t) _seekAt = Conv.View(World.OnGround(t.Centre.X, t.Centre.Y)); }
             int league = land.League(me.X, me.Z); if (league > _deepest) { if (_deepest > 0) Hud.Banner($"League {league}", league == Hero.Facts.Get("far.league") + 1 && league > 1 ? "Further than you have ever been" : "The Far Reach"); _deepest = league; } _league = league;
         }
-        _call ??= Beam(new("80e5da"), 1.6f, 150); bool calls = _seek is not null && new Vector2(_seekAt.X - me.X, _seekAt.Z - me.Z).Length() > 45; _call.Visible = calls; if (calls) _call.Position = _seekAt + Vector3.Up * 75;
+        _call ??= Beam(new("ffa81f"), 1.6f, 150, 1.9f); bool calls = _seek is not null && new Vector2(_seekAt.X - me.X, _seekAt.Z - me.Z).Length() > 45; _call.Visible = calls;
+        // It grows with the distance, or half a mile away it would be thinner than a pixel.
+        if (calls) { float off = new Vector2(_seekAt.X - me.X, _seekAt.Z - me.Z).Length(), wide = MathF.Max(1, off / 80), tall = MathF.Max(1, off / 400); _call.Scale = new(wide, tall, wide); _call.Position = _seekAt + Vector3.Up * 75 * tall; }
         foreach (var (k, s) in _spots)
         {
             float delta = (float)GetProcessDeltaTime(); if (View.At(k.Item1, k.Item2) is { Phase: FarPhase.Busy } && s.Site.Kind == FarSiteKind.Bell && (s.Pulse -= delta) < 0) { s.Pulse = 2.2f; Cubes.Ring(s.At + Vector3.Up * .3f, 9, 46, Copper, .3f, .2f); }
@@ -200,9 +202,9 @@ public sealed partial class AfterShow : Node3D
     void Drop(Spot s) { s.Chest?.QueueFree(); if (s.Fire is { } f) Douse(f.Position, f); }
 
     /// <summary>A soft pillar of light that thins out towards the sky.</summary>
-    MeshInstance3D Beam(Color c, float wide, float tall)
+    MeshInstance3D Beam(Color c, float wide, float tall, float strong = 1)
     {
-        var fade = new GradientTexture2D { Width = 4, Height = 64, FillFrom = new(0, 0), FillTo = new(0, 1), Gradient = new() { Colors = [new(c, 0), new(c, .34f), new(c, .5f)], Offsets = [0, .75f, 1] } };
+        var fade = new GradientTexture2D { Width = 4, Height = 64, FillFrom = new(0, 0), FillTo = new(0, 1), Gradient = new() { Colors = [new(c, 0), new(c, .34f * strong), new(c, .5f * strong)], Offsets = [0, strong > 1 ? .5f : .75f, 1] } };
         var m = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = wide * .6f, BottomRadius = wide, Height = tall, RadialSegments = 8, Rings = 1, CapTop = false, CapBottom = false }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false,
             MaterialOverride = new StandardMaterial3D { AlbedoTexture = fade, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, CullMode = BaseMaterial3D.CullModeEnum.Disabled, DisableFog = true, DisableReceiveShadows = true, TextureRepeat = false } };
         AddChild(m); return m;
@@ -270,7 +272,7 @@ public sealed partial class AfterShow : Node3D
     void Won(FarPrize p)
     {
         _look = 0;
-        if (p.Kind == FarSiteKind.Bell) { Sound.Hush(9); Sound.Play("far.answer"); Hud.Banner("Something answers", "Follow the light"); Cubes.Sparkle(Conv.View(Hero.Feet), 40, Teal); }
+        if (p.Kind == FarSiteKind.Bell) { Sound.Hush(9); Sound.Play("far.answer"); GetTree().CreateTimer(2.4).Timeout += () => { if (IsInstanceValid(this) && IsInsideTree()) Hud.Banner("Something answers", "Follow the light"); }; Cubes.Sparkle(Conv.View(Hero.Feet), 40, Teal); }
         else if (p.Kind == FarSiteKind.Echo) { Hud.Banner("The echo fades", $"League {p.League}"); Sound.Play("race.medal", .8f); }
         else if (_spots.TryGetValue((p.X, p.Z), out var s) && s.Chest is { } c) { s.Speed = 2; Sound.PlayAt("hit.block", c.Position, .5f); Sound.Play("ui.quest", .8f); Cubes.Burst(c.Position + Vector3.Up * .8f, Vector3.Up * 4, 44, 5, .15f, Gold, .4f, 1.1f); }
     }
