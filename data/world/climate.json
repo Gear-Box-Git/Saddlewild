@@ -1,0 +1,8 @@
+{"kind": "climate", "items": [
+  {"id": "climate.marrow_ford", "region": "MarrowFord", "chances": {"Clear": 5, "Cloudy": 3, "Rain": 2, "Storm": 0.7, "Mist": 0.8}},
+  {"id": "climate.fernreach", "region": "Fernreach", "chances": {"Clear": 3, "Cloudy": 3, "Rain": 2.5, "Storm": 0.8, "Mist": 2.5}},
+  {"id": "climate.rustlands", "region": "Rustlands", "chances": {"Clear": 6, "Cloudy": 1.5, "Rain": 0.3, "Storm": 0.7, "Dust": 2.5}},
+  {"id": "climate.belltide", "region": "BelltideSea", "chances": {"Clear": 4, "Cloudy": 3, "Rain": 2, "Storm": 1.8, "Mist": 1.6}},
+  {"id": "climate.whitehorn", "region": "Whitehorn", "chances": {"Clear": 3, "Cloudy": 3, "Snow": 4.5, "Mist": 1}},
+  {"id": "climate.copperhold", "region": "CopperholdKeep", "chances": {"Clear": 1, "Cloudy": 5, "Rain": 2, "Storm": 1.5, "Mist": 1.5}}
+]}

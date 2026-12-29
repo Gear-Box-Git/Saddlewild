@@ -30,6 +30,7 @@ public sealed class GameBook(ISession session) : IBook
     {
         if (Items.WhyNot(order) is { } no) return char.ToUpperInvariant(no[0]) + no[1..]; if (session is NetClient) session.Do(order); else { Items.Do(order); HeroStats.Refresh(Me); } return null;
     }
+    public IReadOnlyList<RecipeDef> Recipes => Db.All<RecipeDef>(); public (ItemDef What, float Left)? Meal => Me.Meal is { } m ? (m, Me.MealLeft) : null;
     public IReadOnlyList<MountRecord> Mounts => Me.Stable; public Guid WithMe => Me.Companion?.Record ?? default; public int TackSkill => MountCare.Rank(Me, "riding.tack");
     public MountDef? Kind(MountRecord m) => MountRules.DefOf(Db, m.Kind); public (MountGear, float) GearOf(MountRecord m) => MountCare.GearOf(Me, m); public ItemInstance? Worn(MountRecord m, string slot) => MountCare.Worn(Me, m, slot);
     /// <summary>Alone, the world is paused and this is done at once. With friends in it the world runs on, and the order takes its turn.</summary>

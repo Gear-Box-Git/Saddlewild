@@ -21,7 +21,8 @@ public sealed class CombatResolver : ICombatResolver
         if (ctx.Lag?.Hold(ctx, asked) == true) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
 
         double damage = Formulas.Mitigate(r.Power, target.Armour);
-        if (attacker is Hero h) damage *= h.DamageBonus;
+        if (attacker is Hero h) damage *= h.DamageBonus * DifficultyDef.Of(ctx.Content, h).Dealt;
+        if (target is Hero whom) damage *= DifficultyDef.Of(ctx.Content, whom).Taken;
         if (target is Enemy { Boss: true, StaggerLeft: > 0 }) damage *= ToppledBonus;
         if (target is Enemy struck && (attacker as Hero ?? (attacker as Mount)?.Owner) is { PartyHigh: > 0 } by) damage *= Formulas.WeaponPower(by.LevelAgainst(struck.Level)) / Formulas.WeaponPower(by.Level);
         bool blocked = false; float knock = r.Knock, launch = r.Launch, stagger = r.Stagger;

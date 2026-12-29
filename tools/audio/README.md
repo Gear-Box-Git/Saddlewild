@@ -42,6 +42,7 @@ Add `game/audio/SoundBank.cs` as an autoload. It makes the Music, Sfx, Ui and Am
 | hero | `player.jump`, `.land`, `.dodge`, `.hurt`, `.defeat`, `.whistle`, `.potion` |
 | each foot contact | `step.hero.*`, `step.emberjack.*` with `grass`, `stone`, `wood` or `water` |
 | mount | `mount.up`, `mount.leap_off`, `mount.leap_hit`; after a whistle, `emberjack.answer` about 0.9 s later |
+| Cragram | the same as the Emberjack, and `.cling` as it takes hold of a cliff, loop `cragram.slide` out of grip, `skill.headbutt` and `skill.headbutt.hit` |
 | Emberjack | `.idle` now and then, `.happy`, `.tired` with a low meter, `.hurt`, `.retreat` |
 | Hushwing | the same names, and `.beat` for each wingbeat; `.charge` as it lifts to dive, `skill.talon_drop` on the way down, `skill.talon_drop.hit` on landing; `step.hushwing.*` |
 | snappers | `snapper.idle`, `.alert`, `.windup`, `.bite`, `.hurt`, `.defeat`; `spitter.windup`, `.spit`, `.splat`; `bruiser.windup`, `.slam` |
@@ -50,7 +51,8 @@ Add `game/audio/SoundBank.cs` as an autoload. It makes the Music, Sfx, Ui and Am
 | calming | `calm.hum` every 2.4 s while it lasts, `calm.done` |
 | any creature | `foe.dig` as it goes under, `foe.erupt` as marked ground is struck, `foe.guard_break` |
 | interface | `ui.move`, `.accept`, `.back`, `.xp`, `.level_up`, `.meter_low`, `.skill_ready`, `.loot`, `.quest` |
-| loops | `wind.ride`, `amb.meadow`, `amb.river` |
+| loops | `wind.ride`, `amb.meadow`, `amb.river`, `amb.night`, `amb.rain`, `amb.wind` |
+| storm | `weather.thunder`, 0.6 to 2.8 s after the flash |
 
 ## Rules that hold the sound together
 - **Everything tuned is in D**, so chimes, the whistle and the Emberjack's calls sit inside the score.

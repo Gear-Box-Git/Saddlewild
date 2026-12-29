@@ -17,7 +17,7 @@ public static class ItemLooks
     static readonly Color[] Rarities = [new("e8ecf4"), new("8fe39a"), new("6fb6ff"), new("c79bff"), new("ffb43a")];
     public static Color Of(CubeMaterial m) => Cubes[m];
     public static Color Of(Rarity r) => Rarities[(int)r];
-    public static Color Of(ItemDef d, Rarity r) => d.Kind switch { ItemKind.Cube => Of(d.Cube!.Value), ItemKind.Material => new("98a5b0"), ItemKind.Potion => new("ff5a6a"), ItemKind.Food => new("ff9a56"), _ => Of(r) };
+    public static Color Of(ItemDef d, Rarity r) => d.Kind switch { ItemKind.Cube => Of(d.Cube!.Value), ItemKind.Material => new("98a5b0"), ItemKind.Potion => new("ff5a6a"), ItemKind.Food or ItemKind.Meal => new("ff9a56"), _ => Of(r) };
     public static string Name(IContentDb content, string key) { foreach (var t in content.All<TextDef>()) if (t.Id.Value == key) return t.Text; return key; }
     /// <summary>A weapon as it is drawn: its own colours and the cubes placed on it.</summary>
     public static BoxModel Build(ItemDef weapon, IReadOnlyList<WeaponCube> cubes)

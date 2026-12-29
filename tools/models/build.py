@@ -77,7 +77,7 @@ def covered(m, ax, side, at, a, b, o):
     return False
 
 
-OFF_GROUND = {"ride_idle", "ride_walk", "ride_run", "ride_charge", "ride_air", "mount_up", "leap_off", "swim", "tread", "glide", "climb", "fall", "defeated", "knocked", "get_up", "dodge", "spawn", "lie_down", "rest", "flap", "dive", "dive_windup"}
+OFF_GROUND = {"ride_climb", "ride_cling", "ride_idle", "ride_walk", "ride_run", "ride_charge", "ride_air", "mount_up", "leap_off", "swim", "tread", "glide", "climb", "cling", "slide", "fall", "defeated", "knocked", "get_up", "dodge", "spawn", "lie_down", "rest", "flap", "dive", "dive_windup"}
 
 
 def check_clip(m, c):
@@ -109,7 +109,7 @@ def check_clip(m, c):
         low = min(m.place(w, b, p)[1] for b, p in strikes)
         if not -4 < low < 3:
             bad.append(f"{tag}: the blow should land on the ground, but its lowest point is {low:.1f} cubes up at {t}s")
-    if c.stride and m.feet and c.name in ("walk", "trot", "run", "charge", "back"):
+    if c.stride and m.feet and c.name in ("walk", "trot", "run", "charge", "back", "climb"):
         bad += slips(m, c, tag)
     if m.rig.startswith("enemy.") and c.active is not None and c.active < .35:
         bad.append(f"{tag}: wind-up {c.active}s is under the 0.35s players need")

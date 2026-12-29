@@ -7,7 +7,7 @@ public static class Story
 {
     public static (SimWorld World, Hero Hero) Create(CharacterSave character, WorldSave world)
     {
-        var w = new SimWorld(world.Seed); var h = w.AddHero(character.Class, character.Level, w.OnGround(0, 4)); HeroSave.Apply(h, character, w, world.Id);
+        var w = new SimWorld(world.Seed); w.Sky.Start = world.TimeOfDay; var h = w.AddHero(character.Class, character.Level, w.OnGround(0, 4)); HeroSave.Apply(h, character, w, world.Id);
         h.Facts.Hear("visited.location.clover_rest", 1);     // you wake there, so it is no discovery
         Fill(w, h.Stable.Count == 0); return (w, h);
     }
@@ -17,6 +17,8 @@ public static class Story
 
     static void Fill(SimWorld w, bool snare)
     {
+        w.AddPatchesFromData();
+        w.AddWildFromData();
         w.AddPacksFromData();                                // the clover by the camp holds the first fight
         if (snare) { var glade = w.Context.Content.Get<World.LocationDef>(new("location.ember_glade")).Centre; RescueField.Place(w, glade.X, glade.Y, 2); }
         else { w.AddForage("forage.ember_pepper", 199, 63); w.AddForage("forage.ember_pepper", 182, 66); w.AddForage("forage.ember_pepper", 193, 50); }     // peppers grow there whether or not anyone is in a snare

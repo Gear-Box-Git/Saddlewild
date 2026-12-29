@@ -31,6 +31,7 @@ public sealed class WireWriter
     public void I16(short v) => BinaryPrimitives.WriteInt16LittleEndian(Take(2), v);
     public void U32(uint v) => BinaryPrimitives.WriteUInt32LittleEndian(Take(4), v);
     public void U64(ulong v) => BinaryPrimitives.WriteUInt64LittleEndian(Take(8), v);
+    public void F64(double v) => BinaryPrimitives.WriteDoubleLittleEndian(Take(8), v);
     public void F32(float v) => BinaryPrimitives.WriteSingleLittleEndian(Take(4), v);
     public void Var(ulong v) { while (v >= 128) { U8((byte)(v | 128)); v >>= 7; } U8((byte)v); }
     public void Signed(long v) => Var((ulong)(v << 1 ^ v >> 63));
@@ -69,6 +70,7 @@ public ref struct WireReader(ReadOnlySpan<byte> data)
     public short I16() => BinaryPrimitives.ReadInt16LittleEndian(Take(2));
     public uint U32() => BinaryPrimitives.ReadUInt32LittleEndian(Take(4));
     public ulong U64() => BinaryPrimitives.ReadUInt64LittleEndian(Take(8));
+    public double F64() { double v = BinaryPrimitives.ReadDoubleLittleEndian(Take(8)); return double.IsFinite(v) ? v : throw new WireException("not a number"); }
     public float F32() { float v = BinaryPrimitives.ReadSingleLittleEndian(Take(4)); return float.IsFinite(v) ? v : throw new WireException("not a number"); }
     public ulong Var()
     {
