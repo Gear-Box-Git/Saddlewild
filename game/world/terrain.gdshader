@@ -6,6 +6,7 @@ uniform float hero_depth = 0.0;
 varying vec3 world_at;
 varying vec3 face;
 varying flat float kind_in;
+varying flat float size_in;   // cubes along one side of a drawn cube: 1, 2, 4 or 8
 
 uint mixbits(uint h) { h = (h ^ (h >> 13u)) * 1274126177u; h = (h ^ (h >> 16u)) * 2654435761u; return h ^ (h >> 15u); }
 float cell(ivec3 c, uint salt) { return float(mixbits(uint(c.x) * 374761393u + uint(c.y) * 3266489917u + uint(c.z) * 668265263u + salt * 2246822519u) >> 8u) / 16777216.0; }
@@ -21,19 +22,21 @@ void vertex() {
 	world_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	face = NORMAL;
 	kind_in = floor(COLOR.r * 255.0 + 0.5);
+	size_in = exp2(floor(COLOR.g * 255.0 + 0.5));
 }
 
 void fragment() {
 	int kind = int(kind_in);
-	if (kind >= 14 && kind <= 16) {
+	if (kind >= 14 && kind <= 16 || kind == 25) {
 		float depth = -VERTEX.z; vec2 middle = (SCREEN_UV - vec2(0.5, 0.52)) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
 		float open = (1.0 - smoothstep(0.30, 0.62, length(middle))) * (1.0 - smoothstep(hero_depth - 0.5, hero_depth + 1.5, depth));
 		open = max(open, 1.0 - smoothstep(1.2, 2.6, depth));
 		ivec2 dot_at = ivec2(FRAGCOORD.xy) & ivec2(3); float order = float((dot_at.x * 5 + dot_at.y * 11 + (dot_at.x ^ dot_at.y) * 3) & 15) / 16.0;
 		if (open > 0.0 && order < open * 0.97) discard;
 	}
-	ivec3 cube = ivec3(floor((world_at - face * 0.05) * 2.0));
-	float far = clamp((length(VERTEX) - 50.0) / 110.0, 0.0, 1.0);   // calm the grain before it can shimmer
+	ivec3 cube = ivec3(floor((world_at - face * 0.05) * 2.0 / size_in)) * int(size_in);
+	float gone = length(VERTEX) / size_in;
+	float far = clamp((gone - 60.0) / 130.0, 0.0, 1.0);   // calm the grain before it can shimmer
 	float t = cell(cube, 1u) - 0.5;
 	vec3 c; float grain = 0.09;
 	if (kind == 1) {
@@ -41,14 +44,26 @@ void fragment() {
 		float broad = patch_noise(p / 17.0, 2u) * 0.7 + patch_noise(p / 6.0, 3u) * 0.3;
 		c = broad > 0.5 ? hex(0xb9cf4e) : hex(0xa0c148);
 		if (face.y < 0.5) c *= 0.93;
+		far = max(far, step(1.5, size_in));
 		float f = cell(cube, 4u);
 		if (face.y > 0.5 && f > 0.986 && far < 0.9) c = mix(f > 0.9953 ? hex(0xfdf6e6) : f > 0.9906 ? hex(0xff9a56) : hex(0x7566d6), c, far);
 	}
 	else if (kind == 2) c = hex(0x9c6f3f);
 	else if (kind == 3) c = hex(0xe8cf98);
-	else if (kind == 4) c = hex(0x8f9a86);
-	else if (kind == 5) c = hex(0xdb9a3c);
-	else if (kind == 6) c = hex(0xd0763a);
+	else if (kind == 4) {
+		// Bands of paler and darker rock, with blocks of the other shade let in.
+		float band = patch_noise(vec2(float(cube.y) / 5.0, 0.5), 7u) + (cell(cube / 4, 8u) - 0.5) * 0.35;
+		c = band > 0.5 ? hex(0x9ba48a) : hex(0x7e8b7c);
+	}
+	else if (kind == 5) {
+		float broad = patch_noise(vec2(cube.xz) / 15.0, 9u) * 0.7 + patch_noise(vec2(cube.xz) / 5.0, 3u) * 0.3;
+		c = broad > 0.5 ? hex(0xe0a544) : hex(0xcf8d38); if (face.y < 0.5) c *= 0.93;
+	}
+	else if (kind == 6) {
+		float band = patch_noise(vec2(float(cube.y) / 3.0, 0.5), 10u) + (cell(cube / 3, 8u) - 0.5) * 0.2;
+		if (face.y > 0.5) c = patch_noise(vec2(cube.xz) / 14.0, 11u) > 0.5 ? hex(0xdd8a48) : hex(0xd47d40);
+		else c = band > 0.62 ? hex(0xe09a5c) : band > 0.36 ? hex(0xc96c36) : hex(0xb1582f);
+	}
 	else if (kind == 7) c = hex(0xf4f3ea);
 	else if (kind == 8) c = hex(0xd9bf86);
 	else if (kind == 9) { c = hex(0x62391f); grain = 0.16; }
@@ -63,7 +78,11 @@ void fragment() {
 	else if (kind == 18) c = hex(0xa8dcea);
 	else if (kind == 19) c = hex(0xfdf6e6);
 	else if (kind == 20) c = hex(0xff9a56);
-	else c = hex(0x7566d6);
+	else if (kind == 21) c = hex(0x7566d6);
+	else if (kind == 22) { c = hex(0x2f9c98); grain = 0.16; }
+	else if (kind == 23) { c = hex(0xd9632b); grain = 0.16; }
+	else if (kind == 24) { c = hex(0xffd35c); EMISSION = lin(c) * 0.45; }
+	else { c = cell(cube, 5u) > 0.5 ? hex(0x3f9f4a) : hex(0x2f8a42); grain = 0.12; }
 	ALBEDO = lin(c * (1.0 + t * grain * (1.0 - far)));
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

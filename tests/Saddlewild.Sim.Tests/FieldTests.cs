@@ -82,7 +82,8 @@ public class RidingAndFightingTests
     [Theory] [InlineData(0f)] [InlineData(0.4f)] [InlineData(-0.7f)]
     public void ATreeTrunkIsBrushedPast(float off)
     {
-        var (w, h, m) = Field(); MountSystem.Climb(w.Context, m, h); // a known trunk in this seed stands at x -12, z 67
+        var w = new SimWorld(FirstField.Seed, generator: new FieldGenerator()); var h = w.AddHero(HeroClass.Warden, 9, w.OnGround(0, 4)); var m = w.AddMount("mount.emberjack", h, w.OnGround(2.6f, 3));
+        MountSystem.Climb(w.Context, m, h); // a known trunk in this land stands at x -12, z 67
         m.Place(w.OnGround(-11.95f + off, 78), 0); Run(w, h, 2.2f, North); Assert.True(m.Feet.Z < 64, $"stopped at {m.Feet}");
     }
 

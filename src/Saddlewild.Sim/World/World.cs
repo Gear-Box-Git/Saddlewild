@@ -5,9 +5,12 @@ namespace Saddlewild.Sim.World;
 /// <summary>Terrain cube. The value picks a colour ramp in the terrain shader; per-cube tint is a hash of position, not stored.</summary>
 public enum Cube : byte { Air = 0, Meadow = 1, Soil = 2, Sand = 3, Stone = 4, Autumn = 5, Rust = 6, Snow = 7, Path = 8, Wood = 9, Plank = 10, Thatch = 11, Masonry = 12, Copper = 13, LeafGreen = 14, LeafAutumn = 15, Pine = 16, Moss = 17, Ice = 18,
     /// <summary>Small raised flowers. Drawn, but nothing collides with them.</summary>
-    FlowerWhite = 19, FlowerOrange = 20, FlowerViolet = 21, Water = 255 }
+    FlowerWhite = 19, FlowerOrange = 20, FlowerViolet = 21,
+    RoofTeal = 22, RoofOrange = 23, Glow = 24, PalmLeaf = 25, Water = 255 }
 
-public static class Cubes { public static bool IsSolid(byte cube) => cube != 0 && cube < (byte)Cube.FlowerWhite; }
+public static class Cubes { public static bool IsSolid(byte cube) => cube != 0 && cube != (byte)Cube.Water && !IsFlower(cube);
+    public static bool IsLeaf(byte cube) => cube is >= (byte)Cube.LeafGreen and <= (byte)Cube.Pine or (byte)Cube.PalmLeaf;
+    public static bool IsFlower(byte cube) => cube is >= (byte)Cube.FlowerWhite and <= (byte)Cube.FlowerViolet; }
 
 public readonly record struct ChunkPos(int X, int Y, int Z);
 
@@ -19,6 +22,16 @@ public interface IWorldGenerator
     void FillChunk(uint seed, ChunkPos pos, Span<byte> cubes);
     /// <summary>Top solid cube, for far terrain and spawn checks.</summary>
     int SurfaceCube(uint seed, int cubeX, int cubeZ);
+    /// <summary>Like FillChunk, for drawing: each cell stands for 2^detail cubes a side, and positions count tiles of that size.
+    /// The outside border is lowered, so a tile closes its own edges and never shows a gap beside a coarser one.
+    /// Returns false when nothing in the tile can be seen.</summary>
+    bool FillTile(uint seed, ChunkPos pos, int detail, Span<byte> cubes)
+    {
+        if (detail != 0) return false;
+        FillChunk(seed, pos, cubes); return true;
+    }
+    /// <summary>How many tiles of this detail, counted up from the bottom of the world, hold anything at this place.</summary>
+    int TileLayers(uint seed, int tileX, int tileZ, int detail) => detail == 0 ? 3 : 0;
 }
 
 /// <summary>All movement and hit tests go through this. Godot physics is not used for gameplay.</summary>
@@ -33,6 +46,8 @@ public readonly record struct MoveResult(Vector3 Feet, bool Grounded, bool HitWa
 public readonly record struct VoxelHit(Vector3 Point, Vector3 Normal, float Distance, Cube Cube);
 
 /// <summary>A named place. Positions of landmarks are fixed; the seed only shapes the terrain between them.</summary>
+/// <param name="Isle">Stands in the sea, so no road leads there.</param>
+/// <param name="Height">Ground height in metres; 0 takes the height of the land around.</param>
 public sealed record LocationDef(ContentId Id, string NameKey, Content.Region Region, LocationKind Kind, Vector2 Centre, float FlatRadius,
-    int MinLevel, int MaxLevel, Mounts.MountKind? MountHint) : Content.IContentDef;
+    int MinLevel, int MaxLevel, Mounts.MountKind? MountHint, bool Isle = false, float Height = 0) : Content.IContentDef;
 public enum LocationKind : byte { Town, Camp, Dungeon, Landmark, Den, Shrine, Wreck, Ruin, RaceStart }

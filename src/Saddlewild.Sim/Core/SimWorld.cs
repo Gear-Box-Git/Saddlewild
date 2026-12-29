@@ -23,7 +23,7 @@ public sealed class SimWorld
     public SimWorld(uint seed, IContentDb? content = null, IWorldGenerator? generator = null, string heroTuning = "tuning.hero")
     {
         content ??= ContentDb.Load();
-        Terrain = new VoxelWorld(generator ?? new FieldGenerator(), seed, FieldGenerator.WaterCube * SimConst.CubeSize + 0.35f);
+        Terrain = new VoxelWorld(generator ?? new ReachGenerator(), seed, ReachGenerator.WaterCube * SimConst.CubeSize + 0.35f);
         Context = new() { World = Terrain, Content = content, Random = new(seed) };
         var combat = new CombatResolver(); _heroes = new(content, combat, heroTuning);
         // Order is part of the contract: input and skills, mounts, enemies, then rewards.
