@@ -91,6 +91,9 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
         e.Detour -= Dt; return want * 0.25f + new Vector3(-want.Z, 0, want.X) * e.OrbitSign;
     }
 
+    /// <summary>Knocked off a cliff, with the hero still up there: it goes home instead of raging where nobody can reach it. A hero who follows it down can still fight it.</summary>
+    static bool Below(Enemy e, Hero t) => e.Grounded && MathF.Min(e.Home.Y, t.Feet.Y) - e.Feet.Y > 6;
+
     static void Face(Enemy e, Vector3 at, float rate) => e.Yaw = Angles.Towards(e.Yaw, Angles.Of(at - e.Feet), rate * Dt);
 
     void Notice(SimContext ctx, Enemy e)
@@ -102,7 +105,7 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
         }
         if (!e.Boss && e.Target is { Alive: false } fallen)
             foreach (var a in ctx.Actors) if (a is Hero { Alive: true } next && next != fallen && Vector3.Distance(next.Feet, e.Feet) < 30) { e.Target = next; e.Attack = null; break; }          // their friend is still fighting
-        if (e.Target is { } t && (!t.Alive || Angles.Flat(e.Feet - e.Home).Length() > e.Kind.Leash || Vector3.Distance(t.Feet, e.Feet) > 45 || e.Boss && Angles.Flat(t.Feet - e.Home).Length() > e.Kind.Leash + 1.5f))
+        if (e.Target is { } t && (!t.Alive || Angles.Flat(e.Feet - e.Home).Length() > e.Kind.Leash || Vector3.Distance(t.Feet, e.Feet) > 45 || Below(e, t) || e.Boss && Angles.Flat(t.Feet - e.Home).Length() > e.Kind.Leash + 1.5f))
         {
             // Someone else may still be fighting.
             if (e.Boss && Other(ctx, e) is { } next) { e.Target = next; return; }

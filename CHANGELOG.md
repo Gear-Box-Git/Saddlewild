@@ -6,6 +6,24 @@ This project follows [semantic versioning](https://semver.org).
 
 - More to do around Copperhold Keep: ten new groups of keepguard and fraught beasts, woven into the quests that were there. Before the Hollow Toll you hold the three doors of the keep beside Tuff, Dorrit and Hesper.
 - Creatures no longer go on fighting somebody they cannot reach, on top of a wall for example, and a guard knocked off a wall climbs back to its post.
+- Fernreach has more to do before the Thornworks: longer quests, four more packs, and four side quests that can be started sooner. Nobody has to wait outside the gate to reach level 10.
+- Marrow Ford has twice as much to do. Somebody has been selling Mother Snapper's eggs: the fourth main quest now follows the frightened hares to Bandit Weir and the reed captain before it goes down into Snapper Hollow, which has two more rooms. Bettany's tongs and Penn's map take you further too, and 26 more packs live in the valley from level 5 on. You should reach Fernreach at level 8 without having to go looking for fights.
+- Your stable is now the inside of a barn.
+- The Pondback is a broad domed turtle with room for two, and the Hushwing has a wider span. How they swim, fly and fight has not changed.
+- Signs over places step back while big words are on the screen, and the reminder of the buttons that change mounts can be read over water and snow.
+- When several blows land at once, their numbers spread out instead of lying on top of each other.
+- The level of an elite creature can be read against any ground, and grows with the text size.
+- The start of a race is clear to read: the names of your rivals appear once you are off, and wild animals by the road wait until you are done.
+- The Belltide Sea is longer, and suits a hero who goes there first: its creatures start at level 11, the main quests lead along every sandbar, and the side quests take in Crab Flats, the wreck of the Magpie and Turtle Strand. Nobody has to wait for a level there.
+- If the line to a friend's world drops, what you did there is already at home: quests, levels, places and good finds are sent within about two seconds, no longer up to fifteen. Very large collections of gear travel too.
+- Opening the game twice with the same character can no longer mix up its saves. The second window says that it is not saving.
+- A lost or damaged world file is made again from its own seed, and you still wake where you were.
+- Swimming or flying past the edge of the world brings you back.
+- Campfires, people and creatures always have room to stand, whatever the seed. Ila Renn no longer stands inside a rock.
+- Signs float over places, with a line down to the spot: towns and dungeons from far off, with the level of a dungeon, and other places when you are near. A place you have not found yet reads "Somewhere new". They step back in a fight and can be turned off in the settings.
+- Each kind of mount keeps its own place in the row at the bottom right, and mounts are swapped in that order.
+- Snow no longer clings to sheer cliffs: they are bare banded rock, with white ledges to rest on.
+- The map shows the whole Reach without cutting off its southern edge, its sea has the colour of the sea, and Whitehorn and the Belltide Sea show the levels they are made for.
 - Eleven places that were still plain huts are now themselves: Odile's Tower with a red stair you can climb, Pinkstripe Den, Miller's Rise and its duck, Reedbank Camp, Bandit Weir, Haywain Start, Hare Warren, the Orchard Ruin, Ember Glade, Southwater Landing and Saltwind Point. Clover Rest, where you wake, has Juniper's cart, a shelter and a signpost.
 - The whole story has been read as one and put right: dates agree in every region, directions point the right way, and no two people share a name.
 - The Far Reach: ride the causeway east of Copperhold Keep to a land with no end. Ring its old bells, hold out until each is answered, and follow the light to the next. Hoards with keepers, echoes of old enemies, and creatures that grow stronger with every league. It carries you from level 20 to 30, and on from there. A quest from Dorrit, and music of its own.
@@ -22,7 +40,7 @@ This project follows [semantic versioning](https://semver.org).
 - The quarryfolk, whose foremen carry shields and whose slingers throw stones that burst, dust skitters that dig under you, and fraught lizards that can be calmed.
 - Three main quests and six side quests in the Rustlands, with new people to meet and things to read.
 - The Rustlands and Old Quarry have music of their own, on iron and stone.
-- Whitehorn, the snow cliffs, for levels 14 to 20: twelve places from the lit tower of Last Lantern to a crown of ice, two dungeons, 59 packs, three main quests, six side quests and seven people to meet.
+- Whitehorn, the snow cliffs, for levels 11 to 20: twelve places from the lit tower of Last Lantern to a crown of ice, two dungeons, 65 packs, three main quests, six side quests and seven people to meet.
 - Four creatures of the cold: ice shards that burst where they fall, wolves that howl for each other and can be calmed, frost archers, and snow ogres that throw the ground at you.
 - The Pale Antler, the boss of Whitehorn: three phases, a stolen bell, and two antlers to lose.
 - Two new pieces of music, for the snow and for the hunt, and voices for everything that lives there.

@@ -32,7 +32,7 @@ public sealed partial class ActorView : Node3D
         var v = new ActorView { Actor = a, _land = land, Name = $"actor{a.Id.Value}" };
         v.Model = a is Mount beast ? TackLooks.Build(a.Def.Value, v._tack = beast.Wild is null ? beast.Look : null, beast.Breed) : BoxModel.Create(a.Def.Value); v.Model.AutoAdvance = false; v.AddChild(v.Model);
         if (a is Hero h) v.Arm(h.Class, h.Look);
-        OffTheGround(v.Model); v._lastTickY = a.Feet.Y; return v;
+        v.Model.Scale = Vector3.One * v.Big; OffTheGround(v.Model); v._lastTickY = a.Feet.Y; return v;
     }
 
     /// <summary>Puts the hero's own weapon in their hands, with its colours and cubes. Slipknives hold two, and only Wardens carry a shield.</summary>
@@ -77,8 +77,10 @@ public sealed partial class ActorView : Node3D
     {
         var seat = mount?.Model.Socket(behind ? "saddle2" : "saddle"); if (seat == _seat) return;
         Model.GetParent()?.RemoveChild(Model); _seat = seat; if (seat is null) AddChild(Model); else seat.AddChild(Model);
-        Model.Transform = Transform3D.Identity; Anim.Mounted = seat is not null;
+        Model.Transform = seat is null ? Transform3D.Identity : new(Basis.FromScale(Vector3.One / mount!.Big), Vector3.Zero); Anim.Mounted = seat is not null;
     }
+    /// <summary>Drawn larger than it was modelled, to look like an animal that carries people. Riders keep their own size, and the rules do not know.</summary>
+    float Big => Actor is Mount { Kind.Kind: var k } ? k switch { MountKind.Pondback => 1.42f, MountKind.Hushwing => 1.3f, _ => 1 } : 1;
 
     TackLook? _tack;
     public void Draw(float alpha, float delta)

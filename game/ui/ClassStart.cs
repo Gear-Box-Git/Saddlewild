@@ -17,7 +17,7 @@ public sealed partial class ClassStart : Node3D
     static readonly (HeroClass Kind, string Icon, string About)[] Choices = [(HeroClass.Warden, "brace", "Shield and mace. Holds the line"), (HeroClass.Fletcher, "bow", "Bow. Fights from far off"), (HeroClass.Stormhand, "staff", "Staff. Lightning and healing"), (HeroClass.Slipknife, "blades", "Twin blades. In and out fast")];
     static readonly string[] Cheers = ["rally", "hawkeye", "staff_1", "blades_1"];
     /// <summary>Where the plinths stand. Chosen for level ground with trees close behind.</summary>
-    static readonly Vector2 Spot = new(182, -151);
+    static readonly Vector2 Spot = new(292, 72);
     const float Apart = 1.78f;
 
     /// <summary>The level of whoever was last played in each class, and who was played last of all.</summary>
@@ -45,7 +45,7 @@ public sealed partial class ClassStart : Node3D
         layer.AddChild(_veil = new() { Color = UiKit.Indigo, MouseFilter = Control.MouseFilterEnum.Ignore }); _veil.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect); Input.MouseMode = Input.MouseModeEnum.Visible;
         Options.Changed += Option; Options.Announce();
     }
-    public override void _ExitTree() => Options.Changed -= Option;
+    public override void _ExitTree() { Options.Changed -= Option; UiKit.Sound = null; }
     void Option(string key, float v)
     {
         switch (key) { case "volume": Sounds.Level("Master", v); break; case "music": Sounds.Level("Music", v); break; case "effects": Sounds.Level("Sfx", v); Sounds.Level("Ambience", v); break; case "text": UiKit.Scale = v; break; case "calm": UiKit.Calm = v > .5f; break; case "full": Sounds.Window(v > .5f); break; }

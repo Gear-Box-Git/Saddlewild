@@ -35,7 +35,7 @@ Anything buttons cannot say, such as equipping an item, is an `IHeroCommand` rec
 ## Characters
 Players own their characters. A `JoinRequest` may bring a `CharacterSave`; the host reads it through `SaveFormats.Character`, refuses a damaged one or a second copy of someone already there, and puts it in the hero with `HeroSave.Apply`. This stops broken data, not cheating.
 
-The host sends it back every 15 seconds, when the player asks to leave (`NetClient.Leave`, then keep stepping until the session ends) and when the world closes. `NetClient.Kept` says when, and `NetClient.Character` is the newest. If the connection drops, at most 15 seconds are lost. A host cannot change which character it is, their name, class, or where they stand at home.
+The host sends it back every 15 seconds, within 2 seconds of anything that would hurt to lose (`Autosave.Matters`: a level, a quest step, rare loot, a tamed mount), when the player asks to leave (`NetClient.Leave`, then keep stepping until the session ends) and when the world closes. `NetClient.Kept` says when, and `NetClient.Character` is the newest. If the connection drops, at most 15 seconds of ordinary fighting are lost. A host cannot change which character it is, their name, class, or where they stand at home.
 
 In the game, `Online.Character` is who is being played. `Online.Finish` updates it whenever a world is left. A guest brings the character from the save files, and each one the host sends back is written there.
 

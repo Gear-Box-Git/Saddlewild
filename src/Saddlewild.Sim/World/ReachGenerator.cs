@@ -78,6 +78,13 @@ public sealed class ReachGenerator(ReachPlan? plan = null) : IWorldGenerator
             var (top, under) = Ground(l.Seed, wx, wz, h, c); s.Kind[i] = (byte)top; s.Under[i] = (byte)under; s.Bare[i] = (byte)(c.Road > 0.3f || c.Pad > 0.9f ? 1 : 0);
             int cell = detail == 0 ? h : Noise.FloorDiv(h + 1 + mid, size) - 1; s.Height[i] = (short)cell; s.Low = Math.Min(s.Low, cell); s.High = Math.Max(s.High, cell);
         }
+        // Snow cannot lie on a cliff: where a column drops steeply its top is bare rock, and only the ledges stay white.
+        int sheer = detail == 0 ? 3 : 2;
+        for (int z = 1; z < P - 1; z++) for (int x = 1; x < P - 1; x++)
+        {
+            int i = x + z * P; if (s.Kind[i] != (byte)Cube.Snow) continue; int h = s.Height[i];
+            if (h - Math.Min(Math.Min(s.Height[i - 1], s.Height[i + 1]), Math.Min(s.Height[i - P], s.Height[i + P])) >= sheer) s.Kind[i] = s.Under[i];
+        }
         s.Count = 0; int x0 = (tx * SimConst.ChunkCubes - 1) * size, z0 = (tz * SimConst.ChunkCubes - 1) * size, span = P * size;
         for (int cz = Noise.FloorDiv(z0 - TreeReach, TreeCell); cz <= Noise.FloorDiv(z0 + span + TreeReach, TreeCell); cz++)
             for (int cx = Noise.FloorDiv(x0 - TreeReach, TreeCell); cx <= Noise.FloorDiv(x0 + span + TreeReach, TreeCell); cx++)

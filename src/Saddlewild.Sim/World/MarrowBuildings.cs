@@ -178,10 +178,10 @@ sealed partial class Structure
     }
 
     // ---- Snapper Hollow ----
-    // A ring of rooms inside a rocky hill, open to the sky: the mouth, the nursery, a fork (spitters' ledge west, egg store east), then the arena.
+    // A ring of rooms inside a rocky hill, open to the sky: the mouth, the nursery, a fork (spitters' ledge west, egg store east), then the robbers' store or the old larder, then the arena.
 
-    internal static readonly (int X, int Z, int Radius)[] HollowRooms = [(0, -88, 27), (-50, -130, 23), (50, -130, 23), (0, -196, 42)];
-    static readonly (int X0, int Z0, int X1, int Z1)[] HollowTunnels = [(0, -34, 0, -66), (-16, -106, -38, -120), (16, -106, 38, -120), (-40, -146, -26, -168), (40, -146, 26, -168)];
+    internal static readonly (int X, int Z, int Radius)[] HollowRooms = [(0, -88, 27), (-50, -130, 23), (50, -130, 23), (-90, -182, 20), (90, -182, 20), (0, -196, 42)];
+    static readonly (int X0, int Z0, int X1, int Z1)[] HollowTunnels = [(0, -34, 0, -66), (-16, -106, -38, -120), (16, -106, 38, -120), (-62, -148, -80, -168), (62, -148, 80, -168), (-72, -188, -38, -194), (72, -188, 38, -194)];
 
     void SnapperHollow()
     {
@@ -204,7 +204,7 @@ sealed partial class Structure
         foreach (var (x, z) in Pillars) { Lump(Cube.Stone, x, z, 5, -2, 2); Lump(Cube.Stone, x, z, 4, 2, 13); Lump(Cube.Moss, x, z, 5, 13, 15); }
 
         // Fallen rock along the walls, clear of every tunnel mouth.
-        foreach (var (x, z, r, t) in new[] { (-23, -84, 4, 4), (-20, -78, 3, 7), (22, -92, 5, 3), (20, -76, 3, 5), (-68, -126, 5, 5), (-64, -142, 4, 3), (-52, -112, 3, 6), (68, -132, 4, 6), (66, -118, 5, 3), (-38, -190, 4, 5), (38, -200, 5, 4), (-32, -218, 4, 7), (30, -220, 4, 5) }) { Lump(Cube.Stone, x, z, r, 0, t); Lump(Cube.Moss, x, z, r - 1, t, t + 1); }
+        foreach (var (x, z, r, t) in new[] { (-23, -84, 4, 4), (-20, -78, 3, 7), (22, -92, 5, 3), (20, -76, 3, 5), (-68, -126, 5, 5), (-64, -142, 4, 3), (-52, -112, 3, 6), (68, -132, 4, 6), (66, -118, 5, 3), (-26, -166, 4, 5), (24, -166, 5, 4), (-104, -172, 4, 4), (104, -194, 5, 5), (-32, -218, 4, 7), (30, -220, 4, 5) }) { Lump(Cube.Stone, x, z, r, 0, t); Lump(Cube.Moss, x, z, r - 1, t, t + 1); }
         // The spitters' ledge.
         Lump(Cube.Stone, -66, -134, 9, 0, 4); Lump(Cube.Moss, -66, -134, 8, 3, 4); Lump(Cube.Stone, -58, -138, 4, 0, 2); Box(Cube.Stone, -58, 0, -132, -55, 1, -127); Box(Cube.Stone, -61, 0, -132, -58, 2, -127); Box(Cube.Stone, -63, 0, -132, -61, 3, -127);
 
@@ -212,13 +212,15 @@ sealed partial class Structure
         {
             Lump(Cube.Thatch, x, z, 6, -1, 2); Lump(Cube.Air, x, z, 4, 1, 2); foreach (var (a, b, t) in new[] { (-3, -2, 5), (1, -1, 6), (-2, 1, 4) }.AsSpan(0, eggs)) { Box(Cube.Egg, x + a, 1, z + b, x + a + 3, t, z + b + 3); Box(Cube.Egg, x + a + 1, t, z + b + 1, x + a + 2, t + 1, z + b + 2); }
         }
-        Nest(-12, -76, 1); Nest(14, -102, 2); Nest(44, -118, 3); Nest(62, -138, 3); Nest(46, -144, 2); Nest(-12, -231, 3); Nest(2, -233, 3); Nest(15, -230, 2); Nest(-36, -206, 2); Nest(36, -184, 3);
+        Nest(-12, -76, 1); Nest(14, -102, 2); Nest(44, -118, 3); Nest(62, -138, 3); Nest(46, -144, 2); Nest(-12, -231, 3); Nest(2, -233, 3); Nest(15, -230, 2); Nest(-33, -211, 2); Nest(33, -211, 3); Nest(88, -196, 2);
+        // West, where the reed bandits keep what they carry out: eggs in crates, a lamp and somewhere to sleep.
+        Canvas(-84, -196, true, Cube.LeafGreen); foreach (var (x, z) in new[] { (-98, -174), (-106, -184) }) { Crates(x, z); Box(Cube.Egg, x + 1, 3, z + 1, x + 3, 5, z + 3); } Lamp(-94, -168);
         // Trees along the rim, so the hill reads as a hill from the road.
         foreach (var (x, z, n) in new[] { (49, -208, 0), (37, -230, 1), (-49, -202, 2), (-38, -229, 0), (5, -245, 1), (-33, -76, 2), (34, -98, 0), (-78, -142, 1), (77, -140, 2), (16, -54, 0), (-60, -104, 1), (56, -104, 0) })
         { var leaf = n == 2 ? Cube.LeafAutumn : Cube.LeafGreen; Box(Cube.Wood, x - 1, 8, z - 1, x + 1, 27, z + 1); Lump(leaf, x, z, 4, 25, 27); Lump(leaf, x, z, 6 - n % 2, 27, 31); Lump(leaf, x, z, 3, 31, 33); }
         // Bones of old dinners and glowing caps where the light is poor.
-        foreach (var (x, z) in new[] { (8, -78), (-10, -98), (-44, -126), (56, -128), (-14, -180), (18, -212), (6, -168) }) { Box(Cube.Plaster, x, 0, z, x + 4, 1, z + 1); Box(Cube.Plaster, x + 1, 0, z - 1, x + 2, 1, z + 2); }
-        foreach (var (x, z, t) in new[] { (-6, -46, 3), (5, -58, 2), (-24, -106, 3), (22, -106, 2), (-32, -114, 2), (30, -119, 3), (-38, -152, 3), (29, -156, 2), (39, -153, 3), (-28, -159, 2), (-22, -92, 3), (71, -128, 3), (-70, -122, 3) }) { Box(Cube.Plaster, x, 0, z, x + 1, t, z + 1); Box(Cube.CaveGlow, x - 1, t, z - 1, x + 2, t + 1, z + 2); }
+        foreach (var (x, z) in new[] { (8, -78), (-10, -98), (-44, -126), (56, -128), (-14, -180), (18, -212), (6, -168), (78, -178), (92, -172), (98, -186) }) { Box(Cube.Plaster, x, 0, z, x + 4, 1, z + 1); Box(Cube.Plaster, x + 1, 0, z - 1, x + 2, 1, z + 2); }
+        foreach (var (x, z, t) in new[] { (-6, -46, 3), (5, -58, 2), (-24, -106, 3), (22, -106, 2), (-32, -114, 2), (30, -119, 3), (-67, -146, 3), (66, -145, 2), (57, -187, 3), (-56, -187, 2), (103, -178, 3), (-86, -165, 2), (-22, -92, 3), (71, -128, 3), (-70, -122, 3) }) { Box(Cube.Plaster, x, 0, z, x + 1, t, z + 1); Box(Cube.CaveGlow, x - 1, t, z - 1, x + 2, t + 1, z + 2); }
     }
     internal static readonly (int X, int Z)[] Pillars = [(-21, -176), (21, -176), (-21, -216), (21, -216)];
 

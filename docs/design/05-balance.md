@@ -21,11 +21,11 @@ Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays th
 - Copperhold Keep holds about 350 creatures' worth, enough to go from halfway through level 17 to 19: `dotnet run -c Release --project tools/Balance -- region CopperholdKeep`.
 
 ## Pace
-A scripted player finishes all of Marrow Ford in 25 to 33 minutes. A person reads, looks round, fumbles and opens menus. `Person` in `Sim/Balance/Journey.cs` adds that: reading at 200 words a minute, 2.2 times as long on the way, 1.3 times as long in fights, and so on. **Those are guesses.** Timing one real player would be worth more than any run here.
+A scripted player finishes all of Marrow Ford in 53 to 68 minutes and leaves it at level 8. A person reads, looks round, fumbles and opens menus. `Person` in `Sim/Balance/Journey.cs` adds that: reading at 200 words a minute, 2.2 times as long on the way, 1.3 times as long in fights, and so on. **Those are guesses.** Timing one real player would be worth more than any run here.
 
 | | Aim | Now |
 |---|---|---|
-| Level 5 | 1 hour | 49-59 minutes, 12 runs |
+| Level 5 | 1 hour | 50-63 minutes, 12 runs |
 | Level 20 | 15-20 hours | 16-17 hours, projected |
 
 One run swings by half an hour on luck alone, and anything new on the map changes the luck, so judge by a dozen runs, not one.
@@ -46,7 +46,7 @@ Creatures are never below your level, and at least 19 and the league, so how har
 A medal is worth 5, 10 or 16 creatures the first time and 2, 4 or 6 after that. A toll pays a quarter again of everything beaten inside, and 4 more.
 
 ## What a region must hold
-XP is counted in ordinary creatures of the hero's level. All of Marrow Ford, without its boss, is worth about 160 in 75 minutes: 95 from fights, 41 from quests, 20 from places, 5 from taming.
+XP is counted in ordinary creatures of the hero's level. All of Marrow Ford, without its boss, is worth about 360 in 2.2 to 2.6 hours: 283 from fights, 45 from quests, 26 from places, 5 from taming. About 165 of that comes before level 5 or lies off the way. Packs with `from` 5 stay away until a hero of level 5 is near, so the first hour is as it was.
 
 | Source | Worth |
 |---|---|
@@ -54,7 +54,7 @@ XP is counted in ordinary creatures of the hero's level. All of Marrow Ford, wit
 | Finding a place | 2 |
 | Side quest, main quest | 4, 6 (`Formulas.QuestXp`; a test allows half either way) |
 
-Fernreach, measured the same way with one run of each class: worth 340 to 440 (fights 276 to 378, quests 42, places 24), 67 to 91 script minutes, about 2.4 to 3.2 hours for a person. A hero who arrives at level 8 leaves at 11, or 10 with less luck.
+Fernreach, measured the same way with one run of each class: worth 350 to 375 (fights 285 to 306, quests 41, places 26), 60 to 64 script minutes, about 2.3 hours for a person. A hero who arrives at level 8 leaves at 11. Before the level 10 gate of `quest.main.06` there is always something to do: eight runs from level 8 spent no time only waiting for a level, runs from level 7 about 15 minutes, and from level 6 far more.
 
 ### The whole story, played
 `story` plays all six regions from a new character. These are 12 runs, 4 classes in 3 region orders, at commit `b76f9ba`. 11 reached the ending, all at level 19, after 14.1 to 16.3 estimated hours for a person. In the other, a Fletcher's scripted player rode in circles in Copperhold; it now steps off and fights, but that run has not been repeated.
@@ -69,7 +69,9 @@ Fernreach, measured the same way with one run of each class: worth 340 to 440 (f
 | A second or third shard | | 1.8-2.0 | 48-52 | 0 |
 | Copperhold | 16.6, 19 | 3.4 | 99 | 32 |
 
-The length and the last level fit the brief, but about 2 of every 7 scripted hours go on beating packs only to gain levels. That time should become things to do, in longer quests, places and dungeons, not more XP for each. Wanted, in creatures' worth: Marrow Ford 190 after level 5, Fernreach 80 before its level 10 gate, Belltide 130, Whitehorn 100, Copperhold 90. Belltide and Whitehorn should also start lower for a hero who comes there first.
+The length and the last level fit the brief, but about 2 of every 7 scripted hours go on beating packs only to gain levels. (Marrow Ford has since been filled: all 12 runs of `first` leave at level 8, with 0 to 4 minutes of waiting. The table has not been run again.) That time should become things to do, in longer quests, places and dungeons, not more XP for each. Wanted, in creatures' worth: Marrow Ford 190 after level 5 (done), Fernreach 80 before its level 10 gate, Belltide 130, Whitehorn 100, Copperhold 90. Belltide and Whitehorn should also start lower for a hero who comes there first.
+
+**Whitehorn**, one run of each class: from level 10, worth 455 to 500 creatures in 60 to 81 minutes of scripted play, ending at level 13 with no time spent only waiting for a level; from level 15, worth 395 to 405 in 53 to 65 minutes, ending at 17. That is about 2 to 2.8 hours for the person described above. The Pale Antler, at a hero's level of 11, takes 4.0 to 5.7 minutes and is won at least 6 times in 8; at 12, 3.4 to 4.8 minutes, won every time.
 
 **The Rustlands**, played whole by `region Rustlands` from level 10: about 480 to 510 creatures' worth without the boss, 74 to 97 minutes of scripted play, or 2.7 to 3.6 hours for the person described above, ending at level 13. Measured before the last small easing of the Tally House. The level steps in its main quests are 11 and 13, because a hero of 10 runs out of new packs outside the dungeons soon after.
 

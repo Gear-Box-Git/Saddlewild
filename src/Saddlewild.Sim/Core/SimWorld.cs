@@ -140,15 +140,18 @@ public sealed class SimWorld
     IEnumerable<PackSpawn> Named(IReadOnlyList<string> packs) => _packs.Where(p => p.Def is { } d && packs.Contains(d.Id.Value[5..]));
     /// <summary>The pack from data behind a number that creatures carry.</summary>
     internal ContentId? PackOf(int number) => number >= 1 && number <= _packs.Count ? _packs[number - 1].Def?.Id : null;
-    /// <summary>The nearest standing room, so nothing starts inside a rock, a tree or a tent.</summary>
+    /// <summary>The nearest standing room, so nothing starts inside a rock, a tree or a tent. On some seeds a stream or the tide runs through a pack's home:
+    /// then those who walk start on its bank, and those who swim where it is deep enough.</summary>
     Vector3 Room(Vector3 at, EnemyDef kind)
     {
-        for (int k = 0; k < 41; k++)
+        float deep = Terrain.WaterLevel - 1.4f; Vector3? dry = null;
+        for (int k = 0; k < (kind.Swims ? 513 : 257); k++)
         {
-            var near = k == 0 ? at : at + Angles.Forward(k * MathF.Tau / 8) * (0.75f * ((k - 1) / 8 + 1)); near = OnGround(near.X, near.Z);
+            var near = k == 0 ? at : at + Angles.Forward(k * MathF.Tau / 8) * (0.75f * ((k - 1) / 8 + 1)); near = OnGround(near.X, near.Z); if (k > 0 && MathF.Abs(near.Y - at.Y) > 6) continue;
+            if (kind.Swims != near.Y < deep) { if (dry is null && !Terrain.Overlaps(near, kind.BodyHalfWidth, kind.BodyHeight)) dry = near; continue; }
             for (int i = 0; i < (k == 0 ? 8 : 3); i++) { if (!Terrain.Overlaps(near, kind.BodyHalfWidth, kind.BodyHeight)) return near; near.Y += SimConst.CubeSize; }
         }
-        return OnGround(at.X, at.Z);
+        return dry ?? OnGround(at.X, at.Z);
     }
 
     /// <summary>Tells when the last of a pack has fallen. The young of a boss go when it does.</summary>
@@ -174,7 +177,7 @@ public sealed class SimWorld
                 foreach (var f in _fires)
                 {
                     var by = new Vector2(h.Feet.X, h.Feet.Z) - f.Centre; if (by.LengthSquared() > 36 || Vector2.DistanceSquared(new(h.Campfire.X, h.Campfire.Z), f.Centre) < 49) continue;
-                    var at = OnGround(f.Centre.X + 2.2f, f.Centre.Y + 1.4f); h.Campfire = at; Context.Events.Add(new CampfireLit(Context.Tick, h.Id, f.Id));
+                    var at = Terrain.StandingAt(f.Centre.X + 2.2f, f.Centre.Y + 1.4f); h.Campfire = at; Context.Events.Add(new CampfireLit(Context.Tick, h.Id, f.Id));
                 }
     }
     void Respawn()
@@ -182,8 +185,8 @@ public sealed class SimWorld
         if (Context.Tick % 60 != 0) return;
         foreach (var p in _packs)
         {
-            bool alive = false, busy = false; float near = float.MaxValue; int level = 0; bool ready = p.Def is not { } d0 || d0.Needs is null && d0.Unless is null;
-            foreach (var a in Context.Actors) { if (a is Enemy e && e.Pack == p.Id) { alive = true; busy |= e.Mood != EnemyMood.Idle; } if (a is not Hero h) continue; float d = Vector3.Distance(h.Feet, p.At); if (d < near) (near, level) = (d, h.Level); if (!ready && d < 115) ready = (p.Def!.Needs is not { } need || h.Facts.Has(need)) && !(p.Def.Unless is { } gone && h.Facts.Has(gone)); }
+            bool alive = false, busy = false; float near = float.MaxValue; int level = 0; bool ready = p.Def is not { } d0 || d0.Needs is null && d0.Unless is null && d0.From == 0;
+            foreach (var a in Context.Actors) { if (a is Enemy e && e.Pack == p.Id) { alive = true; busy |= e.Mood != EnemyMood.Idle; } if (a is not Hero h) continue; float d = Vector3.Distance(h.Feet, p.At); if (d < near) (near, level) = (d, h.Level); if (!ready && d < 115) ready = h.Level >= p.Def!.From && (p.Def.Needs is not { } need || h.Facts.Has(need)) && !(p.Def.Unless is { } gone && h.Facts.Has(gone)); }
             if (alive) { p.Empty = 0; if (p.Def is not null && near > 190 && !busy) { Context.Actors.RemoveAll(a => a is Enemy e && e.Pack == p.Id); p.Asleep = true; } continue; }
             if (p.Asleep) { if (near < 115 && (ready || p.Rung > 0)) { if (p.Def is { } def) p.Level = p.Rung > 0 ? p.Rung : def.LevelFor(level); Fill(p); } }
             else if (p.Rung > 0) { }

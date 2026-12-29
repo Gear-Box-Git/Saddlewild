@@ -6,7 +6,7 @@
     {"name": "hello", "open": true, "when": [{"fact": "quest.done.quest.main.04"}, {"fact": "told.dorrit.hello", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.hello.1", "talk.dorrit.hello.2", "talk.dorrit.hello.3"], "facts": ["told.dorrit.hello"], "choices": [{"textKey": "talk.dorrit.ask.where", "go": "where"}, {"textKey": "talk.dorrit.ask.bell", "go": "sunkbell"}]},
     {"name": "where", "lines": ["talk.dorrit.where.1"], "then": "sunkbell"},
     {"name": "sunkbell", "lines": ["talk.dorrit.sunkbell.1", "talk.dorrit.sunkbell.2"]},
-    {"name": "callers_done", "open": true, "when": [{"fact": "quest.started.quest.belltide.callers"}, {"fact": "cleared.pack.callers_spire.pool"}, {"fact": "cleared.pack.callers_spire.east"}, {"fact": "told.dorrit.callers", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.callers_done.1", "talk.dorrit.callers_done.2"], "facts": ["told.dorrit.callers"]},
+    {"name": "callers_done", "open": true, "when": [{"fact": "quest.started.quest.belltide.callers"}, {"fact": "cleared.pack.callers_spire.pool"}, {"fact": "cleared.pack.callers_spire.east"}, {"fact": "cleared.pack.callers_spire.west"}, {"fact": "told.dorrit.callers", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.callers_done.1", "talk.dorrit.callers_done.2"], "facts": ["told.dorrit.callers"]},
     {"name": "callers_offer", "open": true, "when": [{"fact": "told.dorrit.bell"}, {"fact": "quest.started.quest.belltide.callers", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.callers_offer.1", "talk.dorrit.callers_offer.2"], "choices": [{"textKey": "talk.dorrit.callers_yes", "go": "callers_go"}, {"textKey": "talk.dorrit.callers_no"}]},
     {"name": "callers_go", "lines": ["talk.dorrit.callers_go.1"], "starts": "quest.belltide.callers"},
     {"name": "callers_wait", "open": true, "when": [{"fact": "quest.started.quest.belltide.callers"}, {"fact": "told.dorrit.callers", "atLeast": 0, "below": 1}], "lines": ["talk.dorrit.callers_wait.1"]},
@@ -19,7 +19,7 @@
     {"name": "early", "open": true, "lines": ["talk.dorrit.early.1"]}
   ]},
   {"id": "talk.oakum", "npc": "npc.oakum", "nodes": [
-    {"name": "boats_done", "open": true, "when": [{"fact": "quest.started.quest.belltide.boats"}, {"fact": "killed.enemy.wreck_crab", "atLeast": 12}, {"fact": "killed.enemy.hull_crab", "atLeast": 2}, {"fact": "told.oakum.boats", "atLeast": 0, "below": 1}], "lines": ["talk.oakum.boats_done.1", "talk.oakum.boats_done.2"], "facts": ["told.oakum.boats"]},
+    {"name": "boats_done", "open": true, "when": [{"fact": "quest.started.quest.belltide.boats"}, {"fact": "killed.enemy.wreck_crab", "atLeast": 20}, {"fact": "killed.enemy.hull_crab", "atLeast": 3}, {"fact": "cleared.pack.crab_flats.bar_pools"}, {"fact": "cleared.pack.crab_flats.bar2"}, {"fact": "cleared.pack.crab_flats.bar3"}, {"fact": "cleared.pack.crab_flats.gate"}, {"fact": "cleared.pack.crab_flats.south"}, {"fact": "cleared.pack.crab_flats.egg_house"}, {"fact": "cleared.pack.crab_flats.deep_holes"}, {"fact": "told.oakum.boats", "atLeast": 0, "below": 1}], "lines": ["talk.oakum.boats_done.1", "talk.oakum.boats_done.2"], "facts": ["told.oakum.boats"]},
     {"name": "boats_offer", "open": true, "when": [{"fact": "quest.done.quest.main.04"}, {"fact": "quest.started.quest.belltide.boats", "atLeast": 0, "below": 1}], "lines": ["talk.oakum.boats_offer.1", "talk.oakum.boats_offer.2"], "choices": [{"textKey": "talk.oakum.boats_yes", "go": "boats_go"}, {"textKey": "talk.oakum.boats_no"}]},
     {"name": "boats_go", "lines": ["talk.oakum.boats_go.1"], "starts": "quest.belltide.boats"},
     {"name": "boats_wait", "open": true, "when": [{"fact": "quest.started.quest.belltide.boats"}, {"fact": "told.oakum.boats", "atLeast": 0, "below": 1}], "lines": ["talk.oakum.boats_wait.1"]},
@@ -48,7 +48,7 @@
     {"name": "early", "open": true, "lines": ["talk.hythe.early.1"]}
   ]},
   {"id": "talk.quill", "npc": "npc.quill", "nodes": [
-    {"name": "gulls_done", "open": true, "when": [{"fact": "quest.started.quest.belltide.gulls"}, {"fact": "visited.location.seal_rocks"}, {"fact": "visited.location.callers_spire"}, {"fact": "visited.location.magpie_wreck"}, {"fact": "told.quill.gulls", "atLeast": 0, "below": 1}], "lines": ["talk.quill.gulls_done.1", "talk.quill.gulls_done.2"], "facts": ["told.quill.gulls"]},
+    {"name": "gulls_done", "open": true, "when": [{"fact": "quest.started.quest.belltide.gulls"}, {"fact": "cleared.pack.gull_isle.nests"}, {"fact": "cleared.pack.gull_isle.south"}, {"fact": "visited.location.seal_rocks"}, {"fact": "visited.location.callers_spire"}, {"fact": "visited.location.magpie_wreck"}, {"fact": "cleared.pack.magpie_wreck.bow"}, {"fact": "cleared.pack.magpie_wreck.pool"}, {"fact": "cleared.pack.magpie_wreck.stern"}, {"fact": "told.quill.gulls", "atLeast": 0, "below": 1}], "lines": ["talk.quill.gulls_done.1", "talk.quill.gulls_done.2"], "facts": ["told.quill.gulls"]},
     {"name": "gulls_offer", "open": true, "when": [{"fact": "quest.done.quest.main.04"}, {"fact": "quest.started.quest.belltide.gulls", "atLeast": 0, "below": 1}], "lines": ["talk.quill.gulls_offer.1", "talk.quill.gulls_offer.2"], "choices": [{"textKey": "talk.quill.gulls_yes", "go": "gulls_go"}, {"textKey": "talk.quill.gulls_no"}]},
     {"name": "gulls_go", "lines": ["talk.quill.gulls_go.1"], "starts": "quest.belltide.gulls"},
     {"name": "gulls_wait", "open": true, "when": [{"fact": "quest.started.quest.belltide.gulls"}, {"fact": "told.quill.gulls", "atLeast": 0, "below": 1}], "lines": ["talk.quill.gulls_wait.1"]},
@@ -56,7 +56,7 @@
     {"name": "early", "open": true, "lines": ["talk.quill.early.1"]}
   ]},
   {"id": "talk.nell", "npc": "npc.nell", "nodes": [
-    {"name": "seals_done", "open": true, "when": [{"fact": "quest.started.quest.belltide.seals"}, {"fact": "calmed.enemy.fraught_seal", "atLeast": 5}, {"fact": "told.nell.seals", "atLeast": 0, "below": 1}], "lines": ["talk.nell.seals_done.1", "talk.nell.seals_done.2"], "facts": ["told.nell.seals"]},
+    {"name": "seals_done", "open": true, "when": [{"fact": "quest.started.quest.belltide.seals"}, {"fact": "calmed.enemy.fraught_seal", "atLeast": 5}, {"fact": "cleared.pack.turtle_strand.north"}, {"fact": "cleared.pack.turtle_strand.south"}, {"fact": "told.nell.seals", "atLeast": 0, "below": 1}], "lines": ["talk.nell.seals_done.1", "talk.nell.seals_done.2"], "facts": ["told.nell.seals"]},
     {"name": "seals_offer", "open": true, "when": [{"fact": "quest.done.quest.main.04"}, {"fact": "quest.started.quest.belltide.seals", "atLeast": 0, "below": 1}], "lines": ["talk.nell.seals_offer.1", "talk.nell.seals_offer.2"], "choices": [{"textKey": "talk.nell.seals_yes", "go": "seals_go"}, {"textKey": "talk.nell.seals_no"}]},
     {"name": "seals_go", "lines": ["talk.nell.seals_go.1", "talk.nell.seals_go.2"], "starts": "quest.belltide.seals"},
     {"name": "seals_wait", "open": true, "when": [{"fact": "quest.started.quest.belltide.seals"}, {"fact": "told.nell.seals", "atLeast": 0, "below": 1}], "lines": ["talk.nell.seals_wait.1"]},

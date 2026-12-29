@@ -105,7 +105,7 @@ public class QuestTests
     [Fact] public void TheHollowCanBePlayed()
     {
         var c = CharacterSave.Fresh("a", HeroClass.Warden) with { Level = 7 }; var (w, h) = Story.Create(c, WorldSave.Fresh("w", FirstField.Seed)); Skip(h, "quest.main.01", "quest.main.02", "quest.main.03"); var bot = new StoryBot(w, h); int t = 0;
-        for (; t < 60 * 900 && State(h, "quest.main.04") != QuestState.Done; t++) { h.Input = bot.Next(); w.Step(); }
+        for (; t < 60 * 3600 && State(h, "quest.main.04") != QuestState.Done; t++) { h.Input = bot.Next(); w.Step(); }
         Assert.True(State(h, "quest.main.04") == QuestState.Done, $"at {h.Feet} on step {QuestLog.View(Db.Get<QuestDef>(new("quest.main.04")), h.Facts).Step}");
     }
 

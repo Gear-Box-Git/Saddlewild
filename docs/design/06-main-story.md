@@ -83,7 +83,7 @@ Counted in ordinary creatures of the hero's level ([05-balance.md](05-balance.md
 
 | | Worth | Hero's level |
 |---|---|---|
-| Marrow Ford (measured) | 175, and some roaming | 1 to 7 or 8 |
+| Marrow Ford (measured) | 360 | 1 to 8 |
 | Fernreach | 400 | 8 to 11 |
 | First shard region | 400 | 11 to 14 |
 | Second | 400 | 14 to 16 |
@@ -98,7 +98,7 @@ For 400, places give about 26, quests 42, the boss 15 and taming 5. **The other 
 |---|---|---|
 | Rustlands | `level` 10-13, `upTo` 16-17 | 13, `upTo` 18 |
 | Belltide | `level` 12-14, `upTo` 17-18 | 14, `upTo` 18 |
-| Whitehorn | `level` 13-15, `upTo` 18-19 | 15, `upTo` 20 |
+| Whitehorn | `level` 12-13, `upTo` 18-19 | 12, `upTo` 20 |
 
 Within a region, give the later places the higher numbers, so it still gets harder as you go.
 

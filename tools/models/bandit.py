@@ -51,6 +51,21 @@ def bandit():
     return m
 
 
+def captain():
+    """The one who charges two coppers to look at the eggs: a red sash, a taller hat with a feather, and a shell for a shoulder."""
+    m = bandit()
+    m.id = "enemy.reed_captain"
+    m.unit = .058
+    m.palette.update(cloth="#8c3b34", cloth_dark="#652a27", mask="#2f6f73", mask_dark="#214f53", reed_green="#c9732e", shell="#e8a2a0", shell_stripe="#f7ead8", feather="#f2b84b")
+    m.box("chest", 4.4, 15.6, -4.1, 5.6, 2.2, 7.7, "shell")
+    m.box("chest", 4.9, 17.8, -2.6, 4.2, 1.2, 5.2, "shell_stripe")
+    m.box("chest", -5.4, 11.8, -3.7, 10.8, 1.5, .7, "mask")
+    m.mid("hips", 6.6, -3.9, 11.6, 1.6, 7.6, "mask")
+    m.mid("head", 35.1, -1.6, 3.2, 3, 3.2, "reed")
+    m.box("head", 5.4, 31.4, 1.6, 1.2, 9.4, 2.4, "feather")
+    return m
+
+
 KEEP = "idle", "walk", "run", "hurt", "defeated"
 
 
@@ -92,4 +107,4 @@ def clips(m):
     return out
 
 
-MODELS = [(bandit, clips)]
+MODELS = [(bandit, clips), (captain, None)]

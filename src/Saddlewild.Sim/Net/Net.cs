@@ -17,7 +17,7 @@ public static class Protocol
     public const int MaxDatagram = 980;
     public const int MaxNameLength = 20;
     /// <summary>The largest saved character either side will read, and how often the host sends each player theirs.</summary>
-    public const int MaxCharacterBytes = 512 * 1024, KeepEverySeconds = 15;
+    public const int MaxCharacterBytes = 4 * 1024 * 1024, KeepEverySeconds = 15, KeepGapSeconds = 2, KeepBytesPerSecond = 100_000;
 }
 public enum Channel : byte { Input /* unreliable */, Snapshot /* unreliable, newest wins */, Events /* reliable ordered */, Bulk /* reliable, own order */ }
 
