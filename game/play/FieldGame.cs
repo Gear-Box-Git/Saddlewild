@@ -57,9 +57,8 @@ public sealed partial class FieldGame : Node3D
         var layer = new CanvasLayer(); AddChild(layer);
         layer.AddChild(_hud = new() { Hero = _hero, Input = _input, Camera = _camera, World = _world, Skills = _world.SkillsOf(_hero.Class) });
         var card = new TrustCard { Hero = _hero, Hud = _hud, World = _world.Context }; layer.AddChild(card); AddChild(_taming = new() { World = _world.Context, Hero = _hero, Hud = _hud, Card = card, Sound = _sound, Cubes = _cubes, Views = _views }); AddChild(_treasure = new() { World = _world, Hero = _hero, Sound = _sound, Cubes = _cubes });
-        UiKit.Sound = id => _sound.Play(id); _friends = new() { Joined = _session is NetClient, IsOpen = _session is NetHost { IsOpen: true } }; layer.AddChild(_menu = new() { Input = _input, Options = Options, Friends = _friends, Book = new GameBook(_session) });
+        UiKit.Sound = id => _sound.Play(id); _friends = MeetFriends(); layer.AddChild(_menu = new() { Input = _input, Options = Options, Friends = _friends, Book = new GameBook(_session) });
         _menu.Shown += Pause; _menu.Quit += () => GetTree().Quit(); _menu.Unstick += () => _session.Do(new Unstick()); Options.Changed += Option; Options.Announce();
-        _friends.Open += OpenToFriends; _friends.Join += a => { Online.HostPort = null; Online.Join = a; Leave(null); }; _friends.Named += n => { Online.Name = n; if (_session is NetHost) _hero.Name = n; }; _friends.Leave += () => Leave(null);
         _sound.Caption += (text, _) => _hud.Caption(text);
         if (_story) OpenStory(layer);
         AddChild(_classes = new() { World = _world, Cubes = _cubes, Sound = _sound, Camera = _camera, View = id => _views.GetValueOrDefault(id) });
@@ -111,7 +110,16 @@ public sealed partial class FieldGame : Node3D
     void OpenToFriends()
     {
         if (_session is not NetHost { IsOpen: false } host) return;
-        bool open = Online.Open(host); _friends.IsOpen = open; _menu.Close(); _hud.Banner(open ? "Friends can join" : Online.Notice!, open ? $"Give them this computer's address. Port {Online.HostPort}" : ""); Online.Notice = null;
+        bool open = Online.Open(host); _friends.IsOpen = open; _menu.Close(); _hud.Banner(open ? "Making an invite" : Online.Notice!, open ? "Asking your router to let friends in" : ""); Online.Notice = null;
+    }
+
+    Doorway? _told;
+    /// <summary>Hands the player their invite once it is ready.</summary>
+    void HandOutInvite()
+    {
+        if (Online.Door is not { } door) return; door.Tend(); if (!door.Ready || door == _told) return; _told = door;
+        if (door.Invite is not { } invite) { _hud.Banner("Friends cannot join", "This computer has no network"); return; }
+        DisplayServer.ClipboardSet(invite); GD.Print($"INVITE {invite} | {door.State}"); _hud.Banner("Invite copied. Paste it to your friends", door.State);
     }
 
     /// <summary>A menu opened or closed. Behind one that covers the view, the world is not drawn.</summary>
@@ -163,7 +171,7 @@ public sealed partial class FieldGame : Node3D
         foreach (var v in _views.Values) if (v.Actor is Mount { Wild: null }) v.KeepClearOf(v.Actor == riding ? _camera.Position + Vector3.Up * 99 : _camera.Position, me.Feet + Vector3.Up, delta);
         me.Visible = _camera.Reach > 1.5f; if (riding is not null) _views[riding.Id].Visible = me.Visible;          // pressed against a wall, see past yourself
         _terrain.Follow(at); _terrain.OpenLeaves(_camera.Reach); _sky.Follow(at, delta); _cubes.Step(delta); _loot.Step(delta, at + Vector3.Up * 1.1f); Ambient(delta, at); _taming.Refresh(delta); Prompts(); DrawBoss(delta); _hud.Refresh(delta); if (_story) Follow(delta);
-        if (scripted) Capture(); if (_trial) Judge(); if (Online.For > 0 && _time > Online.For) Tell();
+        HandOutInvite(); MindTrade(); if (scripted) Capture(); if (_trial) Judge(); if (Online.For > 0 && _time > Online.For) Tell();
     }
 
     /// <summary>The middle of the enemies fighting nearby, or nothing.</summary>
@@ -189,7 +197,7 @@ public sealed partial class FieldGame : Node3D
         Pressing(input);
         _session.Step(input); if (_session.State == SessionState.Ended) return;
         Sync();
-        foreach (var e in _world.Events) { See(e); _taming.See(e); _treasure.See(e); if (_story) Hear(e); }
+        foreach (var e in _world.Events) { See(e); _taming.See(e); _treasure.See(e); HearTrade(e); if (_story) Hear(e); }
         _autosave?.Step(_world, _hero);
     }
 
@@ -350,6 +358,7 @@ public sealed partial class FieldGame : Node3D
     /// <summary>Teaches in play: one idea at a time, gone once it has been done.</summary>
     void Prompts()
     {
+        Craft();
         (_hud.Prompt, _hud.Prompt2, _hud.PromptButton, _hud.PromptButton2) = (null, null, 0, 0); void Show(string a, Buttons b, string? c = null, Buttons d = 0) => (_hud.Prompt, _hud.PromptButton, _hud.Prompt2, _hud.PromptButton2) = (a, b, c, d);
         bool ride = _hero.Riding is not null; _input.HoldInteracts = !_hero.Alive;
         if (!_hero.Alive) { if (_hero.Help > 0) Show("Hold on, you are being helped up", 0); else if (_hero.DownLeft > 0) Show($"A friend can help you up. {MathF.Ceiling(_hero.DownLeft):0}", 0, "Hold to go to the campfire", Buttons.Interact); return; }
@@ -358,8 +367,7 @@ public sealed partial class FieldGame : Node3D
         if ((_taming.Prompt() ?? _treasure.Prompt()) is { } offer) Show(offer, Buttons.Interact); else if (!ride && _calls < 1 && _hero.Companion is not null) Show("Whistle for your Emberjack", Buttons.Whistle); else if (ride && _charges < 2 && Untaught("saddle_hit") && FoeNear()) Show("Charge through the snappers", Buttons.Dodge); else if (ride && _leaps < 2 && Untaught("leap_off") && FoeNear()) Show("Leap off into a heavy hit", Buttons.Skill2, "Swing from the saddle", Buttons.Attack);
         else if (!ride && _leaps > 0 && _calls < 3 && _hero.Companion is not null && _fight < .1f) Show("Whistle, even while running", Buttons.Whistle); else if (!ride && _swings < 4 && _fight > .5f) Show("Attack", Buttons.Attack, "Dodge", Buttons.Dodge);
         else if (_hero.Health < _hero.MaxHealth * .4f && _hero.Potions > 0) Show("Drink a potion", Buttons.Potion);
-        else if (Maker() is { } make) { Show(make, Buttons.Interact); Craft(true); return; }
-        Craft(false);
+        else if (Maker() is { } make) { Show(make, Buttons.Interact); _offered = _bot is null && _reader is null; }
     }
 
     // ---- recordings and measurements ----

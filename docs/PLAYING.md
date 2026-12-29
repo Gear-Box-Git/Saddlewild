@@ -28,9 +28,15 @@ First choose who you are. The bottom of each menu always shows what the buttons 
 
 ## With friends
 
-Up to four can play in one world. One person opens the menu, then Friends, and chooses "Let friends join". The others go to the same page, type that person's address and choose "Join". On one home network the address looks like 192.168.1.20. Over the internet, the host's router must pass UDP port 28001 to their computer. Only let in people you trust: anyone who has the address can join while the world is open.
+Up to four can play in one world. One person opens the menu, then Friends, and chooses "Let friends join". A moment later an invite is copied, ready to paste into a message. The others go to the same page, paste it and choose "Join". The host can remove someone from there too.
+
+The game asks your router to let friends in. Some routers and internet providers do not allow that, and the game says so. The invite then works at home only. For friends elsewhere, pass UDP port 28001 on to your computer in the router's settings, or run the server on a machine that can be reached. Send an invite only to people you trust: it holds your internet address. It stops working when you close the world.
+
+Friends of different levels can play together: everyone fights a creature as if they were about its level.
 
 If a friend falls, stand beside them and hold the use button to help them up. Creatures have more health when there are more of you.
+
+To trade, stand close together, open the menu, then Friends, and choose "Ask to trade". Your friend answers from the same page. Things change hands once you have both agreed.
 
 You bring your own character: what you earn in a friend's world comes home with you, and so do the quests you finish there.
 

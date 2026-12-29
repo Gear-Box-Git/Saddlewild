@@ -36,6 +36,7 @@ public class WireTests
                 if (f.FieldType == typeof(ActionRun)) o.Action = new() { Def = c.All<ActionDef>()[2], Time = 0.3f, Struck = 2, StartTick = 77, Released = true };
                 else if (f.FieldType == typeof(float[])) { var v = (float[])f.GetValue(o)!; for (int i = 0; i < v.Length; i++) v[i] = ++n; }
                 else if (f.Name == "Skills") { a.Skills = new(c, default, new Dictionary<string, int> { ["skill.quake"] = 4, ["riding.saddle_strike"] = 2 }); b.Skills = new(c, default); }
+                else if (f.Name == "Meal") a.Meal = c.Get<Saddlewild.Sim.Items.ItemDef>(new("meal.riders_supper"));
                 else if (f.FieldType == typeof(int)) f.SetValue(o, f.Name == "Combo" ? 2 : ++n);
                 else f.SetValue(o, Sample(f.FieldType, ref n));
             }

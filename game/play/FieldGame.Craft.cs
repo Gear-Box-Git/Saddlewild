@@ -19,6 +19,6 @@ public sealed partial class FieldGame
     }
     /// <summary>Notices the press in the tick it happens, however slow the picture is.</summary>
     void Pressing(in InputFrame input) { bool down = (input.Held & Buttons.Interact) != 0; if (down && !_held && _offered) _wants = true; _held = down; }
-    /// <summary>Once a frame, after the prompts: opens the crafting page if it was asked for.</summary>
-    void Craft(bool offered) { _offered = offered && _bot is null && _reader is null; if (_wants && !_paused) _menu.Open("Craft"); _wants = false; }
+    /// <summary>Once a frame, before the prompts: opens the crafting page if it was asked for.</summary>
+    void Craft() { if (_wants && !_paused) _menu.Open("Craft"); _wants = _offered = false; }
 }

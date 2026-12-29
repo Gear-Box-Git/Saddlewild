@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. In a trade, each side agrees to a numbered table, and any change takes both agreements back.** Nobody can swap something out at the last moment. Everything but worn gear can be traded.
+- **2026-12-29. In a group of different levels, everyone fights a creature at its own level, within the levels of the group.** A level 3 and a level 15 player hit a level 9 creature equally hard and lose the same share of health. So a beginner is no burden and an old hand is not bored. Experience and gear stop at three levels above your own, so nobody is carried to the top. Alone, or among equals, nothing changes.
+- **2026-12-29. An invite holds the addresses themselves, the port and a key, and nothing is looked up.** Rival: a short code and a server that knows what it means, which would cost money to run and could go away. So an invite is 24 to 34 characters, made to be pasted. It holds the home address too, so that friends in the same house can use the same one.
+- **2026-12-29. The key changes each time a world is opened.** An old invite does not let anyone back in. A friend can also type the address with the key after it.
+- **2026-12-29. Opening a world asks the home router to pass the port on, and closing it takes that back.** Only the player's own router is asked, for this one port, for twelve hours at most where the router allows a limit. Where that fails, the player is told that the invite only works at home.
 - **2026-12-29. Those who shoot aim where the player looks; those who strike aim where the player runs.** A bow has to work while backing away. Gold corners show who the next shot is for, and nobody behind a hill is chosen.
 - **2026-12-29. Each class has one trick of its own.** Fletcher holds creatures to the spot, Stormhand wets them so lightning bites harder, Slipknife hits harder from behind and out of smoke. The Warden keeps the only true block.
 - **2026-12-29. Every defence skill moves or hides the mount too.** It is the one skill everybody has in the saddle, so it must be worth using there.

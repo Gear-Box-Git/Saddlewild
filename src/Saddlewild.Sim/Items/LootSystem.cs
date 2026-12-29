@@ -38,7 +38,7 @@ public sealed class LootSystem : ISimSystem
         for (int i = 0; i < count; i++)
         {
             if (ctx.Events[i] is not ActorDefeated d || ctx.Find(d.Actor) is not Enemy e) continue;
-            foreach (var a in ctx.Actors) if (a is Hero h && Vector3.Distance(h.Feet, e.Feet) < Near) GiveTable(ctx, h, e.Kind.LootTable, e.Level, e.Centre);
+            foreach (var a in ctx.Actors) if (a is Hero h && Vector3.Distance(h.Feet, e.Feet) < Near) GiveTable(ctx, h, e.Kind.LootTable, h.RewardLevel(e.Level), e.Centre);
         }
     }
 

@@ -30,12 +30,17 @@ public sealed partial class BagScreen : Screen
 
     Card Tile(ItemInstance i, bool chest)
     {
-        var face = Face(i); var c = new Card(new(84, 84), null, 8, 12); var all = new Control { MouseFilter = MouseFilterEnum.Ignore }; c.Body.AddChild(all); all.AddChild(UiKit.Icon(face.Icon, 52).At(8, 2));
+        var c = new Card(new(84, 84), null, 8, 12); var all = Picture(c, Face(i), i); if (Worn(i)) all.AddChild(UiKit.Icon("tick", 22).At(48, -2));
+        c.Chosen += () => { (_at, _inChest, _last, _sure) = (i, chest, i.Uid, false); Turn(); }; c.Pressed += Use; return c;
+    }
+    /// <summary>What an item looks like on a small card.</summary>
+    public static Control Picture(Card c, ItemFace face, ItemInstance i)
+    {
+        var all = new Control { MouseFilter = MouseFilterEnum.Ignore }; c.Body.AddChild(all); all.AddChild(UiKit.Icon(face.Icon, 52).At(8, 2));
         // Rarity is told by the number of marks as well as the colour.
         if (face.Slot != "") for (int n = 0; n <= (int)i.Rarity; n++) all.AddChild(new ColorRect { Color = ItemLooks.Of(i.Rarity), MouseFilter = MouseFilterEnum.Ignore }.At(2 + n * 11, 60, 8, 8));
         if (i.Count > 1) { var l = UiKit.Say(i.Count.ToString(), 18); l.HorizontalAlignment = HorizontalAlignment.Right; l.AddThemeConstantOverride("outline_size", 8); l.AddThemeColorOverride("font_outline_color", UiKit.Indigo); all.AddChild(l.At(18, 44, 50, 26)); }
-        if (Worn(i)) all.AddChild(UiKit.Icon("tick", 22).At(48, -2));
-        c.Chosen += () => { (_at, _inChest, _last, _sure) = (i, chest, i.Uid, false); Turn(); }; c.Pressed += Use; return c;
+        return all;
     }
     void Turn()
     {

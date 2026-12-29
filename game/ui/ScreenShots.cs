@@ -45,14 +45,19 @@ public sealed partial class ScreenShots : Node
             new("ferry", "The ferry rope", "", false, 1, PageState.Done, false, [new("Bring rope to the ferry", true, false, 1, 1)], 40),
         ];
     }
-    static readonly string[] All = ["Class", "Skills", "Smithy", "Craft", "Bag", "Journal", "Friends", "Settings", "Menu"]; string _folder = ""; readonly Queue<string> _left = []; ScreenHost? _host; ClassStart? _start; string _now = ""; int _wait; PlayerInput _input = null!; CanvasLayer _layer = null!; bool _test;
+    static readonly string[] All = ["Class", "Skills", "Smithy", "Craft", "Bag", "Journal", "Friends", "Trade", "Settings", "Menu"]; string _folder = ""; readonly Queue<string> _left = []; ScreenHost? _host; ClassStart? _start; string _now = ""; int _wait; PlayerInput _input = null!; CanvasLayer _layer = null!; bool _test;
 
     public override void _Ready()
     {
         var a = OS.GetCmdlineUserArgs(); _folder = a.Length > 1 ? a[1] : "."; _test = _folder == "test"; int k = 2; if (a.Length > 2 && float.TryParse(a[2], CultureInfo.InvariantCulture, out float s)) { UiKit.Scale = s; k++; } foreach (string n in a.Length > k ? a[k..] : All) _left.Enqueue(n);
         AddChild(_input = new()); AddChild(_layer = new()); if (_test) { SetProcess(false); try { Test(); } catch (Exception e) { GD.PrintErr(e); GD.Print("SCREENS FAILED"); GetTree().Quit(1); } } else Next();
     }
-    ScreenHost Host(HeroClass kind) { var h = new ScreenHost { Input = _input, Options = new(false), Book = new SampleBook(kind) }; _layer.AddChild(h); return h; }
+    static Friends Sample() => new() { IsOpen = true, Riders = () => [new(new(8), "Wren", 6, true, true), new(new(9), "Bartholomew Pin", 11, false, false), new(new(10), "Odd", 30, true, false)], Invite = () => new("A700-00G2-DRMN-4N3Q-RMBG-7K2M-Q8VW", "4EA5-EFG", "It works from anywhere.") };
+    static Saddlewild.Sim.Items.TradeTable SampleTable(IBook b)
+    {
+        var loose = b.Items.Bag.Where(i => !b.Items.IsWorn(i.Uid)).ToList(); return new(0, new(1), new(8), 3, [.. loose.Take(1).Select(i => i with { Count = 1 })], [.. loose.Skip(1).Take(2).Select(i => i with { Uid = Guid.NewGuid() })], false, true);
+    }
+    ScreenHost Host(HeroClass kind) { var h = new ScreenHost { Input = _input, Options = new(false), Book = new SampleBook(kind), Friends = Sample() }; h.Friends.Table = SampleTable(h.Book); h.Friends.TradingWith = "Wren"; _layer.AddChild(h); return h; }
     void Next()
     {
         _host?.QueueFree(); _start?.QueueFree(); (_host, _start, _wait) = (null, null, 0); if (!_left.TryDequeue(out string? n)) { GetTree().Quit(); return; } _now = n;
@@ -100,7 +105,8 @@ public sealed partial class ScreenShots : Node
         for (int i = 0; i < 12 && book.Items.WhyNot(new Make(stew.Id)) is null; i++) { await Press(JoyButton.A); await Press(JoyButton.DpadDown); } Want(book.Items.Count(stew.Makes) == 1, "a meal was not cooked");
         await Press(JoyButton.RightShoulder); Want(host.Name0 == "Skills", $"RB from crafting led to {host.Name0}");
         int had = book.Skills.Spent; await Press(JoyButton.A); Want(book.Skills.Spent == had + 1, "a skill point was not spent"); await Press(JoyButton.Y); await Press(JoyButton.Y); Want(book.Skills.Spent == 0, "points did not come back"); await Press(JoyButton.RightShoulder); Want(host.Name0 == "Journal" && book.Pages.Any(p => p.Tracked), "the journal does not show the first quest"); await Press(JoyButton.Start); Want(!host.Visible, "Start did not close the menu"); Want(!GetViewport().Disable3D, "the world stayed hidden");
-        for (int i = 0; i < 20; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); await Press(JoyButton.DpadDown); await ToSignal(GetTree().CreateTimer(.3), SceneTreeTimer.SignalName.Timeout); Want(host.Visible && host.Name0 == "Craft", "the campfire did not offer to cook"); host.Close();
+        await ToSignal(GetTree().CreateTimer(.5), SceneTreeTimer.SignalName.Timeout); Godot.Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.DpadDown, Pressed = true }); await ToSignal(GetTree().CreateTimer(.1), SceneTreeTimer.SignalName.Timeout); Godot.Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.DpadDown, Pressed = false });
+        await Wait(() => host.Visible, "the campfire to offer cooking"); Want(host.Name0 == "Craft", $"the campfire opened {host.Name0}"); host.Close();
         for (int i = 0; i < 30; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); game.QueueFree();
     }
     static T? Find<T>(Node n) where T : class { foreach (var c in n.GetChildren()) { if (c is T t) return t; if (Find<T>(c) is { } deeper) return deeper; } return null; }
