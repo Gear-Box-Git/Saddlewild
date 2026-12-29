@@ -3,6 +3,8 @@
 Newest first. Each entry says what was decided and why.
 
 - **2026-12-29. The console server keeps nothing.** Players own their characters and carry them in and out, as in a friend's game. So a lost server loses nobody's progress.
+- **2026-12-29. All fraught beasts share three marks: a snapped bell-cord with half a bell, plum hackles, and white all round the eyes.** Players can then tell a beast that may one day be calmed from a foe that cannot, whatever its shape.
+- **2026-12-29. Each new foe asks for a different answer.** Hares pounce from outside your reach, boars run in a line and daze themselves on walls, bandits hit from further away than a mace. More creatures that only bite would add nothing.
 - **2026-12-29. In a trade, each side agrees to a numbered table, and any change takes both agreements back.** Nobody can swap something out at the last moment. Everything but worn gear can be traded.
 - **2026-12-29. In a group of different levels, everyone fights a creature at its own level, within the levels of the group.** A level 3 and a level 15 player hit a level 9 creature equally hard and lose the same share of health. So a beginner is no burden and an old hand is not bored. Experience and gear stop at three levels above your own, so nobody is carried to the top. Alone, or among equals, nothing changes.
 - **2026-12-29. An invite holds the addresses themselves, the port and a key, and nothing is looked up.** Rival: a short code and a server that knows what it means, which would cost money to run and could go away. So an invite is 24 to 34 characters, made to be pasted. It holds the home address too, so that friends in the same house can use the same one.
