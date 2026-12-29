@@ -9,7 +9,7 @@ namespace Saddlewild.Sim.Net;
 enum Msg : byte
 {
     // client to host
-    Hello = 1, Ready, Inputs, Unstick,
+    Hello = 1, Ready, Inputs, Command,
     // host to client
     Welcome = 32, Refused, Spawned, Appear, Gone, Events, Snapshot, Closing,
 }
@@ -107,7 +107,7 @@ public sealed class ActorCodec(IContentDb content)
         Common(w, h);
         w.Var((ulong)h.Level); w.Signed(h.Xp); w.Var((ulong)h.SaddleStrike); w.U16((ushort)h.Previous); w.U16((ushort)h.Buffered); w.F32(h.BufferLeft); foreach (float c in h.Cooldowns) w.F32(c);
         w.F32(h.DodgeLeft); w.F32(h.DodgeWait); w.F32(h.Coyote); w.F32(h.AimYaw); w.F32(h.RallyLeft); w.F32(h.HealLeft); w.F32(h.DefeatedLeft); w.F32(h.SinceHurt); w.F32(h.LeapPower); w.Exact(h.DodgeDirection);
-        w.U8((byte)h.Combo); w.F32(h.ComboLeft); w.Bool(h.Leaping); w.Bool(h.JumpHeld); w.Var((ulong)h.Potions); w.F32(h.WantsMount); w.Exact(h.Campfire); w.Exact(h.LastSafe); w.Id(h.Focus);
+        w.U8((byte)h.Combo); w.F32(h.ComboLeft); w.Bool(h.Leaping); w.Bool(h.JumpHeld); w.Var((ulong)h.Potions); w.F32(h.WantsMount); w.Exact(h.Campfire); w.Exact(h.LastSafe); w.Id(h.Focus); w.Var(h.LastCommand);
         w.U8((byte)((h.Riding is not null ? 1 : 0) | (m is not null ? 2 : 0)));
         if (m is null) return;
         Common(w, m); w.Var((ulong)m.Level); w.U8((byte)m.State);
@@ -118,7 +118,7 @@ public sealed class ActorCodec(IContentDb content)
         Common(ref r, h);
         h.Level = r.Int(); h.Xp = r.Signed(); h.SaddleStrike = r.Int(); h.Previous = (Buttons)r.U16(); h.Buffered = (Buttons)r.U16(); h.BufferLeft = r.F32(); for (int i = 0; i < h.Cooldowns.Length; i++) h.Cooldowns[i] = r.F32();
         h.DodgeLeft = r.F32(); h.DodgeWait = r.F32(); h.Coyote = r.F32(); h.AimYaw = r.F32(); h.RallyLeft = r.F32(); h.HealLeft = r.F32(); h.DefeatedLeft = r.F32(); h.SinceHurt = r.F32(); h.LeapPower = r.F32(); h.DodgeDirection = r.Exact();
-        h.Combo = r.U8() % 3; h.ComboLeft = r.F32(); h.Leaping = r.Bool(); h.JumpHeld = r.Bool(); h.Potions = r.Int(); h.WantsMount = r.F32(); h.Campfire = r.Exact(); h.LastSafe = r.Exact(); h.Focus = r.Id();
+        h.Combo = r.U8() % 3; h.ComboLeft = r.F32(); h.Leaping = r.Bool(); h.JumpHeld = r.Bool(); h.Potions = r.Int(); h.WantsMount = r.F32(); h.Campfire = r.Exact(); h.LastSafe = r.Exact(); h.Focus = r.Id(); h.LastCommand = (uint)r.Var();
         byte has = r.U8(); h.Riding = null;
         if ((has & 2) == 0) return;
         if (m is null) throw new WireException("state for a mount that has not appeared");

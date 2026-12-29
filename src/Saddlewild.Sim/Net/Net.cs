@@ -79,6 +79,6 @@ public interface ISession : IDisposable
     float Rate { get; }
     int PingMs { get; }
     void Step(in InputFrame input);
-    /// <summary>Asks to be put back on safe ground.</summary>
-    void Unstick();
+    /// <summary>Sends a choice to whoever runs the world, and returns its number. It has been handled once Me.LastCommand reaches that.</summary>
+    uint Do(IHeroCommand command);
 }
