@@ -2,16 +2,27 @@
 
 Read this first when picking the work up. Keep it true: change it in the same pull request as the work.
 
-**Milestone:** 0.1 First field. **Playable:** not yet; the game opens to an empty scene.
+**Milestone:** 0.1 First field. **Playable:** one meadow with the Warden, the Emberjack and six snapper packs.
 
 ## Works
-- Shared contracts compile and are tested (`src/Saddlewild.Sim`).
-- Models and animations load in Godot (`game/models`, guide in `tools/models/README.md`). Nothing in the game uses them yet.
+- Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four Warden skills, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
+- Drawing (`game/`): `TerrainView` streams chunks from any `IWorldGenerator`; `FieldGame` steps the rules and turns events into sound, cubes and numbers.
 - Every pull request is tested, exported for Windows and started on a Windows machine without graphics.
 
+## Where to join in
+- **Terrain:** replace `FieldGenerator` behind `IWorldGenerator`. `FirstField` still needs a calm clearing at the origin.
+- **Network:** `SimWorld.Step` takes each hero's `Input`; `CombatResolver` is where the rewind check goes. The same inputs give the same world, and a test holds that.
+
+## Look at it without a screen
+```
+xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --record /tmp/pictures 60 420 90
+godot --headless --path game -- --bench
+```
+The first saves pictures of the scripted player from tick 60 to 420, every 90. The second times 20 seconds of play.
+
 ## Next
-1. Sim loop and terrain drawing.
-2. Riding, camera and combat for the Warden and the Emberjack.
+1. Compare rival riding, camera and combat versions and keep the best.
+2. Play, compare with the concept, fix the weakest parts, tag 0.1.
 
 ## Who owns what
 | Folder | Thread |

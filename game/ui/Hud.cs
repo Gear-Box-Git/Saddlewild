@@ -1,0 +1,150 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+using Saddlewild.Game.Play;
+using Saddlewild.Sim.Actors;
+using Saddlewild.Sim.Content;
+using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Mounts;
+using Saddlewild.Sim.Progression;
+
+namespace Saddlewild.Game.Ui;
+
+/// <summary>The in-game display. Layout follows the concept: level top left, skills bottom left, mounts bottom right, prompts bottom centre.</summary>
+public sealed partial class Hud : Control
+{
+    static readonly Color Indigo = new("2a2350"), Dark = new("1a1535"), Gold = new("ffce4a"), Red = new("ff6b6b"), Teal = new("80e5da"), White = new("ffffff");
+    public Hero Hero = null!; public PlayerInput Input = null!; public Camera3D Camera = null!; public SimWorld World = null!; public IReadOnlyList<ActionDef> Skills = [];
+    /// <summary>1 is normal, up to 1.5 for larger text and panels.</summary>
+    public float TextScale = 1;
+    public string? Prompt; public Buttons PromptButton; public string? Prompt2; public Buttons PromptButton2;
+    Font _font = null!, _bold = null!; readonly StyleBoxFlat _panel = new(), _bar = new();
+    sealed class Number { public Vector3 At; public string Text = "", Under = ""; public float Age, Size; public Color Colour; public Vector2 Drift; public bool Used; }
+    readonly Number[] _numbers = new Number[40]; int _nextNumber;
+    float _shownHealth = 1, _hurt, _refused; string _refusal = ""; string _banner = "", _bannerUnder = ""; float _bannerLeft; readonly float[] _ready = new float[4];
+    string _caption = ""; float _captionLeft; public bool Captions;
+
+    /// <summary>The interface font at a given weight, 300 to 700.</summary>
+    public static FontVariation Weight(int w) => new() { BaseFont = GD.Load<FontFile>("res://ui/font/Fredoka.ttf"), VariationOpentype = new Godot.Collections.Dictionary { [TextServerManager.GetPrimaryInterface().NameToTag("wght")] = w } };
+
+    public override void _Ready()
+    {
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); MouseFilter = MouseFilterEnum.Ignore;
+        (_font, _bold) = (Weight(500), Weight(650));
+        for (int i = 0; i < _numbers.Length; i++) _numbers[i] = new();
+        _panel.SetCornerRadiusAll(14); _bar.SetCornerRadiusAll(0); _panel.AntiAliasing = true;
+    }
+
+    public void Pop(Vector3 at, string text, string under, Color colour, float size)
+    {
+        var n = _numbers[_nextNumber]; _nextNumber = (_nextNumber + 1) % _numbers.Length; float a = _nextNumber * 2.4f;
+        n.At = at; n.Text = text; n.Under = under; n.Age = 0; n.Size = size; n.Colour = colour; n.Drift = new(MathF.Cos(a) * 26, -46 - MathF.Sin(a) * 10); n.Used = true;
+    }
+    public void Banner(string text, string under) { _banner = text; _bannerUnder = under; _bannerLeft = 2.8f; }
+    public void Refuse(string why) { _refusal = char.ToUpperInvariant(why[0]) + why[1..]; _refused = 1.2f; }
+    public void Hurt() => _hurt = 1;
+    public void Caption(string text) { _caption = text; _captionLeft = 1.8f; }
+
+    public void Refresh(float delta)
+    {
+        _hurt = MathF.Max(0, _hurt - delta * 2.2f); _refused -= delta; _bannerLeft -= delta; _captionLeft -= delta;
+        float share = (float)Hero.Health / Hero.MaxHealth; _shownHealth = share > _shownHealth ? share : Mathf.MoveToward(_shownHealth, share, delta * .5f);
+        for (int i = 0; i < 4; i++) _ready[i] = Hero.Cooldowns[i] > 0 ? 1 : MathF.Max(0, _ready[i] - delta * 3);
+        foreach (var n in _numbers) if (n.Used && (n.Age += delta) > 1.15f) n.Used = false;
+        QueueRedraw();
+    }
+
+    void Panel(Rect2 r, Color c, Color? edge = null, float radius = 14, int width = 5)
+    {
+        _panel.BgColor = c; _panel.SetCornerRadiusAll((int)radius); _panel.SetBorderWidthAll(edge is null ? 0 : width); if (edge is { } e) _panel.BorderColor = e; DrawStyleBox(_panel, r);
+    }
+    void Bar(Rect2 r, float share, Color c) { DrawRect(r, Dark); DrawRect(new(r.Position, new(r.Size.X * Mathf.Clamp(share, 0, 1), r.Size.Y)), c); }
+    void Say(Font f, Vector2 at, string s, int size, Color c, HorizontalAlignment a = HorizontalAlignment.Left, float width = -1) => DrawString(f, at, s, a, width, size, c);
+    void Icon(string name, Rect2 r, float alpha = 1) => DrawTextureRect(PixelIcons.Get(name), r, false, new(1, 1, 1, alpha));
+
+    public override void _Draw()
+    {
+        TextureFilter = TextureFilterEnum.Nearest; float k = TextScale; var size = Size;
+        Numbers(); Foes();
+        if (_hurt > 0) { var c = new Color(Red, _hurt * .28f); float e = 90 * _hurt; DrawRect(new(0, 0, size.X, e * .5f), c); DrawRect(new(0, size.Y - e * .5f, size.X, e * .5f), c); DrawRect(new(0, 0, e * .5f, size.Y), c); DrawRect(new(size.X - e * .5f, 0, e * .5f, size.Y), c); }
+
+        DrawSetTransform(new(40, 36), 0, Vector2.One * k);
+        Panel(new(0, 0, 402, 106), Indigo); Panel(new(14, 14, 78, 78), Gold, null, 10);
+        Say(_bold, new(14, 65), Hero.Level.ToString(), 38, Indigo, HorizontalAlignment.Center, 78); Say(_bold, new(108, 42), Hero.Class.ToString(), 25, White);
+        float health = (float)Hero.Health / Hero.MaxHealth; DrawRect(new(108, 56, 270, 16), Dark); DrawRect(new(108, 56, 270 * _shownHealth, 16), new("ffd9c9")); DrawRect(new(108, 56, 270 * health, 16), Red);
+        Bar(new(108, 78, 270, 10), Hero.Level >= Formulas.LevelCap ? 1 : (float)Hero.Xp / Formulas.XpToNext(Hero.Level), Gold);
+
+        DrawSetTransform(new(40, size.Y - 36 - 112 * k), 0, Vector2.One * k); float x = 0; bool ride = Hero.Riding is not null;
+        void Tile(string icon, Buttons b, float wait, float whole, bool on, bool lit, float flash)
+        {
+            Panel(new(x, 0, 94, 112), Indigo, lit ? Gold : flash > 0 ? new Color(Gold, flash) : null, 14, 5); Icon(icon, new(x + 19, 14, 56, 56), on ? wait > 0 ? .35f : 1 : .25f);
+            if (wait > 0) { float s = wait / whole; DrawRect(new(x + 14, 74, 66, 4), Dark); DrawRect(new(x + 14, 74, 66 * (1 - s), 4), Teal); Say(_bold, new(x, 54), MathF.Ceiling(wait).ToString(), 30, White, HorizontalAlignment.Center, 94); }
+            Say(_bold, new(x, 100), Input.Label(b), 19, on ? White : new Color(White, .45f), HorizontalAlignment.Center, 94); x += 106;
+        }
+        string[] art = ["brace", "whirl", "quake", "rally"]; int mounted = MountRules.MountedClassSkills(Hero.SaddleStrike); string now = Hero.Action.Def?.Id.Value ?? "";
+        Tile("mace", Buttons.Attack, 0, 1, true, now.StartsWith("attack", StringComparison.Ordinal), 0);
+        for (int i = 0; i < 4; i++) if (!ride || i < mounted) Tile(art[i], i switch { 0 => Buttons.Skill1, 1 => ride ? Buttons.AltSkill : Buttons.Skill2, 2 => Buttons.Skill3, _ => Buttons.Skill4 }, Hero.Cooldowns[i], Skills[i].Cooldown, Hero.Level >= Skills[i].UnlockLevel, now == Skills[i].Id.Value, _ready[i] < 1 ? _ready[i] : 0);
+        if (ride) { var m = Hero.Riding!; Tile("charge", Buttons.Dodge, 0, 1, m.Meter >= m.Tuning.ChargeCost, m.Charging, 0); Tile("leap", Buttons.Skill2, 0, 1, true, false, 0); }
+        else Tile("dodge", Buttons.Dodge, 0, 1, Hero.DodgeWait <= 0, Hero.DodgeLeft > 0, 0);
+
+        DrawSetTransform(new(size.X - 40 - 546 * k, size.Y - 36 - 94 * k), 0, Vector2.One * k);
+        if (Hero.Companion is { } pal)
+        {
+            Panel(new(0, 0, 252, 94), Indigo, ride ? Gold : null, 16, 5); Icon("emberjack", new(16, 18, 58, 58)); Say(_bold, new(90, 44), "Emberjack", 25, White);
+            bool low = pal.Meter < pal.Tuning.ChargeCost; Bar(new(90, 58, 150, 16), pal.Meter, low ? Gold : Teal); for (int i = 1; i * pal.Tuning.ChargeCost < 1; i++) DrawRect(new(90 + 150 * i * pal.Tuning.ChargeCost, 58, 2, 16), Indigo);
+        }
+        x = 262; foreach (var other in (ReadOnlySpan<string>)["cragram", "pondback", "hushwing"]) { Panel(new(x, 3, 88, 88), new Color(Indigo, .72f)); Icon(other, new(x + 16, 18, 56, 56), .4f); x += 98; }
+        // Potions sit just above the mounts.
+        Panel(new(458, -62, 88, 52), Indigo, null, 12); Icon("potion", new(468, -56, 38, 38), Hero.Potions > 0 ? 1 : .35f); Say(_bold, new(512, -28), Hero.Potions.ToString(), 24, White);
+
+        float y = size.Y - 226 * k;             // clear of the tiles on either side
+        DrawSetTransform(new(size.X / 2, y), 0, Vector2.One * k);
+        if (_refused > 0) Pill(_refusal, null, 0, MathF.Min(1, _refused * 3), -76);
+        if (Prompt is { } p) Pill(p, Prompt2, PromptButton, 1, 0);
+        if (Captions && _captionLeft > 0) Pill($"[{_caption}]", null, 0, MathF.Min(1, _captionLeft * 3), -152);
+        if (_bannerLeft > 0)
+        {
+            float a = MathF.Min(1, MathF.Min(_bannerLeft * 2, (2.8f - _bannerLeft) * 6)); DrawSetTransform(new(size.X / 2, size.Y * .24f), 0, Vector2.One * k);
+            Outline(_bold, new(-500, 0), _banner, 62, new(Gold, a), 14, 1000, a); Outline(_bold, new(-500, 40), _bannerUnder, 28, new(White, a), 9, 1000, a);
+        }
+        DrawSetTransform(Vector2.Zero);
+    }
+
+    void Pill(string a, string? b, Buttons key, float alpha, float dy)
+    {
+        float Wide(string s) => _bold.GetStringSize(s, HorizontalAlignment.Left, -1, 24).X; string ka = key == 0 ? "" : Input.Label(key), kb = b is null ? "" : Input.Label(PromptButton2);
+        float KeyWide(string s) => s == "" ? 0 : MathF.Max(44, Wide(s) + 24) + 14; float w = 56 + KeyWide(ka) + Wide(a) + (b is null ? 0 : 30 + KeyWide(kb) + Wide(b)); float x = -w / 2 + 28;
+        Panel(new(-w / 2, dy, w, 64), new(Indigo, alpha), null, 32);
+        void Part(string k, string s)
+        {
+            if (k != "") { float kw = KeyWide(k) - 14; Panel(new(x, dy + 12, kw, 40), new(White, alpha), null, 20); Say(_bold, new(x, dy + 40), k, 22, new(Indigo, alpha), HorizontalAlignment.Center, kw); x += kw + 14; }
+            Say(_bold, new(x, dy + 41), s, 24, new(White, alpha)); x += Wide(s) + 30;
+        }
+        Part(ka, a); if (b is not null) Part(kb, b);
+    }
+
+    void Outline(Font f, Vector2 at, string s, int size, Color c, int edge, float width, float alpha) { DrawStringOutline(f, at, s, HorizontalAlignment.Center, width, size, edge, new(Indigo, alpha)); DrawString(f, at, s, HorizontalAlignment.Center, width, size, c); }
+
+    void Numbers()
+    {
+        foreach (var n in _numbers)
+        {
+            if (!n.Used || Camera.IsPositionBehind(n.At)) continue;
+            float t = n.Age, pop = t < .1f ? .5f + t * 8 : MathF.Max(1, 1.3f - (t - .1f) * 3), fade = Mathf.Clamp((1.15f - t) * 3.5f, 0, 1); var at = Camera.UnprojectPosition(n.At) + n.Drift * (1 - MathF.Exp(-4 * t)); int size = (int)(n.Size * TextScale);
+            DrawSetTransform(at, 0, Vector2.One * pop); Outline(_bold, new(-300, 0), n.Text, size, new(n.Colour, fade), Math.Max(8, size / 4), 600, fade);
+            if (n.Under != "") Outline(_bold, new(-300, size * .5f), n.Under, Math.Max(18, size * 9 / 20), new(White, fade), 8, 600, fade);
+        }
+        DrawSetTransform(Vector2.Zero);
+    }
+
+    void Foes()
+    {
+        foreach (var a in World.Context.Actors)
+        {
+            if (a is not Enemy { Alive: true } e || e.Health == e.MaxHealth && e.Kind.Rank == EnemyRank.Normal || (e.Feet - Hero.Feet).Length() > 30) continue;
+            var at = Conv.View(e.Feet) + new Vector3(0, e.Height + .55f, 0); if (Camera.IsPositionBehind(at)) continue; var p = Camera.UnprojectPosition(at); bool elite = e.Kind.Rank != EnemyRank.Normal; float w = elite ? 130 : 70, h = elite ? 12 : 9;
+            Panel(new(p.X - w / 2 - 4, p.Y - 4, w + 8, h + 8), Indigo, elite ? Gold : null, 5, 2); Bar(new(p.X - w / 2, p.Y, w, h), (float)e.Health / e.MaxHealth, Red);
+            if (elite) Say(_bold, new(p.X - w / 2, p.Y - 10), $"Level {e.Level}", 18, White, HorizontalAlignment.Center, w);
+        }
+    }
+}

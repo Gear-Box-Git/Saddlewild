@@ -1,0 +1,116 @@
+using System;
+using Godot;
+using Saddlewild.Game.Models;
+using Saddlewild.Sim.Actors;
+using Saddlewild.Sim.Combat;
+using Saddlewild.Sim.World;
+
+namespace Saddlewild.Game.Play;
+
+/// <summary>Draws one actor: blends between ticks, softens stairs, and picks its clips.</summary>
+public sealed partial class ActorView : Node3D
+{
+    public Actor Actor { get; private set; } = null!;
+    public BoxModel Model { get; private set; } = null!;
+    public BoxAnimator Anim => Model.Animator!;
+    /// <summary>Where the feet are drawn, after softening.</summary>
+    public Vector3 Feet { get; private set; }
+    public float SpeedNow { get; private set; }
+    float _lift, _lastTickY, _flash, _freeze, _pitch, _shownYaw, _tumble, _fade; bool _wasGrounded = true, _yawSet, _ground = true; Node3D? _seat;
+    VoxelWorld _land = null!; int _swing;
+
+    public static ActorView Create(Actor a, VoxelWorld land)
+    {
+        var v = new ActorView { Actor = a, _land = land, Name = $"actor{a.Id.Value}" };
+        v.Model = BoxModel.Create(a.Def.Value); v.Model.AutoAdvance = false; v.AddChild(v.Model);
+        if (a is Hero) { v.Model.Attach(BoxModel.Create("weapon.mace"), "hand_r"); v.Model.Attach(BoxModel.Create("weapon.shield"), "shield"); }
+        v._lastTickY = a.Feet.Y; return v;
+    }
+
+    /// <summary>After every simulation tick: turn a stair into a slope.</summary>
+    public void Ticked()
+    {
+        float dy = Actor.Feet.Y - _lastTickY; _lastTickY = Actor.Feet.Y;
+        if (Actor.Grounded && _wasGrounded && MathF.Abs(dy) > .05f && MathF.Abs(dy) < 1.3f) _lift = Mathf.Clamp(_lift - dy, -1.1f, 1.1f);
+        _wasGrounded = Actor.Grounded;
+    }
+
+    public void Flash(float amount = 1) => _flash = amount;
+    public void Freeze(float seconds) => _freeze = MathF.Max(_freeze, seconds);
+
+    public void SitOn(ActorView? mount)
+    {
+        var seat = mount?.Model.Socket("saddle"); if (seat == _seat) return;
+        Model.GetParent()?.RemoveChild(Model); _seat = seat; if (seat is null) AddChild(Model); else seat.AddChild(Model);
+        Model.Transform = Transform3D.Identity; Anim.Mounted = seat is not null;
+    }
+
+    public void Draw(float alpha, float delta)
+    {
+        _lift *= MathF.Exp(-13 * delta);
+        var p = Conv.View(Actor.PrevFeet).Lerp(Conv.View(Actor.Feet), alpha); if (Actor.PrevFeet == Actor.Feet) p = Conv.View(Actor.Feet);
+        Feet = p + new Vector3(0, _lift, 0); Position = Feet;
+        float yaw = Mathf.LerpAngle(Actor.PrevYaw, Actor.Yaw, alpha); if (!_yawSet) { _shownYaw = yaw; _yawSet = true; }
+        _shownYaw = Mathf.LerpAngle(_shownYaw, yaw, 1 - MathF.Exp(-28 * delta)); Rotation = new(0, _shownYaw, 0);
+        var v = Actor.Velocity; SpeedNow = new Vector2(v.X, v.Z).Length();
+        if (_freeze > 0) { _freeze -= delta; Anim.TimeScale = .04f; } else Anim.TimeScale = 1;
+        if (_flash > 0) { _flash = MathF.Max(0, _flash - delta * 9); Model.SetFlash(MathF.Min(1, _flash) * .85f); }
+        switch (Actor) { case Hero h: DrawHero(h); break; case Mount m: DrawMount(m, delta); break; case Enemy e: DrawEnemy(e, delta); break; }
+        Anim.Advance(delta);
+    }
+
+    void DrawHero(Hero h)
+    {
+        if (h.Riding is { } m)
+        {
+            Anim.SetLocomotion(m.Charging || m.ChargeWindup > 0 ? "ride_charge" : !m.Grounded ? "ride_air" : SpeedNow > 6 ? "ride_run" : SpeedNow > .7f ? "ride_walk" : "ride_idle");
+            Anim.SetAim(h.Action.Running ? Mathf.Wrap(h.Yaw - m.Yaw, -Mathf.Pi, Mathf.Pi) : 0, 0); return;
+        }
+        Anim.SetAim(0, 0);
+        if (!h.Alive) { if (Anim.Locomotion != "defeated") { Anim.StopAction(); Anim.SetLocomotion("defeated"); } return; }
+        if (h.InWater) Anim.SetLocomotion(SpeedNow > .5f ? "swim" : "tread", SpeedNow);
+        else if (!h.Grounded && (h.Velocity.Y > 1 || h.Velocity.Y < -3)) Anim.SetLocomotion(h.Velocity.Y > 1 ? "jump" : "fall");
+        else if (SpeedNow > 3.2f) Anim.SetLocomotion("run", SpeedNow); else if (SpeedNow > .3f) Anim.SetLocomotion("walk", SpeedNow); else Anim.SetLocomotion("idle", 0, .16f);
+    }
+
+    void DrawMount(Mount m, float delta)
+    {
+        if (!m.Grounded && MathF.Abs(m.Velocity.Y) > 2) Anim.SetLocomotion(m.Velocity.Y > 0 ? "jump" : "fall");
+        else if (m.Charging) Anim.SetLocomotion("charge", SpeedNow, .05f);
+        else if (SpeedNow > 7) Anim.SetLocomotion("run", SpeedNow); else if (SpeedNow > 3.4f) Anim.SetLocomotion("trot", SpeedNow); else if (SpeedNow > .4f) Anim.SetLocomotion("walk", SpeedNow); else Anim.SetLocomotion("idle", 0, .2f);
+        var f = Angles.Forward(m.Yaw) * .9f; float ahead = _land.GroundAt(m.Feet.X + f.X, m.Feet.Z + f.Z), behind = _land.GroundAt(m.Feet.X - f.X, m.Feet.Z - f.Z);
+        float slope = m.Grounded && !m.InWater ? Mathf.Clamp(MathF.Atan2(ahead - behind, 1.8f), -.5f, .5f) : Mathf.Clamp(m.Velocity.Y * .03f, -.3f, .3f);
+        _pitch += (slope - _pitch) * (1 - MathF.Exp(-7 * delta));
+        Anim.SetLean(Mathf.Clamp(m.YawRate * SpeedNow * .0095f, -.36f, .36f), _pitch, m.YawRate);
+    }
+
+    void DrawEnemy(Enemy e, float delta)
+    {
+        if (!e.Alive)
+        {   // tumble away and shrink into the grass
+            if (_ground) { _ground = false; Anim.StopAction(); Anim.SetLocomotion("defeated"); }
+            if (!e.Grounded) _tumble += delta * 9; else _tumble = Mathf.Lerp(_tumble, MathF.Round(_tumble / Mathf.Tau) * Mathf.Tau, 1 - MathF.Exp(-12 * delta));
+            _fade = MathF.Max(0, e.GoneFor - 1.1f) * 2; Pivot(e.Height); Model.Scale = Vector3.One * MathF.Max(.02f, 1 - _fade); return;
+        }
+        if (e.Tumbling && !e.Grounded) { _tumble += delta * 8; Pivot(e.Height); Anim.SetLocomotion("stagger"); return; }
+        if (_tumble != 0) { _tumble = 0; Model.Transform = Transform3D.Identity; }
+        if (e.StaggerLeft > .35f) Anim.SetLocomotion("stagger");
+        else if (SpeedNow > 3) Anim.SetLocomotion("run", SpeedNow); else if (SpeedNow > .25f) Anim.SetLocomotion("walk", SpeedNow); else Anim.SetLocomotion("idle", 0, .15f);
+        if (e.Attack is { } a && e.AttackTime < a.Windup && e.AttackTime > a.Windup * .72f) Model.SetFlash(.35f);          // the moment it commits
+        else if (_flash <= 0) Model.SetFlash(0);
+    }
+    void Pivot(float height) { var c = new Vector3(0, height * .5f, 0); var b = Basis.FromEuler(new(_tumble, 0, 0)); Model.Transform = new(b, c - b * c); }
+
+    public void Act(string action, float windup)
+    {
+        switch (Actor)
+        {
+            case Hero h:
+                if (h.Action.Def is not { } d) return;
+                string clip = action switch { "attack.mace.1" => "mace_1", "attack.mace.2" => "mace_2", "attack.mace.3" => "mace_3", "attack.mace.mounted" => ++_swing % 2 == 0 ? "mace_2" : "mace_1", "skill.leap_off" => "leap_land", _ => action["skill.".Length..] };
+                if (clip == "brace") Anim.PlayAction(clip); else Anim.PlayAction(clip, MathF.Max(.02f, d.Windup), d.Active, d.Recovery); break;
+            case Mount: Anim.PlayAction("bite", windup, .08f, .35f); break;
+            case Enemy { Attack: { } a }: Anim.PlayAction(a.PoseKey, a.Windup, a.Active, a.Recovery); break;
+        }
+    }
+}

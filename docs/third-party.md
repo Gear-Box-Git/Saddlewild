@@ -8,3 +8,4 @@ Everything else in the repository is original work made for Saddlewild. Add a ro
 | .NET runtime | 10.0 | MIT | Runs the game code | Yes |
 | xUnit, xunit.runner.visualstudio | 2.9.3, 3.1.4 | Apache-2.0 | Tests | No |
 | Microsoft.NET.Test.Sdk | 17.14.1 | MIT | Tests | No |
+| Fredoka | variable font, from Google Fonts | SIL OFL 1.1, text in `game/ui/font/OFL.txt` | Interface lettering | Yes |

@@ -3,7 +3,11 @@ using Saddlewild.Sim.Core;
 namespace Saddlewild.Sim.World;
 
 /// <summary>Terrain cube. The value picks a colour ramp in the terrain shader; per-cube tint is a hash of position, not stored.</summary>
-public enum Cube : byte { Air = 0, Meadow = 1, Soil = 2, Sand = 3, Stone = 4, Autumn = 5, Rust = 6, Snow = 7, Path = 8, Wood = 9, Plank = 10, Thatch = 11, Masonry = 12, Copper = 13, LeafGreen = 14, LeafAutumn = 15, Pine = 16, Moss = 17, Ice = 18, Water = 255 }
+public enum Cube : byte { Air = 0, Meadow = 1, Soil = 2, Sand = 3, Stone = 4, Autumn = 5, Rust = 6, Snow = 7, Path = 8, Wood = 9, Plank = 10, Thatch = 11, Masonry = 12, Copper = 13, LeafGreen = 14, LeafAutumn = 15, Pine = 16, Moss = 17, Ice = 18,
+    /// <summary>Small raised flowers. Drawn, but nothing collides with them.</summary>
+    FlowerWhite = 19, FlowerOrange = 20, FlowerViolet = 21, Water = 255 }
+
+public static class Cubes { public static bool IsSolid(byte cube) => cube != 0 && cube < (byte)Cube.FlowerWhite; }
 
 public readonly record struct ChunkPos(int X, int Y, int Z);
 

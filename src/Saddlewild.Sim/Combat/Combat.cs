@@ -19,8 +19,11 @@ public static class ClassSkills
 public enum ActionPhase : byte { None, Windup, Active, Recovery }
 public enum DamageSource : byte { Basic, ClassSkill, SaddleSkill, LeapOff, Mount, Enemy, World }
 
+/// <param name="Power">Raw damage before armour, blocks and bonuses.</param>
+/// <param name="Knock">Push along Direction in m/s; Launch is the upward part; Stagger is seconds.</param>
 /// <param name="HitId">Unique per swing per target, so a resent message can never hit twice.</param>
-public readonly record struct HitRequest(EntityId Attacker, EntityId Target, uint HitId, uint AttackerTick, float Power, DamageSource Source, Vector3 Direction);
+public readonly record struct HitRequest(EntityId Attacker, EntityId Target, uint HitId, uint AttackerTick, float Power, DamageSource Source, Vector3 Direction,
+    float Knock = 0, float Launch = 0, float Stagger = 0);
 public readonly record struct HitResult(EntityId Attacker, EntityId Target, uint HitId, int Damage, bool Blocked, bool Killed, bool Staggered);
 
 public sealed record DamageDealt(uint Tick, HitResult Hit, DamageSource Source, Vector3 At) : ISimEvent;

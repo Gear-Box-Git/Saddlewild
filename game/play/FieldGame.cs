@@ -1,0 +1,287 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Godot;
+using Saddlewild.Game.Audio;
+using Saddlewild.Game.Ui;
+using Saddlewild.Game.World;
+using Saddlewild.Sim.Actors;
+using Saddlewild.Sim.Combat;
+using Saddlewild.Sim.Content;
+using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Mounts;
+
+namespace Saddlewild.Game.Play;
+
+/// <summary>Runs the first field: steps the rules, draws the result, and turns events into sound, cubes and numbers.
+/// Recording: "-- --record folder first last every" lets the scripted player play one tick a frame and saves pictures.</summary>
+public sealed partial class FieldGame : Node3D
+{
+    SimWorld _world = null!; Hero _hero = null!; TerrainView _terrain = null!; SkyView _sky = null!; ChaseCamera _camera = null!; CubeEffects _cubes = null!; Hud _hud = null!; PlayerInput _input = null!; PauseMenu _menu = null!; SoundBank _sound = null!;
+    readonly Dictionary<EntityId, ActorView> _views = []; readonly List<EntityId> _gone = []; readonly Dictionary<EntityId, MeshInstance3D> _shots = []; readonly Dictionary<EntityId, Decal> _warnings = [];
+    float _left, _time, _idleCall = 8, _fight; bool _paused, _wasLow; readonly float[] _wasCooling = new float[4];
+    SoundBank.LoopHandle? _wind, _meadow, _river, _fire;
+    int _charges, _leaps, _calls, _swings; ImageTexture _ringArt = null!; SphereMesh _spit = null!;
+    FieldBot? _bot; string _folder = ""; int _first, _last, _every = 1, _frame, _settle; string _tour = "";
+    readonly List<double> _frameTimes = []; bool _bench;
+
+    static readonly Color[] Snapper = [new("3f8a63"), new("4f9d74"), new("f08a94"), new("d9c79c"), new("2f6e4f")], Leafy = [new("b9cf4e"), new("a0c148"), new("9c6f3f"), new("7f5630")], Golden = [new("ffce4a"), new("fff0a0"), new("ffffff")], Sparks = [new("ffffff"), new("fff0a0"), new("ffce4a")], Blue = [new("8f9be8"), new("ffffff"), new("5b7be6")], Mending = [new("8fe39a"), new("d8ffd0"), new("ffffff")], Goo = [new("9ad13c"), new("c8ea6a"), new("6fa52a")];
+
+    public override void _Ready()
+    {
+        ProcessMode = ProcessModeEnum.Always;
+        ReadArguments();
+        (_world, _hero, var mount) = FirstField.Create();
+        if (_folder != "" || _bench) _bot = new(_world, _hero);
+        AddChild(_sky = new()); _sky.Start(_world.Terrain.Seed, _world.Terrain.WaterLevel);
+        AddChild(_terrain = new()); _terrain.Start(_world.Terrain.Generator, _world.Terrain.Seed);
+        AddChild(_cubes = new()); _cubes.Start(_world.Terrain);
+        AddChild(_input = new()); AddChild(_camera = new() { Terrain = _world.Terrain, Near = .1f, Far = 1400, Fov = 62 }); _camera.MakeCurrent();
+        AddChild(_sound = new SoundBank()); _sound.PlayTheme("marrow_ford"); _wind = _sound.StartLoop("wind.ride"); _meadow = _sound.StartLoop("amb.meadow"); _river = _sound.StartLoop("amb.river"); _fire = _sound.StartLoop("fire.trail");
+        var layer = new CanvasLayer(); AddChild(layer);
+        layer.AddChild(_hud = new() { Hero = _hero, Input = _input, Camera = _camera, World = _world, Skills = _world.ClassSkills });
+        layer.AddChild(_menu = new() { Input = _input }); _menu.Resume += () => Pause(false); _menu.Unstick += () => HeroSystem.Rescue(_world.Context, _hero, "stuck", _hero.Campfire); _menu.Changed += Option; _menu.Announce();
+        _sound.Caption += (text, _) => _hud.Caption(text);
+        _spit = new SphereMesh { Radius = .26f, Height = .52f, RadialSegments = 6, Rings = 3, Material = new StandardMaterial3D { AlbedoColor = new("9ad13c"), EmissionEnabled = true, Emission = new("6fa52a"), Roughness = 1 } };
+        _ringArt = RingArt(); Campfire(Conv.View(_hero.Campfire) + new Vector3(-2.4f, 0, -1.5f));
+        Sync(); _camera.Yaw = 0; if (_folder == "" && !_bench) Input.MouseMode = Input.MouseModeEnum.Captured;
+    }
+
+    void ReadArguments()
+    {
+        var a = OS.GetCmdlineUserArgs(); int i = Array.IndexOf(a, "--record");
+        if (i >= 0 && a.Length > i + 4) { _folder = a[i + 1]; _first = int.Parse(a[i + 2], CultureInfo.InvariantCulture); _last = int.Parse(a[i + 3], CultureInfo.InvariantCulture); _every = int.Parse(a[i + 4], CultureInfo.InvariantCulture); if (a.Length > i + 5) _tour = a[i + 5]; }
+        _bench = Array.IndexOf(a, "--bench") >= 0;
+    }
+
+    static ImageTexture RingArt()
+    {
+        var im = Image.CreateEmpty(128, 128, false, Image.Format.Rgba8);
+        for (int y = 0; y < 128; y++) for (int x = 0; x < 128; x++) { float d = new Vector2(x - 63.5f, y - 63.5f).Length() / 63.5f; float a = d > 1 ? 0 : d > .9f ? .95f : .22f + .18f * (((int)(d * 9)) % 2); im.SetPixel(x, y, new(1, .42f, .36f, a)); }
+        return ImageTexture.CreateFromImage(im);
+    }
+
+    void Campfire(Vector3 at)
+    {
+        var spot = new Node3D { Position = at with { Y = _world.Terrain.GroundAt(at.X, at.Z) } }; AddChild(spot);
+        var wood = new StandardMaterial3D { AlbedoColor = new("62391f"), Roughness = 1 }; var stone = new StandardMaterial3D { AlbedoColor = new("8f9a86"), Roughness = 1 };
+        for (int i = 0; i < 4; i++) spot.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new(.2f, .2f, 1.1f), Material = wood }, Position = new(0, .16f, 0), RotationDegrees = new(14, i * 45, 0) });
+        for (int i = 0; i < 9; i++) { float t = Mathf.Tau * i / 9; spot.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new(.3f, .26f, .3f), Material = stone }, Position = new(MathF.Cos(t) * .85f, .1f, MathF.Sin(t) * .85f), RotationDegrees = new(0, i * 53, 0) }); }
+        spot.AddChild(new OmniLight3D { Position = new(0, 1, 0), LightColor = new("ffb050"), LightEnergy = 1.4f, OmniRange = 6 }); _campfire = spot.Position + Vector3.Up * .25f;
+    }
+    Vector3 _campfire;
+
+    void Option(string key, float v)
+    {
+        switch (key)
+        {
+            case "volume": AudioServer.SetBusVolumeDb(0, v <= .01f ? -80 : Mathf.LinearToDb(v)); break;
+            case "look": _input.MouseSpeed = _input.StickSpeed = v; break;
+            case "text": _hud.TextScale = v; break;
+            case "invert": _input.InvertLook = v > .5f; break;
+            case "calm": _camera.ReducedMotion = v > .5f; _cubes.Amount = v > .5f ? .5f : 1; break;
+            case "captions": _hud.Captions = v > .5f; break;
+            case "full": if (_folder == "" && DisplayServer.GetName() != "headless") DisplayServer.WindowSetMode(v > .5f ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed); break;
+        }
+    }
+
+    void Pause(bool on)
+    {
+        _paused = on; _input.Active = !on; Input.MouseMode = on ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured; if (on) _menu.Open(); else _menu.Visible = false;
+    }
+    public override void _UnhandledInput(InputEvent e) { if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Start }) Pause(!_paused); }
+    public override void _Notification(int what) { if (what == NotificationApplicationFocusOut && _bot is null && !_paused && _menu is not null) Pause(true); }
+
+    public override void _Process(double step)
+    {
+        float delta = MathF.Min((float)step, .1f); bool scripted = _folder != "";
+        if (scripted)
+        {
+            _terrain.Follow(Conv.View(_hero.Feet)); if (_terrain.Pending > 0 && _settle < 100000) { _settle++; if (_frame == 0) { RenderingServer.RenderLoopEnabled = false; return; } }
+            delta = SimConst.Dt;
+        }
+        if (_bench) { _frameTimes.Add(step * 1000); if (_time > 20) { Report(); return; } }
+        if (_paused) { _hud.Refresh(delta); return; }
+        _time += delta; float alpha = 1;
+        if (scripted) Tick(); else { _left += delta; int most = 6; while (_left >= SimConst.Dt && most-- > 0) { Tick(); _left -= SimConst.Dt; } if (most < 0) _left = 0; alpha = _left / SimConst.Dt; }
+
+        var riding = _hero.Riding; foreach (var v in _views.Values) if (v.Actor is not Hero) v.Draw(alpha, delta);
+        var me = _views[_hero.Id]; me.SitOn(riding is null ? null : _views[riding.Id]); me.Draw(alpha, delta);
+        foreach (var p in _world.Context.Projectiles) if (_shots.TryGetValue(p.Id, out var m)) m.Position = Conv.View(p.Previous).Lerp(Conv.View(p.At), alpha);
+        var look = _bot is null ? _input.Look(delta) : Vector2.Zero;
+        if (_bot is not null) { float off = Mathf.Wrap(_bot.CameraYaw - _camera.Yaw, -Mathf.Pi, Mathf.Pi); look = new(-off * (1 - MathF.Exp(-6 * delta)), 0); }
+        var at = riding is null ? me.Feet : _views[riding.Id].Feet;
+        _camera.Follow(at, Conv.View(_hero.Velocity), riding?.Yaw ?? _hero.Yaw, riding is not null, riding is { Charging: true }, look, delta);
+        _terrain.Follow(at); _sky.Follow(at, delta); _cubes.Step(delta); Ambient(delta, at); Prompts(); _hud.Refresh(delta);
+        if (scripted) Capture();
+    }
+
+    void Tick()
+    {
+        var hero = _hero;
+        if (_bot is not null) hero.Input = _bot.Next();
+        else
+        {
+            var stick = _input.Move(); var turn = new Basis(Vector3.Up, _camera.Yaw) * new Vector3(stick.X, 0, stick.Y);
+            hero.Input = new(_world.Context.Tick, _input.Held(), new(turn.X, turn.Z), _camera.Yaw, _camera.Pitch);
+        }
+        _world.Step(); Sync();
+        foreach (var e in _world.Events) See(e);
+    }
+
+    void Sync()
+    {
+        foreach (var a in _world.Context.Actors)
+        {
+            if (!_views.TryGetValue(a.Id, out var v))
+            {
+                _views[a.Id] = v = ActorView.Create(a, _world.Terrain); AddChild(v); var made = v;
+                if (a is Hero or Mount) v.Anim.Footfall += p => Step(made, p);
+            }
+            v.Ticked();
+        }
+        _gone.Clear(); foreach (var id in _views.Keys) if (_world.Context.Find(id) is null) _gone.Add(id);
+        foreach (var id in _gone) { _views[id].QueueFree(); _views.Remove(id); }
+        _gone.Clear(); foreach (var id in _shots.Keys) if (!_world.Context.Projectiles.Exists(p => p.Id == id)) _gone.Add(id);
+        foreach (var id in _gone) { _shots[id].QueueFree(); _shots.Remove(id); }
+        _gone.Clear(); foreach (var (id, d) in _warnings) { if (_world.Context.Find(id) is Enemy { Attack: { } a } e && e.AttackTime < a.Windup) { float t = e.AttackTime / a.Windup; d.Modulate = new(1, 1, 1, .35f + t * .65f); float s = a.Range * 2 * (.35f + .65f * MathF.Min(1, t * 1.6f)); d.Size = new(s, 4, s); } else _gone.Add(id); }
+        foreach (var id in _gone) { _warnings[id].QueueFree(); _warnings.Remove(id); }
+    }
+
+    string Ground(Vector3 p) => p.Y < _world.Terrain.WaterLevel ? "water" : _world.Terrain.At(Mathf.FloorToInt(p.X * 2), Mathf.FloorToInt(p.Y * 2 - .5f), Mathf.FloorToInt(p.Z * 2)) switch { Sim.World.Cube.Stone or Sim.World.Cube.Masonry => "stone", Sim.World.Cube.Wood or Sim.World.Cube.Plank => "wood", _ => "grass" };
+    void Step(ActorView v, Vector3 p)
+    {
+        bool mount = v.Actor is Mount; if (!v.Actor.Grounded || v.SpeedNow < .5f) return; _sound.PlayAt((mount ? "step.emberjack." : "step.hero.") + Ground(p), p, mount ? 1 : .7f);
+        if (v.SpeedNow > (mount ? 8 : 5)) _cubes.Puff(p, -Conv.View(v.Actor.Velocity) * .25f, mount ? 3 : 1, mount ? .15f : .09f);
+    }
+
+    // ---- what happened this tick ----
+
+    void See(ISimEvent e)
+    {
+        var ctx = _world.Context;
+        switch (e)
+        {
+            case ActionStarted a when _views.TryGetValue(a.Actor, out var v):
+                v.Act(a.Action.Value, a.Windup);
+                if (v.Actor is Hero) { if (a.Action.Value.StartsWith("attack.", StringComparison.Ordinal)) { _swings++; _sound.PlayAt("swing.mace", v.Feet, 1, a.Windup); } else if (a.Action.Value is not "skill.leap_off") _sound.PlayAt(a.Action.Value, v.Feet); }
+                else if (v.Actor is Enemy { Attack: { } atk } foe) { _sound.PlayAt(atk.SoundKey, v.Feet, 1, a.Windup); if (atk.ArcDegrees >= 359) Warn(foe, atk); }
+                break;
+            case DamageDealt d: Hit(d); break;
+            case ActorDefeated d when _views.TryGetValue(d.Actor, out var v):
+                if (v.Actor is Enemy dead) { _sound.PlayAt("hit.defeat", v.Feet); _sound.PlayAt("snapper.defeat", v.Feet); _cubes.Burst(Conv.View(dead.Centre), Conv.View(dead.Velocity) * .5f, dead.Kind.Rank == EnemyRank.Normal ? 22 : 60, 6, .24f, Snapper, 0, 1.1f); _camera.Jolt(.18f); }
+                else { _sound.Play("player.defeat"); _hud.Banner("Knocked down", "You wake by the campfire with nothing lost"); }
+                break;
+            case XpGained x: _hud.Pop(Conv.View(x.At) + Vector3.Up * 1.1f, $"+{x.Amount} XP", "", new("ffce4a"), 34); _sound.Play("ui.xp"); break;
+            case LevelledUp l: _hud.Banner($"Level {l.Level}", "Stronger, tougher, fully healed"); _sound.Play("ui.level_up"); _cubes.Ring(_views[l.Hero].Feet, 3, 40, Golden, .9f); _cubes.Sparkle(_views[l.Hero].Feet, 40, Golden); break;
+            case Jumped j when _views.TryGetValue(j.Actor, out var v): _sound.PlayAt("player.jump", v.Feet, v.Actor is Mount ? .6f : 1); _cubes.Puff(v.Feet, Vector3.Zero, 6); break;
+            case Landed l when _views.TryGetValue(l.Actor, out var v) && v.Actor is not Enemy: _sound.PlayAt("player.land", v.Feet, Mathf.Clamp(l.Speed / 14, .3f, 1.3f)); _cubes.Puff(v.Feet, Vector3.Zero, (int)Mathf.Clamp(l.Speed, 4, 18), .15f); if (l.Speed > 13) _camera.Jolt(.16f); if (v.Actor is Mount && !v.Actor.Action.Running && v.SpeedNow < 6) v.Anim.PlayAction("land"); break;
+            case Dodged d: _views[d.Actor].Anim.PlayAction("dodge"); _sound.PlayAt("player.dodge", _views[d.Actor].Feet); _cubes.Puff(_views[d.Actor].Feet, -Conv.View(_hero.Velocity) * .3f, 9); break;
+            case Skidded s: { var v = _views[s.Mount]; v.Anim.PlayAction("skid"); _cubes.Puff(v.Feet, Conv.View(v.Actor.Velocity) * .5f, 18, .18f); _sound.PlayAt("player.dodge", v.Feet, .8f); break; }
+            case ChargeBegan c:
+                {
+                    var v = _views[c.Mount];
+                    if (!c.Launched) { v.Anim.PlayAction("charge_windup", .15f, .01f, .05f); _sound.PlayAt("emberjack.charge", v.Feet); _charges++; }
+                    else { v.Anim.StopAction(); _views[_hero.Id].Anim.PlayAction("couch"); _sound.PlayAt("skill.charge", v.Feet); _cubes.Flames(v.Feet, 26, .34f); _camera.Jolt(.22f); }
+                    break;
+                }
+            case ChargeEnded c: _views[_hero.Id].Anim.StopAction(); if (c.HitWall) { _camera.Jolt(.4f); _sound.PlayAt("hit.block", _views[c.Mount].Feet); _cubes.Burst(_views[c.Mount].Feet + Vector3.Up, Vector3.Up * 2, 14, 4, .2f, Leafy); } break;
+            case FireLaid f: _cubes.Flames(Conv.View(f.At), 5, .3f); break;
+            case Shockwave s: Wave(s); break;
+            case LeaptOff l: _leaps++; _views[l.Player].SitOn(null); _views[l.Player].Anim.PlayAction("leap_off"); _sound.PlayAt("mount.leap_off", _views[l.Player].Feet); _cubes.Puff(_views[l.Player].Feet, Vector3.Zero, 8); break;
+            case MountCalled c: _calls++; _sound.PlayAt("player.whistle", _views[c.Hero].Feet); if (!_hero.Action.Running) _views[c.Hero].Anim.PlayAction("whistle"); _answer = .75f; break;
+            case MountedUp m: _sound.PlayAt("mount.up", _views[m.Hero].Feet); _views[m.Hero].SitOn(_views[m.Mount]); _views[m.Hero].Anim.PlayAction("mount_up"); _cubes.Puff(_views[m.Mount].Feet, Vector3.Zero, 8); break;
+            case Spat s: { var m = new MeshInstance3D { Mesh = _spit }; AddChild(m); _shots[s.Projectile] = m; if (_views.TryGetValue(s.From, out var v)) { m.Position = v.Feet + Vector3.Up; _sound.PlayAt("spitter.spit", v.Feet); } break; }
+            case Splashed s: _cubes.Burst(Conv.View(s.At), Vector3.Up * 2, 16, 4, .17f, Goo); _sound.PlayAt("spitter.splat", Conv.View(s.At)); break;
+            case Healed h: if (h.Why == "potion") { _sound.Play("player.potion"); _views[h.Actor].Anim.PlayAction("drink"); } _cubes.Sparkle(_views[h.Actor].Feet, h.Why == "potion" ? 26 : 8, Mending); if (h.Amount >= 5) _hud.Pop(_views[h.Actor].Feet + Vector3.Up * 2, $"+{h.Amount}", "", new("8fe39a"), 30); break;
+            case HeroReturned r: _views[r.Hero].SitOn(null); _views[r.Hero].Anim.StopAction(); _camera.Snap(); _cubes.Sparkle(Conv.View(_hero.Feet), 30, Golden); if (r.Why != "defeated") _hud.Banner("Back on solid ground", ""); break;
+            case PackStirred p when _views.TryGetValue(p.Enemy, out var v): v.Anim.PlayAction("alert"); _sound.PlayAt("snapper.alert", v.Feet); break;
+            case MountMeterLow: _sound.Play("ui.meter_low"); break;
+            case Refused r: _hud.Refuse(r.Why); _sound.Play("ui.back", .7f); break;
+        }
+    }
+    float _answer;
+
+    void Warn(Enemy e, AttackDef a)
+    {
+        var d = new Decal { TextureAlbedo = _ringArt, Size = new(a.Range, 4, a.Range), Position = Conv.View(e.Feet) + Vector3.Up * .5f, AlbedoMix = 1, UpperFade = .1f, LowerFade = .1f, CullMask = 1 }; AddChild(d); if (_warnings.Remove(e.Id, out var old)) old.QueueFree(); _warnings[e.Id] = d;
+    }
+
+    void Wave(Shockwave s)
+    {
+        var at = Conv.View(s.At);
+        switch (s.Kind)
+        {
+            case "skill.leap_off": _cubes.Ring(at, s.Radius, 44, Leafy, 0, .3f); _cubes.Burst(at, Vector3.Up * 3, 18, 5, .24f, Leafy); _sound.PlayAt("mount.leap_hit", at); _camera.Jolt(.5f); _camera.Kick(6); break;
+            case "skill.quake": _cubes.Ring(at, s.Radius, 64, Leafy, 0, .38f); _cubes.Ring(at, s.Radius * .6f, 24, Golden, .7f, .2f); _camera.Jolt(.6f); _camera.Kick(7); break;
+            case "skill.rally": _cubes.Ring(at, s.Radius, 40, Golden, .9f, .18f); _cubes.Sparkle(at, 30, Golden); break;
+            default: _cubes.Ring(at, s.Radius, 50, Leafy, 0, .34f); _sound.PlayAt("bruiser.slam", at); _camera.Jolt(Mathf.Clamp(1 - at.DistanceTo(Conv.View(_hero.Feet)) / 14, 0, .6f)); break;
+        }
+    }
+
+    void Hit(DamageDealt d)
+    {
+        if (!_views.TryGetValue(d.Hit.Target, out var v)) return;
+        var at = Conv.View(d.At); var push = Conv.View(v.Actor.Velocity) * .35f;
+        if (v.Actor is Hero h)
+        {
+            if (d.Hit.Blocked) { _sound.PlayAt("hit.block", at); v.Anim.PlayAction("brace_hit"); _cubes.Burst(at + Conv.View(h.Forward) * .7f, Vector3.Up, 12, 5, .12f, Blue, .8f, .4f); _camera.Jolt(.12f); _hud.Pop(at + Vector3.Up, "Blocked", "", new("8f9be8"), 26); if (h.Bracing) v.Anim.PlayAction("brace"); return; }
+            _hud.Hurt(); v.Flash(); _camera.Jolt(.34f); _sound.PlayAt("player.hurt", at); if (h.StaggerLeft > 0 || !h.Action.Running) v.Anim.PlayAction("hurt"); _cubes.Burst(at, push, 7, 4, .13f, [new("ff6b6b"), new("ffffff")]); _hud.Pop(at + Vector3.Up, d.Hit.Damage.ToString(), "", new("ff8a8a"), 28); return;
+        }
+        if (v.Actor is not Enemy foe) return;
+        bool burn = d.Source == DamageSource.Mount && d.Hit.Damage < _hero.Level * 2 && !d.Hit.Staggered && !d.Hit.Killed, heavy = d.Source is DamageSource.SaddleSkill or DamageSource.LeapOff || foe.Tumbling;
+        v.Flash(burn ? .5f : 1); string word = d.Source switch { DamageSource.SaddleSkill => "charge", DamageSource.LeapOff => "leap", DamageSource.Mount when !burn => "bite", _ => "" };
+        _hud.Pop(at + Vector3.Up * .7f, d.Hit.Damage.ToString(), burn ? "" : word, burn ? new("ff9a56") : new("ffe14f"), burn ? 24 : heavy ? 64 : 40);
+        if (burn) { _cubes.Flames(at, 3, .16f); return; }
+        float stop = heavy ? .085f : d.Hit.Killed ? .07f : .045f; v.Freeze(stop); if (d.Source is DamageSource.Basic or DamageSource.ClassSkill) _views[_hero.Id].Freeze(stop);
+        _sound.PlayAt(heavy ? "hit.heavy" : "hit.flesh", at); if (d.Source == DamageSource.SaddleSkill) _sound.PlayAt("skill.charge.hit", at);
+        _cubes.Burst(at, push, heavy ? 20 : 9, heavy ? 7 : 5, heavy ? .22f : .16f, Snapper); _cubes.Burst(at, Vector3.Zero, heavy ? 8 : 4, 7, .1f, Sparks, 1.2f, .3f);
+        _camera.Jolt(heavy ? .26f : .1f); _camera.Kick(heavy ? 3.5f : 1); if (!d.Hit.Killed) { _sound.PlayAt("snapper.hurt", at); if (d.Hit.Staggered) v.Anim.PlayAction("hurt"); }
+    }
+
+    void Ambient(float delta, Vector3 at)
+    {
+        float speed = new Vector2(_hero.Velocity.X, _hero.Velocity.Z).Length(); bool ride = _hero.Riding is not null; bool near = false;
+        foreach (var a in _world.Context.Actors) if (a is Enemy { Alive: true, Mood: EnemyMood.Fight or EnemyMood.Alert }) near = true;
+        _fight = Mathf.MoveToward(_fight, near ? 1 : 0, delta * (near ? 1.4f : .35f)); _sound.SetMusic(ride ? Mathf.Clamp(speed / 13, 0, 1) : 0, _fight);
+        if (_wind is not null) _wind.Volume = Mathf.Clamp((speed - 5) / 12, 0, 1); if (_meadow is not null) _meadow.Volume = .8f; if (_fire is not null) _fire.Volume = Mathf.Clamp(_world.Context.Hazards.Count / 10f, 0, 1);
+        if (_river is not null) _river.Volume = Mathf.Clamp(1 - (_world.Terrain.GroundAt(at.X + 12, at.Z) - _world.Terrain.WaterLevel) / 3, 0, .7f);
+        if (_answer > 0 && (_answer -= delta) <= 0 && _hero.Companion is { } pal) _sound.PlayAt("emberjack.answer", Conv.View(pal.Feet));
+        if ((_idleCall -= delta) < 0) { _idleCall = 9 + GD.Randf() * 10; if (_hero.Companion is { } m) _sound.PlayAt("emberjack.idle", Conv.View(m.Feet)); foreach (var a in _world.Context.Actors) if (a is Enemy { Mood: EnemyMood.Idle } e && (e.Feet - _hero.Feet).Length() < 40) { _sound.PlayAt("snapper.idle", Conv.View(e.Feet)); break; } }
+        for (int i = 0; i < 4; i++) { if (_wasCooling[i] > 0 && _hero.Cooldowns[i] <= 0 && _world.ClassSkills[i].Cooldown > 4) _sound.Play("ui.skill_ready", .7f); _wasCooling[i] = _hero.Cooldowns[i]; }
+        if ((_flame += delta) > .07f) { _flame = 0; if (at.DistanceTo(_campfire) < 60) _cubes.Flames(_campfire, 1, .26f); int n = _world.Context.Hazards.Count; for (int i = 0; i < n; i++) if ((_flicker + i) % 5 == 0) _cubes.Flames(Conv.View(_world.Context.Hazards[i].At), 1, .22f); _flicker++; }
+        bool low = _hero.Alive && _hero.Health < _hero.MaxHealth * .3f; if (low && !_wasLow) _sound.Play("ui.meter_low"); _wasLow = low;
+        if (_hero.RallyLeft > 0 && _flicker % 6 == 0 && _flame == 0) _cubes.Sparkle(at, 2, Golden);
+    }
+    float _flame; int _flicker;
+
+    /// <summary>Teaches in play: one idea at a time, gone once it has been done.</summary>
+    void Prompts()
+    {
+        (_hud.Prompt, _hud.Prompt2, _hud.PromptButton, _hud.PromptButton2) = (null, null, 0, 0); void Show(string a, Buttons b, string? c = null, Buttons d = 0) => (_hud.Prompt, _hud.PromptButton, _hud.Prompt2, _hud.PromptButton2) = (a, b, c, d);
+        bool ride = _hero.Riding is not null; if (!_hero.Alive) return;
+        if (!ride && _calls < 1) Show("Whistle for your Emberjack", Buttons.Whistle); else if (ride && _charges < 2) Show("Charge through the snappers", Buttons.Dodge); else if (ride && _leaps < 2) Show("Leap off into a heavy hit", Buttons.Skill2, "Swing from the saddle", Buttons.Attack);
+        else if (!ride && _leaps > 0 && _calls < 3 && _fight < .1f) Show("Whistle, even while running", Buttons.Whistle); else if (!ride && _swings < 4 && _fight > .5f) Show("Attack", Buttons.Attack, "Dodge when they rear back", Buttons.Dodge);
+        else if (_hero.Health < _hero.MaxHealth * .4f && _hero.Potions > 0) Show("Drink a potion", Buttons.Potion);
+    }
+
+    // ---- recordings and measurements ----
+
+    void Capture()
+    {
+        _frame++; if (_frame % 60 == 0) GD.Print($"frame {_frame} at {Time.GetTicksMsec()} ms");
+        // Only draw the frames that are kept, plus one before each. Needs no --fixed-fps, because a recording steps one tick a frame.
+        int next = _frame < _first ? _first : _first + ((_frame - _first) / _every + 1) * _every; RenderingServer.RenderLoopEnabled = next - _frame <= 1 || (_frame - _first) % _every == 0;
+        if (_frame >= _first && (_frame - _first) % _every == 0) CallDeferred(nameof(Save), _frame);
+        if (_frame > _last) GetTree().Quit();
+    }
+    async void Save(int frame)
+    {
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); GetViewport().GetTexture().GetImage().SaveJpg($"{_folder}/{frame:00000}.jpg", .92f);
+    }
+    void Report()
+    {
+        var t = _frameTimes.GetRange(Math.Min(60, _frameTimes.Count), Math.Max(0, _frameTimes.Count - 60)); t.Sort(); double P(double p) => t.Count == 0 ? 0 : t[(int)(p * (t.Count - 1))];
+        GD.Print(FormattableString.Invariant($"BENCH frames {t.Count} median {P(.5):0.0} ms, 99% {P(.99):0.0} ms, worst {P(1):0.0} ms, over 25 ms: {t.FindAll(x => x > 25).Count}, draws {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)}")); GetTree().Quit();
+    }
+}
