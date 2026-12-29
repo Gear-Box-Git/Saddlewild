@@ -14,7 +14,8 @@ public sealed class CombatResolver : ICombatResolver
         var target = ctx.Find(r.Target); var attacker = ctx.Find(r.Attacker);
         if (target is null || !target.Alive || target.SafeLeft > 0) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
         if (target is Mount { Rider: { } rider }) return Resolve(ctx, r with { Target = rider.Id });
-        if (target is Mount || ctx.Lag?.Hold(ctx, r) == true) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
+        if (target is Mount pet) return MountSystem.Hurt(ctx, pet, r);
+        if (ctx.Lag?.Hold(ctx, r) == true) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
 
         double damage = Formulas.Mitigate(r.Power, target.Armour);
         if (attacker is Hero h) damage *= h.DamageBonus;

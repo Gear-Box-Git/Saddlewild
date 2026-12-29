@@ -42,6 +42,10 @@ public sealed class ActorCodec(IContentDb content)
     readonly IReadOnlyList<ActionDef> _actions = content.All<ActionDef>();
     readonly Dictionary<ContentId, int> _index = content.All<ActionDef>().Select((a, i) => (a.Id, i)).ToDictionary(p => p.Id, p => p.i);
 
+    /// <summary>Something to read an owner's mount into when only what follows it matters.</summary>
+    internal Mounts.MountDef AnyMount => content.All<Mounts.MountDef>()[0];
+    internal RideTuning AnyRide => content.All<RideTuning>()[0];
+
     public ushort IndexOf(ActionDef? d) => d is null ? (ushort)0 : (ushort)(_index[d.Id] + 1);
     public ActionDef? Action(int index) => index <= 0 || index > _actions.Count ? null : _actions[index - 1];
 
@@ -49,41 +53,42 @@ public sealed class ActorCodec(IContentDb content)
 
     public ActorState Read(Actor a, uint tick)
     {
-        ActorFlags f = 0; ushort action = 0; float time = 0; var other = EntityId.None; byte mood = 0;
+        ActorFlags f = 0; byte trust = 0, wild = 0; ushort action = 0; float time = 0; var other = EntityId.None; byte mood = 0;
         if (a.Grounded) f |= ActorFlags.Grounded; if (a.InWater) f |= ActorFlags.InWater;
         if (a.StaggerLeft > 0) f |= ActorFlags.Staggered; if (a.StaggerLeft > 0.35f) f |= ActorFlags.Reeling;
         if (a.Action.Def is { } d) { action = IndexOf(d); time = a.Action.Time; }
         switch (a)
         {
             case Hero h: other = h.Riding?.Id ?? EntityId.None; if (h.Leaping) f |= ActorFlags.Leaping; if (h.DodgeLeft > 0) f |= ActorFlags.Dodging; if (h.RallyLeft > 0) f |= ActorFlags.Rallied; break;
-            case Mount m: if (m.Charging) f |= ActorFlags.Charging; if (m.ChargeWindup > 0) f |= ActorFlags.ChargeWindup; if (m.Skidding) f |= ActorFlags.Skidding; mood = (byte)m.State; break;
+            case Mount m: if (m.Charging) f |= ActorFlags.Charging; if (m.ChargeWindup > 0) f |= ActorFlags.ChargeWindup; if (m.Skidding) f |= ActorFlags.Skidding; mood = (byte)m.State;
+                if (m.Wild is { } wd) { f |= ActorFlags.Wild; trust = (byte)MathF.Round(wd.Trust * 50); wild = (byte)wd.Mood; other = wd.Suitor?.Id ?? EntityId.None; } break;
             case Enemy e:
                 other = e.Target?.Id ?? EntityId.None; mood = (byte)e.Mood; if (e.Tumbling) f |= ActorFlags.Tumbling;
                 if (e.Attack is { } atk) { for (int i = 0; i < e.Kind.Attacks.Count; i++) if (ReferenceEquals(e.Kind.Attacks[i], atk)) action = (ushort)(i + 1); time = e.AttackTime; }
                 break;
         }
         uint started = tick - Math.Min(tick, (uint)MathF.Round(time * SimConst.TicksPerSecond));
-        return new(a.Id, a.Def, a.Feet, a.Velocity, a.Yaw, a.Health, a.MaxHealth, action, started, other, 0) { Flags = f, Mood = mood, Level = (byte)a.Level };
+        return new(a.Id, a.Def, a.Feet, a.Velocity, a.Yaw, a.Health, a.MaxHealth, action, started, other, 0) { Flags = f, Mood = mood, Level = (byte)a.Level, Trust = trust, WildMood = wild };
     }
 
     public static void Write(WireWriter w, in ActorState s, uint tick)
     {
-        w.Id(s.Id); w.U16((ushort)s.Flags); w.Place(s.Feet); w.Speed(s.Velocity); w.Yaw(s.Yaw); w.Var((ulong)s.Health); w.Var((ulong)s.MaxHealth); w.U8(s.Level); w.U8(s.Mood); w.Id(s.RidingOn);
+        w.Id(s.Id); w.U16((ushort)s.Flags); w.Place(s.Feet); w.Speed(s.Velocity); w.Yaw(s.Yaw); w.Var((ulong)s.Health); w.Var((ulong)s.MaxHealth); w.U8(s.Level); w.U8(s.Mood); w.Id(s.RidingOn); if ((s.Flags & ActorFlags.Wild) != 0) { w.U8(s.Trust); w.U8(s.WildMood); }
         w.Var(s.ActionIndex); if (s.ActionIndex != 0) w.Var(tick - s.ActionTick);
     }
     public static ActorState Read(ref WireReader r, uint tick)
     {
-        var id = r.Id(); var flags = (ActorFlags)r.U16(); var feet = r.Place(); var speed = r.Speed(); float yaw = r.Yaw(); int health = r.Int(), most = r.Int(); byte level = r.U8(), mood = r.U8(); var other = r.Id();
+        var id = r.Id(); var flags = (ActorFlags)r.U16(); var feet = r.Place(); var speed = r.Speed(); float yaw = r.Yaw(); int health = r.Int(), most = r.Int(); byte level = r.U8(), mood = r.U8(); var other = r.Id(); byte trust = 0, wild = 0; if ((flags & ActorFlags.Wild) != 0) { trust = r.U8(); wild = r.U8(); }
         ushort action = (ushort)r.Count(ushort.MaxValue); uint started = action == 0 ? 0 : tick - (uint)Math.Min(r.Var(), tick);
-        return new(id, default, feet, speed, yaw, health, most, action, started, other, 0) { Flags = flags, Mood = mood, Level = level };
+        return new(id, default, feet, speed, yaw, health, most, action, started, other, 0) { Flags = flags, Mood = mood, Level = level, Trust = trust, WildMood = wild };
     }
 
     // ---- first sight ----
 
     public static void WriteAppear(WireWriter w, Actor a, uint tick)
     {
-        w.U8((byte)Msg.Appear); w.U32(tick); w.Id(a.Id); w.U8(a switch { Hero => 0, Mount => 1, _ => 2 }); w.Text(a.Def.Value); w.Var((ulong)a.Level); w.Var((ulong)a.Health); w.Var((ulong)a.MaxHealth); w.Place(a.Feet); w.Yaw(a.Yaw);
-        switch (a) { case Hero h: w.U8((byte)h.Class); w.Text(h.Name); break; case Mount m: w.Id(m.Owner?.Id ?? EntityId.None); w.Text(m.Tuning.Id.Value); break; case Enemy e: w.Var((ulong)e.Pack); break; }
+        w.U8((byte)Msg.Appear); w.U32(tick); w.Id(a.Id); w.U8(a switch { Hero => 0, Mount => 1, Forage => 3, _ => 2 }); w.Text(a.Def.Value); w.Var((ulong)a.Level); w.Var((ulong)a.Health); w.Var((ulong)a.MaxHealth); w.Place(a.Feet); w.Yaw(a.Yaw);
+        switch (a) { case Hero h: w.U8((byte)h.Class); w.Text(h.Name); break; case Mount m: w.Id(m.Owner?.Id ?? EntityId.None); w.Text(m.Tuning.Id.Value); w.U8((byte)m.State); break; case Enemy e: w.Var((ulong)e.Pack); break; }
     }
     public Actor ReadAppear(ref WireReader r, SimContext ctx, out EntityId owner)
     {
@@ -91,8 +96,9 @@ public sealed class ActorCodec(IContentDb content)
         switch (kind)
         {
             case 0: a = new Hero { Class = (HeroClass)r.U8(), Name = r.Text() }; break;
-            case 1: owner = r.Id(); a = new Mount { Kind = content.Get<Mounts.MountDef>(def), Tuning = content.Get<RideTuning>(new(r.Text())), HalfWidth = 0.55f, Height = 2.3f, Owner = ctx.Find(owner) as Hero }; break;
+            case 1: owner = r.Id(); a = new Mount { Kind = content.Get<Mounts.MountDef>(def), Tuning = content.Get<RideTuning>(new(r.Text())), HalfWidth = 0.55f, Height = 2.3f, Owner = ctx.Find(owner) as Hero, State = (Mounts.MountState)r.U8(), Wild = owner == EntityId.None ? new() : null }; break;
             case 2: { var e = content.Get<EnemyDef>(def); bool big = e.Rank != EnemyRank.Normal; a = new Enemy { Kind = e, Side = Side.Beasts, Pack = r.Int(), HalfWidth = big ? 0.75f : 0.45f, Height = big ? 1.8f : 0.85f, Home = feet, WanderTo = feet }; break; }
+            case 3: a = new Forage { Kind = content.Get<Mounts.ForageDef>(def), HalfWidth = 0.4f, Height = 0.9f }; break;
             default: throw new WireException("unknown kind of actor");
         }
         a.Id = id; a.Def = def; a.Level = level; a.Health = health; a.MaxHealth = most; a.Place(feet, yaw); a.Grounded = true; return a;
@@ -110,20 +116,21 @@ public sealed class ActorCodec(IContentDb content)
         w.U8((byte)h.Combo); w.F32(h.ComboLeft); w.Bool(h.Leaping); w.Bool(h.JumpHeld); w.Var((ulong)h.Potions); w.F32(h.WantsMount); w.Exact(h.Campfire); w.Exact(h.LastSafe); w.Id(h.Focus);
         w.U8((byte)((h.Riding is not null ? 1 : 0) | (m is not null ? 2 : 0)));
         if (m is null) return;
-        Common(w, m); w.Var((ulong)m.Level); w.U8((byte)m.State);
-        w.F32(m.Meter); w.F32(m.YawRate); w.F32(m.Speed); w.F32(m.ChargeWindup); w.F32(m.ChargeLeft); w.F32(m.FireTimer); w.F32(m.RunOn); w.F32(m.StuckFor); w.F32(m.BiteWait); w.Bool(m.Skidding); w.Bool(m.WarnedLow);
+        w.Id(m.Id); Common(w, m); w.Var((ulong)m.Level); w.U8((byte)m.State);
+        w.F32(m.Meter); w.F32(m.YawRate); w.F32(m.Speed); w.F32(m.ChargeWindup); w.F32(m.ChargeLeft); w.F32(m.FireTimer); w.F32(m.RunOn); w.F32(m.StuckFor); w.F32(m.BiteWait); w.F32(m.RetreatLeft); w.F32(m.SinceHurt); w.Bool(m.Skidding); w.Bool(m.WarnedLow);
     }
-    public void ReadOwner(ref WireReader r, Hero h, Mount? m)
+    /// <summary>Returns the id of the mount the state is about, or None. The caller must check it is the one it gave.</summary>
+    public EntityId ReadOwner(ref WireReader r, Hero h, Mount? m)
     {
         Common(ref r, h);
         h.Level = r.Int(); h.Xp = r.Signed(); h.SaddleStrike = r.Int(); h.Previous = (Buttons)r.U16(); h.Buffered = (Buttons)r.U16(); h.BufferLeft = r.F32(); for (int i = 0; i < h.Cooldowns.Length; i++) h.Cooldowns[i] = r.F32();
         h.DodgeLeft = r.F32(); h.DodgeWait = r.F32(); h.Coyote = r.F32(); h.AimYaw = r.F32(); h.RallyLeft = r.F32(); h.HealLeft = r.F32(); h.DefeatedLeft = r.F32(); h.SinceHurt = r.F32(); h.LeapPower = r.F32(); h.DodgeDirection = r.Exact();
         h.Combo = r.U8() % 3; h.ComboLeft = r.F32(); h.Leaping = r.Bool(); h.JumpHeld = r.Bool(); h.Potions = r.Int(); h.WantsMount = r.F32(); h.Campfire = r.Exact(); h.LastSafe = r.Exact(); h.Focus = r.Id();
         byte has = r.U8(); h.Riding = null;
-        if ((has & 2) == 0) return;
+        if ((has & 2) == 0) return EntityId.None;
         if (m is null) throw new WireException("state for a mount that has not appeared");
-        Common(ref r, m); m.Level = r.Int(); m.State = (Mounts.MountState)r.U8(); m.Rider = (has & 1) != 0 ? h : null; h.Riding = (has & 1) != 0 ? m : null;
-        m.Meter = r.F32(); m.YawRate = r.F32(); m.Speed = r.F32(); m.ChargeWindup = r.F32(); m.ChargeLeft = r.F32(); m.FireTimer = r.F32(); m.RunOn = r.F32(); m.StuckFor = r.F32(); m.BiteWait = r.F32(); m.Skidding = r.Bool(); m.WarnedLow = r.Bool();
+        var id = r.Id(); Common(ref r, m); m.Level = r.Int(); m.State = (Mounts.MountState)r.U8(); m.Rider = (has & 1) != 0 ? h : null; h.Riding = (has & 1) != 0 ? m : null;
+        m.Meter = r.F32(); m.YawRate = r.F32(); m.Speed = r.F32(); m.ChargeWindup = r.F32(); m.ChargeLeft = r.F32(); m.FireTimer = r.F32(); m.RunOn = r.F32(); m.StuckFor = r.F32(); m.BiteWait = r.F32(); m.RetreatLeft = r.F32(); m.SinceHurt = r.F32(); m.Skidding = r.Bool(); m.WarnedLow = r.Bool(); return id;
     }
     void Common(WireWriter w, Actor a)
     {
@@ -147,6 +154,7 @@ public static class OwnerFields
         ["Id"] = "sent once, on first sight", ["Def"] = "sent once", ["Side"] = "never changes", ["HalfWidth"] = "set from the kind", ["Height"] = "set from the kind",
         ["PrevFeet"] = "only for drawing", ["PrevYaw"] = "only for drawing", ["Class"] = "sent once", ["Name"] = "sent once", ["Input"] = "the client made it",
         ["Kind"] = "sent once", ["Tuning"] = "sent once", ["Owner"] = "sent once", ["Companion"] = "sent once", ["Riding"] = "sent as a flag", ["Rider"] = "sent as a flag",
+        ["Interact"] = "used up by the host within the tick", ["Stable"] = "grows by MountTamed", ["Food"] = "stand-in", ["Record"] = "only the host saves", ["Wild"] = "nobody owns a wild one",
         ["ChargeHits"] = "the client keeps its own, so a replay never strikes twice",
     };
 }

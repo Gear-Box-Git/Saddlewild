@@ -87,7 +87,7 @@ public sealed class NetHost : ISession
         _peers.Remove(p.Id); if (p.Hero is not { } h) return;
         var ctx = _world.Context; _lag.SetDelay(h.Id, 0); h.Health = 0; if (h.Riding is { } m) { m.Rider = null; h.Riding = null; }
         foreach (var a in ctx.Actors) if (a is Enemy e && e.Target == h) { e.Target = null; e.Attack = null; if (e.Alive) e.Mood = EnemyMood.Return; }
-        ctx.Actors.Remove(h); if (p.Mount is not null) ctx.Actors.Remove(p.Mount); p.Hero = null;
+        ctx.Actors.Remove(h); ctx.Actors.RemoveAll(a => a is Mount m && m.Owner == h); p.Hero = null;
     }
 
     void Refuse(Peer p, string why)
@@ -170,7 +170,7 @@ public sealed class NetHost : ISession
     void Tell(Peer p)
     {
         var ctx = _world.Context; var at = p.Hero!.Feet;
-        foreach (var a in ctx.Actors) if (!p.Known.ContainsKey(a.Id) && (a is not Enemy || Vector3.DistanceSquared(a.Feet, at) < FarSeen * FarSeen)) Introduce(p, a);
+        foreach (var a in ctx.Actors) if (!p.Known.ContainsKey(a.Id) && (a is not (Enemy or Forage) || Vector3.DistanceSquared(a.Feet, at) < FarSeen * FarSeen)) Introduce(p, a);
         _w.Clear(); _w.U8((byte)Msg.Events); _w.U32(ctx.Tick); int start = _w.Length;
         for (int i = 0; i < ctx.Events.Count; i++)
         {
@@ -189,12 +189,12 @@ public sealed class NetHost : ISession
     void Show(Peer p)
     {
         var ctx = _world.Context; var h = p.Hero!;
-        _w.Clear(); _w.U8((byte)Msg.Snapshot); _w.U32(ctx.Tick); _w.U32(p.Newest); _w.I8((sbyte)p.Margin); p.Margin = NoMargin; _codec.WriteOwner(_w, h, p.Mount);
+        _w.Clear(); _w.U8((byte)Msg.Snapshot); _w.U32(ctx.Tick); _w.U32(p.Newest); _w.I8((sbyte)p.Margin); p.Margin = NoMargin; _codec.WriteOwner(_w, h, h.Companion);
         // Whoever has waited longest for their distance goes first, so a crowd costs smoothness far away, not near by.
         _order.Clear();
         foreach (var a in ctx.Actors)
         {
-            if (a == h || a == p.Mount || !p.Known.TryGetValue(a.Id, out float want)) continue;
+            if (a == h || a == h.Companion || a is Forage || !p.Known.TryGetValue(a.Id, out float want)) continue;
             want += a is not Enemy ? 3 : Math.Clamp(40 / (1 + Vector3.Distance(a.Feet, h.Feet)), 0.4f, 2); p.Known[a.Id] = want; _order.Add((want, a));
         }
         _order.Sort(static (x, y) => y.Want != x.Want ? y.Want.CompareTo(x.Want) : x.Actor.Id.Value.CompareTo(y.Actor.Id.Value));

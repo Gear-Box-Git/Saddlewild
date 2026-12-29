@@ -11,7 +11,7 @@ namespace Saddlewild.Sim.Core;
 public sealed class SimWorld
 {
     readonly ISimSystem[] _systems; readonly HeroSystem _heroes;
-    readonly List<PackSpawn> _packs = [];
+    readonly List<PackSpawn> _packs = []; readonly TamingSystem _taming;
     public SimContext Context { get; }
     public VoxelWorld Terrain { get; }
     /// <summary>What happened in the last tick. Cleared at the start of the next.</summary>
@@ -26,8 +26,8 @@ public sealed class SimWorld
         Terrain = new VoxelWorld(generator ?? new FieldGenerator(), seed, FieldGenerator.WaterCube * SimConst.CubeSize + 0.35f);
         Context = new() { World = Terrain, Content = content, Random = new(seed) };
         var combat = new CombatResolver(); _heroes = new(content, combat, heroTuning);
-        // Order is part of the contract: input and skills, mounts, enemies, then rewards.
-        _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), new RewardSystem()];
+        // Order is part of the contract: input and skills, mounts, enemies, taming, then rewards.
+        _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), _taming = new(content), new RewardSystem()];
     }
 
     public void Step()
@@ -48,10 +48,16 @@ public sealed class SimWorld
 
     public Mount AddMount(string def, Hero owner, Vector3 at, string tuning = "tuning.ride.emberjack")
     {
-        var kind = Context.Content.Get<MountDef>(new(def));
-        var m = new Mount { Id = Context.NewId(), Def = kind.Id, Kind = kind, Tuning = Context.Content.Get<RideTuning>(new(tuning)), Owner = owner, Level = owner.Level, HalfWidth = 0.55f, Height = 2.3f, Health = 1, MaxHealth = 1 };
-        m.Place(at, owner.Yaw); m.Grounded = true; owner.Companion = m; Context.Actors.Add(m); return m;
+        var m = MountRules.Create(Context, new(def), owner.Level, at, owner.Yaw, tuning); m.Owner = owner; owner.Companion = m; Context.Actors.Add(m);
+        var record = new MountRecord(MountRules.NewGuid(ref Context.Random), m.Kind.Kind, 0, "", owner.Level, 0, 0, []); m.Record = record.Id; owner.Stable.Add(record); return m;
     }
+
+    /// <summary>A wild mount that roams around a place and can be tamed.</summary>
+    public Mount AddWild(string mount, float x, float z, int level) => _taming.AddHome(Context, mount, OnGround(x, z), level);
+    /// <summary>A mount caught in a snare. Its guards must be beaten before it can be freed.</summary>
+    public Mount AddRescue(string mount, float x, float z, int level, params string[] guards) => _taming.AddHome(Context, mount, OnGround(x, z), level, true, guards.Length == 0 ? 0 : AddPack(x, z, level, guards));
+    /// <summary>A bush that gives mount food, by its forage id.</summary>
+    public Forage AddForage(string kind, float x, float z) => _taming.AddBush(Context, kind, OnGround(x, z));
 
     public Enemy AddEnemy(string def, int level, Vector3 at, int pack = 0)
     {
@@ -62,9 +68,9 @@ public sealed class SimWorld
     }
 
     /// <summary>A pack that comes back some time after it is beaten, once nobody is near.</summary>
-    public void AddPack(float x, float z, int level, params string[] members)
+    public int AddPack(float x, float z, int level, params string[] members)
     {
-        var p = new PackSpawn { At = OnGround(x, z), Level = level, Members = members, Id = _packs.Count + 1 }; _packs.Add(p); Fill(p);
+        var p = new PackSpawn { At = OnGround(x, z), Level = level, Members = members, Id = _packs.Count + 1 }; _packs.Add(p); Fill(p); return p.Id;
     }
     void Fill(PackSpawn p)
     {
