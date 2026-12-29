@@ -102,7 +102,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         if (Den(g) is { } den) return world.OnGround(den.Centre.X, den.Centre.Y);
         foreach (var n in _ctx.Content.All<NpcDef>()) if (Tells(n, g.Fact)) return TalkSystem.PlaceOf(_ctx, n);
         if (g.Fact.StartsWith("visited.", StringComparison.Ordinal)) { var c = _ctx.Content.Get<World.LocationDef>(new(g.Fact[8..])).Centre; return world.OnGround(c.X, c.Y); }
-        if (g.Fact.StartsWith("foraged.", StringComparison.Ordinal)) return _ctx.Actors.OfType<Forage>().MinBy(f => Vector3.Distance(f.Feet, hero.Feet))?.Feet;
+        if (g.Fact.StartsWith("foraged.", StringComparison.Ordinal)) return _ctx.Actors.OfType<Forage>().Where(f => "foraged." + f.Kind.Food.Value == g.Fact).MinBy(f => Vector3.Distance(f.Feet, hero.Feet))?.Feet;
         if (!g.Fact.StartsWith("killed.", StringComparison.Ordinal)) return null;
         Enemy? best = null; float d = float.MaxValue; foreach (var a in _ctx.Actors) if (a is Enemy { Alive: true } e && "killed." + e.Def.Value == g.Fact && Vector3.Distance(e.Feet, hero.Feet) < d) { d = Vector3.Distance(e.Feet, hero.Feet); best = e; }
         if (best is not null) return best.Feet;

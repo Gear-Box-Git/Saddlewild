@@ -15,8 +15,9 @@ public sealed class RescueBot(SimWorld world, Hero hero, uint seed = 1)
         foreach (var x in world.Context.Actors)
         {
             float d = Vector3.Distance(x.Feet, h.Feet);
-            if (x is Enemy { Alive: true } && d < a) { a = d; foe = (Enemy)x; } if (x is Mount { Owner: null } && d < b) { b = d; beast = (Mount)x; } if (x is Forage && d < c) { c = d; bush = (Forage)x; }
+            if (x is Enemy { Alive: true } && d < a) { a = d; foe = (Enemy)x; } if (x is Mount { Owner: null } && d < b) { b = d; beast = (Mount)x; }
         }
+        if (beast is not null) foreach (var x in world.Context.Actors) if (x is Forage f && f.Kind.Food == beast.Kind.Food && Vector3.Distance(f.Feet, h.Feet) is var d && d < c) { c = d; bush = f; }
         if (foe is not null && a < 45) { _doing = "fight"; return _fight.Next(); }
         if (h.Companion is not null || beast is null) { _doing = "ride"; return Frame(h.Riding is null && h.WantsMount <= 0 && h.Companion is not null ? Buttons.Whistle : 0, h.Riding is null ? default : h.Forward, h.Companion?.Feet ?? h.Feet + h.Forward); }
         if (beast.State == MountState.Trapped) { _doing = "free"; return b < 2.4f ? Frame(Buttons.Interact, default, beast.Feet) : Frame(0, beast.Feet - h.Feet, beast.Feet); }
