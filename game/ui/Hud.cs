@@ -167,9 +167,11 @@ public sealed partial class Hud : Control
     {
         foreach (var a in World.Context.Actors)
         {
-            if (a is not Enemy { Alive: true, Boss: false } e || e.Health == e.MaxHealth && e.Kind.Rank == EnemyRank.Normal || (e.Feet - Hero.Feet).Length() > 30) continue;
+            if (a is not Enemy { Alive: true, Boss: false } e || e.Health == e.MaxHealth && e.Kind.Rank == EnemyRank.Normal && e.Calm <= 0 || (e.Feet - Hero.Feet).Length() > 30) continue;
             var at = Conv.View(e.Feet) + new Vector3(0, e.Height + .55f, 0); if (Camera.IsPositionBehind(at)) continue; var p = Camera.UnprojectPosition(at); bool elite = e.Kind.Rank != EnemyRank.Normal; float w = elite ? 130 : 70, h = elite ? 12 : 9;
             Panel(new(p.X - w / 2 - 4, p.Y - 4, w + 8, h + 8), Indigo, elite ? Gold : null, 5, 2); Bar(new(p.X - w / 2, p.Y, w, h), (float)e.Health / e.MaxHealth, Red);
+            if (e.Kind.Calmable) DrawRect(new(p.X - w / 2 + w * CalmSystem.Tired - 1.5f, p.Y - 3, 3, h + 6), CalmSystem.Listens(e) ? Gold : White);          // below this mark it will listen
+            if (e.Calm > 0) { Panel(new(p.X - w / 2 - 4, p.Y - 20, w + 8, 14), Indigo, null, 5, 2); Bar(new(p.X - w / 2, p.Y - 16, w, 6), e.Calm, Teal); }
             if (elite) Say(_bold, new(p.X - w / 2, p.Y - 10), $"Level {e.Level}", 18, White, HorizontalAlignment.Center, w);
         }
     }
