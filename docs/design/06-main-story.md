@@ -11,6 +11,21 @@ For everyone who writes a region. It fixes what must agree; the rest is yours. B
 6. She has gone to the keep alone and **tied its clapper still with her red rope**. She has been holding the other end ever since. Vane believes he commands the Toll. It is ringing him too.
 7. The answer is a bell that **asks**: ring once, then wait. Wick already said it: "the quiet between two rings was the important part."
 
+### When it happened
+Everyone's dates are counted back from the day the player wakes.
+
+| When | What |
+|---|---|
+| Sixty years ago | The *Long Vesper* rings her own bell to draw Tidemaw away from the harbour, and is lost |
+| Nineteen, twenty-six and thirty years | How long Hesper, Maud and Odile each rang |
+| Eleven winters ago | The herd runs through Copperhold's lower town |
+| Five weeks ago | Vane's letter reaches Marrow Ford |
+| About a month ago | Odile cuts the town rope and silences the four. The sea goes out. She ties the Toll |
+| Midsummer's Day, just after | Whitehorn's winter should have ended |
+| At the pit | She has held the rope for thirty-five days, or "five weeks". Nobody in the shard stories gives a nearer number than "a month" |
+
+Fernreach lies **west** of Marrow Ford, over the river. The Old Mill is a windmill.
+
 ## Who may know what, and when
 | | May be said | Kept back |
 |---|---|---|

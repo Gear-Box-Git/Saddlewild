@@ -59,7 +59,7 @@
   {"id": "pack.antler_hall.heap", "location": "location.antler_hall", "centre": [740, -1235], "level": 13, "upTo": 19, "members": ["enemy.snow_ogre", "enemy.ice_shard", "enemy.ice_shard", "enemy.snow_ogre"]},
   {"id": "pack.pale_crown.boss", "location": "location.pale_crown", "centre": [650, -850], "level": 12, "upTo": 20, "members": ["enemy.pale_antler"], "again": 600},
   {"id": "pack.frostmoss_ledge.run_road", "location": "location.frostmoss_ledge", "centre": [866, -718], "level": 12, "upTo": 18, "members": ["enemy.snow_ogre", "enemy.fraught_wolf", "enemy.fraught_wolf"]},
-  {"id": "pack.snowblind_camp.ledge_road", "location": "location.snowblind_camp", "centre": [1046, -876], "level": 12, "upTo": 18, "members": ["enemy.frost_archer", "enemy.fraught_wolf", "enemy.frost_archer", "enemy.fraught_wolf"]},
+  {"id": "pack.avalanche_run.ledge_road", "location": "location.avalanche_run", "centre": [815, -566], "level": 12, "upTo": 18, "members": ["enemy.frost_archer", "enemy.fraught_wolf", "enemy.frost_archer", "enemy.fraught_wolf"]},
   {"id": "pack.frozen_belfry.crown_road", "location": "location.frozen_belfry", "centre": [490, -874], "level": 12, "upTo": 18, "members": ["enemy.snow_ogre", "enemy.frost_archer", "enemy.frost_archer"]},
   {"id": "pack.frozen_belfry.stair_road", "location": "location.frozen_belfry", "centre": [430, -912], "level": 12, "upTo": 18, "members": ["enemy.ice_shard", "enemy.frost_archer", "enemy.ice_shard", "enemy.ice_shard", "enemy.frost_archer"]},
   {"id": "pack.antler_hall.crown_road", "location": "location.antler_hall", "centre": [709, -1053], "level": 13, "upTo": 19, "members": ["enemy.snow_ogre", "enemy.fraught_wolf", "enemy.fraught_wolf"]},

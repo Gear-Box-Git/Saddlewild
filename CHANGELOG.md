@@ -4,6 +4,8 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Eleven places that were still plain huts are now themselves: Odile's Tower with a red stair you can climb, Pinkstripe Den, Miller's Rise and its duck, Reedbank Camp, Bandit Weir, Haywain Start, Hare Warren, the Orchard Ruin, Ember Glade, Southwater Landing and Saltwind Point. Clover Rest, where you wake, has Juniper's cart, a shelter and a signpost.
+- The whole story has been read as one and put right: dates agree in every region, directions point the right way, and no two people share a name.
 - The Far Reach: ride the causeway east of Copperhold Keep to a land with no end. Ring its old bells, hold out until each is answered, and follow the light to the next. Hoards with keepers, echoes of old enemies, and creatures that grow stronger with every league. It carries you from level 20 to 30, and on from there. A quest from Dorrit, and music of its own.
 - Mount races: five courses, one or more for each kind of mount, over downs, canyons, ledges, sea and through rings in the air. Three rivals to beat, medals, best times, and friends beside you at the start are taken along.
 - Dungeons can be rung awake again by the small bell outside, once you have beaten them: ten tolls, each stronger and richer, with a second prize for being quick.
@@ -18,7 +20,7 @@ This project follows [semantic versioning](https://semver.org).
 - The quarryfolk, whose foremen carry shields and whose slingers throw stones that burst, dust skitters that dig under you, and fraught lizards that can be calmed.
 - Three main quests and six side quests in the Rustlands, with new people to meet and things to read.
 - The Rustlands and Old Quarry have music of their own, on iron and stone.
-- Whitehorn, the snow cliffs, for levels 14 to 20: twelve places from the lit tower of Last Lantern to a crown of ice, two dungeons, 59 packs, three main quests, six side quests and seven people to meet.
+- Whitehorn, the snow cliffs, for levels 11 to 20: twelve places from the lit tower of Last Lantern to a crown of ice, two dungeons, 65 packs, three main quests, six side quests and seven people to meet.
 - Four creatures of the cold: ice shards that burst where they fall, wolves that howl for each other and can be calmed, frost archers, and snow ogres that throw the ground at you.
 - The Pale Antler, the boss of Whitehorn: three phases, a stolen bell, and two antlers to lose.
 - Two new pieces of music, for the snow and for the hunt, and voices for everything that lives there.

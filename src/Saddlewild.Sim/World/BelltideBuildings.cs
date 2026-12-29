@@ -24,6 +24,7 @@ sealed partial class Structure
             case "callers_spire": CallersSpire(); return true;
             case "sunken_stair": SunkenStair(); return true;
             case "turtle_strand": TurtleStrand(); return true;
+            case "saltwind_point": SaltwindPoint(); return true;
             default: return false;
         }
     }
@@ -215,5 +216,18 @@ sealed partial class Structure
         Box(Cube.Wood, 78, 0, -4, 80, 14, -3); Box(Cube.Wood, 78, 0, 3, 80, 14, 4); Box(Cube.Wood, 78, 13, -4, 80, 15, 4); Box(Cube.Copper, 77, 8, -2, 81, 10, 2); Box(Cube.Copper, 78, 10, -1, 80, 13, 1);
         foreach (var (x, z) in new[] { (54, -17), (56, 18), (72, -19), (70, 20) }) { Barrel(x, z); Barrel(x + 4, z + 1); } foreach (int z in new[] { -12, 12 }) Lump(Cube.Wood, 60, z, 3, 0, 12);
         foreach (var (x, z) in new[] { (-80, 4), (-46, 4), (-32, -10), (-32, 12), (18, 10), (32, -8), (34, 10), (48, -20), (82, 14), (82, -14), (0, 36), (4, -32) }) { Box(Cube.Plaster, x, 0, z, x + 1, 2, z + 1); Box(Cube.CaveGlow, x - 1, 2, z - 1, x + 2, 3, z + 2); }
+    }
+
+    /// <summary>The start of the Saltwind Mile: the arch, a stand nobody has sat in, and the cup.</summary>
+    void SaltwindPoint()
+    {
+        Banners(); for (int x = -10; x < 10; x += 2) Box((x & 2) == 0 ? Cube.Plaster : Cube.RoofTeal, x, -1, -1, x + 2, 0, 1);
+        for (int k = 0; k < 3; k++) Box(Cube.Plank, -23 - k * 3, 0, -8, -20 - k * 3, 2 + k * 2, 12); foreach (int b in new[] { -8, 2, 11 }) { Box(Cube.Wood, -30, 0, b, -29, 14, b + 1); Box(b == 2 ? Cube.RoofOrange : Cube.RoofTeal, -36, 10, b, -30, 14, b + 1); }
+        // The cup, on a plinth of driftwood and stone.
+        Box(Cube.Masonry, 14, -1, 10, 20, 2, 16); Box(Cube.Plank, 15, 2, 11, 19, 3, 15); Box(Cube.Glow, 16, 3, 12, 18, 4, 14); Box(Cube.Glow, 15, 5, 11, 19, 8, 15); Box(Cube.Air, 16, 7, 12, 18, 8, 14); Box(Cube.Glow, 16, 4, 12, 18, 5, 14); Box(Cube.Glow, 14, 6, 12, 15, 7, 14); Box(Cube.Glow, 19, 6, 12, 20, 7, 14);
+        // Course marks along the sand, a weathersock, and a boat Merrin sleeps under.
+        for (int k = 0; k < 4; k++) { int x = 8 + k * 9, z = 24 + k * 5; Box(Cube.Wood, x, -2, z, x + 1, 8, z + 1); Box(k % 2 == 0 ? Cube.RoofOrange : Cube.Plaster, x + 1, 5, z, x + 5, 8, z + 1); }
+        Box(Cube.Wood, 26, -2, -2, 27, 20, -1); for (int k = 0; k < 4; k++) Box(k % 2 == 0 ? Cube.RoofOrange : Cube.Plaster, 27 + k * 3, 17, -3, 30 + k * 3, 20 - k / 2, 0);
+        Box(Cube.Plank, -26, 3, 20, -12, 6, 26); Box(Cube.RoofTeal, -26, 3, 20, -12, 4, 26); Box(Cube.Air, -25, 0, 21, -13, 5, 25); foreach (int a in new[] { -26, -13 }) foreach (int b in new[] { 20, 25 }) Box(Cube.Wood, a, 0, b, a + 1, 3, b + 1); Rock(30, 12, 5, 6); Rock(-20, -22, 6, 8); Barrel(-14, 16);
     }
 }
