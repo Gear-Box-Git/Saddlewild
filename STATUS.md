@@ -9,6 +9,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - Taming (`Sim/Mounts`): wild and snared mounts, bushes, trust, and what a mount does when hurt or stuck. `SimWorld.AddWild`, `AddRescue` and `AddForage` place them; `RescueField` sets up a whole rescue. A new kind of mount needs a row in `data/mounts` in each of `mounts`, `taming` and `forage`, a `tuning.ride` row, and models for the animal, its bush and its food.
 - Land (`Sim/World`): `ReachPlan` holds what no seed changes (70 places from `data/world`, roads, rivers), `ReachLayout` what one seed makes of it, `ReachGenerator` the cubes, `Structure` simple buildings. A test checks 1,000 seeds: every road can be walked, no place is flooded, places lie in their regions, the keep shows from the town.
 - Network (`src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`) and console server (`src/Saddlewild.Server`): scripted players share the field at 150 ms with jitter and loss. The game itself cannot join yet.
+- Saves (`src/Saddlewild.Sim/Save`): characters and worlds, with older copies and checks for damage. The game does not call them yet.
 - Drawing (`game/`): `TerrainView` draws full cubes nearby and rings of 1, 2 and 4 m cubes to the horizon; `FieldGame` steps the rules and turns events into sound, cubes and numbers.
 - Every pull request is tested, exported for Windows and started on a Windows machine without graphics.
 
@@ -17,6 +18,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - **Regions:** `ReachGenerator.RegionAt` says which region a point is in, for music, creatures and signs.
 - **Network:** draw from an `ISession` (`Sim/Net/Net.cs`). `NetHost` is solo and hosting, `NetClient` is a joined game; both expose a `SimWorld` to read from. Call the session's `Step`, and multiply delta by its `Rate`. See [docs/network.md](docs/network.md).
 - A new field on `Hero`, `Mount` or `Actor` must be sent to its owner in `ActorCodec`. A test fails until it is.
+- **Saving:** a new field on `Hero` must be carried by `HeroSave` or listed there as not needing it. Changing the shape of a save after a release needs a new version, a migration and a new example file in `tests/Saddlewild.Sim.Tests/saves`.
 
 ## Look at it without a screen
 ```
@@ -48,6 +50,7 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 | `Sim/World`, `game/world`, `data/world`, `data/text` | Full game landscape |
 | `Sim/Mounts`, `MountSystem`, `data/mounts`, `game/play/TamingView.cs`, `game/ui/TrustCard.cs` | Mount taming |
 | `src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`, `src/Saddlewild.Server` | Online co-op |
+| `src/Saddlewild.Sim/Quests`, `src/Saddlewild.Sim/Save`, `data/quests` | Quests and saves |
 | Everything else | First playable field, until this table says otherwise |
 
 ## Not proven

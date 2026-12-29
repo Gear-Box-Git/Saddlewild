@@ -7,6 +7,9 @@ Newest first. Each entry says what was decided and why.
 - **2026-12-29. A snared mount returns only for a player who has none.** In a party everyone gets their first mount, and nobody can farm them.
 - **2026-12-29. Only a mount without its rider can be hurt.** In the saddle, blows still land on the rider, so riding is as dangerous as before. A beaten mount rests 15 seconds and returns whole.
 - **2026-12-29. Corrections over a poor line are judged over twelve riders, not one.** Whether a single rider stayed under the limit depended on which fight the seed gave them: 3 of 12 went over it before taming was added.
+- **2026-12-29. Each save is a new numbered file, never a rewrite of the old one.** The plan was one file with five backups moved along behind it. With numbered files there is no moment when a crash leaves nothing under the expected name. The newest five are kept, and the last one of each of the three play days before.
+- **2026-12-29. A save from a newer game is refused, not replaced by an older copy.** Falling back would quietly lose what was done in the newer game.
+- **2026-12-29. Removing a character moves its folder aside.** Erasing it could not be undone.
 - **2026-12-29. The Reach is an island.** Cliffs and open water on every side end the world without a wall. All water, rivers included, shares one level, because the rules know a single water level.
 - **2026-12-29. Roads are worked out, not drawn by hand.** The shortest set of roads joins every place that is not an isle, each no steeper than about 18 degrees along its line, so the whole mainland can be walked without a mount. Rivers are crossed at shallow fords.
 - **2026-12-29. Distant land is the same land in bigger cubes.** Tiles of 1, 2 and 4 m cubes come from the same generator, trees and buildings included, so nothing in the distance can disagree with what is there.

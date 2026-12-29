@@ -48,6 +48,10 @@ public sealed class Hero : Actor
     public readonly List<MountRecord> Stable = [];
     public readonly Dictionary<ContentId, int> Food = [];
     public EntityId Focus;
+    /// <summary>Everything this character has ever done that a quest or a conversation may ask about.</summary>
+    public readonly Quests.FactBook Facts = new();
+    /// <summary>Which character file this is, and the quest pinned to the screen, or "".</summary>
+    public Guid Character; public string Tracked = "";
     public float DamageBonus => RallyLeft > 0 ? 1.2f : 1f;
     public bool Bracing => Action.Def is { } d && d.Id.Value == "skill.brace" && Action.Phase == ActionPhase.Active;
 }
