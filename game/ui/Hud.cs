@@ -98,7 +98,7 @@ public sealed partial class Hud : Control
         int mounted = MountRules.MountedClassSkills(Hero.SaddleStrike); string now = Hero.Action.Def?.Id.Value ?? "";
         Tile(Hero.Class switch { HeroClass.Fletcher => "bow", HeroClass.Stormhand => "staff", HeroClass.Slipknife => "blades", _ => "mace" }, Buttons.Attack, 0, 1, true, now.StartsWith("attack", StringComparison.Ordinal), 0);
         for (int i = 0; i < 4; i++) if (!ride || i < mounted) Tile(Skills[i].Id.Value["skill.".Length..], i switch { 0 => Buttons.Skill1, 1 => ride ? Buttons.AltSkill : Buttons.Skill2, 2 => Buttons.Skill3, _ => Buttons.Skill4 }, Hero.Cooldowns[i], Skills[i].Cooldown, Hero.Level >= Skills[i].UnlockLevel, now == Skills[i].Id.Value, _ready[i] < 1 ? _ready[i] : 0);
-        if (ride) { var m = Hero.Riding!; Tile(m.Kind.SaddleSkill.Value["skill.".Length..], Buttons.Dodge, 0, 1, World.Kits.Of(m).Ready(m), m.Charging, 0); Tile("leap", Buttons.Skill2, 0, 1, true, false, 0); }
+        if (ride) { var m = Hero.Riding!; if (Hero.Seat == 0) Tile(m.Kind.SaddleSkill.Value["skill.".Length..], Buttons.Dodge, 0, 1, World.Kits.Of(m).Ready(m), m.Charging || m.Doing == MountDoing.Shelled, 0); Tile("leap", Buttons.Skill2, 0, 1, true, false, 0); }
         else Tile("dodge", Buttons.Dodge, 0, 1, Hero.DodgeWait <= 0, Hero.DodgeLeft > 0, 0);
 
         // With large text both groups do not fit side by side, so the mounts stand above the skills.
@@ -118,6 +118,7 @@ public sealed partial class Hud : Control
         Panel(new(458, -62, 88, 52), Indigo, null, 12); Icon("potion", new(468, -56, 38, 38), Hero.Potions > 0 ? 1 : .35f); Say(_bold, new(512, -28), Hero.Potions.ToString(), 24, White);
         if (Hero.Meal is { } meal) { Panel(new(330, -62, 120, 52), Indigo, null, 12); Icon(PixelIcons.For(meal.Id.Value), new(340, -56, 38, 38)); Say(_bold, new(386, -28), Hero.MealLeft > 60 ? $"{MathF.Ceiling(Hero.MealLeft / 60)} min" : $"{MathF.Ceiling(Hero.MealLeft)} s", 20, Hero.MealLeft > 60 ? White : Gold); }
 
+        Beside(size, k); Breath(size, k);
         float y = size.Y - (raised > 0 ? 380 : 226) * k;             // clear of the tiles on either side
         DrawSetTransform(new(size.X / 2, y), 0, Vector2.One * k);
         if (_refused > 0) Pill(_refusal, null, 0, MathF.Min(1, _refused * 3), -76);
@@ -134,6 +135,25 @@ public sealed partial class Hud : Control
             Outline(_bold, new(-500, 0), _banner, 62, new(Gold, a), 14, 1000, a); Outline(_bold, new(-500, 40), _bannerUnder, 28, new(White, a), 9, 1000, a);
         }
         DrawSetTransform(Vector2.Zero);
+    }
+
+    /// <summary>Whoever shares your saddle, top right.</summary>
+    void Beside(Vector2 size, float k)
+    {
+        if (Hero.Riding is not { } on || (Hero.Seat == 1 ? on.Rider ?? on.Owner : on.Passenger) is not { } friend) return;
+        DrawSetTransform(new(size.X - 40 - 330 * k, 36), 0, Vector2.One * k); Panel(new(0, 0, 330, 106), Indigo); Panel(new(14, 14, 78, 78), Teal, null, 10);
+        Icon(friend.Class switch { HeroClass.Fletcher => "bow", HeroClass.Stormhand => "staff", HeroClass.Slipknife => "blades", _ => "mace" }, new(25, 25, 56, 56));
+        Say(_bold, new(108, 40), friend.Name, 25, White, HorizontalAlignment.Left, 210); Say(_font, new(108, 65), $"{friend.Class}, level {friend.Level}", 19, White);
+        Bar(new(108, 74, 200, 7), (float)friend.Health / Math.Max(1, friend.MaxHealth), Red); Say(_font, new(108, 99), Hero.Seat == 0 ? "Riding with you" : on.Rider is null ? "Their turtle carries you" : "You ride with them", 16, Gold);
+    }
+
+    /// <summary>What is left of the turtle's breath, in the middle where it cannot be missed, while it is being used.</summary>
+    void Breath(Vector2 size, float k)
+    {
+        if (Hero is not { Seat: 0, Riding: { Kind.Swims: true } m } || m.Doing is not (MountDoing.Diving or MountDoing.Shelled)) return;
+        bool low = m.WarnedLow; float beat = low ? .75f + .25f * MathF.Sin(Time.GetTicksMsec() * .012f) : 1; DrawSetTransform(new(size.X / 2, size.Y - 262 * k), 0, Vector2.One * k);
+        Panel(new(-150, 0, 300, 30), Indigo, null, 15); for (int i = 0; i < 10; i++) DrawRect(new(-138 + i * 27.8f, 8, 25, 14), Dark);
+        for (int i = 0; i < 10; i++) { float full = Mathf.Clamp(m.Meter * 10 - i, 0, 1); if (full > 0) DrawRect(new(-138 + i * 27.8f, 8, 25 * full, 14), low ? new Color(Gold, beat) : Teal); }
     }
 
     /// <summary>A white mark on the end of a bar that has run low, so that the colour is not the only sign.</summary>

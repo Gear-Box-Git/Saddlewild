@@ -19,6 +19,8 @@ public sealed partial class SkyView : Node3D
     /// <summary>0 by day, 1 in the middle of the night.</summary>
     public float Night { get; private set; }
 
+    public ShaderMaterial Water => (ShaderMaterial)_water.MaterialOverride;
+
     public void Start(uint seed, float waterLevel)
     {
         _waterLevel = waterLevel; _sky = new ShaderMaterial { Shader = GD.Load<Shader>("res://world/sky.gdshader") };
@@ -70,6 +72,15 @@ public sealed partial class SkyView : Node3D
         _air.AmbientLightColor = By("7f8ce0", "a9c4e6", "c4b2cf", "c0cad2"); _ambient = Mathf.Lerp(.42f + NightLight * .75f, .52f, day) + over * ((.3f - .1f * thunder) * day + .14f * Night) + .13f * (1 - Rise(0, .4f, strength)); _air.AmbientLightEnergy = _ambient + _flash;
         _air.FogLightColor = fog; _air.FogDepthBegin = Mathf.Lerp(90, 4, haze); _air.FogDepthEnd = 2300 * MathF.Pow(.075f, haze); _air.FogSkyAffect = haze * .85f; _air.FogSunScatter = moon ? 0 : .08f * (1 - over);
         var tint = new Color(.33f, .36f, .6f).Lerp(Colors.White, day).Lerp(new Color(1.02f, .86f, .78f), low * .8f) * (1 - (.32f + .2f * thunder) * over); _cloud.SetShaderParameter("tint", new Vector3(tint.R, tint.G, tint.B)); _cloud.SetShaderParameter("haze", By("2c3270", "ededde", "f3c49a", "b6bfbd").Lerp(middle.Lerp(fog, haze * .7f), haze)); _cloud.SetShaderParameter("veil", haze * .82f);
+        Water.SetShaderParameter("daylight", .22f + .78f * day * (1 - .4f * over)); if (Under) Sink(day * (1 - .4f * over));
+    }
+    /// <summary>Whether the lens is below the surface. The haze closes in and turns teal, and the light goes cool, darker by night and in bad weather.</summary>
+    public bool Under { get; private set; }
+    public void SetUnder(bool on) { if (on == Under) return; Under = on; Again(); }
+    void Sink(float day)
+    {
+        _air.FogLightColor = (new Color("2a8f9e") * (.22f + .78f * day)) with { A = 1 }; _air.FogDepthBegin = 1; _air.FogDepthEnd = 62; _air.FogSkyAffect = 1; _air.FogSunScatter = 0;
+        _air.AmbientLightColor = new("7fd6dc"); _ambient += .1f; _air.AmbientLightEnergy = _ambient + _flash; _light.LightColor *= new Color(.62f, 1, 1); _light.LightEnergy *= .7f;
     }
     float _ambient;
     static bool Same(in Weather a, in Weather b) => MathF.Abs(a.Cloud - b.Cloud) + MathF.Abs(a.Mist - b.Mist) + MathF.Abs(a.Rain - b.Rain) + MathF.Abs(a.Dust - b.Dust) < .004f;

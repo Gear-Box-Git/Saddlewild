@@ -37,6 +37,8 @@ public interface ITransport : IDisposable
 public enum ActorFlags : ushort
 {
     None = 0, Grounded = 1, InWater = 2, Staggered = 4, Reeling = 8, Tumbling = 16, Leaping = 32, Dodging = 64, Charging = 128, ChargeWindup = 256, Rallied = 512, Skidding = 1024, Wild = 2048, Hidden = 4096, Hawk = 8192, Raining = 16384,
+    /// <summary>A hero riding behind someone else.</summary>
+    SecondSeat = 32768,
     /// <summary>Of creatures, which do none of the things these bits mean for heroes.</summary>
     Guarding = Dodging, Roused = Rallied,
 }
