@@ -15,6 +15,7 @@ Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays th
 - With the best gear an ordinary creature lasts 2.6-3.9 s on foot and an elite 14-25 s.
 - All four mounts exist, so this is all 16 class and mount pairs, plus the 4 classes on foot. Careful scripted heroes win at least three in four of their boss fights, and most pairs win all of them. A Fletcher of level 7 does worst.
 - Each class has two paths from level 10. `Fighter.Path` picks one, and `fights` prints them side by side: they end the same fight within a fifth of each other.
+- Bramble Bully lasts 3 to 6 minutes at level 12 and is won at least 55% of the time by scripted players of ordinary skill, for every class, on foot and mounted. `BalanceTests` holds this.
 - Mother Snapper's figures at other levels come from placing her there.
 - Castellan Vane takes 2.9-4.6 minutes and the Hollow Toll 2.9-5.3, alone, for every class on foot and riding. The scripted player wins 83-100% of six fights each. `CopperholdTests` holds both.
 - Copperhold Keep holds about 200 creatures' worth: `dotnet run -c Release --project tools/Balance -- region CopperholdKeep`.
@@ -39,6 +40,8 @@ XP is counted in ordinary creatures of the hero's level. All of Marrow Ford, wit
 | Elite, boss | 4, 15 |
 | Finding a place | 2 |
 | Side quest, main quest | 4, 6 (`Formulas.QuestXp`; a test allows half either way) |
+
+Fernreach, measured the same way with one run of each class: worth 340 to 440 (fights 276 to 378, quests 42, places 24), 67 to 91 script minutes, about 2.4 to 3.2 hours for a person. A hero who arrives at level 8 leaves at 11, or 10 with less luck.
 
 If each later region holds as much as Marrow Ford, the story ends after about 6 hours at level 13, not near 20. It needs about **three times** as much to do per region: longer quests, bigger dungeons and more packs, not more XP for each.
 

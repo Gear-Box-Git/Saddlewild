@@ -164,6 +164,16 @@ def plant(m, pose, z_r=0, z_l=0, x=0, y_r=0, y_l=0):
     return {**pose, **{k: p[k] for k in ("thigh_r", "shin_r", "foot_r", "thigh_l", "shin_l", "foot_l")}}
 
 
+def moves(m, names):
+    """Some of the hero's clips for somebody else on this skeleton, with strides to suit their size."""
+    unit, m.unit = m.unit, .05
+    out = [c for c in clips(m) if c.name in names]
+    m.unit = unit
+    for c in out:
+        c.stride = round(c.stride * unit / .05, 3)
+    return out
+
+
 def clips(m):
     out = []
 

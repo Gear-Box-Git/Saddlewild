@@ -67,6 +67,78 @@
    "tell": 0.0,
    "caption": "[strong wind]"
   },
+  "badger.alert": {
+   "files": [
+    "sfx/badger.alert.1.ogg",
+    "sfx/badger.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught badger churrs]"
+  },
+  "badger.defeat": {
+   "files": [
+    "sfx/badger.defeat.1.ogg",
+    "sfx/badger.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught badger beaten]"
+  },
+  "badger.dig": {
+   "files": [
+    "sfx/badger.dig.1.ogg",
+    "sfx/badger.dig.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 60,
+   "loop": false,
+   "tell": 0.7,
+   "caption": "[badger digs in]"
+  },
+  "badger.hurt": {
+   "files": [
+    "sfx/badger.hurt.1.ogg",
+    "sfx/badger.hurt.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "badger.idle": {
+   "files": [
+    "sfx/badger.idle.1.ogg",
+    "sfx/badger.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "badger.windup": {
+   "files": [
+    "sfx/badger.windup.1.ogg",
+    "sfx/badger.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 40,
+   "loop": false,
+   "tell": 0.5,
+   "caption": "[badger draws back a paw]"
+  },
   "bandit.alert": {
    "files": [
     "sfx/bandit.alert.1.ogg",
@@ -257,6 +329,183 @@
    "tell": 0.9,
    "caption": "[bruiser rears up]"
   },
+  "bully.alert": {
+   "files": [
+    "sfx/bully.alert.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the Bramble Bully bellows]"
+  },
+  "bully.bite": {
+   "files": [
+    "sfx/bully.bite.1.ogg",
+    "sfx/bully.bite.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 80,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "bully.briar": {
+   "files": [
+    "sfx/bully.briar.1.ogg",
+    "sfx/bully.briar.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 100,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[roots groan under the ground]"
+  },
+  "bully.call": {
+   "files": [
+    "sfx/bully.call.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 120,
+   "loop": false,
+   "tell": 1.1,
+   "caption": "[the Bully calls the brambles up]"
+  },
+  "bully.defeat": {
+   "files": [
+    "sfx/bully.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the Bramble Bully comes undone]"
+  },
+  "bully.hurt": {
+   "files": [
+    "sfx/bully.hurt.1.ogg",
+    "sfx/bully.hurt.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "bully.idle": {
+   "files": [
+    "sfx/bully.idle.1.ogg",
+    "sfx/bully.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "bully.rattle": {
+   "files": [
+    "sfx/bully.rattle.1.ogg",
+    "sfx/bully.rattle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 100,
+   "loop": false,
+   "tell": 0.9,
+   "caption": "[seeds rattle in the Bully's mane]"
+  },
+  "bully.rear": {
+   "files": [
+    "sfx/bully.rear.1.ogg",
+    "sfx/bully.rear.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 110,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[the Bully rears]"
+  },
+  "bully.ring": {
+   "files": [
+    "sfx/bully.ring.1.ogg",
+    "sfx/bully.ring.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "bully.roar": {
+   "files": [
+    "sfx/bully.roar.1.ogg",
+    "sfx/bully.roar.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the Bramble Bully is furious]"
+  },
+  "bully.scrape": {
+   "files": [
+    "sfx/bully.scrape.1.ogg",
+    "sfx/bully.scrape.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 110,
+   "loop": false,
+   "tell": 1.1,
+   "caption": "[the Bully rakes the ground]"
+  },
+  "bully.splat": {
+   "files": [
+    "sfx/bully.splat.1.ogg",
+    "sfx/bully.splat.2.ogg",
+    "sfx/bully.splat.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "bully.topple": {
+   "files": [
+    "sfx/bully.topple.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 120,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the Bully goes down]"
+  },
+  "bully.windup": {
+   "files": [
+    "sfx/bully.windup.1.ogg",
+    "sfx/bully.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 90,
+   "loop": false,
+   "tell": 0.75,
+   "caption": "[the Bully drops a horn]"
+  },
   "calm.done": {
    "files": [
     "sfx/calm.done.1.ogg"
@@ -402,6 +651,78 @@
    "loop": false,
    "tell": 0.0,
    "caption": "[Cragram strains]"
+  },
+  "drummer.alert": {
+   "files": [
+    "sfx/drummer.alert.1.ogg",
+    "sfx/drummer.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[drummer beats a warning]"
+  },
+  "drummer.defeat": {
+   "files": [
+    "sfx/drummer.defeat.1.ogg",
+    "sfx/drummer.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[drummer beaten]"
+  },
+  "drummer.hurt": {
+   "files": [
+    "sfx/drummer.hurt.1.ogg",
+    "sfx/drummer.hurt.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "drummer.idle": {
+   "files": [
+    "sfx/drummer.idle.1.ogg",
+    "sfx/drummer.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "drummer.roll": {
+   "files": [
+    "sfx/drummer.roll.1.ogg",
+    "sfx/drummer.roll.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 90,
+   "loop": false,
+   "tell": 1.2,
+   "caption": "[drum roll: its friends take heart]"
+  },
+  "drummer.windup": {
+   "files": [
+    "sfx/drummer.windup.1.ogg",
+    "sfx/drummer.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 40,
+   "loop": false,
+   "tell": 0.8,
+   "caption": "[drummer's cap swells]"
   },
   "emberjack.answer": {
    "files": [
@@ -1093,6 +1414,79 @@
    "loop": false,
    "tell": 0.61,
    "caption": "[keepguard draws back]"
+  },
+  "knight.alert": {
+   "files": [
+    "sfx/knight.alert.1.ogg",
+    "sfx/knight.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[bramble knight wakes]"
+  },
+  "knight.defeat": {
+   "files": [
+    "sfx/knight.defeat.1.ogg",
+    "sfx/knight.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the armour falls empty]"
+  },
+  "knight.hurt": {
+   "files": [
+    "sfx/knight.hurt.1.ogg",
+    "sfx/knight.hurt.2.ogg",
+    "sfx/knight.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 55,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "knight.idle": {
+   "files": [
+    "sfx/knight.idle.1.ogg",
+    "sfx/knight.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 55,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "knight.plant": {
+   "files": [
+    "sfx/knight.plant.1.ogg",
+    "sfx/knight.plant.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 70,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[bramble knight lifts its sword point down]"
+  },
+  "knight.windup": {
+   "files": [
+    "sfx/knight.windup.1.ogg",
+    "sfx/knight.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 60,
+   "loop": false,
+   "tell": 0.85,
+   "caption": "[bramble knight raises its sword]"
   },
   "lizard.alert": {
    "files": [
@@ -2191,6 +2585,90 @@
    "tell": 0.5,
    "caption": "[snapper winds up]"
   },
+  "sower.alert": {
+   "files": [
+    "sfx/sower.alert.1.ogg",
+    "sfx/sower.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[sower rattles its pod]"
+  },
+  "sower.defeat": {
+   "files": [
+    "sfx/sower.defeat.1.ogg",
+    "sfx/sower.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[sower falls apart]"
+  },
+  "sower.hurt": {
+   "files": [
+    "sfx/sower.hurt.1.ogg",
+    "sfx/sower.hurt.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "sower.idle": {
+   "files": [
+    "sfx/sower.idle.1.ogg",
+    "sfx/sower.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "sower.shoot": {
+   "files": [
+    "sfx/sower.shoot.1.ogg",
+    "sfx/sower.shoot.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "sower.swell": {
+   "files": [
+    "sfx/sower.swell.1.ogg",
+    "sfx/sower.swell.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 55,
+   "loop": false,
+   "tell": 0.9,
+   "caption": "[sower's pod swells]"
+  },
+  "sower.windup": {
+   "files": [
+    "sfx/sower.windup.1.ogg",
+    "sfx/sower.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 50,
+   "loop": false,
+   "tell": 0.75,
+   "caption": "[sower shakes its burrs loose]"
+  },
   "spitter.spit": {
    "files": [
     "sfx/spitter.spit.1.ogg",
@@ -2227,6 +2705,90 @@
    "loop": false,
    "tell": 0.7,
    "caption": "[spitter gurgles]"
+  },
+  "stag.alert": {
+   "files": [
+    "sfx/stag.alert.1.ogg",
+    "sfx/stag.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 80,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught stag bellows]"
+  },
+  "stag.defeat": {
+   "files": [
+    "sfx/stag.defeat.1.ogg",
+    "sfx/stag.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught stag beaten]"
+  },
+  "stag.hurt": {
+   "files": [
+    "sfx/stag.hurt.1.ogg",
+    "sfx/stag.hurt.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "stag.idle": {
+   "files": [
+    "sfx/stag.idle.1.ogg",
+    "sfx/stag.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "stag.rear": {
+   "files": [
+    "sfx/stag.rear.1.ogg",
+    "sfx/stag.rear.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 55,
+   "loop": false,
+   "tell": 0.8,
+   "caption": "[stag rears]"
+  },
+  "stag.scrape": {
+   "files": [
+    "sfx/stag.scrape.1.ogg",
+    "sfx/stag.scrape.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 80,
+   "loop": false,
+   "tell": 1.05,
+   "caption": "[stag rakes the ground]"
+  },
+  "stag.windup": {
+   "files": [
+    "sfx/stag.windup.1.ogg",
+    "sfx/stag.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 50,
+   "loop": false,
+   "tell": 0.7,
+   "caption": "[stag lowers its crown]"
   },
   "step.cragram.grass": {
    "files": [
@@ -2573,6 +3135,80 @@
    "loop": false,
    "tell": 0.0,
    "caption": ""
+  },
+  "thornling.alert": {
+   "files": [
+    "sfx/thornling.alert.1.ogg",
+    "sfx/thornling.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[thornling bristles]"
+  },
+  "thornling.curl": {
+   "files": [
+    "sfx/thornling.curl.1.ogg",
+    "sfx/thornling.curl.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 55,
+   "loop": false,
+   "tell": 0.85,
+   "caption": "[thornling curls up and spins]"
+  },
+  "thornling.defeat": {
+   "files": [
+    "sfx/thornling.defeat.1.ogg",
+    "sfx/thornling.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[thornling falls apart]"
+  },
+  "thornling.hurt": {
+   "files": [
+    "sfx/thornling.hurt.1.ogg",
+    "sfx/thornling.hurt.2.ogg",
+    "sfx/thornling.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "thornling.idle": {
+   "files": [
+    "sfx/thornling.idle.1.ogg",
+    "sfx/thornling.idle.2.ogg",
+    "sfx/thornling.idle.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "thornling.windup": {
+   "files": [
+    "sfx/thornling.windup.1.ogg",
+    "sfx/thornling.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 35,
+   "loop": false,
+   "tell": 0.48,
+   "caption": "[thornling creaks back]"
   },
   "toll.alert": {
    "files": [
@@ -3039,6 +3675,17 @@
   }
  },
  "music": {
+  "bramble_bully": {
+   "layers": {
+    "bed": "music/bramble_bully.bed.ogg",
+    "lead": "music/bramble_bully.lead.ogg",
+    "ride": "music/bramble_bully.ride.ogg",
+    "fight": "music/bramble_bully.fight.ogg"
+   },
+   "seconds": 69.56521739130434,
+   "beatsPerMinute": 138,
+   "beatsPerBar": 4
+  },
   "castellan_vane": {
    "layers": {
     "bed": "music/castellan_vane.bed.ogg",
@@ -3060,6 +3707,17 @@
    "seconds": 73.84615384615384,
    "beatsPerMinute": 104,
    "beatsPerBar": 4
+  },
+  "fernreach": {
+   "layers": {
+    "bed": "music/fernreach.bed.ogg",
+    "lead": "music/fernreach.lead.ogg",
+    "ride": "music/fernreach.ride.ogg",
+    "fight": "music/fernreach.fight.ogg"
+   },
+   "seconds": 86.39999999999999,
+   "beatsPerMinute": 100,
+   "beatsPerBar": 3
   },
   "hollow_toll": {
    "layers": {

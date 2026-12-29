@@ -28,8 +28,8 @@ public sealed partial class ModelViewer : Node3D
         var rows = args.Skip(1).DefaultIfEmpty("warden:idle:4").Select(a => a.Split(':')).ToArray();
         var size = GetViewport().GetVisibleRect().Size;
         int most = rows.Max(r => int.Parse(r[2]));
-        bool big = rows.Any(r => r[0].Contains("ember") || r[0].Contains("hush") || r[0].Contains("wild") || r[0].Contains("cragram"));
-        float cell = big ? 4.2f : 2.7f, high = big ? 3.4f : 2.6f; if (rows.Any(r => r[0] == "mother")) (cell, high) = (6.6f, 4.6f);
+        bool big = rows.Any(r => r[0].Contains("ember") || r[0].Contains("hush") || r[0].Contains("wild") || r[0].Contains("stag") || r[0].Contains("knight") || r[0].Contains("cragram"));
+        float cell = big ? 4.2f : 2.7f, high = big ? 3.4f : 2.6f; if (rows.Any(r => r[0] == "mother" || r[0].Contains("bully"))) (cell, high) = (6.6f, 4.6f);
         var tilt = Basis.FromEuler(new Vector3(-.3f, 0, 0));
         for (int r = 0; r < rows.Length; r++)
         {
