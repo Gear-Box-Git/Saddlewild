@@ -25,7 +25,7 @@
   {"id": "riding.whistle", "column": "Riding", "nameKey": "riding.whistle", "maxRank": 5, "unlockLevel": 1, "order": 3},
   {"id": "riding.tack", "column": "Riding", "nameKey": "riding.tack", "maxRank": 5, "unlockLevel": 1, "order": 4},
   {"id": "path.bulwark", "column": "Path", "nameKey": "path.bulwark", "maxRank": 1, "unlockLevel": 10, "order": 0, "for": "Warden", "gain": {"power": 0.5}},
-  {"id": "path.rockbreaker", "column": "Path", "nameKey": "path.rockbreaker", "maxRank": 1, "unlockLevel": 10, "order": 1, "for": "Warden", "gain": {"power": 0.35}},
+  {"id": "path.rockbreaker", "column": "Path", "nameKey": "path.rockbreaker", "maxRank": 1, "unlockLevel": 10, "order": 1, "for": "Warden", "gain": {"power": 0.2}},
   {"id": "path.longshot", "column": "Path", "nameKey": "path.longshot", "maxRank": 1, "unlockLevel": 10, "order": 0, "for": "Fletcher", "gain": {"power": 0.2}},
   {"id": "path.harrier", "column": "Path", "nameKey": "path.harrier", "maxRank": 1, "unlockLevel": 10, "order": 1, "for": "Fletcher", "gain": {"cooldown": 0.1}},
   {"id": "path.thunderhead", "column": "Path", "nameKey": "path.thunderhead", "maxRank": 1, "unlockLevel": 10, "order": 0, "for": "Stormhand", "gain": {"power": 0.25}},
