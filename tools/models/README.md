@@ -21,6 +21,7 @@ It needs only Python 3.10 or later. Never edit the JSON by hand.
 | `quarryfolk.py` | the stone people of the Rustlands, Tuff, and Old Quarry, whose arms and back load are bone groups that can be hidden |
 | `canyon.py`, `rustlands_things.py` | the dust skitter and the fraught lizard; the note, rope and ledger that can be read |
 | `mother.py` | Mother Snapper; a boss may use a larger unit |
+| `crab.py`, `drowned.py`, `seal.py`, `finback.py`, `caller.py`, `tidemaw.py` | the creatures of the Belltide Sea, and its boss |
 | `wildwood.py` | Fernreach's fraught stag and badger |
 | `bramble.py`, `drummer.py` | the thornlings, the hedge knight and the Head Gardener; the drummer |
 | `bully.py` | Bramble Bully |

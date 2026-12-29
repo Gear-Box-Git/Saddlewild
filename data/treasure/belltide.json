@@ -1,0 +1,14 @@
+{ "kind": "treasure", "items": [
+  {"id": "treasure.long_vesper.cabin", "spot": "spot.long_vesper.cabin", "loot": "loot.treasure"},
+  {"id": "treasure.long_vesper.galley", "spot": "spot.long_vesper.galley", "loot": "loot.treasure"},
+  {"id": "treasure.long_vesper.stern", "spot": "spot.long_vesper.stern", "loot": "loot.treasure_boss", "needs": "cleared.pack.long_vesper.mate"},
+  {"id": "treasure.crab_flats.shell", "spot": "spot.crab_flats.shell", "loot": "loot.treasure"},
+  {"id": "treasure.magpie_wreck.nest", "spot": "spot.magpie_wreck.nest", "loot": "loot.treasure"},
+  {"id": "treasure.callers_spire.chest", "spot": "spot.callers_spire.chest", "loot": "loot.treasure"},
+  {"id": "treasure.sunken_stair.chest", "spot": "spot.sunken_stair.chest", "loot": "loot.treasure"},
+  {"id": "treasure.sunkbell_isle.tower", "spot": "spot.sunkbell_isle.tower", "loot": "loot.treasure"},
+  {"id": "treasure.tidemaw_deep.boss", "spot": "spot.tidemaw_deep.boss", "loot": "loot.treasure_boss", "needs": "killed.enemy.tidemaw"},
+  {"id": "treasure.gull_isle", "place": "location.gull_isle", "offset": [10, 8], "yaw": 1.2, "loot": "loot.treasure"},
+  {"id": "treasure.seal_rocks", "place": "location.seal_rocks", "offset": [-2, 12], "yaw": 0.4, "loot": "loot.treasure"},
+  {"id": "treasure.turtle_strand", "place": "location.turtle_strand", "offset": [11, 0], "yaw": 2.0, "loot": "loot.treasure"}
+] }

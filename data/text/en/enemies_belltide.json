@@ -1,0 +1,11 @@
+{ "kind": "text", "items": [
+  {"id": "enemy.wreck_crab", "text": "Wreck Crab"},
+  {"id": "enemy.hull_crab", "text": "Hull Crab"},
+  {"id": "enemy.drowned_deckhand", "text": "Drowned Deckhand"},
+  {"id": "enemy.drowned_lampman", "text": "Drowned Lampman"},
+  {"id": "enemy.drowned_mate", "text": "Drowned First Mate"},
+  {"id": "enemy.fraught_seal", "text": "Fraught Seal"},
+  {"id": "enemy.finback", "text": "Finback"},
+  {"id": "enemy.tide_caller", "text": "Tide Caller"},
+  {"id": "enemy.tidemaw", "text": "Tidemaw"}
+] }

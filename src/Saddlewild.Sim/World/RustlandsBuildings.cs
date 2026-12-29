@@ -25,7 +25,6 @@ sealed partial class Structure
         }
     }
 
-    void Lump(Cube c, int x, int z, int r, int y0, int y1) => Add(Shape.Disc, c, x - r, y0, z - r, x + r, y1, z + r);
     static void Every(int x0, int z0, int x1, int z1, int step, Action<int, int> put) { int n = Math.Max(Math.Abs(x1 - x0), Math.Abs(z1 - z0)) / step + 1; for (int k = 0; k <= n; k++) put(x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n); }
 
     // ---- quarry furniture ----
