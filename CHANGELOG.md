@@ -4,6 +4,7 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Creatures in later regions will match your level within limits, so the three shards can be won in any order. Juniper and the reeve now say which bells fell silent and which way Odile went.
 - Every region and boss can have music and sounds of its own.
 - Balance: ordinary creatures, elites and Mother Snapper last as long as they should for every class, and levels come more slowly: about an hour to level 5. Weapon cubes are rarer, so a weapon takes longer to fill. Snapper Hollow opens at level 5.
 - Fraught beasts can be calmed. Tire one out, stand close, hum and keep still. It counts as beaten, gives more experience, and settles the rest of its pack a little.

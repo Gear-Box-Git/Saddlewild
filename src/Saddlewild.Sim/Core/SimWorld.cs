@@ -153,10 +153,10 @@ public sealed class SimWorld
         if (Context.Tick % 60 != 0) return;
         foreach (var p in _packs)
         {
-            bool alive = false, busy = false; float near = float.MaxValue;
-            foreach (var a in Context.Actors) { if (a is Enemy e && e.Pack == p.Id) { alive = true; busy |= e.Mood != EnemyMood.Idle; } if (a is Hero h) near = MathF.Min(near, Vector3.Distance(h.Feet, p.At)); }
+            bool alive = false, busy = false; float near = float.MaxValue; int level = 0;
+            foreach (var a in Context.Actors) { if (a is Enemy e && e.Pack == p.Id) { alive = true; busy |= e.Mood != EnemyMood.Idle; } if (a is Hero h && Vector3.Distance(h.Feet, p.At) is var d && d < near) (near, level) = (d, h.Level); }
             if (alive) { p.Empty = 0; if (p.Def is not null && near > 190 && !busy) { Context.Actors.RemoveAll(a => a is Enemy e && e.Pack == p.Id); p.Asleep = true; } continue; }
-            if (p.Asleep) { if (near < 115) Fill(p); }
+            if (p.Asleep) { if (near < 115) { if (p.Def is { } def) p.Level = def.LevelFor(level); Fill(p); } }
             else if ((p.Empty += 1) > p.Again && near > 45) { if (p.Def is null) Fill(p); else p.Asleep = true; }
         }
     }
