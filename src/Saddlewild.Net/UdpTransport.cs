@@ -15,14 +15,25 @@ public sealed class UdpTransport : ITransport
     public event Action<int, bool>? PeerChanged;
     public int Port => _net.LocalPort;
 
+    /// <summary>When joining: attempts still open, and the one that answered first. It is always peer 0.</summary>
+    int _trying; NetPeer? _host; readonly bool _joins;
+
     UdpTransport(int most)
     {
         // Two extra places let a full host answer in words instead of silence.
         _net = new(_ears) { ChannelsCount = 4, AutoRecycle = false, UpdateTime = 5, DisconnectTimeout = 8000, MaxConnectAttempts = 12, IPv6Enabled = true };
         _ears.ConnectionRequestEvent += r => { if (_net.ConnectedPeersCount < most) r.AcceptIfKey(Key); else r.Reject(); };
+        _joins = most == 0; if (_joins) { ListenAsGuest(); return; }
         _ears.PeerConnectedEvent += p => { _peers[p.Id] = p; _changes.Enqueue((p.Id, true)); };
         _ears.PeerDisconnectedEvent += (p, _) => { if (p is not null) _peers.Remove(p.Id); _changes.Enqueue((p?.Id ?? 0, false)); };      // null when the name was never found
         _ears.NetworkReceiveEvent += (p, data, channel, _) => { if (channel < 4 && data.AvailableBytes > 0) _box.Enqueue((p.Id, (Channel)channel, data)); else data.Recycle(); };
+    }
+
+    void ListenAsGuest()
+    {
+        _ears.PeerConnectedEvent += p => { if (_host is not null) { p.Disconnect(); return; } _host = p; _peers[0] = p; _changes.Enqueue((0, true)); };
+        _ears.PeerDisconnectedEvent += (p, _) => { _trying--; if (_host is not null ? p == _host : _trying == 0) { _peers.Remove(0); _changes.Enqueue((0, false)); } };
+        _ears.NetworkReceiveEvent += (p, data, channel, _) => { if (p == _host && channel < 4 && data.AvailableBytes > 0) _box.Enqueue((0, (Channel)channel, data)); else data.Recycle(); };
     }
 
     public static UdpTransport Listen(int port = Protocol.DefaultPort)
@@ -33,9 +44,24 @@ public sealed class UdpTransport : ITransport
     }
     public static UdpTransport Join(string address)
     {
-        var (host, port) = Split(address); var t = new UdpTransport(0); if (!t._net.Start()) throw new IOException("Could not open a network port.");
+        var (host, port) = Split(address); var t = new UdpTransport(0) { _trying = 1 }; if (!t._net.Start()) throw new IOException("Could not open a network port.");
         try { t._net.Connect(host, port, Key); } catch (Exception e) when (e is SocketException or ArgumentException) { t._net.Stop(); throw new IOException($"Could not find {host}.", e); }
         return t;
+    }
+    /// <summary>Tries every place at once and stays with the first to answer: a friend in the same house reaches the host on the home network, others over the internet.</summary>
+    public static UdpTransport Join(IReadOnlyList<IPEndPoint> places)
+    {
+        var t = new UdpTransport(0) { _trying = places.Count }; if (!t._net.Start()) throw new IOException("Could not open a network port.");
+        try { foreach (var p in places) t._net.Connect(p, Key); } catch (Exception e) when (e is SocketException or ArgumentException) { t._net.Stop(); throw new IOException("Could not reach your friend.", e); }
+        return t;
+    }
+    /// <summary>What a friend was told: an invite, or an address with or without the world's key after it.</summary>
+    public static (UdpTransport Net, uint Key) JoinBy(string told)
+    {
+        if (Invite.TryRead(told, out var invite)) return (Join(invite!.Places), invite.Key);
+        var parts = told.Split((char[]?)null, 2, StringSplitOptions.RemoveEmptyEntries); uint key = parts.Length == 2 ? Invite.ReadKey(parts[1]) : 0;
+        if (parts.Length == 0 || parts.Length == 2 && key == 0 || !parts[0].Contains('.') && !parts[0].Contains(':') && told.Count(c => c == '-') >= 3) throw new IOException("That invite is not complete. Copy the whole line.");
+        return (Join(parts[0]), key);
     }
     /// <summary>Accepts name, name:port, 1.2.3.4:port, an IPv6 address, and [IPv6]:port.</summary>
     public static (string Host, int Port) Split(string address)
