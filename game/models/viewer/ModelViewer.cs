@@ -137,7 +137,7 @@ public sealed partial class ModelViewer : Node3D
         "snapper" => BoxModel.Create("enemy.snapper"),
         "spitter" or "bruiser" => BoxModel.Create("enemy.snapper_" + what),
         "mother" => BoxModel.Create("enemy.mother_snapper"),
-        "cragram" => BoxModel.Create("mount.cragram"), "wild_cragram" => BoxModel.Create("mount.cragram", null, "tack"),
+        "cragram" => BoxModel.Create("mount.cragram"), "wild_cragram" => BoxModel.Create("mount.cragram", null, "tack", "barding", "bell"),
         "hare" or "boar" => BoxModel.Create("enemy.fraught_" + what),
         "bandit" => BoxModel.Create("enemy.reed_bandit"),
         "wild" => BoxModel.Create("mount.emberjack", null, "tack"),

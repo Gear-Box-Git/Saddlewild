@@ -26,7 +26,16 @@ public readonly record struct HitRequest(EntityId Attacker, EntityId Target, uin
     float Knock = 0, float Launch = 0, float Stagger = 0, GroundHit? Ground = null);
 
 /// <summary>For a hit that comes from the ground and not from a body: where it was centred and how far it reached. Jumped is true if being in the air avoids it.</summary>
-public sealed record GroundHit(Vector3 At, float Reach, bool Jumped);
+/// <param name="Along">For a strip of ground, the way from At to its far end; Reach is then half its width.</param>
+public sealed record GroundHit(Vector3 At, float Reach, bool Jumped, Vector3 Along = default)
+{
+    /// <summary>How far a point is, over the ground, from the middle of what was struck.</summary>
+    public float From(in Vector3 p)
+    {
+        var to = Actors.Angles.Flat(p - At); float l = Along.LengthSquared(); if (l < 0.01f) return to.Length();
+        return (to - Along * Math.Clamp(Vector3.Dot(to, Along) / l, 0, 1)).Length();
+    }
+}
 public readonly record struct HitResult(EntityId Attacker, EntityId Target, uint HitId, int Damage, bool Blocked, bool Killed, bool Staggered);
 
 public sealed record DamageDealt(uint Tick, HitResult Hit, DamageSource Source, Vector3 At) : ISimEvent;

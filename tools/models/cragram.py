@@ -16,7 +16,8 @@ def cragram():
     m = Model("mount.cragram", palette=dict(
         wool="#e9dfc6", wool_dark="#cbbfa4", wool_deep="#aaa08c", leg="#d8c39c", hoof="#33262f", face="#66545f", face_dark="#54434e", muzzle="#dcc191",
         horn="#f0d28e", horn_dark="#cfa964", eye="#1c1512", glint="#fff6e4", nose="#2a1a1c", ear="#7d6873",
-        saddle="#6e3420", saddle_dark="#43200f", roll="#e08a2c", roll_dark="#b96a1c", buckle="#ffce4a", lid="#4a3a45"))
+        saddle="#6e3420", saddle_dark="#43200f", roll="#e08a2c", roll_dark="#b96a1c", buckle="#ffce4a", lid="#4a3a45",
+        barding="#4b63b8", barding_dark="#36498c", bell="#ffce4a"))
     m.bone("body", None, 0, 15, 0)
     m.bone("rear", "body", 0, 16, 2)
     m.bone("neck", "body", 0, 19, -9)
@@ -88,6 +89,19 @@ def cragram():
     m.pair("rear", 3.2, 23.8, 6.6, 1.2, 4.8, 4.9, "saddle_dark", t)
     m.pair("rear", 8, 15.2, 5, 2.4, 6.4, 5.6, "roll_dark", t)
     m.pair("rear", 7.8, 19.3, 4.7, 2.9, 2.7, 6.2, "saddle", t)
+    # worn only when its owner has some: a coat over chest, shoulders, hips and brow, and a collar with a bell
+    b = "barding"
+    m.mid("body", 10.6, -14.9, 11, 5, 1.2, "barding", b)
+    m.mid("body", 9.7, -14.7, 8.6, 1, 1, "barding_dark", b)
+    m.pair("body", 8.7, 11.7, -12.7, 1.1, 8.6, 8.2, "barding", b)
+    m.pair("body", 8.6, 10.6, -12.3, .9, 1.3, 7.4, "barding_dark", b)
+    m.pair("rear", 8.2, 12.7, 11.3, 1.1, 7.2, 2.7, "barding", b)
+    m.mid("rear", 24.3, 11.6, 10, .8, 2.3, "barding", b)
+    m.mid("head", 28.5, -20.7, 4.2, 3.2, 1.3, "barding", b)
+    b = "bell"
+    m.mid("neck", 17.1, -16.8, 14.1, 1.4, 10.6, "saddle_dark", b)
+    m.mid("neck", 14.1, -18.7, 3, 2.9, 2.4, "bell", b)
+    m.mid("neck", 13.4, -19.1, 3.8, .8, 3.2, "bell", b)
     return m
 
 

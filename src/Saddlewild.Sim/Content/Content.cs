@@ -28,10 +28,18 @@ public enum EnemyRank : byte { Normal, Elite, Boss }
 /// <param name="Phases">Shares of health, falling, at which the next phase of a boss begins.</param>
 /// <param name="Standoff">Metres it keeps away while it waits its turn. Creatures that only shoot keep their own distance.</param>
 /// <param name="Circling">Share of its speed at which it goes round you while it waits.</param>
+/// <param name="Swims">Never leaves deep water.</param>
+/// <param name="Stages">What each phase of a boss changes, in order.</param>
+/// <param name="Parting">The attack that goes off where it falls, by name. Give that attack a weight of 0.</param>
+/// <param name="CalmSeconds">How long a fraught beast must be hummed to.</param>
 public sealed record EnemyDef(ContentId Id, string NameKey, Region Region, EnemyRank Rank, float HealthScale, float DamageScale,
     float MoveSpeed, bool Calmable, IReadOnlyList<AttackDef> Attacks, ContentId LootTable, string Voice = "snapper", float HalfWidth = 0, float Height = 0, float HalfLength = 0,
-    float Sight = 13, float Leash = 42, float Poise = 0, IReadOnlyList<float>? Phases = null, float Standoff = 4.2f, float Circling = 0.45f) : IContentDef
+    float Sight = 13, float Leash = 42, float Poise = 0, IReadOnlyList<float>? Phases = null, float Standoff = 4.2f, float Circling = 0.45f,
+    Tactic Tactic = Tactic.Circle, bool Swims = false, GuardDef? Guard = null, IReadOnlyList<StageDef>? Stages = null, IReadOnlyList<PartDef>? Parts = null, string? Parting = null, float CalmSeconds = 2.6f) : IContentDef
 {
+    public AttackDef? Named(string? attack) { if (attack is not null) foreach (var a in Attacks) if (a.Name == attack) return a; return null; }
+    /// <summary>What is special about a phase, counted from 1. Phases without an entry are ordinary.</summary>
+    public StageDef Stage(int phase) => Stages is { } s && phase >= 1 && phase <= s.Count ? s[phase - 1] : StageDef.Plain;
     public float BodyHalfWidth => HalfWidth > 0 ? HalfWidth : Rank == EnemyRank.Normal ? 0.45f : 0.75f;
     public float BodyHeight => Height > 0 ? Height : Rank == EnemyRank.Normal ? 0.85f : 1.8f;
     /// <summary>1 for the first phase. Worked out from health alone, so every machine agrees.</summary>
@@ -42,21 +50,59 @@ public sealed record EnemyDef(ContentId Id, string NameKey, Region Region, Enemy
     }
 }
 
+/// <summary>How a creature spends the time between its attacks. Circle: goes round you at its standoff. Skirmish: strikes, then runs well clear. Flank: works its way behind you.
+/// Support: keeps its friends between you and itself, and fights like the rest once alone. A creature whose first attack is a shot always keeps its distance.</summary>
+public enum Tactic : byte { Circle, Skirmish, Flank, Support }
+
+/// <summary>A shield, a shell or a wall of thorns. Hits from the front do little until enough hard ones have broken it; blows from the saddle count three times.</summary>
+/// <param name="Arc">Degrees covered, about the way it faces. 360 leaves no way round.</param>
+/// <param name="Strength">Seconds of stagger it takes to break.</param>
+/// <param name="Down">Seconds until it is raised again.</param>
+/// <param name="Leak">Share of the damage that gets through.</param>
+public sealed record GuardDef(float Arc = 150, float Strength = 1.6f, float Down = 6, float Leak = 0.15f, int FromPhase = 1);
+
+/// <summary>What one phase of a boss changes.</summary>
+/// <param name="Opens">The attack it begins with, by name.</param>
+/// <param name="Pace">Multiplies how fast it moves.</param>
+/// <param name="Haste">Multiplies the wait between attacks, so less is faster.</param>
+/// <param name="Sheds">The part that breaks off as the phase begins, if the heroes have not broken it yet.</param>
+public sealed record StageDef(string? Opens = null, float Pace = 1, float Haste = 1, float Power = 1, string? Sheds = null) { public static readonly StageDef Plain = new(); }
+
+/// <summary>Something that can be knocked off a big creature, such as an arm. A hit wears down whichever part is nearest to where it came from.</summary>
+/// <param name="Side">Where it is, in degrees from the front: 90 is its left, -90 its right, 180 behind.</param>
+/// <param name="Share">Damage it takes, as a share of the creature's whole health.</param>
+/// <param name="Pace">Multiplies how fast the creature moves without it.</param>
+/// <param name="Stun">Seconds the creature reels when it goes.</param>
+public sealed record PartDef(string Name, float Side, float Share, float Pace = 1, float Stun = 3);
+
 /// <summary>What an attack does once its wind-up ends. Strike: hits an arc, or whatever a lunge touches. Rush: runs in a line until something stops it.
-/// Rings: waves along the ground that must be jumped. Volley: goo lobbed at marked spots. Call: young ones answer.</summary>
-public enum AttackStyle : byte { Strike, Rush, Rings, Volley, Call }
+/// Rings: waves along the ground that must be jumped. Volley: goo lobbed at marked spots. Call: young ones answer.
+/// Line: strikes a marked strip ahead. Leap: jumps onto a marked spot. Burrow: goes under, follows, and bursts out where the ground was marked. Rouse: friends near it hit harder and faster, and mend.</summary>
+public enum AttackStyle : byte { Strike, Rush, Rings, Volley, Call, Line, Leap, Burrow, Rouse }
 
 /// <summary>Every enemy attack must carry a readable pose and a sound. Windup below 0.35 s fails validation.</summary>
 /// <param name="Count">Rings sent or shots lobbed, spread over the active part.</param>
 /// <param name="Speed">Metres a second, of a rush or a ring.</param>
 /// <param name="WallStun">Seconds lost by rushing into something solid.</param>
 /// <param name="Radius">Of each splash.</param>
-/// <param name="Weight">How often it is chosen, against the others that are possible.</param>
+/// <param name="Weight">How often it is chosen, against the others that are possible. At 0 it is only used when something names it.</param>
+/// <param name="Then">The attack that follows straight on, by name, if the target is still in its reach. It has its own warning.</param>
+/// <param name="Every">Least seconds between two uses.</param>
+/// <param name="Width">Of a line, in metres.</param>
+/// <param name="Linger">Seconds that the struck ground goes on hurting: goo, thorns, frost.</param>
+/// <param name="LingerPower">Damage for each half second spent on it, on the same scale as Power.</param>
+/// <param name="Spread">Degrees over which several shots of a Projectile attack fan out. Speed is then how fast they fly, and flat ones do not drop.</param>
+/// <param name="Needs">The part it takes, by name. Once that is broken off the attack is gone.</param>
+/// <param name="Shot">What a shot looks like: "spit", "arrow", "bolt", "knife".</param>
+/// <param name="Boost">Share by which a Rouse makes friends hit harder; they also move and strike a little faster.</param>
+/// <param name="Mend">Share of their health a Rouse gives back.</param>
+/// <param name="Seconds">How long a Rouse lasts.</param>
 public sealed record AttackDef(string Name, float Windup, float Active, float Recovery, float Range, float ArcDegrees, float Power,
     string PoseKey, string SoundKey, bool Blockable,
     float Lunge = 0, float Cooldown = 1.5f, float MinRange = 0, bool Projectile = false, float Knock = 5, float Launch = 0,
     AttackStyle Style = AttackStyle.Strike, int Count = 1, float Speed = 0, float WallStun = 0, float Radius = 0, int FromPhase = 1, int ToPhase = 9, float Weight = 1,
-    IReadOnlyList<string>? Calls = null);
+    IReadOnlyList<string>? Calls = null, string? Then = null, float Every = 0, float Width = 2, float Linger = 0, float LingerPower = 0.03f, float Spread = 0, string? Needs = null,
+    float Boost = 0, float Mend = 0, float Seconds = 8, string Shot = "spit");
 
 /// <summary>Creatures that live together at one spot, and come back some time after they are beaten.</summary>
 /// <param name="Again">Seconds until they return, once nobody is near.</param>

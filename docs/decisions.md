@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Calming is standing still in the middle of a fight.** Rivals: a skill, or an item to throw. It uses what every class already has, it costs safety and not a resource, and it is done with the same button and patience as taming. It gives a quarter more experience, because the hero gives up attacking for it, and it always counts wherever beating would, so nobody is punished for being kind.
+- **2026-12-29. Tired fraught beasts wait closer.** They circled at 6 m, just out of earshot, so a player had to chase them to calm them.
+- **2026-12-29. Creatures take turns against each hero, not in the whole world.** Before, two players fighting in different places slowed each other's enemies down.
+- **2026-12-29. Red rings and strips are warnings; plum cubes are ground that already hurts.** The shapes differ too, so it does not rest on colour.
+- **2026-12-29. A shield always has an answer: go round, hit hard, or ride.** A blow from the saddle counts three times against it, which gives every class a way through.
+- **2026-12-29. The console server keeps nothing.** Players own their characters and carry them in and out, as in a friend's game. So a lost server loses nobody's progress.
 - **2026-12-29. All fraught beasts share three marks: a snapped bell-cord with half a bell, plum hackles, and white all round the eyes.** Players can then tell a beast that may one day be calmed from a foe that cannot, whatever its shape.
 - **2026-12-29. Each new foe asks for a different answer.** Hares pounce from outside your reach, boars run in a line and daze themselves on walls, bandits hit from further away than a mace. More creatures that only bite would add nothing.
 - **2026-12-29. In a trade, each side agrees to a numbered table, and any change takes both agreements back.** Nobody can swap something out at the last moment. Everything but worn gear can be traded.
@@ -40,6 +46,9 @@ Newest first. Each entry says what was decided and why.
 - **2026-12-29. Taming is a test of keeping still, not of luck.** Each of the four trust parts asks something different: let it come closer, let it circle you, do not flinch when it rushes up, let it walk up openly. Moving loses only the part being won. Looking around is free, so nobody is punished for using the camera.
 - **2026-12-29. Freeing a snared mount wins the first trust part.** The rescue then needs three peppers, and six grow within sight.
 - **2026-12-29. A snared mount returns only for a player who has none.** In a party everyone gets their first mount, and nobody can farm them.
+- **2026-12-29. A Cragram climbs earth and rock, but not ice, trees or anything built.** Rival: climb everything. Then no wall, gate or keep could ever hold anyone out, and dungeons would be climbed over.
+- **2026-12-29. Out of grip means a slide, never a fall, and Headbutt spends the same grip.** A fall from 60 m would punish a misjudged second far too hard. Grip comes back only on level ground, so a climb is planned from ledge to ledge, and a ram that has slid down needs about a second before it can start again.
+- **2026-12-29. Wild mounts from data exist only while someone is within 140 m.** Rival: always there. Every region will have some, and each one costs work for the host and messages to guests.
 - **2026-12-29. Only a mount without its rider can be hurt.** In the saddle, blows still land on the rider, so riding is as dangerous as before. A beaten mount rests 15 seconds and returns whole.
 - **2026-12-29. Corrections over a poor line are judged over twelve riders, not one.** Whether a single rider stayed under the limit depended on which fight the seed gave them: 3 of 12 went over it before taming was added.
 - **2026-12-29. Each save is a new numbered file, never a rewrite of the old one.** The plan was one file with five backups moved along behind it. With numbered files there is no moment when a crash leaves nothing under the expected name. The newest five are kept, and the last one of each of the three play days before.

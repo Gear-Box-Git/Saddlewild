@@ -4,6 +4,11 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The Cragram, a woolly ram. It runs up sheer cliffs for 12 seconds, gets its grip back on any ledge, and slides rather than falls when grip runs out. Headbutt throws whatever is in front of it. Wild ones live at Frostmoss Ledge and Ram Stair in the Whitehorn, and eat frost moss.
+- Fraught beasts can be calmed. Tire one out, stand close, hum and keep still. It counts as beaten, gives more experience, and settles the rest of its pack a little.
+- Mother Snapper opens her second and third phases with a call for help, and is quicker in the last one.
+- The console server now opens the whole Reach instead of the practice field, and comes as its own download.
+- A guest who leaves and comes back stands where they were.
 - Invites: letting friends in makes a line of text to send them, which finds your world and lets them in. The game asks your router to open the way.
 - Trading between players, and a page that shows who is riding with you. A host can remove a player there.
 - Friends of different levels fight side by side as equals.

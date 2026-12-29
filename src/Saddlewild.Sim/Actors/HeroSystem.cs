@@ -144,7 +144,7 @@ public sealed partial class HeroSystem : ISimSystem
     {
         foreach (var o in ctx.Actors)
         {
-            if (o is not Enemy { Alive: true, HalfWidth: > 1 } big || a.Feet.Y > big.Feet.Y + big.Height || a.Feet.Y + a.Height < big.Feet.Y) continue;
+            if (o is not Enemy { Alive: true, Buried: false, HalfWidth: > 1 } big || a.Feet.Y > big.Feet.Y + big.Height || a.Feet.Y + a.Height < big.Feet.Y) continue;
             var d = Angles.Flat(a.Feet - big.Feet); d -= big.Forward * Math.Clamp(Vector3.Dot(d, big.Forward), -big.Kind.HalfLength, big.Kind.HalfLength); float deep = big.HalfWidth + a.HalfWidth * 0.8f - d.Length(); if (deep <= 0) continue;
             a.Feet = ctx.World.Move(a.Feet, a.HalfWidth, a.Height, Angles.FlatUnit(d, -big.Forward) * MathF.Min(deep, 9 * Dt), StepUp).Feet;
         }
@@ -286,7 +286,7 @@ public sealed partial class HeroSystem : ISimSystem
         Enemy? best = null; float score = float.MaxValue;
         foreach (var a in ctx.Actors)
         {
-            if (a is not Enemy { Alive: true } e || MathF.Abs(e.Feet.Y - h.Feet.Y) > 3) continue;
+            if (a is not Enemy { Alive: true, Buried: false } e || MathF.Abs(e.Feet.Y - h.Feet.Y) > 3) continue;
             var to = Angles.Flat(e.Feet - h.Feet); float gap = to.Length() - e.HalfWidth; if (gap > reach) continue;
             float off = MathF.Abs(Angles.Wrap(Angles.Of(to) - yaw)); if (off > cone && gap > 1.2f) continue;
             float s = gap + off * 1.8f; if (s < score) { score = s; best = e; }

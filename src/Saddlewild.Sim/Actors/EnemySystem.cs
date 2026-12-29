@@ -7,33 +7,43 @@ using Saddlewild.Sim.World;
 namespace Saddlewild.Sim.Actors;
 
 /// <summary>Packs that notice, surround and take turns. At most two of a pack attack one hero at once, never on the same beat.
-/// Bosses take no turns: see EnemySystem.Boss.cs.</summary>
+/// Bosses take no turns: see EnemySystem.Boss.cs. The attacks that mark ground, dig, leap or rouse are in EnemySystem.Moves.cs, and the ways to wait in EnemySystem.Tactics.cs.</summary>
 public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
 {
     const float Dt = SimConst.Dt, StepUp = 0.55f; const int AttackersAtOnce = 2;
-    float _sinceAttack = 9;
+    /// <summary>When each hero was last attacked, so that nobody has to answer two at once.</summary>
+    readonly Dictionary<EntityId, uint> _pressed = [];
+    float SincePressed(SimContext ctx, Hero h) => _pressed.TryGetValue(h.Id, out uint t) ? (ctx.Tick - t) * Dt : 9;
 
     public void Step(SimContext ctx)
     {
-        _sinceAttack += Dt;
         for (int i = ctx.Actors.Count - 1; i >= 0; i--)
-            if (ctx.Actors[i] is Enemy e) { if (e.Alive) Live(ctx, e); else if (Dead(ctx, e)) ctx.Actors.RemoveAt(i); }
+            if (ctx.Actors[i] is Enemy e) { if (e.Alive) Live(ctx, e); else if (e.Health > 0 ? Peaceful(ctx, e) : Dead(ctx, e)) ctx.Actors.RemoveAt(i); }
         for (int i = ctx.Rings.Count - 1; i >= 0; i--) if (Spread(ctx, ctx.Rings[i])) ctx.Rings.RemoveAt(i);
+        for (int i = ctx.Pools.Count - 1; i >= 0; i--) if (Seethe(ctx, ctx.Pools[i])) ctx.Pools.RemoveAt(i);
         for (int i = ctx.Projectiles.Count - 1; i >= 0; i--) if (!ctx.Projectiles[i].ByHero && Fly(ctx, ctx.Projectiles[i])) ctx.Projectiles.RemoveAt(i);
     }
 
-    static float Damage(Enemy e, AttackDef a) => Formulas.PlayerHealth(e.Level) * a.Power * e.Kind.DamageScale;
+    static float Damage(Enemy e, AttackDef a) => Formulas.PlayerHealth(e.Level) * a.Power * e.Kind.DamageScale * Might(e);
 
-    static bool Dead(SimContext ctx, Enemy e)
+    /// <summary>A calmed beast grazes about its home until nobody is looking.</summary>
+    static bool Peaceful(SimContext ctx, Enemy e)
     {
+        e.Wait -= Dt; e.Tumbling = false; var want = Wander(ctx, e) + Apart(ctx, e); if (e.Kind.Swims) want = Afloat(ctx, e, want); if (want.LengthSquared() > 0.5f) e.Yaw = Angles.Towards(e.Yaw, Angles.Of(want), 4 * Dt);
+        HeroSystem.MoveBody(ctx, e, Angles.Approach(Angles.Flat(e.Velocity), want, 14 * Dt), e.Velocity.Y, 22, 1, false, StepUp); return CalmSystem.Leaves(ctx, e);
+    }
+
+    bool Dead(SimContext ctx, Enemy e)
+    {
+        if (e.Kind.Named(e.Kind.Parting) is { } last) Part(ctx, e, last);
         e.GoneFor += Dt; var flat = Angles.Flat(e.Velocity); if (e.Grounded) flat = Angles.Approach(flat, Vector3.Zero, 14 * Dt);
         HeroSystem.MoveBody(ctx, e, flat, e.Velocity.Y, 22, 1, !e.Grounded, StepUp);
-        return e.GoneFor > (e.Boss ? 4 : 1.6f);
+        return e.GoneFor > (e.Boss ? 4 : MathF.Max(1.6f, e.Kind.Named(e.Kind.Parting) is { } a ? PartingWait + a.Windup + 0.1f : 0));
     }
 
     void Live(SimContext ctx, Enemy e)
     {
-        e.BurnTick -= Dt; e.AttackWait -= Dt; e.Wait -= Dt; if (e.Boss) Phases(ctx, e);
+        e.BurnTick -= Dt; e.AttackWait -= Dt; e.Wait -= Dt; e.Roused = MathF.Max(0, e.Roused - Dt); if (e.Boss) Phases(ctx, e); Shield(e);
         var flat = Angles.Flat(e.Velocity);
         if (e.StaggerLeft > 0)
         {
@@ -42,6 +52,11 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
         }
         if (e.Roar > 0) { e.Roar -= Dt; if (e.Target is { } heard) Face(e, heard.Feet, 2); HeroSystem.MoveBody(ctx, e, Angles.Approach(flat, Vector3.Zero, 26 * Dt), e.Velocity.Y, 22, 1, false, StepUp); return; }
         e.Tumbling = false;
+        if (e.Soother is { } kind)
+        {   // it listens, and comes a little closer
+            e.Attack = null; e.Next = null; e.AttackWait = MathF.Max(e.AttackWait, 1); Face(e, kind.Feet, 4); var near = Angles.Flat(kind.Feet - e.Feet); near = near.Length() > e.HalfWidth + 1.6f ? Vector3.Normalize(near) * 1.5f : Vector3.Zero;
+            HeroSystem.MoveBody(ctx, e, Angles.Approach(flat, near, 20 * Dt), e.Velocity.Y, 22, 1, false, StepUp); return;
+        }
         Notice(ctx, e);
         Vector3 want = Vector3.Zero; float turn = 7;
         if (e.Attack is { } a) { want = Attacking(ctx, e, a, ref turn); }
@@ -58,6 +73,7 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
                 if (home && over) { e.Mood = EnemyMood.Idle; e.Health = e.MaxHealth; e.Lost = 0; Settle(ctx, e); } break;
         }
         if (e.PinnedUntil > ctx.Tick && e.Attack is not { Style: AttackStyle.Rush }) want = Vector3.Zero; else want += Apart(ctx, e);
+        if (e.Kind.Swims) want = Afloat(ctx, e, want);
         flat = Angles.Approach(flat, want, (e.Attack is null ? 26 : 700) * Dt); var before = e.Feet;
         if (e.Attack is null && e.Mood != EnemyMood.Fight && want.LengthSquared() > 0.5f) e.Yaw = Angles.Towards(e.Yaw, Angles.Of(want), turn * Dt);
         HeroSystem.MoveBody(ctx, e, flat, e.Velocity.Y, 22, 1, false, e.HalfWidth > 0.6f ? 1.05f : StepUp);
@@ -123,18 +139,18 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
     {
         var t = e.Target!; var to = Angles.Flat(t.Feet - e.Feet); float gap = to.Length() - t.HalfWidth - e.HalfWidth; var toward = Angles.FlatUnit(to, e.Forward);
         Face(e, t.Feet, 8);
-        AttackDef? pick = null;
+        AttackDef? pick = null; bool helping = e.Kind.Tactic == Tactic.Support && Shelter(ctx, e, t) is not null;
         foreach (var a in e.Kind.Attacks)
-            if (gap <= Within(e, a) && gap >= a.MinRange) { pick = a; if (ctx.Random.NextFloat() < 0.5f) break; }
-        if (pick is not null && e.AttackWait <= 0 && e.Grounded && t.DodgeLeft <= 0 && _sinceAttack > 0.45f && Attackers(ctx, t, out bool boss) < (boss ? 1 : AttackersAtOnce)
-            && MathF.Abs(Angles.Wrap(Angles.Of(to) - e.Yaw)) < 0.6f)
+            if (InReach(e, a, gap) && Usable(ctx, e, a) && !(helping && Close(a) && gap > 2.5f)) { pick = a; if (ctx.Random.NextFloat() < 0.5f) break; }
+        if (pick is not null && e.AttackWait <= 0 && e.Grounded && t.DodgeLeft <= 0 && SincePressed(ctx, t) > 0.45f && Attackers(ctx, t, out bool boss) < (boss ? 1 : AttackersAtOnce)
+            && MathF.Abs(Angles.Wrap(Angles.Of(to) - e.Yaw)) < 0.6f && !(e.Kind.Tactic == Tactic.Flank && Close(pick) && !Behind(e, t) && e.AttackWait > -PatientFor))
         {
-            e.Attack = pick; e.AttackTime = 0; e.Struck = false; e.AttackDirection = toward; _sinceAttack = 0;
-            ctx.Events.Add(new ActionStarted(ctx.Tick, e.Id, new(pick.Name), pick.Windup)); return Vector3.Zero;
+            Start(ctx, e, pick, toward); return Vector3.Zero;
         }
-        bool ranged = e.Kind.Attacks[0].Projectile;
-        float reach = Within(e, e.Kind.Attacks[0]) - 0.05f; bool ready = e.AttackWait <= 0.4f;       // once ready, it comes close enough for its first attack
-        float near = ranged ? 8 : ready ? MathF.Min(1.6f, reach * 0.8f) : e.Kind.Standoff, far = ranged ? 12 : ready ? MathF.Min(near + 1.2f, reach) : near + 1.2f, speed = e.Kind.MoveSpeed;
+        if (Placed(ctx, e, t, toward, gap) is { } place) return place;
+        bool ranged = Shoots(Main(e));
+        float reach = Within(e, Main(e)) - 0.05f; bool ready = e.AttackWait <= 0.4f;       // once ready, it comes close enough for its first attack
+        float near = ranged ? 8 : ready ? MathF.Min(1.6f, reach * 0.8f) : Stand(e), far = ranged ? 12 : ready ? MathF.Min(near + 1.2f, reach) : near + 1.2f, speed = Speed(e);
         if (ctx.Random.NextFloat() < 0.004f) e.OrbitSign = -e.OrbitSign;
         var side = new Vector3(-toward.Z, 0, toward.X) * e.OrbitSign;
         if (gap > far + 5) return toward * speed * 1.25f;
@@ -159,6 +175,7 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
         if (t is null) { e.Attack = null; return Vector3.Zero; }
         if (e.AttackTime < a.Windup)
         {   // follow the target until the last moment, then commit
+            if (Mark(ctx, e, a, t)) return Vector3.Zero;
             if (e.AttackTime < a.Windup * 0.72f) { Face(e, t.Feet, e.Boss ? 3.4f : 7); e.AttackDirection = e.Forward; }
             return e.AttackDirection * (a.Style == AttackStyle.Rush ? -3.5f : a.Lunge > 0 ? -0.8f : 0);   // backing up before a rush is part of the warning
         }
@@ -169,7 +186,7 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
             if (a.Projectile) { if (!e.Struck) { e.Struck = true; Spit(ctx, e, a, t); } return Vector3.Zero; }
             if (!e.Struck)
             {
-                if (a.ArcDegrees >= 359) ctx.Events.Add(new Shockwave(ctx.Tick, e.Feet, a.Range, a.Name));
+                if (a.ArcDegrees >= 359) { ctx.Events.Add(new Shockwave(ctx.Tick, e.Feet, a.Range, a.Name)); Soak(ctx, e, a, e.Feet, a.Range); }
                 float reach = CombatResolver.ReachOf(e, a);
                 foreach (var o in ctx.Actors.ToArray())
                     if (o is Hero { Alive: true } or Mount { Owner: not null, Rider: null, State: not Mounts.MountState.Retreated } && o is var h && CombatResolver.InArc(e.Feet, e.Yaw, e.Height, h, reach, a.ArcDegrees))
@@ -181,12 +198,14 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
             }
             return e.AttackDirection * (e.Struck ? 2 : a.Lunge / a.Active);
         }
-        if (active < a.Active + a.Recovery) return Vector3.Zero;
-        e.Attack = null; e.AttackWait = a.Cooldown * (0.7f + ctx.Random.NextFloat() * 0.7f) * (e.Phase >= 3 ? 0.7f : 1); return Vector3.Zero;
+        if (a.Style is AttackStyle.Leap or AttackStyle.Burrow && !e.Struck) Arrive(ctx, e, a);
+        if (Follow(ctx, e, a, t) || active < a.Active + a.Recovery) return Vector3.Zero;
+        e.Attack = null; e.AttackWait = a.Cooldown * (0.7f + ctx.Random.NextFloat() * 0.7f) * e.Kind.Stage(e.Phase).Haste * (e.Roused > 0 ? 0.8f : 1); return Vector3.Zero;
     }
 
     static void Spit(SimContext ctx, Enemy e, AttackDef a, Hero t)
     {
+        if (a.Speed > 0) { Loose(ctx, e, a, t); return; }
         var from = e.Feet + new Vector3(0, e.Height * 0.8f, 0) + e.Forward * 0.5f; var to = t.Centre - from;
         float time = Math.Clamp(Angles.Flat(to).Length() / 13, 0.45f, 1.2f); const float g = 12;
         to += Angles.Flat(t.Velocity) * time * 0.45f;                        // leads a little, so changing direction beats it
@@ -196,17 +215,17 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
 
     bool Fly(SimContext ctx, Projectile p)
     {
-        p.Previous = p.At; p.Life -= Dt; p.Velocity.Y -= 12 * Dt; var step = p.Velocity * Dt; float far = step.Length();
+        p.Previous = p.At; p.Life -= Dt; p.Velocity.Y -= p.Fall * Dt; var step = p.Velocity * Dt; float far = step.Length();
         foreach (var o in ctx.Actors)
         {
             if (o is not Hero { Alive: true } h) continue;
             var d = p.At + step - h.Centre; if (MathF.Abs(d.X) > h.HalfWidth + p.Radius || MathF.Abs(d.Z) > h.HalfWidth + p.Radius || MathF.Abs(d.Y) > h.Height / 2 + p.Radius) continue;
-            if (p.Blast > 0) { Blast(ctx, p, p.At); return true; }
+            if (p.Blast > 0) { Land(ctx, p, p.At); return true; }
             if (h.SafeLeft > 0) continue;
             combat.Resolve(ctx, new(p.From, h.Id, ctx.NewHit(), ctx.Tick, p.Power, DamageSource.Enemy, Angles.FlatUnit(p.Velocity, Vector3.UnitZ), p.Knock, 0, 0.15f));
-            ctx.Events.Add(new Splashed(ctx.Tick, p.At)); return true;
+            ctx.Events.Add(new Splashed(ctx.Tick, p.At, p.Kind)); return true;
         }
-        if (ctx.World.Raycast(p.At, step, far, out var hit)) { if (p.Blast > 0) Blast(ctx, p, hit.Point); else ctx.Events.Add(new Splashed(ctx.Tick, hit.Point)); return true; }
+        if (ctx.World.Raycast(p.At, step, far, out var hit)) { if (p.Blast > 0) Land(ctx, p, hit.Point); else ctx.Events.Add(new Splashed(ctx.Tick, hit.Point, p.Kind)); return true; }
         p.At += step; return p.Life <= 0;
     }
 

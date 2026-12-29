@@ -30,7 +30,7 @@ public sealed partial class ActorView : Node3D
     public static ActorView Create(Actor a, VoxelWorld land)
     {
         var v = new ActorView { Actor = a, _land = land, Name = $"actor{a.Id.Value}" };
-        v.Model = a is Mount { Wild: not null } ? BoxModel.Create(a.Def.Value, null, "tack") : BoxModel.Create(a.Def.Value); v.Model.AutoAdvance = false; v.AddChild(v.Model);
+        v.Model = a is Mount { Wild: not null } ? BoxModel.Create(a.Def.Value, null, "tack", "barding", "bell") : BoxModel.Create(a.Def.Value, null, "barding", "bell"); v.Model.AutoAdvance = false; v.AddChild(v.Model);
         if (a is Hero h) v.Arm(h.Class, h.Look);
         OffTheGround(v.Model); v._lastTickY = a.Feet.Y; return v;
     }
@@ -152,9 +152,18 @@ public sealed partial class ActorView : Node3D
         MountState.Wild when m.Wild is { Mood: WildMood.Eating or WildMood.Grazing } => "eat", _ => "idle",
     };
 
+    /// <summary>Leaves out what the creature has lost: a limb that was broken off, or the marks of a fraught beast once it is calm. Box groups in the model carry the names.</summary>
+    void Dress(Enemy e)
+    {
+        bool calm = e.Mood == EnemyMood.Calm; if (e.Broken == _lost && calm == _calm) return; (_lost, _calm) = (e.Broken, calm);
+        var gone = new List<string>(); if (calm) gone.Add("fraught"); for (int i = 0; e.Kind.Parts is { } p && i < p.Count; i++) if ((e.Broken & 1 << i) != 0) gone.Add(p[i].Name); Model.Hide([.. gone]);
+    }
+    byte _lost; bool _calm;
+
     void DrawEnemy(Enemy e, float delta)
     {
-        if (!e.Alive)
+        Dress(e);
+        if (e.Health <= 0)
         {   // tumble away and shrink into the grass
             if (_ground) { _ground = false; Anim.StopAction(); Anim.SetLocomotion("defeated"); }
             if (!e.Grounded) _tumble += delta * 9; else _tumble = Mathf.Lerp(_tumble, MathF.Round(_tumble / Mathf.Tau) * Mathf.Tau, 1 - MathF.Exp(-12 * delta));

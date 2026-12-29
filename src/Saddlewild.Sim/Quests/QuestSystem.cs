@@ -59,6 +59,10 @@ public sealed class QuestSystem : ISimSystem
             case ActorDefeated d when ctx.Find(d.Actor) is Enemy foe:
                 foreach (var a in ctx.Actors) if (a is Hero h && Vector3.Distance(h.Feet, foe.Feet) < ShareReach) { h.Facts.Add(_killed[foe.Def], 1); h.Facts.Add("killed.any", 1); if (h.Riding is not null) h.Facts.Add("killed.mounted", 1); }
                 break;
+            // A calmed beast counts as dealt with, so that a quest to clear the hares never asks for harm.
+            case BeastCalmed c when ctx.Find(c.Beast) is Enemy foe:
+                foreach (var a in ctx.Actors) if (a is Hero h && Vector3.Distance(h.Feet, foe.Feet) < ShareReach) { h.Facts.Add(_killed[foe.Def], 1); h.Facts.Add("killed.any", 1); h.Facts.Add("calmed." + foe.Def.Value, 1); h.Facts.Add("calmed.any", 1); }
+                break;
             case PackCleared p:
                 var den = ctx.Content.Get<PackDef>(p.Pack); foreach (var a in ctx.Actors) if (a is Hero h && Vector2.Distance(new(h.Feet.X, h.Feet.Z), den.Centre) < ShareReach) Once(ctx, h.Id, "cleared." + p.Pack.Value);
                 break;
