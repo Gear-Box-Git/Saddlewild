@@ -27,8 +27,8 @@ public sealed partial class FieldGame
         _sky.Set(days, _air); _weather.Follow(_camera.GlobalPosition, _air, _leafy, _skyRegion is Region.MarrowFord or Region.Fernreach ? Mathf.Clamp(_sky.Night * 1.6f - .6f, 0, 1) : 0, MathF.Min(delta, .1f));
         // Every hero carries a little light of their own, so the ground ahead can always be read.
         _lantern.Position = at + Vector3.Up * 2.4f; _lantern.LightEnergy = .85f * _sky.Night; _lantern.Visible = _sky.Night > .03f;
-        _weather.Visible = !_sea.Under;
-        void Hear(SoundBank.LoopHandle? l, float v) { if (l is not null) l.Volume = _sea.Under ? 0 : v; }       // none of it reaches the sea bed
+        _weather.Visible = !_sky.Under;
+        void Hear(SoundBank.LoopHandle? l, float v) { if (l is not null) l.Volume = _sky.Under ? 0 : v; }       // none of it reaches the sea bed
         Hear(_rainLoop, _air.Rain * .9f); Hear(_windLoop, Mathf.Clamp((_air.Wind - .45f) * 1.8f, 0, .9f)); Hear(_nightLoop, _sky.Night * (1 - MathF.Max(_air.Rain, _air.Snow)) * .9f); Hear(_meadow, .8f * (1 - _sky.Night) * (1 - .7f * MathF.Max(_air.Rain, MathF.Max(_air.Snow, _air.Dust))));
         if (_rumble > 0 && (_rumble -= delta) <= 0) _sound.Play("weather.thunder", .55f + GD.Randf() * .45f);
         if (_air.Thunder > .5f && (_thunder -= MathF.Min(delta, .1f)) <= 0) { _thunder = 9 + GD.Randf() * 13; _rumble = .6f + GD.Randf() * 2.2f; if (!_softFlashes) _sky.Lightning(.38f); }
