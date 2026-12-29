@@ -22,7 +22,7 @@ public sealed class ContentDb : IContentDb
         Converters = { new JsonStringEnumConverter(), new IdConverter(), new PlaceConverter() },
     };
     readonly Dictionary<(Type, ContentId), IContentDef> _defs = [];
-    readonly Dictionary<Type, object> _lists = [];
+    readonly System.Collections.Concurrent.ConcurrentDictionary<Type, object> _lists = [];
 
     public static ContentDb Load()
     {

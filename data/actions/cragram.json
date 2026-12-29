@@ -1,4 +1,4 @@
 { "kind": "action", "items": [
-  { "id": "skill.headbutt", "windup": 0, "active": 0.05, "recovery": 0, "range": 2.7, "arcDegrees": 80, "power": 4.0, "knock": 17, "launch": 7, "stagger": 1.7, "move": 1 },
-  { "id": "attack.cragram.bite", "windup": 0.32, "active": 0.08, "recovery": 0.38, "range": 2.4, "arcDegrees": 80, "power": 0.55, "knock": 7, "launch": 0, "stagger": 0.35, "move": 0.2, "lunge": 1.5, "cooldown": 2.1 }
+  { "id": "skill.headbutt", "windup": 0, "active": 0.05, "recovery": 0, "range": 2.7, "arcDegrees": 80, "power": 3.2, "knock": 17, "launch": 7, "stagger": 1.7, "move": 1 },
+  { "id": "attack.cragram.bite", "windup": 0.32, "active": 0.08, "recovery": 0.38, "range": 2.4, "arcDegrees": 80, "power": 0.45, "knock": 7, "launch": 0, "stagger": 0.35, "move": 0.2, "lunge": 1.5, "cooldown": 2.1 }
 ] }

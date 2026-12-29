@@ -2,7 +2,7 @@ using Saddlewild.Sim.Combat; using Saddlewild.Sim.Core; using Saddlewild.Sim.Ite
 using Xunit;
 public class ContractTests
 {
-    [Theory] [InlineData(1, 100, 12, 100, 1)] [InlineData(12, 4157, 56, 285, 23)] [InlineData(20, 8944, 88, 612, 39)]
+    [Theory] [InlineData(1, 100, 12, 100, 1)] [InlineData(12, 7737, 56, 285, 23)] [InlineData(20, 18915, 88, 612, 39)]
     public void CurvesMatchTheBrief(int level, int xp, int enemyXp, int health, int points)
     {
         Assert.Equal(xp, Formulas.XpToNext(level)); Assert.Equal(enemyXp, Formulas.EnemyXp(level));

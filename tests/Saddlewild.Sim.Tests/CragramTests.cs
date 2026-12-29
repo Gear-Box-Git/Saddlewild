@@ -92,7 +92,7 @@ public class CragramTests(ITestOutputHelper log)
     {
         var (w, h, m) = On(new Shape((_, _) => Floor)); var near = w.AddEnemy("enemy.snapper", 14, w.OnGround(0, -3), 1); var far = w.AddEnemy("enemy.snapper", 14, w.OnGround(0, -9), 1); int hits = 0; float speed = 0; int dealt = 0;
         Run(w, h, .05f, North, Buttons.Dodge); Run(w, h, .8f, North, 0, e => { if (e is DamageDealt { Source: DamageSource.SaddleSkill } d) { hits++; dealt = d.Hit.Damage; Assert.Equal(near.Id, d.Hit.Target); speed = near.Velocity.Length(); } if (e is ChargeEnded) Assert.InRange(m.Feet.Z, -3, 3); });
-        Assert.Equal(1, hits); Assert.True(speed > 15); Assert.InRange(m.Meter, .69f, 1); Assert.True(dealt > 0);
+        Assert.Equal(1, hits); Assert.True(speed > 15); Assert.InRange(m.Meter, .49f, .8f); Assert.True(dealt > 0);
     }
 
     [Fact] public void AWildOneIsWonWithFrostMoss()

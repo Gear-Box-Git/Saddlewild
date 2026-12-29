@@ -50,6 +50,9 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         else if (goal is not null) to = prey?.Feet ?? Where(goal);
         // A galloping mount circles whoever is waiting, so step off a little way short.
         if (hero.Riding is not null && goal is not null && to is { } person && Vector3.Distance(person, hero.Feet) < 9 && QuestLog.Teller(_ctx.Content, goal.Fact) is not null && t % 60 < 3) held |= Buttons.Whistle;
+        // Hemmed in on a mount, between tables perhaps: step off and walk a while. Otherwise ride when it is a long way.
+        if (hero.Riding is not null && _path.Count == 1 && to is { } far && Vector3.Distance(far, hero.Feet) > 6) { _walk = t + 1200; if (t % 60 < 3) held |= Buttons.Whistle; }
+        if (t > _walk && hero is { Riding: null, Companion: not null, WantsMount: <= 0 } && foe is null && to is { } off_ && Vector3.Distance(off_, hero.Feet) > 80 && t % 120 < 3) held |= Buttons.Whistle;
         if (goal?.Fact.StartsWith("foraged.", StringComparison.Ordinal) == true && foe is null && t % 30 == 0) held |= Buttons.Interact;
         if ((foe is null || hero.Riding is not null) && goal is not null && world.Quests.Talk.Near(_ctx, hero) is { } n && Tells(n, goal.Fact) && t % 30 == 0) held |= Buttons.Interact;
         if (to is { } at)
@@ -82,7 +85,16 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     bool Offers(QuestDef q) => _ctx.Content.All<TalkDef>().Where(t => t.Npc == q.Giver).SelectMany(t => t.Nodes).FirstOrDefault(n => n.Open && When.All(n.When, hero.Facts))?.Choices?.Any(c => c.Go is { } go && TalkSystem.Find(_ctx.Content, q.Giver!.Value, go)?.Starts == q.Id) == true;
 
     bool Tells(NpcDef n, string fact) => fact.StartsWith("quest.started.", StringComparison.Ordinal) ? _ctx.Content.Get<QuestDef>(new(fact[14..])).Giver == n.Id : fact == "did.place_cube" ? n.Id.Value == "npc.bettany" : _ctx.Content.All<TalkDef>().Any(t => t.Npc == n.Id && t.Nodes.Any(x => x.Facts?.Contains(fact) == true));
-    PackDef? Den(FactGoal g) => QuestLog.Den(_ctx.Content, g.Fact, null);
+    PackDef? Den(FactGoal g) => g.Fact == Facts.Level ? Practice() : QuestLog.Den(_ctx.Content, g.Fact, null);
+    PackDef? _practice; uint _chosen, _walk; readonly HashSet<PackDef> _tried = [];
+    /// <summary>Told only to get stronger: the nearest pack not yet beaten that is no match for the hero. One that takes more than two and a half minutes to get at is left for later.</summary>
+    PackDef? Practice()
+    {
+        if (_practice is { } p && !hero.Facts.Has("cleared." + p.Id.Value) && _ctx.Tick - _chosen < 9000) return p;
+        if (_practice is { } done) _tried.Add(done); _chosen = _ctx.Tick;
+        var at = new Vector2(hero.Feet.X, hero.Feet.Z); var left = _ctx.Content.All<PackDef>().Where(d => d.Location.Value != "location.snapper_hollow" && !hero.Facts.Has("cleared." + d.Id.Value)).ToList(); if (left.Count == 0) left = [.. _ctx.Content.All<PackDef>().Where(d => d.Location.Value != "location.snapper_hollow" && Vector2.Distance(d.Centre, at) > 60)]; if (left.All(_tried.Contains)) _tried.Clear();
+        return _practice = left.Where(d => d.Level <= hero.Level + 1 && !_tried.Contains(d)).MinBy(d => Vector2.Distance(d.Centre, at)) ?? left.Where(d => !_tried.Contains(d)).MinBy(d => d.Level);
+    }
     bool Sees(PackDef den) => Clear(world.OnGround(den.Centre.X, den.Centre.Y) + Vector3.UnitY * 1.5f);
     bool Clear(Vector3 to) => !world.Terrain.Raycast(hero.Centre, to - hero.Centre, Vector3.Distance(to, hero.Centre), out _);
     Vector3? Where(FactGoal g)
