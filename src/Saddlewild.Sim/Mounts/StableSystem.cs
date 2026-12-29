@@ -39,7 +39,7 @@ public sealed class StableSystem(MountKits kits) : ISimSystem
     {
         for (int n = 0, all = ctx.Events.Count; n < all; n++)
         {
-            if (ctx.Events[n] is not Combat.ActorDefeated d || ctx.Find(d.Actor) is not Enemy e) continue;
+            if (CalmSystem.Settled(ctx, ctx.Events[n]) is not { } e) continue;
             foreach (var a in ctx.Actors) if (a is Hero { Alive: true, Companion: { State: not MountState.Retreated } m } h && Vector3.Distance(m.Feet, e.Feet) < 30 && MountCare.IndexOf(h, m.Record) is var i and >= 0) MountCare.AddBond(ctx, h, i, e.Kind.Rank switch { Content.EnemyRank.Boss => 30, Content.EnemyRank.Elite => 8, _ => 2 });
         }
         foreach (var a in ctx.Actors)

@@ -33,7 +33,7 @@ public sealed partial class BoxModel : Node3D
     public static BoxModel Create(string id, IReadOnlyDictionary<string, Color>? colours = null, params string[] hide)
     {
         if (!Loaded.TryGetValue(id, out var data)) Loaded[id] = data = ModelData.Load(id);
-        var model = new BoxModel { Data = data, Name = id.Replace('.', '_') };
+        var model = new BoxModel { Data = data, Name = id.Replace('.', '_'), _colours = colours };
         var mesh = MeshOf(data, colours, hide);
         model._mesh = new MeshInstance3D { Mesh = mesh, MaterialOverride = Material };
         if (data.Bones.Length == 1) { model.AddChild(model._mesh); return model; }
@@ -62,16 +62,8 @@ public sealed partial class BoxModel : Node3D
         return model;
     }
 
-    static ArrayMesh MeshOf(ModelData data, IReadOnlyDictionary<string, Color>? colours, string[] hide)
-    {
-        var key = data.Id + "|" + string.Join(",", hide.Order()) + "|" +
-            (colours is null ? "" : string.Join(",", colours.OrderBy(c => c.Key).Select(c => c.Key + c.Value.ToHtml())));
-        if (!Meshes.TryGetValue(key, out var mesh)) Meshes[key] = mesh = BuildMesh(data, colours, hide);
-        return mesh;
-    }
-
     /// <summary>Changes the colours and hidden groups of a model that is already in use. Its pose, and whoever rides it, stay as they are.</summary>
-    public void Redress(IReadOnlyDictionary<string, Color>? colours, params string[] hide) => _mesh.Mesh = MeshOf(Data, colours, hide);
+    public void Redress(IReadOnlyDictionary<string, Color>? colours, params string[] hide) { _colours = colours; Hide(hide); }
 
     /// <summary>A node that follows a named point: hand_r, hand_l, shield, back, crown; saddle, mouth; tip, trail_a, trail_b.</summary>
     public Node3D Socket(string name)
@@ -132,6 +124,17 @@ public sealed partial class BoxModel : Node3D
     static ShaderMaterial? _faded;
     static ShaderMaterial Faded => _faded ??= new ShaderMaterial { Shader = new Shader { Code = Material.Shader.Code.Replace("shader_type spatial;", "shader_type spatial;\n#define FADED", StringComparison.Ordinal) } };
     static ShaderMaterial Material => _material ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://models/box_model.gdshader") };
+
+    static ArrayMesh MeshOf(ModelData data, IReadOnlyDictionary<string, Color>? colours, string[] hide)
+    {
+        var key = data.Id + "|" + string.Join(",", hide.Order()) + "|" +
+            (colours is null ? "" : string.Join(",", colours.OrderBy(c => c.Key).Select(c => c.Key + c.Value.ToHtml())));
+        if (!Meshes.TryGetValue(key, out var mesh)) Meshes[key] = mesh = BuildMesh(data, colours, hide);
+        return mesh;
+    }
+    IReadOnlyDictionary<string, Color>? _colours;
+    /// <summary>Leaves out these box groups from now on, and shows all others. Names the model does not have are ignored.</summary>
+    public void Hide(params string[] groups) => _mesh.Mesh = MeshOf(Data, _colours, groups);
 
     static ArrayMesh BuildMesh(ModelData d, IReadOnlyDictionary<string, Color>? colours, string[] hide)
     {
