@@ -1,0 +1,11 @@
+{
+  "kind": "look",
+  "items": [
+    { "id": "look.stablehand", "model": "hero.fletcher", "size": 1.04, "colours": { "cloth": "c98a3a", "cloth_dark": "9c6527", "hair": "8d8a86", "skin": "a86f48", "skin_shade": "925d3a", "trim": "5b3319" } },
+    { "id": "look.apprentice", "model": "hero.slipknife", "size": 0.86, "colours": { "cloth": "3f8f96", "cloth_dark": "2c6b72", "hair": "d9a94f", "hair_light": "ecc676", "trim": "f2ead2" } },
+    { "id": "look.smith", "model": "hero.warden", "size": 1.1, "colours": { "cloth": "8a3f2c", "cloth_dark": "642c1f", "trim": "d9b36a", "steel": "7a5538", "steel_dark": "5e4029", "steel_light": "94694a", "skin": "7a4a33", "skin_shade": "683d29" } },
+    { "id": "look.reeve", "model": "hero.slipknife", "size": 1.05, "colours": { "cloth": "4a4f6b", "cloth_dark": "363a52", "hair": "d8d4cc", "hair_light": "ece9e2", "trim": "b9a15a" } },
+    { "id": "look.rider", "model": "hero.fletcher", "size": 0.96, "colours": { "cloth": "6d7f3a", "cloth_dark": "515f2a", "hair": "e6e2da", "trim": "a8432f" } },
+    { "id": "look.miller", "model": "hero.slipknife", "size": 1.02, "colours": { "cloth": "efe6d2", "cloth_dark": "cfc3a8", "hair": "6b3d22", "hair_light": "86502f", "trim": "b5563a" } }
+  ]
+}

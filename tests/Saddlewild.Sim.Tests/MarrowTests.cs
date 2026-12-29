@@ -9,7 +9,7 @@ public class MarrowTests
     static LocationDef Place(string id) => Plan.Locations.First(l => l.Id.Value == "location." + id);
 
     /// <summary>Every half metre a person could walk to from a point, by the real collision, climbing one cube at a time.</summary>
-    static HashSet<(int X, int Z)> Walk(SimWorld w, Vector3 from, Vector2 middle, float within)
+    internal static HashSet<(int X, int Z)> Walk(SimWorld w, Vector3 from, Vector2 middle, float within)
     {
         var land = w.Terrain; bool Free(int x, int y, int z) => !land.Overlaps(new(x * .5f + .25f, y * .5f + .01f, z * .5f + .25f), .4f, 1.7f);
         var start = ((int)MathF.Floor(from.X * 2), (int)MathF.Round(from.Y * 2), (int)MathF.Floor(from.Z * 2)); var seen = new HashSet<(int, int, int)> { start }; var todo = new Queue<(int X, int Y, int Z)>([start]); var flat = new HashSet<(int, int)>();
@@ -25,7 +25,7 @@ public class MarrowTests
         }
         return flat;
     }
-    static bool Reached(HashSet<(int X, int Z)> flat, Vector2 at, float gap) { int r = (int)(gap * 2); for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (flat.Contains(((int)MathF.Floor(at.X * 2) + x, (int)MathF.Floor(at.Y * 2) + z))) return true; return false; }
+    internal static bool Reached(HashSet<(int X, int Z)> flat, Vector2 at, float gap) { int r = (int)(gap * 2); for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (flat.Contains(((int)MathF.Floor(at.X * 2) + x, (int)MathF.Floor(at.Y * 2) + z))) return true; return false; }
 
     [Theory] [InlineData(7u)] [InlineData(41u)] [InlineData(20261229u)]
     public void EveryDoorAndGateInTownCanBeWalkedTo(uint seed)
@@ -53,7 +53,7 @@ public class MarrowTests
         var w = new SimWorld(seed); w.AddPacksFromData(); var h = w.AddHero(HeroClass.Warden, 8, w.OnGround(0, 0)); int seen = 0;
         foreach (var p in w.Context.Content.All<PackDef>())
         {
-            h.Health = h.MaxHealth; for (int i = 0; i < 61 && !w.Context.Actors.Any(a => a is Enemy e && e.Pack == w.PackNumber(p.Id.Value)); i++) { h.Place(w.OnGround(p.Centre.X, p.Centre.Y + 70), 0); w.Step(); }
+            if (p.Needs is { } need) h.Facts.Add(need, 1); h.Health = h.MaxHealth; for (int i = 0; i < 61 && !w.Context.Actors.Any(a => a is Enemy e && e.Pack == w.PackNumber(p.Id.Value)); i++) { h.Place(w.OnGround(p.Centre.X, p.Centre.Y + 70), 0); w.Step(); }
             foreach (var e in w.Context.Actors.OfType<Enemy>().Where(e => e.Pack == w.PackNumber(p.Id.Value))) { seen++; Assert.False(w.Terrain.Overlaps(e.Home, e.HalfWidth, e.Height), $"{e.Def} of {p.Id} is stuck"); }
         }
         Assert.Equal(w.Context.Content.All<PackDef>().Sum(p => p.Members.Count), seen);
@@ -68,11 +68,13 @@ public class MarrowTests
             foreach (string m in p.Members) { var kind = db.Get<EnemyDef>(new(m)); Assert.NotEmpty(db.Get<TextDef>(new(kind.NameKey)).Text); }
             var at = w.OnGround(p.Centre.X, p.Centre.Y); Assert.True(at.Y > w.Terrain.WaterLevel, $"{p.Id} stands in water");
         }
+        var tight = new List<string>();
         foreach (var s in db.All<SpotDef>())
         {
             if (s.Kind is SpotKind.Chest or SpotKind.Nest) continue; var by = s.Centre + (s.Kind == SpotKind.Person ? default : new Vector2(2.2f, 1.4f)); if (s.Kind is not (SpotKind.Person or SpotKind.Campfire)) by = s.Centre;
-            Assert.False(w.Terrain.Overlaps(w.OnGround(by.X, by.Y), .4f, 1.7f), $"{s.Id} has no room to stand");
+            if (w.Terrain.Overlaps(w.OnGround(by.X, by.Y), .4f, 1.7f)) tight.Add(s.Id.Value);
         }
+        Assert.True(tight.Count == 0, "no room to stand: " + string.Join(", ", tight));
         Assert.All(db.All<PackDef>(), p => Assert.True(p.Centre.Length() > 15, $"{p.Id} is too near where heroes wake"));
     }
 

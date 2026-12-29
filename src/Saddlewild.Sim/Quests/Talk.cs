@@ -19,7 +19,7 @@ public sealed record When(string Fact, int AtLeast = 1, int? Below = null)
 /// <summary>Someone to talk to. People are content, not actors: each player sees them where their own story puts them, and nothing about them needs sending.</summary>
 /// <param name="Place">The location they belong to.</param>
 /// <param name="Offset">Metres east and south of its centre.</param>
-/// <param name="Look">Model and outfit, for drawing.</param>
+/// <param name="Look">Model and outfit, for drawing: "smith" is the look called look.smith.</param>
 /// <param name="When">They stand here only while this holds.</param>
 /// <param name="Spot">A marked spot to stand at instead of Place and Offset.</param>
 public sealed record NpcDef(ContentId Id, string NameKey, string Look, ContentId? Place = null, Vector2 Offset = default, float Yaw = 0, ContentId? Spot = null, IReadOnlyList<When>? When = null) : IContentDef
@@ -29,6 +29,9 @@ public sealed record NpcDef(ContentId Id, string NameKey, string Look, ContentId
     public float Facing(IContentDb content) => Spot is { } s ? content.Get<World.SpotDef>(s).Yaw * MathF.PI / 180 : Yaw;
 }
 
+/// <summary>How somebody is drawn: a model, its size, and palette colours to change, by name. The rules never read it.</summary>
+public sealed record LookDef(ContentId Id, string Model, float Size = 1, IReadOnlyDictionary<string, string>? Colours = null) : IContentDef;
+
 /// <summary>Everything one person can say. Nodes marked Open are tried in order when the player walks up, and the first whose conditions hold begins.</summary>
 public sealed record TalkDef(ContentId Id, ContentId Npc, IReadOnlyList<TalkNode> Nodes) : IContentDef;
 /// <param name="Lines">Text keys, shown one at a time. The hero answers only through choices.</param>
@@ -36,8 +39,9 @@ public sealed record TalkDef(ContentId Id, ContentId Npc, IReadOnlyList<TalkNode
 /// <param name="Starts">A quest that begins when this is said.</param>
 /// <param name="Gives">Handed over the first time this is said, which is when the first of its Facts becomes true.</param>
 /// <param name="SetsCube">They set one cube on the hero's weapon.</param>
+/// <param name="Sound">Heard as this is said, with the music held back so that it can be.</param>
 public sealed record TalkNode(string Name, IReadOnlyList<string> Lines, bool Open = false, IReadOnlyList<When>? When = null, IReadOnlyList<string>? Facts = null,
-    ContentId? Starts = null, IReadOnlyList<TalkChoice>? Choices = null, string? Then = null, IReadOnlyList<Gift>? Gives = null, bool SetsCube = false);
+    ContentId? Starts = null, IReadOnlyList<TalkChoice>? Choices = null, string? Then = null, IReadOnlyList<Gift>? Gives = null, bool SetsCube = false, string? Sound = null);
 public sealed record Gift(ContentId Item, int Count);
 /// <param name="Go">The node that answers, or null to end the talk.</param>
 public sealed record TalkChoice(string TextKey, string? Go = null, IReadOnlyList<When>? When = null);

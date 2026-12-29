@@ -82,7 +82,7 @@ public enum AttackStyle : byte { Strike, Rush, Rings, Volley, Call, Line, Leap, 
 
 /// <summary>Every enemy attack must carry a readable pose and a sound. Windup below 0.35 s fails validation.</summary>
 /// <param name="Count">Rings sent or shots lobbed, spread over the active part.</param>
-/// <param name="Speed">Metres a second, of a rush or a ring.</param>
+/// <param name="Speed">Metres a second, of a rush or a ring. A ring with a speed below 0 closes in from its range instead of running out.</param>
 /// <param name="WallStun">Seconds lost by rushing into something solid.</param>
 /// <param name="Radius">Of each splash.</param>
 /// <param name="Weight">How often it is chosen, against the others that are possible. At 0 it is only used when something names it.</param>
@@ -97,16 +97,19 @@ public enum AttackStyle : byte { Strike, Rush, Rings, Volley, Call, Line, Leap, 
 /// <param name="Boost">Share by which a Rouse makes friends hit harder; they also move and strike a little faster.</param>
 /// <param name="Mend">Share of their health a Rouse gives back.</param>
 /// <param name="Seconds">How long a Rouse lasts.</param>
+/// <param name="Says">Words that stand over its head during the wind-up, as a text key.</param>
 public sealed record AttackDef(string Name, float Windup, float Active, float Recovery, float Range, float ArcDegrees, float Power,
     string PoseKey, string SoundKey, bool Blockable,
     float Lunge = 0, float Cooldown = 1.5f, float MinRange = 0, bool Projectile = false, float Knock = 5, float Launch = 0,
     AttackStyle Style = AttackStyle.Strike, int Count = 1, float Speed = 0, float WallStun = 0, float Radius = 0, int FromPhase = 1, int ToPhase = 9, float Weight = 1,
     IReadOnlyList<string>? Calls = null, string? Then = null, float Every = 0, float Width = 2, float Linger = 0, float LingerPower = 0.03f, float Spread = 0, string? Needs = null,
-    float Boost = 0, float Mend = 0, float Seconds = 8, string Shot = "spit");
+    float Boost = 0, float Mend = 0, float Seconds = 8, string Shot = "spit", string? Says = null);
 
 /// <summary>Creatures that live together at one spot, and come back some time after they are beaten.</summary>
 /// <param name="Again">Seconds until they return, once nobody is near.</param>
-public sealed record PackDef(ContentId Id, ContentId Location, System.Numerics.Vector2 Centre, int Level, IReadOnlyList<string> Members, float Again = 180, int UpTo = 0) : IContentDef
+/// <param name="Needs">A fact somebody near must have before they come out, for creatures the story brings.</param>
+/// <param name="Unless">A fact that keeps them away from whoever has it, for somebody the story has moved on.</param>
+public sealed record PackDef(ContentId Id, ContentId Location, System.Numerics.Vector2 Centre, int Level, IReadOnlyList<string> Members, float Again = 180, int UpTo = 0, string? Needs = null, string? Unless = null) : IContentDef
 {
     /// <summary>The level it wakes at for a hero of this level: their own, but never below Level or above UpTo. Without UpTo it is always Level.</summary>
     public int LevelFor(int hero) => Math.Clamp(hero, Level, Math.Max(Level, UpTo));

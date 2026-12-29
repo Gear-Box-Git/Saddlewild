@@ -217,3 +217,6 @@ def clips(m):
         u = i / 8
         c.key(round(u * .4, 4), "l", P(f=-3 + wave(u, .5), h=2.5 + wave(u, .5, .5), spread=wave(u, .9, .2), body_p=(0, wave(u, .3, 0, -3.4, 2), 0), body=(3, wave(u, 2.4), 0), rear=(-3, 0, 0), neck=(16, 0, 0), head=(-14, wave(u, 6, .3), 0), jaw=(-8, 0, 0), tail1=(-24, 0, 0), **ears(-26)))
     return out
+
+
+MODELS = [(cragram, clips)]

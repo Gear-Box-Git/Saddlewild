@@ -155,7 +155,7 @@ public sealed class Enemy : Actor
     public bool Has(string? part) { if (part is null || Kind.Parts is null) return true; for (int i = 0; i < Kind.Parts.Count; i++) if (Kind.Parts[i].Name == part) return (Broken & 1 << i) == 0; return true; }
 }
 
-/// <summary>A wave along the ground, running outwards.</summary>
+/// <summary>A wave along the ground, running outwards, or closing in when its speed is below 0. It is gone at Most.</summary>
 public sealed class Ring { public Vector3 At; public float Reach, Speed, Most, Power, Knock; public EntityId From; public readonly List<EntityId> Hit = []; }
 
 /// <summary>Ground that goes on hurting heroes who stand on it.</summary>

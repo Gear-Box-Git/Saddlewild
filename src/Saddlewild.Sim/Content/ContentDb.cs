@@ -13,7 +13,7 @@ public sealed class ContentDb : IContentDb
         ["heroTuning"] = typeof(HeroTuning), ["rideTuning"] = typeof(RideTuning), ["flightTuning"] = typeof(Mounts.FlightTuning),
         ["location"] = typeof(World.LocationDef), ["climate"] = typeof(World.ClimateDef), ["difficulty"] = typeof(Combat.DifficultyDef), ["spot"] = typeof(World.SpotDef), ["pack"] = typeof(PackDef), ["text"] = typeof(TextDef),
         ["item"] = typeof(Items.ItemDef), ["loot"] = typeof(Items.LootTableDef), ["weaponFrame"] = typeof(Items.WeaponFrameDef), ["treasure"] = typeof(Items.TreasureDef), ["recipe"] = typeof(Items.RecipeDef), ["patch"] = typeof(Mounts.PatchDef),
-        ["quest"] = typeof(Quests.QuestDef), ["person"] = typeof(Quests.NpcDef), ["talk"] = typeof(Quests.TalkDef), ["skillNode"] = typeof(Progression.SkillNodeDef),
+        ["quest"] = typeof(Quests.QuestDef), ["person"] = typeof(Quests.NpcDef), ["look"] = typeof(Quests.LookDef), ["talk"] = typeof(Quests.TalkDef), ["skillNode"] = typeof(Progression.SkillNodeDef),
     };
     static readonly JsonSerializerOptions Options = new()
     {
