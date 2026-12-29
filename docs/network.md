@@ -11,7 +11,7 @@ The last one joins as a scripted player for 30 seconds and reports how it went. 
 From the game: pause, then "Let friends join", or type a friend's address and choose "Join". The same from a command line, after `--`: `--host [port]`, `--join address`, `--name Ada`. For checks, `--bot` lets the scripted player play and `--for seconds [picture.jpg]` reports who was there and stops.
 
 ## Who decides what
-The host runs the only real `SimWorld`. Clients send buttons, never positions, so there is nothing to forge about where they are.
+The host runs the only real `SimWorld`. Clients send buttons, never positions, so there is nothing to forge about where they are. The one addition is `InputFrame.Facing`: which way and how far an attack on foot would lunge on the player's own screen. The host still limits the length. Without it, a creature that had died or been thrown on one side only made the lunge differ, and the player was dragged back.
 
 | | Where it is worked out | What a player sees |
 |---|---|---|
