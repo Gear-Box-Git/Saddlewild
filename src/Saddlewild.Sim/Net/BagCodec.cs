@@ -9,12 +9,12 @@ static class BagCodec
 
     public static void Write(WireWriter w, Inventory i, bool chest)
     {
-        List(w, i.Bag); w.U8((byte)i.Equipped.Count); foreach (var (slot, uid) in i.Equipped) { w.Text(slot); Uid(w, uid); }
+        List(w, i.Bag); w.U8((byte)i.Equipped.Count); foreach (var (slot, uid) in i.Equipped) { w.Text(slot); w.Uid(uid); }
         w.Bool(chest); if (chest) List(w, i.Chest);
     }
     public static void Read(ref WireReader r, Inventory into)
     {
-        var bag = List(ref r); int n = r.U8(); var worn = new List<KeyValuePair<string, Guid>>(); for (int i = 0; i < n; i++) worn.Add(new(r.Text(), Uid(ref r)));
+        var bag = List(ref r); int n = r.U8(); var worn = new List<KeyValuePair<string, Guid>>(); for (int i = 0; i < n; i++) worn.Add(new(r.Text(), r.Uid()));
         into.Load(bag, worn, r.Bool() ? List(ref r) : into.Chest);
     }
 
@@ -26,7 +26,7 @@ static class BagCodec
         w.Var((ulong)list.Count);
         foreach (var i in list)
         {
-            Uid(w, i.Uid); w.Text(i.Def.Value); w.U8((byte)i.Level); w.U8((byte)i.Rarity); w.Var((ulong)i.Count); Cubes(w, i.Cubes);
+            w.Uid(i.Uid); w.Text(i.Def.Value); w.U8((byte)i.Level); w.U8((byte)i.Rarity); w.Var((ulong)i.Count); Cubes(w, i.Cubes);
             w.U8((byte)(i.Traits?.Count ?? 0)); foreach (var t in i.Traits ?? []) w.U8((byte)t);
         }
     }
@@ -35,7 +35,7 @@ static class BagCodec
         int n = r.Count(Most); var list = new List<ItemInstance>();
         for (int i = 0; i < n; i++)
         {
-            var uid = Uid(ref r); var def = new ContentId(r.Text()); int level = r.U8(); var rarity = One<Rarity>(ref r); int count = r.Int(); var cubes = Cubes(ref r);
+            var uid = r.Uid(); var def = new ContentId(r.Text()); int level = r.U8(); var rarity = One<Rarity>(ref r); int count = r.Int(); var cubes = Cubes(ref r);
             var traits = new ItemTrait[r.U8()]; for (int k = 0; k < traits.Length; k++) traits[k] = One<ItemTrait>(ref r); list.Add(new(uid, def, level, rarity, count, cubes, traits));
         }
         return list;
@@ -47,6 +47,4 @@ static class BagCodec
         var cubes = new WeaponCube[n]; for (int i = 0; i < n; i++) cubes[i] = new(r.I8(), r.I8(), r.I8(), One<CubeMaterial>(ref r)); return cubes;
     }
     static T One<T>(ref WireReader r) where T : struct, Enum { var v = (T)Enum.ToObject(typeof(T), r.U8()); return Enum.IsDefined(v) ? v : throw new WireException("unknown value"); }
-    static void Uid(WireWriter w, Guid v) { Span<byte> b = stackalloc byte[16]; v.TryWriteBytes(b); w.Raw(b); }
-    static Guid Uid(ref WireReader r) { Span<byte> b = stackalloc byte[16]; for (int i = 0; i < 16; i++) b[i] = r.U8(); return new(b); }
 }
