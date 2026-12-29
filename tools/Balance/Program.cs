@@ -29,14 +29,14 @@ static void Story()
     var ways = new[] { new[] { R, B, W }, [W, R, B], [B, W, R] }.Select(w => (Region[])[.. new[] { Region.MarrowFord, Region.Fernreach }.Concat(w).Append(Region.CopperholdKeep).Where(built.Contains)]).ToArray();
     Console.WriteLine("\nTHE WHOLE STORY from a new character: levels in and out, and hours a person would take");
     foreach (var (c, book) in Enum.GetValues<HeroClass>().SelectMany(c => ways.Select((w, i) => (c, w, i))).AsParallel().AsOrdered().WithMergeOptions(ParallelMergeOptions.NotBuffered).Select(x => (x.c, Journey.Whole(x.c, (uint)x.i + 1, me, x.w).ToList())))
-        Console.WriteLine($"{c,-10} {book.Sum(b => b.Diary.Minutes(me)) / 60,5:0.0} h, level {book[^1].To}: " + string.Join(" | ", book.Select(b => $"{b.Region}{(b.Finished ? "" : " NOT FINISHED")} {b.From}-{b.To} {b.Diary.Minutes(me) / 60:0.0} h, {b.Diary.Falls} falls")));
+        Console.WriteLine($"{c,-10} {book.Sum(b => b.Diary.Minutes(me)) / 60,5:0.0} h, level {book[^1].To}: " + string.Join(" | ", book.Select(b => $"{b.Region}{(b.Finished ? "" : " NOT FINISHED")} {b.From}-{b.To} {b.Diary.Minutes(me) / 60:0.0} h, {b.Diary.Grinding / 60:0} min grinding, {b.Diary.Falls} falls")));
 }
 
 static void OneRegion(Saddlewild.Sim.Content.Region region)
 {
     var me = new Person();
     foreach (var (c, (d, marks, done, level)) in Enum.GetValues<HeroClass>().AsParallel().AsOrdered().Select(c => (c, Journey.Play(c, 1, me, 2.5f, region))).ToArray())
-        Console.WriteLine($"{region} {c,-10} {(done ? "all quests" : "NOT FINISHED")} at level {level}: {d.Script:0} / {d.Minutes(me):0} min, script / person. Fight {d.Fighting / 60:0} travel {d.Travelling / 60:0} rest {d.Resting / 60:0} min, {d.Words:0} words, {d.Kills} kills, {d.Falls} falls. Worth, in creatures: {string.Join(", ", Enum.GetValues<XpFrom>().Select(f => $"{f} {d.Units[(int)f]:0}"))}\n           " + string.Join("  ", marks.Select(m => $"{(m.At > 0 ? "L" + m.At : m.Quest.Replace("quest.", ""))} {m.ScriptMinutes:0}/{m.PersonMinutes:0}")));
+        Console.WriteLine($"{region} {c,-10} {(done ? "all quests" : "NOT FINISHED")} at level {level}: {d.Script:0} / {d.Minutes(me):0} min, script / person, {d.Grinding / 60:0} of the script's waiting for a level. Fight {d.Fighting / 60:0} travel {d.Travelling / 60:0} rest {d.Resting / 60:0} min, {d.Words:0} words, {d.Kills} kills, {d.Falls} falls. Worth, in creatures: {string.Join(", ", Enum.GetValues<XpFrom>().Select(f => $"{f} {d.Units[(int)f]:0}"))}\n           " + string.Join("  ", marks.Select(m => $"{(m.At > 0 ? "L" + m.At : m.Quest.Replace("quest.", ""))} {m.ScriptMinutes:0}/{m.PersonMinutes:0}")));
 }
 
 static void FirstHour()
