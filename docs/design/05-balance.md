@@ -37,8 +37,8 @@ The second row carries Marrow Ford's measured pace over to regions that do not e
 
 | | Aim | Now |
 |---|---|---|
-| Level 20 to 30 | 10-14 hours | 10.5-12 hours, one run of each class |
-| Worth, in creatures an hour | | 250-285 |
+| Level 20 to 30 | 10-14 hours | 11-12.5 hours, one run of each class |
+| Worth, in creatures an hour | | 240-275 |
 | Falls | A few | 0-4 in about 190 fights for a hero who never goes further than one level past their own |
 
 Creatures are never below your level, and at least 19 and the league, so how hard it is depends on how far out you go. Nobody is paid as if a creature were more than five levels above them. `AfterTests` holds the pace.
