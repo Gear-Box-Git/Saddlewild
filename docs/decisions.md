@@ -2,6 +2,9 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. The four silent bells were orders, and Marrow Ford's is a small fifth that passed them on.** The town's text counted itself among the four, which would have made five with the plan's. The new bell is hung in the town, so the story ends where it began.
+- **2026-12-29. A pack can wake at the level of the hero who comes near, within limits (`upTo`).** The three shard regions overlap in level but the last one played would be too easy and the first too hard. Rival: scale everything everywhere, which would take away the reason to come back stronger.
+- **2026-12-29. A shard is a fact about a character, not an item.** It cannot be lost, sold or traded, so no save can get stuck without one.
 - **2026-12-29. Each level needs 100 x level^1.8 experience, not level^1.5.** The brief gives 1.5 and also asks to tune by simulation for level 5 in an hour and level 20 in 15 to 20. At 1.5, scripted play with a person's pauses added reached them in about 30 minutes and, projected, 10 hours. Rival: keep 1.5 and shrink all rewards, which left quests worth two kills. Experience per creature is still 8 + 4 x level. First set to 1.75, which measured 15.2 hours; raised the same day to sit at 17, in the middle.
 - **2026-12-29. Quests, places, elites and bosses are worth a fixed number of ordinary creatures** (side quest 4, main quest 6, place 2, elite 4, boss 15). About half of what Marrow Ford gave before. A test holds new quests to it.
 - **2026-12-29. Creature health grows with the gear an everyday hero has by then, up to 30% from level 10.** Otherwise the weapon cubes would push every kill time below the brief's.
@@ -57,6 +60,9 @@ Newest first. Each entry says what was decided and why.
 - **2026-12-29. Taming is a test of keeping still, not of luck.** Each of the four trust parts asks something different: let it come closer, let it circle you, do not flinch when it rushes up, let it walk up openly. Moving loses only the part being won. Looking around is free, so nobody is punished for using the camera.
 - **2026-12-29. Freeing a snared mount wins the first trust part.** The rescue then needs three peppers, and six grow within sight.
 - **2026-12-29. A snared mount returns only for a player who has none.** In a party everyone gets their first mount, and nobody can farm them.
+- **2026-12-29. A Cragram climbs earth and rock, but not ice, trees or anything built.** Rival: climb everything. Then no wall, gate or keep could ever hold anyone out, and dungeons would be climbed over.
+- **2026-12-29. Out of grip means a slide, never a fall, and Headbutt spends the same grip.** A fall from 60 m would punish a misjudged second far too hard. Grip comes back only on level ground, so a climb is planned from ledge to ledge, and a ram that has slid down needs about a second before it can start again.
+- **2026-12-29. Wild mounts from data exist only while someone is within 140 m.** Rival: always there. Every region will have some, and each one costs work for the host and messages to guests.
 - **2026-12-29. Only a mount without its rider can be hurt.** In the saddle, blows still land on the rider, so riding is as dangerous as before. A beaten mount rests 15 seconds and returns whole.
 - **2026-12-29. A wingbeat is worth about four and a half metres, and five are all you get in the air.** Five clear the tallest trees with room to spare. A full climb then glides far enough to cross a wood, so where to land is a real choice.
 - **2026-12-29. The owl sinks at a gentle, steady rate whatever it is doing.** The brief says owls glide and never drop. Rival: diving for speed, which would make falling the best way to travel. Only Talon Drop goes down fast.

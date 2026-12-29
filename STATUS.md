@@ -7,6 +7,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 ## Works
 - Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four classes with four skills each on foot and riding, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
 - Taming (`Sim/Mounts`): wild and snared mounts, bushes, trust, and what a mount does when hurt or stuck. `SimWorld.AddWild`, `AddRescue` and `AddForage` place them; `RescueField` sets up a whole rescue. A new kind of mount needs a row in `data/mounts` in each of `mounts`, `taming` and `forage`, a `tuning.ride` row, and models for the animal, its bush and its food.
+- The Cragram (`Sim/Mounts/Cliffs.cs`, `CragramKit.cs`, `game/play/FieldGame.Climb.cs`): climbing, grip and Headbutt, also for guests at 150 ms. `data/mounts/cragram/wild.json` places wild ones and their moss; any mount can have such a file, and its animals exist only while someone is near. `MeterCard` shows the grip, and can show another mount's meter with one line in `About`.
 - Flying (`Sim/Mounts/HushwingKit.cs`, `data/tuning/flight.json`): wingbeats, glide, Talon Drop, and an owl that flies to its hero. `FlightField` places the wild owls of Hushwing Roost and sets up a flight, and `FlightBot` flies it. Drawn by `FlightView` and `WingCard`. `-- --fly` starts on an owl over Fernreach.
 - Land (`Sim/World`): `ReachPlan` holds what no seed changes (70 places from `data/world`, roads, rivers), `ReachLayout` what one seed makes of it, `ReachGenerator` the cubes, `Structure` simple buildings. A test checks 1,000 seeds: every road can be walked, no place is flooded, places lie in their regions, the keep shows from the town.
 - Marrow Ford (`data/world/marrow`, `Sim/World/MarrowBuildings.cs`): `packs.json` says which creatures stand where, asleep until a hero is near; `spots.json` marks doors, people, campfires and chests for other systems to use. Reaching a campfire makes it the place you wake. `SimWorld.AddPacksFromData` places every pack, `PackCleared` says when one is beaten.
@@ -30,12 +31,13 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - **Regions:** `ReachGenerator.RegionAt` says which region a point is in, for music, creatures and signs.
 - **Network:** draw from an `ISession` (`Sim/Net/Net.cs`). `NetHost` is solo and hosting, `NetClient` is a joined game; both expose a `SimWorld` to read from. Call the session's `Step`, and multiply delta by its `Rate`. See [docs/network.md](docs/network.md).
 - A new field on `Hero`, `Mount` or `Actor` must be sent to its owner in `ActorCodec`. A test fails until it is.
-- **Quests and people:** add to `data/quests` and `data/text/en`; no code is needed. Facts written for you: `killed.<enemy>` (calming counts too), `calmed.<enemy>`, `cleared.<pack>`, `visited.<location>`, `tamed.<kind>`, `talked.<person>`, `did.<action>`, `level`, `quest.done.<quest>`. Conversations set their own, such as `told.juniper.clear`. A step that needs talking must wait for such a fact, not for `talked`. `QuestTests` finds missing words, dead ends and quests that cannot be finished in some order.
+- **Quests and people:** add to `data/quests` and `data/text/en`; no code is needed. Give each quest its `region`: the scripted player (`StoryBot.Region`), `Journey.Play` and the tests take one region at a time. Facts written for you: `killed.<enemy>` (calming counts too), `calmed.<enemy>`, `cleared.<pack>`, `visited.<location>`, `tamed.<kind>`, `talked.<person>`, `did.<action>`, `level`, `quest.done.<quest>`. Conversations set their own, such as `told.juniper.clear`. A step that needs talking must wait for such a fact, not for `talked`. `QuestTests` finds missing words, dead ends and quests that cannot be finished in some order.
 - **Saving:** a new field on `Hero` must be carried by `HeroSave` or listed there as not needing it. Changing the shape of a save after a release needs a new version, a migration and a new example file in `tests/Saddlewild.Sim.Tests/saves`.
 - **Items:** see [docs/items.md](docs/items.md). Anything that gives a hero something calls `LootSystem.Give` or `GiveTable`. Anything that hits uses `Hero.HitPower`, so gear counts.
 
 ## Look at it without a screen
 ```
+xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --record /tmp/pictures 60 460 50 cliff
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --record /tmp/pictures 60 420 90
 godot --headless --path game -- --bench
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --view /tmp/pictures town:-60,12,2,75,2
@@ -45,9 +47,11 @@ godot --headless --path game -- --screens test
 xvfb-run -a -s "-screen 0 1600x900x24" godot --path game --resolution 1600x900 -- --screens /tmp/pictures 1.4 Skills Bag
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --story --record /tmp/pictures 100 2100 400
 ```
-The first saves pictures of the scripted player from tick 60 to 420, every 90. The second times 20 seconds of play. The third saves pictures of the land from any spot (name:x,z,height,yaw,pitch). The fourth crosses 2 km and times the land's share of each frame. The fifth records a scripted player winning their first Emberjack; start the game with `-- --rescue` to play that yourself. The sixth presses every button in every menu and then plays from the start screen into the game with a pad. The seventh saves pictures of the menus at a text size, all of them if none are named. Ending a recording with `boss` instead of `rescue` films the scripted player against Mother Snapper. End with `calm` for a hare being calmed, or `foes` for the newer attacks. Add `skills` or `saddle` after the last number, and `--class fletcher`, for a picture of each of a class's moves.
+The first saves pictures of a Cragram going up a cliff; `cliff.side`, `cliff.slide`, `cliff.moss` and `cliff.butt` show it from the side, out of grip, being tamed and using Headbutt. The next saves pictures of the scripted player from tick 60 to 420, every 90. The third times 20 seconds of play. The fourth saves pictures of the land from any spot (name:x,z,height,yaw,pitch). The fifth crosses 2 km and times the land's share of each frame. The sixth records a scripted player winning their first Emberjack; start the game with `-- --rescue` to play that yourself. The seventh presses every button in every menu and then plays from the start screen into the game with a pad. The eighth saves pictures of the menus at a text size, all of them if none are named. Ending a recording with `boss` instead of `rescue` films the scripted player against Mother Snapper. End with `calm` for a hare being calmed, or `foes` for the newer attacks. Add `skills` or `saddle` after the last number, and `--class fletcher`, for a picture of each of a class's moves.
 
 `dotnet run -c Release --project tools/Balance` measures kill times for every class and mount and the pace of levelling; see [docs/design/05-balance.md](docs/design/05-balance.md).
+
+Add `region Fernreach` (or any other) to play one whole region with every class: a hero of the level it begins at, from its first campfire, until its quests are done. It says how much there is to do, in ordinary creatures; Marrow Ford holds about 160.
 
 `dotnet run -c Release --project tools/Trials` measures handling, kill times and how scripted players fare against each pack and against Mother Snapper.
 
@@ -82,6 +86,7 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 - Whether Mother Snapper is fun. Scripted Wardens of her level win in 2 to 6 minutes when careful and lose when careless. All four classes can win with scripted players; Fletcher and Stormhand find her hardest on foot.
 - Whether calming feels good, or is too easy or too fiddly. Only scripted players have done it.
 - Shields, breakable parts, lines, leaps, digging and rousing in a real fight. They pass tests and have been looked at in recordings, but no creature in the game uses them yet.
+- How the Cragram feels in the hand. Scripted riders have climbed 49 of 50 cliffs picked at random in the Whitehorn; nobody has steered it yet.
 - Whether the hares, boars and bandits are fun. Scripted Wardens of the right level have beaten their packs, on foot and mounted; nobody has fought them by hand.
 - How taming feels in the hand. Scripted players finish it in 10 to 28 seconds; nobody has judged whether that is tense or slow.
 - How flying feels in the hand. Scripted riders take off, glide, dive and land, also at 150 ms; nobody has flown by hand.

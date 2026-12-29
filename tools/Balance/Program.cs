@@ -1,4 +1,4 @@
-// Measures kill times for every class and mount, and the pace of levelling. Run: dotnet run -c Release --project tools/Balance [fights] [pace]
+// Measures kill times for every class and mount, and the pace of levelling. Run: dotnet run -c Release --project tools/Balance [fights] [first] [region Fernreach]
 using Saddlewild.Sim.Balance;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Mounts;
@@ -6,6 +6,15 @@ using Saddlewild.Sim.Mounts;
 bool all = args.Length == 0;
 if (all || args.Contains("fights")) Fights();
 if (all || args.Contains("first")) FirstHour();
+
+if (args is ["region", var which]) OneRegion(Enum.Parse<Saddlewild.Sim.Content.Region>(which));
+
+static void OneRegion(Saddlewild.Sim.Content.Region region)
+{
+    var me = new Person();
+    foreach (var (c, (d, marks, done, level)) in Enum.GetValues<HeroClass>().AsParallel().AsOrdered().Select(c => (c, Journey.Play(c, 1, me, 6, region))).ToArray())
+        Console.WriteLine($"{region} {c,-10} {(done ? "all quests" : "NOT FINISHED")} at level {level}: {d.Script:0} / {d.Minutes(me):0} min, script / person. Fight {d.Fighting / 60:0} travel {d.Travelling / 60:0} rest {d.Resting / 60:0} min, {d.Words:0} words, {d.Kills} kills, {d.Falls} falls. Worth, in creatures: {string.Join(", ", Enum.GetValues<XpFrom>().Select(f => $"{f} {d.Units[(int)f]:0}"))}\n           " + string.Join("  ", marks.Select(m => $"{(m.At > 0 ? "L" + m.At : m.Quest.Replace("quest.", ""))} {m.ScriptMinutes:0}/{m.PersonMinutes:0}")));
+}
 
 static void FirstHour()
 {

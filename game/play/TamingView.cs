@@ -56,7 +56,7 @@ public sealed partial class TamingView : Node3D
     /// <summary>The one thing Interact would do here, if anything.</summary>
     public string? Prompt()
     {
-        foreach (var a in World.Actors) if (a is Forage f && (f.Feet - Hero.Feet).Length() < TamingSystem.Reach) return $"Pick {TrustCard.Words(World, f.Def.Value)}s";
+        foreach (var a in World.Actors) if (a is Forage f && (f.Feet - Hero.Feet).Length() < TamingSystem.Reach) return $"Pick {TrustCard.Many(World, f.Def.Value)}";
         if (Card.About is not { Wild: { } w } m || Hero.Riding is not null) return null; float gap = (m.Feet - Hero.Feet).Length();
         if (m.State == MountState.Trapped) return gap < TamingSystem.Reach + .5f && !TrustCard.Guarded(World, m) ? "Open the snare" : null;
         return gap < TamingSystem.OfferRange && MountFood.Any(Hero, m) && w.Mood is WildMood.Grazing or WildMood.Watching && gap < TamingSystem.OfferRange ? $"Offer {TrustCard.FoodName(World, m)}" : null;
