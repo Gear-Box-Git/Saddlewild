@@ -6,6 +6,9 @@ namespace Saddlewild.Sim.World;
 public sealed class ReachPlan
 {
     public IReadOnlyList<LocationDef> Locations { get; }
+    /// <summary>Where the causeway comes ashore beyond the sea, and the place it leaves from. The Far Reach is no part of the plan of the Reach.</summary>
+    public LocationDef? Landing { get; }
+    public int CausewayFrom { get; }
     /// <summary>Pairs of places joined by a road. Together they connect every place that is not an isle.</summary>
     public IReadOnlyList<(int From, int To)> Roads { get; }
     /// <summary>River courses, from source to mouth.</summary>
@@ -23,7 +26,8 @@ public sealed class ReachPlan
 
     public ReachPlan(IContentDb content)
     {
-        Locations = content.All<LocationDef>(); Roads = Join(Locations);
+        var all = content.All<LocationDef>(); Locations = [.. all.Where(l => l.Region != Region.FarReach)]; Roads = Join(Locations); Landing = all.FirstOrDefault(l => l.Region == Region.FarReach);
+        if (Landing is { } shore) CausewayFrom = Enumerable.Range(0, Locations.Count).Where(i => !Locations[i].Isle).MinBy(i => System.Numerics.Vector2.DistanceSquared(Locations[i].Centre, shore.Centre));
     }
 
     /// <summary>The shortest set of roads that joins everything, then a few more so that journeys can be loops.</summary>
