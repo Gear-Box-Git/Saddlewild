@@ -15,7 +15,8 @@ Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays th
 - With the best gear an ordinary creature lasts 2.6-3.9 s on foot and an elite 14-25 s.
 - Three mounts exist, so this is 12 of the 16 class and mount pairs, plus the 4 classes on foot. The Pondback joins by itself, but `FieldBot` must learn to use its saddle skill.
 - Each class has two paths from level 10. `Fighter.Path` picks one, and `fights` prints them side by side: they end the same fight within a fifth of each other.
-- Mother Snapper is the only boss. Her figures at other levels come from placing her there.
+- Bramble Bully lasts 3 to 6 minutes at level 12 and is won at least 55% of the time by scripted players of ordinary skill, for every class, on foot and mounted. `BalanceTests` holds this.
+- Mother Snapper is the only boss measured at several levels. Her figures at other levels come from placing her there.
 
 ## Pace
 A scripted player finishes all of Marrow Ford in 25 to 33 minutes. A person reads, looks round, fumbles and opens menus. `Person` in `Sim/Balance/Journey.cs` adds that: reading at 200 words a minute, 2.2 times as long on the way, 1.3 times as long in fights, and so on. **Those are guesses.** Timing one real player would be worth more than any run here.
@@ -37,6 +38,8 @@ XP is counted in ordinary creatures of the hero's level. All of Marrow Ford, wit
 | Elite, boss | 4, 15 |
 | Finding a place | 2 |
 | Side quest, main quest | 4, 6 (`Formulas.QuestXp`; a test allows half either way) |
+
+Fernreach, measured the same way with one run of each class: worth 340 to 440 (fights 276 to 378, quests 42, places 24), 67 to 91 script minutes, about 2.4 to 3.2 hours for a person. A hero who arrives at level 8 leaves at 11, or 10 with less luck.
 
 If each later region holds as much as Marrow Ford, the story ends after about 6 hours at level 13, not near 20. It needs about **three times** as much to do per region: longer quests, bigger dungeons and more packs, not more XP for each.
 

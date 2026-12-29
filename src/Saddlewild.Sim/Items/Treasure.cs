@@ -37,7 +37,7 @@ public sealed class TreasureSystem(IContentDb content) : ISimSystem
     {
         if (_stands.TryGetValue(t.Id, out var at)) return at;
         var c = ctx.Content.Get<LocationDef>(t.Place).Centre + t.Offset; at = new(c.X, 0, c.Y); if (ctx.World is not VoxelWorld land) return at;
-        at.Y = land.GroundAt(c.X, c.Y); for (int up = 0; up < 24 && land.Overlaps(at + new Vector3(0, 0.05f, 0), 0.3f, 0.9f); up++) at.Y += SimConst.CubeSize;
+        at.Y = land.GroundAt(c.X, c.Y); for (int up = 0; up < 40 && land.Overlaps(at + new Vector3(0, 0.05f, 0), 0.3f, 0.9f); up++) at.Y += SimConst.CubeSize;
         return _stands[t.Id] = at;
     }
     /// <summary>The closed chest this hero could open now, for the prompt and for the button.</summary>

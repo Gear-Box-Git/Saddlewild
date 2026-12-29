@@ -18,6 +18,10 @@ It needs only Python 3.10 or later. Never edit the JSON by hand.
 | `hushwing.py` | the owl, with folding wings and its flight clips |
 | `fraught.py`, `bandit.py` | the fraught hare and boar, which share their marks and many poses; the reed bandit, on the hero's skeleton |
 | `mother.py` | Mother Snapper; a boss may use a larger unit |
+| `wildwood.py` | Fernreach's fraught stag and badger |
+| `bramble.py`, `drummer.py` | the thornlings, the hedge knight and the Head Gardener; the drummer |
+| `bully.py` | Bramble Bully |
+| `fernreach_props.py` | props for Fernreach's people and quests |
 | `weapons.py` | weapons on a whole-cube grid, so hand-placed cubes fit; the bow's own clips |
 | `props.py` | the pepper bush, the mossy rock, the snare, food held in the hand |
 | `plants.py` | plants gathered for cooking |

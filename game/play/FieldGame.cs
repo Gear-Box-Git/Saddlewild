@@ -5,6 +5,7 @@ using Godot;
 using Saddlewild.Game.Audio;
 using Saddlewild.Game.Ui;
 using Saddlewild.Game.World;
+using Saddlewild.Sim.Quests;
 using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
@@ -205,6 +206,7 @@ public sealed partial class FieldGame : Node3D
             input = new(_world.Context.Tick, _input.Held(), new(turn.X, turn.Z), _camera.Yaw, _camera.Pitch);
         }
         if (_tour.StartsWith("cliff", StringComparison.Ordinal)) input = Climbing();
+        if (_tour.StartsWith("meet.", StringComparison.Ordinal)) input = new(_world.Context.Tick, _world.Context.Tick is > 60 and < 66 ? Buttons.Interact : 0, default, _camera.Yaw, 0);
         if (_tour.StartsWith("chest", StringComparison.Ordinal)) input = new(_world.Context.Tick, _world.Context.Tick is > 150 and < 156 ? Buttons.Interact : 0, default, _camera.Yaw, 0);
         if (_story) input = Hold(input);
         Pressing(input);
@@ -443,8 +445,9 @@ public sealed partial class FieldGame : Node3D
             var c = _world.Treasure.All[_tour.Length > 5 ? int.Parse(_tour[5..], CultureInfo.InvariantCulture) : 0]; var at = _world.Treasure.PlaceOf(_world.Context, c); float s = MathF.Sin(c.Yaw), k = MathF.Cos(c.Yaw); Go(at.X - s * 1.5f, at.Z - k * 1.5f); _hero.Place(_hero.Feet with { Y = at.Y + .05f }, c.Yaw + MathF.PI); _bot!.Pack = -1; _camera.Yaw = c.Yaw + 4.0f;
         }
         else if (_tour == "menu") _menu.Open("Menu");
+        else if (_tour.StartsWith("meet.", StringComparison.Ordinal)) { var at = TalkSystem.PlaceOf(_world.Context, _world.Context.Content.Get<NpcDef>(new("npc." + _tour[5..]))); Go(at.X, at.Z + 2.4f); _reader = null; }
         else if (_world.PackNumber("pack." + _tour) is > 0 and var den) { var def = _world.Context.Content.Get<PackDef>(new("pack." + _tour)); _bot!.Pack = den; Go(def.Centre.X, def.Centre.Y + 18); }
-        void Go(float x, float z) { _hero.Place(_world.OnGround(x, z), 0); _hero.Companion!.Place(_world.OnGround(x + 2, z), 0); foreach (var v in _views.Values) v.Ticked(); }
+        void Go(float x, float z) { _hero.Place(_world.OnGround(x, z), 0); _hero.Companion?.Place(_world.OnGround(x + 2, z), 0); foreach (var v in _views.Values) v.Ticked(); }
     }
 
     /// <summary>For checks: says who shared the world, keeps a picture if asked, and stops.</summary>

@@ -66,10 +66,11 @@ public static class Lab
         return Run(w, h, f, seed, 1, limit);
     }
 
-    /// <summary>Mother Snapper in her own arena, at any level. The only boss there is so far.</summary>
-    public static Bout Boss(Fighter f, uint seed, int? level = null)
+    /// <summary>A boss in its own arena, at any level: where its pack stands, with the hero sixteen metres south.</summary>
+    public static Bout Boss(Fighter f, uint seed, int? level = null, string boss = Mother)
     {
-        var (w, h) = Place(f, 20, -372); w.AddEnemy(Mother, level ?? f.Level, w.OnGround(20, -388), 1); return Run(w, h, f, seed, 1, 600);
+        var den = Db.All<PackDef>().First(p => p.Members.Contains(boss)).Centre;
+        var (w, h) = Place(f, den.X, den.Y + 16); w.AddEnemy(boss, level ?? f.Level, w.OnGround(den.X, den.Y), 1); return Run(w, h, f, seed, 1, 600);
     }
 
     static (SimWorld, Hero) Place(Fighter f, float x, float z)

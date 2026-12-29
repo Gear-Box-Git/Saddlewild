@@ -32,11 +32,13 @@ A new creature is a row in `data/enemies/<region>.json`, a model, a voice and a 
 - `fromPhase`, `toPhase`, and `needs`, the part it takes.
 
 ## Shields and parts
-- `guard`: a shield, a shell or thorns. Hits inside its `arc` do little until enough hard ones break it, and blows from the saddle count three times. Leave a way round, or `down` long enough to use.
+- `guard`: a shield, a shell or thorns. Hits inside its `arc` do little until enough hard ones break it, and blows from the saddle count three times. Leave a way round, or `down` long enough to use. Put a shield that can be seen in the model group `guard`: it is gone while the guard is broken.
 - `parts`: things that can be knocked off, each with a `side` in degrees from the front (90 is its left). A hit wears down the part nearest to it. Give the model a group with the part's name and it vanishes when the part goes.
 
 ## Bosses
 `rank` is `Boss`, `phases` the shares of health at which the next phase begins (`[0.66, 0.33]` makes three). `stages` has one entry for each phase: `opens` names its first attack, `pace` and `haste` make it quicker (a `haste` below 1 shortens the waits), `power` stronger, and `sheds` drops a part.
+
+An elite may have `phases` and `stages` too, as the Head Gardener does; only the health bar at the top is kept for bosses. A rush ends when it stops getting forward along its heading, so a post stops it even at a glancing touch.
 
 Each boss must be beatable alone by every class, on foot and riding. Try `dotnet run -c Release --project tools/Trials`. The scripted player steps off marks, lines and bad ground, jumps rings and avoids rushes.
 

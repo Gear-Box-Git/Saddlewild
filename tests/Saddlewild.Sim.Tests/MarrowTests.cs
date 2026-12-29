@@ -6,10 +6,10 @@ using Xunit; using Xunit.Abstractions;
 public class MarrowTests
 {
     static readonly ReachPlan Plan = ReachPlan.Default;
-    static LocationDef Place(string id) => Plan.Locations.First(l => l.Id.Value == "location." + id);
+    internal static LocationDef Place(string id) => Plan.Locations.First(l => l.Id.Value == "location." + id);
 
     /// <summary>Every half metre a person could walk to from a point, by the real collision, climbing one cube at a time.</summary>
-    static HashSet<(int X, int Z)> Walk(SimWorld w, Vector3 from, Vector2 middle, float within)
+    internal static HashSet<(int X, int Z)> Walk(SimWorld w, Vector3 from, Vector2 middle, float within)
     {
         var land = w.Terrain; bool Free(int x, int y, int z) => !land.Overlaps(new(x * .5f + .25f, y * .5f + .01f, z * .5f + .25f), .4f, 1.7f);
         var start = ((int)MathF.Floor(from.X * 2), (int)MathF.Round(from.Y * 2), (int)MathF.Floor(from.Z * 2)); var seen = new HashSet<(int, int, int)> { start }; var todo = new Queue<(int X, int Y, int Z)>([start]); var flat = new HashSet<(int, int)>();
@@ -25,7 +25,7 @@ public class MarrowTests
         }
         return flat;
     }
-    static bool Reached(HashSet<(int X, int Z)> flat, Vector2 at, float gap) { int r = (int)(gap * 2); for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (flat.Contains(((int)MathF.Floor(at.X * 2) + x, (int)MathF.Floor(at.Y * 2) + z))) return true; return false; }
+    internal static bool Reached(HashSet<(int X, int Z)> flat, Vector2 at, float gap) { int r = (int)(gap * 2); for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (flat.Contains(((int)MathF.Floor(at.X * 2) + x, (int)MathF.Floor(at.Y * 2) + z))) return true; return false; }
 
     [Theory] [InlineData(7u)] [InlineData(41u)] [InlineData(20261229u)]
     public void EveryDoorAndGateInTownCanBeWalkedTo(uint seed)

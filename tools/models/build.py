@@ -77,7 +77,7 @@ def covered(m, ax, side, at, a, b, o):
     return False
 
 
-OFF_GROUND = {"ride_climb", "ride_cling", "ride_idle", "ride_walk", "ride_run", "ride_charge", "ride_air", "mount_up", "leap_off", "swim", "tread", "glide", "climb", "cling", "slide", "fall", "defeated", "knocked", "get_up", "dodge", "spawn", "lie_down", "rest", "flap", "dive", "dive_windup"}
+OFF_GROUND = {"ride_climb", "ride_cling", "ride_idle", "ride_walk", "ride_run", "ride_charge", "ride_air", "mount_up", "leap_off", "swim", "tread", "glide", "climb", "cling", "slide", "fall", "defeated", "knocked", "get_up", "dodge", "spawn", "lie_down", "rest", "flap", "dive", "dive_windup", "dig"}
 
 
 def check_clip(m, c):

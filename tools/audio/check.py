@@ -76,7 +76,8 @@ for id, s in SOUNDS.items():
             small = loudness(filt(x, "hp", 300)) - loud
             need(small > -12, f"{name}: loses {-small:.0f} dB on small speakers")
         if s.tell:
-            need(abs(x.shape[1] / SR - s.tell) < .01, f"{name}: length is not the wind-up")
+            need(abs(x.shape[1] / SR - s.tell) < .025,          # the encoder may pad the end with silence
+                 f"{name}: length is not the wind-up")
             # smoothed over 60 ms: a pulsed growl has many local peaks
             k = np.convolve(e, np.ones(12) / 12, "same")
             top = np.argmax(k) * .005

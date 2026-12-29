@@ -176,17 +176,19 @@ public sealed partial class ActorView : Node3D
         MountState.Wild when m.Wild is { Mood: WildMood.Eating or WildMood.Grazing } => "eat", _ => "idle",
     };
 
-    /// <summary>Leaves out what the creature has lost: a limb that was broken off, or the marks of a fraught beast once it is calm. Box groups in the model carry the names.</summary>
+    /// <summary>Leaves out what the creature has lost: a limb that was broken off, the marks of a fraught beast once it is calm, or a guard while it is broken. Box groups in the model carry the names.</summary>
     void Dress(Enemy e)
     {
-        bool calm = e.Mood == EnemyMood.Calm; if (e.Broken == _lost && calm == _calm) return; (_lost, _calm) = (e.Broken, calm);
-        var gone = new List<string>(); if (calm) gone.Add("fraught"); for (int i = 0; e.Kind.Parts is { } p && i < p.Count; i++) if ((e.Broken & 1 << i) != 0) gone.Add(p[i].Name); Model.Hide([.. gone]);
+        bool calm = e.Mood == EnemyMood.Calm, bare = Bare > 0; if (e.Broken == _lost && calm == _calm && bare == _bare) return; (_lost, _calm, _bare) = (e.Broken, calm, bare);
+        var gone = new List<string>(); if (calm) gone.Add("fraught"); if (bare) gone.Add("guard"); for (int i = 0; e.Kind.Parts is { } p && i < p.Count; i++) if ((e.Broken & 1 << i) != 0) gone.Add(p[i].Name); Model.Hide([.. gone]);
     }
-    byte _lost; bool _calm;
+    byte _lost; bool _calm, _bare;
+    /// <summary>Seconds until a broken shield is drawn again.</summary>
+    public float Bare { get; set; }
 
     void DrawEnemy(Enemy e, float delta)
     {
-        Dress(e);
+        Bare -= delta; Dress(e);
         if (e.Health <= 0)
         {   // tumble away and shrink into the grass
             if (_ground) { _ground = false; Anim.StopAction(); Anim.SetLocomotion("defeated"); }

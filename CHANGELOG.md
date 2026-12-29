@@ -4,6 +4,11 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Fernreach, the autumn forest, for levels 8 to 12: Amberfall and twelve more places to find, seven new creatures in 53 packs, plants to gather, chests, and music of its own.
+- The Thornworks, a dungeon of five halls that ends with the Head Gardener.
+- Bramble Bully, the second boss: a hedge with horns who can be made to run into his own gateposts. Three phases and his own music.
+- Three main quests and six side quests in Fernreach, with eight people to meet.
+- On older graphics cards, rivers and lakes are blue again instead of white. Bright gaps no longer show when the camera backs into a hedge or a wall.
 - Day and night: a day lasts 24 minutes, with dusk, a square moon, stars, fireflies and a little light around you. The world remembers the time.
 - Weather for each region: cloud, rain, thunderstorms, mist, snow in Whitehorn and blown dust in the Rustlands, with their own sounds. Rain stops at roofs and tree tops.
 - Difficulty: Story, Gentle, Normal and Fierce change the damage you take and deal. Friends can each play at their own.

@@ -2,6 +2,9 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Fernreach asks for level 10 before the Thornworks.** Scripted heroes who went at level 8 fell again and again. The side quests and packs on the way carry a hero there without repeating anything.
+- **2026-12-29. Bramble Bully is beaten by where you stand.** His rush topples him on any post of his own court, so every class, on foot or riding, has the same answer to him.
+- **2026-12-29. People stand where the talk camera has room.** The view swings to one side during a talk; in a hollow log or between hives it showed a wall. `--record ... meet.<name> --story` checks it.
 - **2026-12-29. Difficulty belongs to the player, not the world.** It scales the damage one hero and their mount take and deal, and nothing else. Rival: tougher creatures for the whole world, which would force one setting on everybody in it. Against Mother Snapper on foot at level 7, careless scripted players of the four classes win every time on Story and Gentle, 33 to 96% on Normal and 0 to 54% on Fierce; careful ones win 79 to 100% on both. `tools/Balance difficulty` measures it.
 - **2026-12-29. Weather is worked out from the seed and the clock.** Every machine then agrees without a message, and a saved time brings back the same sky. It changes no rule: rain is to look at and listen to.
 - **2026-12-29. Night lasts 6.7 of 24 minutes and is never black.** Moonlight, and a small light round the hero, keep the ground readable. The first 11 minutes of a new world are always fair, to match the picture of late summer.

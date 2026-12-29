@@ -1,0 +1,10 @@
+{ "kind": "person", "items": [
+  {"id": "npc.maud", "nameKey": "npc.maud", "place": "location.amberfall", "offset": [-3, -9], "yaw": 3.0, "look": "maud"},
+  {"id": "npc.wick_bell", "nameKey": "npc.wick", "place": "location.cracked_bell", "offset": [-5, 3], "yaw": 0.6, "look": "apprentice", "when": [{"fact": "told.maud.hello"}]},
+  {"id": "npc.ames", "nameKey": "person.ames", "place": "location.fallen_giant", "offset": [2.5, 12], "yaw": -1.4, "look": "keepguard"},
+  {"id": "npc.red_book", "nameKey": "npc.red_book", "place": "location.odiles_hideaway", "offset": [-1.6, -1.4], "yaw": 1.6, "look": "red_book"},
+  {"id": "npc.hanneke", "nameKey": "npc.hanneke", "place": "location.rustle_gate", "offset": [0.5, 8], "yaw": -1.2, "look": "racer"},
+  {"id": "npc.beatrix", "nameKey": "npc.beatrix", "place": "location.honeycomb_den", "offset": [-4, 14], "yaw": 3.0, "look": "beekeeper"},
+  {"id": "npc.fitch", "nameKey": "npc.fitch", "place": "location.hushwing_roost", "offset": [4, 7], "yaw": 0.4, "look": "watcher"},
+  {"id": "npc.nettie", "nameKey": "npc.nettie", "place": "location.leafcutter_camp", "offset": [-3, 7], "yaw": 0.2, "look": "logger"}
+] }
