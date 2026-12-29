@@ -57,6 +57,8 @@ public sealed partial class Hud : Control
         for (int lane = 0; lane < Lanes.Length; lane++) if (!Array.Exists(_numbers, o => o != n && o.Used && o.Lane == lane && o.Age < .7f && char.IsDigit(o.Text[0]) && o.At.DistanceTo(n.At) < 1.2f)) return lane;
         return 0;
     }
+    /// <summary>Big words are across the picture, so signs step back.</summary>
+    public bool Announcing => _bannerLeft > 0;
     public void Banner(string text, string under) { _banner = text; _bannerUnder = under; _bannerLeft = 2.8f; }
     public void Refuse(string why) { _refusal = char.ToUpperInvariant(why[0]) + why[1..]; _refused = 1.2f; }
     public void Hurt() => _hurt = 1;
@@ -115,7 +117,7 @@ public sealed partial class Hud : Control
 
         // With large text both groups do not fit side by side, so the mounts stand above the skills.
         float skills = x - 12, raised = 40 + (x - 12) * k + 24 > size.X - 40 - 546 * k ? 126 * k : 0; DrawSetTransform(new(size.X - 40 - 546 * k, size.Y - 36 - 94 * k - raised), 0, Vector2.One * k);
-        if (Hero.Stable.Count > 1) Say(_bold, new(6, -12), $"{Input.Label(Buttons.SwapPrev)}  {Input.Label(Buttons.SwapNext)}   Change mount", 19, new(White, .85f));
+        if (Hero.Stable.Count > 1) { string swap = $"{Input.Label(Buttons.SwapPrev)}  {Input.Label(Buttons.SwapNext)}   Change mount"; DrawStringOutline(_bold, new(6, -12), swap, HorizontalAlignment.Left, -1, 19, 9, Indigo); Say(_bold, new(6, -12), swap, 19, White); }
         // Each kind keeps its place in the row, so that a tile is always where you last saw it. Kinds you have none of are shown faintly while there is room.
         x = Hero.Companion is { } with && Hero.Stable.Exists(r => r.Id == with.Record) ? 0 : 164; int spare = MountRules.StableSize - Hero.Stable.Count;
         foreach (var kind in Kinds)

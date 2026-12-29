@@ -5,6 +5,8 @@ This project follows [semantic versioning](https://semver.org).
 ## Unreleased
 
 - Your stable is now the inside of a barn.
+- The Pondback is a broad domed turtle with room for two, and the Hushwing has a wider span. How they swim, fly and fight has not changed.
+- Signs over places step back while big words are on the screen, and the reminder of the buttons that change mounts can be read over water and snow.
 - When several blows land at once, their numbers spread out instead of lying on top of each other.
 - The level of an elite creature can be read against any ground, and grows with the text size.
 - The start of a race is clear to read: the names of your rivals appear once you are off, and wild animals by the road wait until you are done.
