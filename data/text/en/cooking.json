@@ -6,7 +6,7 @@
   {"id": "item.food.duskberry.about", "text": "Sweet, and it stains everything."},
   {"id": "forage.duskberry", "text": "duskberry"},
   {"id": "item.food.wild_barley", "text": "Wild Barley"},
-  {"id": "item.food.wild_barley.about", "text": "Grows where the fields used to be. Good for cakes and stews."},
+  {"id": "item.food.wild_barley.about", "text": "Grows wherever a field has been let go. Good for cakes and stews."},
   {"id": "forage.wild_barley", "text": "wild barley"},
   {"id": "item.food.redleaf", "text": "Redleaf"},
   {"id": "item.food.redleaf.about", "text": "A bitter herb. It is what makes potions red."},

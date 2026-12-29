@@ -57,14 +57,8 @@ sealed partial class Structure
         for (int i = 0; i < land.Plan.Locations.Count; i++)
         {
             var l = land.Plan.Locations[i]; var pad = land.Pads[i]; var s = new Structure((int)pad.X, Noise.Floor(pad.Height) + 1, (int)pad.Z, land.Seed * 131ul + (ulong)i);
-            string id = l.Id.Value["location.".Length..];
-            // Each region builds its own landmarks, in a file of its own. A place it leaves alone gets what its kind always has.
-            bool built = l.Region switch
-            {
-                Content.Region.MarrowFord => s.InMarrow(id), Content.Region.Fernreach => s.InFernreach(id), Content.Region.Rustlands => s.InRustlands(id), Content.Region.BelltideSea => s.InBelltide(id),
-                Content.Region.Whitehorn => s.InWhitehorn(id, land), Content.Region.CopperholdKeep => s.InCopperhold(id), _ => false,
-            };
-            if (!built) switch (l.Kind)
+            // A place its region leaves alone gets a plain stand-in for its kind. A test fails while there are any.
+            if (!s.ByHand(l, land)) switch (l.Kind)
                 {
                     case LocationKind.Camp: s.Camp(land); break;
                     case LocationKind.Dungeon: s.Gate(0); break;
@@ -80,6 +74,19 @@ sealed partial class Structure
         if (land.Far is not null) all.Add(BuildLanding(land, land.Pads[^1]));
         return [.. all];
     }
+
+    /// <summary>True if this place has buildings of its own. Each region lays out its own landmarks, in a file of its own.</summary>
+    bool ByHand(LocationDef l, ReachLayout land)
+    {
+        string id = l.Id.Value["location.".Length..];
+        return l.Region switch
+        {
+            Content.Region.MarrowFord => InMarrow(id), Content.Region.Fernreach => InFernreach(id), Content.Region.Rustlands => InRustlands(id), Content.Region.BelltideSea => InBelltide(id),
+            Content.Region.Whitehorn => InWhitehorn(id, land), Content.Region.CopperholdKeep => InCopperhold(id), _ => false,
+        };
+    }
+    /// <summary>The places of the plan that still have only a stand-in.</summary>
+    internal static IEnumerable<LocationDef> StandIns(ReachLayout land) => land.Plan.Locations.Where(l => !new Structure(0, 0, 0, 1).ByHand(l, land));
 
     static readonly (float, float)[] Turn16 = [(1, 0), (.92f, .38f), (.71f, .71f), (.38f, .92f), (0, 1), (-.38f, .92f), (-.71f, .71f), (-.92f, .38f), (-1, 0), (-.92f, -.38f), (-.71f, -.71f), (-.38f, -.92f), (0, -1), (.38f, -.92f), (.71f, -.71f), (.92f, -.38f)];
     static (int, int) Round(int k, int of, float radius) { var (a, b) = Turn16[k * 16 / of % 16]; return (Noise.Floor(a * radius + 0.5f), Noise.Floor(b * radius + 0.5f)); }
