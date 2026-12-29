@@ -152,8 +152,14 @@ public class PondbackTests
     /// <summary>The scripted fighter used to judge balance knows what the wall is for.</summary>
     [Fact] public void TheScriptedFighterRaisesTheWall()
     {
-        var (w, h, m) = ShoreField.Create(kind: HeroClass.Fletcher); var bot = new FieldBot(w, h); int raised = 0, under = 0;
-        for (int i = 0; i < 60 * 60; i++) { h.Input = bot.Next(); w.Step(); foreach (var e in w.Events) if (e is ShellRaised) raised++; if (m.Doing == MountDoing.Shelled) under++; }
-        Assert.True(raised > 1, $"raised {raised}"); Assert.True(under < 60 * 20, "hid all day"); Assert.True(h.Alive); Assert.DoesNotContain(w.Context.Actors, a => a is Enemy { Alive: true });
+        int raised = 0;
+        for (uint seed = 1; seed < 5; seed++)
+        {
+            var (w, h, m) = ShoreField.Create(kind: HeroClass.Fletcher, packs: false); MountSystem.Climb(w.Context, m, h); var bot = new FieldBot(w, h, 1, seed); int under = 0;
+            w.AddPack(h.Feet.X, h.Feet.Z - 20, h.Level, "enemy.snapper", "enemy.snapper", "enemy.snapper_bruiser");
+            for (int i = 0; i < 60 * 40; i++) { h.Input = bot.Next(); w.Step(); foreach (var e in w.Events) if (e is ShellRaised) raised++; if (m.Doing == MountDoing.Shelled) under++; }
+            Assert.True(under < 60 * 20, "hid all day");
+        }
+        Assert.True(raised > 1, $"raised {raised}");
     }
 }

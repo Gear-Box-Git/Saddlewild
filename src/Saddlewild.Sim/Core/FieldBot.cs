@@ -53,7 +53,7 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
             {   // circle and shoot
                 if (gap < 12) move = Vector3.Normalize(new Vector3(-to.Z, 0, to.X) - to * (gap < 7 ? 0.8f : 0)); if (_think <= 0) { _think = 0.12f; b |= h.Cooldowns[1] <= 0 && h.SaddleStrike > 0 ? Buttons.AltSkill : Buttons.Attack; }
             }
-            else if (gap < 9 && off < 0.6f && (h.Health > h.MaxHealth * 0.4f) && !m.Charging && _style != 1 && (_style != 2 || m.Kind.Kind != MountKind.Pondback)) { b |= Buttons.Skill2; }     // a turtle is worth staying on
+            else if (gap < 9 && off < 0.6f && (h.Health > h.MaxHealth * 0.4f) && !m.Charging && _style != 1 && (m.Kind.Kind != MountKind.Pondback || m.Meter < 0.25f)) { b |= Buttons.Skill2; }     // a turtle is worth staying on while its wall can go up
             else if (gap < 4) b |= Buttons.Attack;
             if (gap < 5 && off > 1.2f) move = m.Forward;                       // ride through, then come round
         }
