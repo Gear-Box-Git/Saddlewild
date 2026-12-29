@@ -53,6 +53,7 @@ public sealed class NetHost : ISession
         return false;
     }
     /// <summary>The character first, then the reason, on the same channel, so that neither is lost.</summary>
+    readonly Dictionary<Guid, SavedPlace> _stood = [];
     void Goodbye(Peer p, string why) { Return(p, Channel.Events); _w.Clear(); _w.U8((byte)Msg.Closing); _w.Text(why); _net!.Send(p.Id, Channel.Events, _w.Written); _leaving.Add(p.Id); }
 
     /// <param name="me">The player at this machine, or null for a server without one.</param>
@@ -120,6 +121,7 @@ public sealed class NetHost : ISession
     void Remove(Peer p)
     {
         _peers.Remove(p.Id); if (p.Hero is not { } h) return;
+        if (h.Character != default) _stood[h.Character] = HeroSave.PlaceOf(h, WorldId);
         var ctx = _world.Context; _lag.SetDelay(h.Id, 0); h.Health = 0; Mounts.SecondSeat.GetOff(h); foreach (var a in ctx.Actors) if (a is Mount { Passenger: { } friend } mine && mine.Owner == h) Mounts.SecondSeat.SetDown(ctx, friend);
         foreach (var a in ctx.Actors) if (a is Enemy e && e.Target == h) { e.Target = null; e.Attack = null; if (e.Alive) e.Mood = EnemyMood.Return; }
         ctx.Actors.Remove(h); ctx.Actors.RemoveAll(a => a is Mount m && m.Owner == h); p.Hero = null;
@@ -169,7 +171,7 @@ public sealed class NetHost : ISession
                 }
                 (p.Hero, p.Mount) = _spawn(_world, p.Asked!); if (p.Asked!.Character is { } c) 
                 {   // whoever has not tamed a mount yet does not find one waiting here
-                    HeroSave.Apply(p.Hero, c, _world, WorldId); if (c.Stable.Count == 0 && p.Mount is { } lent) { ctx.Actors.Remove(lent); p.Hero.Companion = null; }
+                    HeroSave.Apply(p.Hero, _stood.TryGetValue(c.Id, out var spot) ? c with { Place = spot } : c, _world, WorldId); if (c.Stable.Count == 0 && p.Mount is { } lent) { ctx.Actors.Remove(lent); p.Hero.Companion = null; }
                     p.Mount = p.Hero.Companion;
                 }
                 

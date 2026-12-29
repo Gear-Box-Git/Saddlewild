@@ -2,6 +2,7 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. The console server keeps nothing.** Players own their characters and carry them in and out, as in a friend's game. So a lost server loses nobody's progress.
 - **2026-12-29. All fraught beasts share three marks: a snapped bell-cord with half a bell, plum hackles, and white all round the eyes.** Players can then tell a beast that may one day be calmed from a foe that cannot, whatever its shape.
 - **2026-12-29. Each new foe asks for a different answer.** Hares pounce from outside your reach, boars run in a line and daze themselves on walls, bandits hit from further away than a mace. More creatures that only bite would add nothing.
 - **2026-12-29. In a trade, each side agrees to a numbered table, and any change takes both agreements back.** Nobody can swap something out at the last moment. Everything but worn gear can be traded.
