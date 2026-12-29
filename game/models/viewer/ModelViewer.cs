@@ -143,8 +143,9 @@ public sealed partial class ModelViewer : Node3D
         "hushwing" => BoxModel.Create("mount.hushwing"),
         "hare" or "boar" => BoxModel.Create("enemy.fraught_" + what),
         "bandit" => BoxModel.Create("enemy.reed_bandit"),
-        "wild" => BoxModel.Create("mount.emberjack", null, "tack"),
-        "emberjack" => BoxModel.Create("mount.emberjack"),
+        "wild" => BoxModel.Create("mount.emberjack", null, "tack", "barding", "bell"),
+        "clad" => BoxModel.Create("mount.emberjack"),
+        "emberjack" => BoxModel.Create("mount.emberjack", null, "barding", "bell"),
         _ => BoxModel.Create(what),
     };
 

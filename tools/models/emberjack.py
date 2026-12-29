@@ -12,7 +12,8 @@ def legs(fl, fr, hl, hr):
 def emberjack():
     m = Model("mount.emberjack", palette=dict(
         coat="#e2603f", coat_dark="#c04a30", cream="#f6e6c8", sock="#5a1f33", eye="#1c1512", glint="#fff6e4", nose="#2a1a1c",
-        ear="#7a2a3a", saddle="#5e2c1a", saddle_dark="#43200f", roll="#e08a2c", roll_dark="#b96a1c", buckle="#ffce4a", lid="#b34229"))
+        ear="#7a2a3a", saddle="#5e2c1a", saddle_dark="#43200f", roll="#e08a2c", roll_dark="#b96a1c", buckle="#ffce4a", lid="#b34229",
+        barding="#4b63b8", barding_dark="#36498c", bell="#ffce4a"))
     m.bone("body", None, 0, 17, 1)
     m.bone("rear", "body", 0, 18, 3)
     m.bone("neck", "body", 0, 19, -10)
@@ -93,6 +94,20 @@ def emberjack():
     m.pair("rear", 3, 21.8, 6.7, 1.2, 4.7, 4.8, "saddle_dark", t)
     m.pair("rear", 6.2, 14.8, 5.2, 2.2, 6, 5.4, "roll_dark", t)
     m.pair("rear", 6, 18.6, 4.9, 2.7, 2.6, 6, "saddle", t)
+    # worn only when its owner has some: a coat over chest, shoulders, hips and brow, and a collar with a bell
+    b = "barding"
+    m.mid("body", 14.2, -15.3, 9.6, 5.8, 1.1, "barding", b)
+    m.mid("body", 13.2, -15.1, 7, 1.1, .9, "barding_dark", b)
+    m.pair("body", 6.4, 14.6, -12.9, .9, 7.4, 8.6, "barding", b)
+    m.pair("body", 6.3, 13.4, -12.5, .8, 1.3, 7.8, "barding_dark", b)
+    m.pair("rear", 6.2, 15.4, 11.1, .9, 6.2, 2.7, "barding", b)
+    m.mid("rear", 22.2, 11.6, 9.4, .7, 2.2, "barding", b)
+    m.mid("head", 33.6, -19.6, 4.6, .8, 7.4, "barding", b)
+    m.mid("head", 30.4, -21.9, 3.2, 3.6, .8, "barding_dark", b)
+    b = "bell"
+    m.mid("neck", 19.4, -17.1, 9.9, 1.3, 10, "saddle_dark", b)
+    m.mid("neck", 16.6, -19.3, 3, 2.9, 2.4, "bell", b)
+    m.mid("neck", 15.9, -19.7, 3.8, .8, 3.2, "bell", b)
     return m
 
 

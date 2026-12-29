@@ -1,0 +1,14 @@
+{ "kind": "item", "items": [
+  {"id": "tack.saddle.trail", "nameKey": "item.tack.saddle.trail", "kind": "Tack", "tack": "saddle", "weight": 10, "minLevel": 1, "perks": {"speed": 0.03, "breath": 0.05}, "colours": {"saddle": "#7a4524", "saddle_dark": "#5a3018"}},
+  {"id": "tack.saddle.racing", "nameKey": "item.tack.saddle.racing", "kind": "Tack", "tack": "saddle", "weight": 8, "minLevel": 4, "perks": {"speed": 0.07}, "colours": {"saddle": "#2f6f8f", "saddle_dark": "#1f4f68", "roll": "#e8dcc0", "roll_dark": "#c4b690"}},
+  {"id": "tack.saddle.war", "nameKey": "item.tack.saddle.war", "kind": "Tack", "tack": "saddle", "weight": 8, "minLevel": 6, "perks": {"rush": 0.12}, "colours": {"saddle": "#7d2f3c", "saddle_dark": "#591f2a", "buckle": "#d8dde8"}},
+  {"id": "tack.saddle.bell", "nameKey": "item.tack.saddle.bell", "kind": "Tack", "tack": "saddle", "weight": 3, "minLevel": 14, "perks": {"speed": 0.04, "rush": 0.08}, "colours": {"saddle": "#b98f2e", "saddle_dark": "#8a6820", "roll": "#5f8f86", "roll_dark": "#476c66"}},
+  {"id": "tack.barding.quilt", "nameKey": "item.tack.barding.quilt", "kind": "Tack", "tack": "barding", "weight": 10, "minLevel": 1, "perks": {"health": 0.1, "armour": 8}, "colours": {"barding": "#4b63b8", "barding_dark": "#36498c"}},
+  {"id": "tack.barding.copper", "nameKey": "item.tack.barding.copper", "kind": "Tack", "tack": "barding", "weight": 8, "minLevel": 5, "perks": {"health": 0.05, "armour": 22}, "colours": {"barding": "#c98a54", "barding_dark": "#a06a3c"}},
+  {"id": "tack.barding.spiked", "nameKey": "item.tack.barding.spiked", "kind": "Tack", "tack": "barding", "weight": 8, "minLevel": 8, "perks": {"bite": 0.14, "armour": 10}, "colours": {"barding": "#7d86a8", "barding_dark": "#4c5474"}},
+  {"id": "tack.barding.bell", "nameKey": "item.tack.barding.bell", "kind": "Tack", "tack": "barding", "weight": 3, "minLevel": 14, "perks": {"health": 0.12, "armour": 20}, "colours": {"barding": "#e0b84a", "barding_dark": "#b98f2e"}},
+  {"id": "tack.bell.brass", "nameKey": "item.tack.bell.brass", "kind": "Tack", "tack": "bell", "weight": 10, "minLevel": 1, "perks": {"breath": 0.1}, "colours": {"bell": "#ffce4a"}},
+  {"id": "tack.bell.hunting", "nameKey": "item.tack.bell.hunting", "kind": "Tack", "tack": "bell", "weight": 8, "minLevel": 3, "perks": {"bite": 0.1}, "colours": {"bell": "#c98a54"}},
+  {"id": "tack.bell.silver", "nameKey": "item.tack.bell.silver", "kind": "Tack", "tack": "bell", "weight": 6, "minLevel": 9, "perks": {"breath": 0.08, "rush": 0.06}, "colours": {"bell": "#d8dde8"}},
+  {"id": "tack.bell.first", "nameKey": "item.tack.bell.first", "kind": "Tack", "tack": "bell", "weight": 3, "minLevel": 14, "perks": {"breath": 0.12, "bite": 0.08}, "colours": {"bell": "#80e5da"}}
+] }
