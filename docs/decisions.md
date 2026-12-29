@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Each level needs 100 x level^1.75 experience, not level^1.5.** The brief gives 1.5 and also asks to tune by simulation for level 5 in an hour and level 20 in 15 to 20. At 1.5, scripted play with a person's pauses added reached them in about 30 minutes and, projected, 10 hours. Rival: keep 1.5 and shrink all rewards, which left quests worth two kills. Experience per creature is still 8 + 4 x level.
+- **2026-12-29. Quests, places, elites and bosses are worth a fixed number of ordinary creatures** (side quest 4, main quest 6, place 2, elite 4, boss 15). About half of what Marrow Ford gave before. A test holds new quests to it.
+- **2026-12-29. Creature health grows with the gear an everyday hero has by then, up to 30% from level 10.** Otherwise the weapon cubes would push every kill time below the brief's.
+- **2026-12-29. Cubes drop about a third as often.** A weapon was full after an hour. Now Marrow Ford gives about 30.
+- **2026-12-29. Mother Snapper has 70% more health and hits 15% softer.** She fell in two minutes to those who fight close; now she takes three to six from every class.
+- **2026-12-29. The descent into Snapper Hollow opens at level 5, not 6.** At 6, everyone would have had to stop the story and hunt for half an hour.
 - **2026-12-29. Calming is standing still in the middle of a fight.** Rivals: a skill, or an item to throw. It uses what every class already has, it costs safety and not a resource, and it is done with the same button and patience as taming. It gives a quarter more experience, because the hero gives up attacking for it, and it always counts wherever beating would, so nobody is punished for being kind.
 - **2026-12-29. Tired fraught beasts wait closer.** They circled at 6 m, just out of earshot, so a player had to chase them to calm them.
 - **2026-12-29. Creatures take turns against each hero, not in the whole world.** Before, two players fighting in different places slowed each other's enemies down.
@@ -49,6 +55,7 @@ Newest first. Each entry says what was decided and why.
 - **2026-12-29. Only a mount without its rider can be hurt.** In the saddle, blows still land on the rider, so riding is as dangerous as before. A beaten mount rests 15 seconds and returns whole.
 - **2026-12-29. A wingbeat is worth about four and a half metres, and five are all you get in the air.** Five clear the tallest trees with room to spare. A full climb then glides far enough to cross a wood, so where to land is a real choice.
 - **2026-12-29. The owl sinks at a gentle, steady rate whatever it is doing.** The brief says owls glide and never drop. Rival: diving for speed, which would make falling the best way to travel. Only Talon Drop goes down fast.
+- **2026-12-29. The pace of levelling is judged over twelve runs, not four.** Placing two owls a kilometre away changed the luck and moved the projection from 15.1 to 14.7 hours. Over twelve runs it is 15.2.
 - **2026-12-29. Resting on water gives wingbeats back one at a time.** Nobody can be stranded at sea, and it is still quicker to reach land.
 - **2026-12-29. A second owl called in the air brings no more wingbeats than the first had left.** Otherwise two owls would climb for ever.
 - **2026-12-29. You cannot step off in the air, only leap.** Stepping off is for standing still, and a wrong press high up would be a cruel way to fall.

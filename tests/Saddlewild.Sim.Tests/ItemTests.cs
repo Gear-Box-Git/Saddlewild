@@ -129,7 +129,7 @@ public class LootTests
 
     [Fact] public void TheFirstHourGivesEnoughToBuildWith()
     {
-        // About 80 snappers and 5 bruisers lead to level 5 before quests are counted.
+        // Quests and chests give as many cubes again; a weapon is meant to be full at about level 10. About 80 snappers and 5 bruisers lead to level 5 before quests are counted.
         int least = 999, driest = 0; double cubes = 0, gear = 0; const int Heroes = 400;
         for (int n = 0; n < Heroes; n++)
         {
@@ -141,7 +141,7 @@ public class LootTests
             }
             cubes += mine; least = Math.Min(least, mine);
         }
-        Assert.InRange(cubes / Heroes, 32, 60); Assert.True(least >= 14, $"one hero found only {least} cubes"); Assert.InRange(gear / Heroes, 7, 13); Assert.InRange(driest, 1, 40);
+        Assert.InRange(cubes / Heroes, 11, 20); Assert.True(least >= 4, $"one hero found only {least} cubes"); Assert.InRange(gear / Heroes, 7, 13); Assert.InRange(driest, 1, 40);
     }
 
     [Fact] public void EveryoneNearbyGetsTheirOwnLootAndNobodyFarAwayDoes()

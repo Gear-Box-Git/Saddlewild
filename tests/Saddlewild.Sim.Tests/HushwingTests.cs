@@ -113,6 +113,13 @@ public class HushwingTests
         Assert.True(w.Terrain.GroundAt(x, z) <= w.Terrain.WaterLevel - 5, "no deep water found"); return (w, w.AddHero(HeroClass.Warden, 9, new(x, w.Terrain.WaterLevel - 1, z)));
     }
 
+    [Fact] public void ALooseOwlLandsBesideAFoeAndBites()
+    {
+        var (w, h, m) = Saddled(); h.Companion = m; w.AddEnemy("enemy.snapper_bruiser", 9, w.OnGround(h.Feet.X, h.Feet.Z - 8), 1); Climb(w, h, m, 2); int bites = 0; bool landed = false;
+        Run(w, h, 0.05f, default, Buttons.Skill2); for (int i = 0; i < 80; i++) { Run(w, h, 0.1f, default, 0, e => { if (e is DamageDealt { Source: DamageSource.Mount }) bites++; }); landed |= m.Grounded; }
+        Assert.True(landed, "it hovered"); Assert.True(bites >= 2, $"{bites} bites");
+    }
+
     [Fact] public void TheScriptedPlayerBeatsAPackWithTalonDrop()
     {
         int won = 0, drops = 0;

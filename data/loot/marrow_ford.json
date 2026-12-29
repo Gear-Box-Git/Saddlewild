@@ -1,5 +1,5 @@
 { "kind": "loot", "items": [
-  {"id": "loot.snapper", "gearChance": 0.08, "rarity": [60, 28, 10, 2, 0], "drops": [{"item": "cube.any", "chance": 0.22, "min": 1, "max": 2}, {"item": "material.scrap", "chance": 0.3, "min": 1, "max": 1}, {"item": "potion.red", "chance": 0.08, "min": 1, "max": 1}]},
-  {"id": "loot.snapper_elite", "gearChance": 0.6, "rarity": [20, 45, 27, 7.5, 0.5], "drops": [{"item": "cube.any", "chance": 1, "min": 2, "max": 4}, {"item": "cube.any", "chance": 0.5, "min": 1, "max": 2}, {"item": "material.scrap", "chance": 1, "min": 2, "max": 4}, {"item": "potion.red", "chance": 0.5, "min": 1, "max": 1}]},
-  {"id": "loot.mother_snapper", "gearChance": 1, "rarity": [0, 0, 70, 26, 4], "drops": [{"item": "cube.any", "chance": 1, "min": 4, "max": 6}, {"item": "cube.saddle_gold", "chance": 1, "min": 2, "max": 4}, {"item": "material.scrap", "chance": 1, "min": 8, "max": 12}]}
+  {"id": "loot.snapper", "gearChance": 0.08, "rarity": [60, 28, 10, 2, 0], "drops": [{"item": "cube.any", "chance": 0.1, "min": 1, "max": 1}, {"item": "material.scrap", "chance": 0.3, "min": 1, "max": 1}, {"item": "potion.red", "chance": 0.08, "min": 1, "max": 1}]},
+  {"id": "loot.snapper_elite", "gearChance": 0.6, "rarity": [20, 45, 27, 7.5, 0.5], "drops": [{"item": "cube.any", "chance": 1, "min": 1, "max": 2}, {"item": "material.scrap", "chance": 1, "min": 2, "max": 4}, {"item": "potion.red", "chance": 0.5, "min": 1, "max": 1}]},
+  {"id": "loot.mother_snapper", "gearChance": 1, "rarity": [0, 0, 70, 26, 4], "drops": [{"item": "cube.any", "chance": 1, "min": 2, "max": 3}, {"item": "cube.saddle_gold", "chance": 1, "min": 1, "max": 2}, {"item": "material.scrap", "chance": 1, "min": 8, "max": 12}]}
 ] }

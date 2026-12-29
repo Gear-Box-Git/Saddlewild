@@ -47,6 +47,8 @@ xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -
 ```
 The first saves pictures of the scripted player from tick 60 to 420, every 90. The second times 20 seconds of play. The third saves pictures of the land from any spot (name:x,z,height,yaw,pitch). The fourth crosses 2 km and times the land's share of each frame. The fifth records a scripted player winning their first Emberjack; start the game with `-- --rescue` to play that yourself. The sixth presses every button in every menu and then plays from the start screen into the game with a pad. The seventh saves pictures of the menus at a text size, all of them if none are named. Ending a recording with `boss` instead of `rescue` films the scripted player against Mother Snapper. End with `calm` for a hare being calmed, or `foes` for the newer attacks. Add `skills` or `saddle` after the last number, and `--class fletcher`, for a picture of each of a class's moves.
 
+`dotnet run -c Release --project tools/Balance` measures kill times for every class and mount and the pace of levelling; see [docs/design/05-balance.md](docs/design/05-balance.md).
+
 `dotnet run -c Release --project tools/Trials` measures handling, kill times and how scripted players fare against each pack and against Mother Snapper.
 
 A drawn recording can take a minute or two without a graphics card. Search its output for `SHADER ERROR`: a broken shader still draws, in grey.
@@ -72,9 +74,11 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 | `game/ui`, `Sim/Progression/SkillBook.cs`, `game/play/ControlMap.cs`, `game/play/PlayerInput.cs` | Menus and screens |
 | `src/Saddlewild.Sim/Quests`, `src/Saddlewild.Sim/Save`, `data/quests` | Quests and saves |
 | `src/Saddlewild.Sim/Items`, `data/items`, `data/loot` | Loot and weapon cubes |
+| `Sim/Balance`, `tools/Balance`, `Formulas` | Balance |
 | Everything else | First playable field, until this table says otherwise |
 
 ## Not proven
+- How long real people take. The hour to level 5 is a scripted player's time with guesses added for reading, looking round and menus, and level 20 is projected from Marrow Ford alone.
 - Whether Mother Snapper is fun. Scripted Wardens of her level win in 2 to 6 minutes when careful and lose when careless. All four classes can win with scripted players; Fletcher and Stormhand find her hardest on foot.
 - Whether calming feels good, or is too easy or too fiddly. Only scripted players have done it.
 - Shields, breakable parts, lines, leaps, digging and rousing in a real fight. They pass tests and have been looked at in recordings, but no creature in the game uses them yet.

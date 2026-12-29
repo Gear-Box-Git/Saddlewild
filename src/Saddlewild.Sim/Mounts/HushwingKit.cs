@@ -88,7 +88,7 @@ public sealed class HushwingKit(IContentDb content, CombatResolver combat) : Mou
         else if (o.Alive && MountSystem.Foe(ctx, m, o) is { } foe) { goal = foe.Feet; speed = 9; }
         else (goal, speed, _) = MountSystem.Heel(m, o);
         var to = goal - m.Feet; float far = Angles.Flat(to).Length();
-        if (m.Grounded && far < 7 && MathF.Abs(to.Y) < 1.6f) return false;
+        if (far < (m.Grounded ? 7 : 3.5f) && MathF.Abs(to.Y) < 1.6f) return false;                 // near enough to walk: it comes down, bites and keeps company as any mount does
         if (m.InWater && far < 3 && to.Y < 1.6f) return false;
         Turn(m, far > 0.3f ? Angles.Of(to) : m.Yaw, 7, 60); m.Speed = Angles.Approach(m.Speed, MathF.Min(MathF.Max(speed, 5), 2 + far * 2.5f), 30 * Dt);
         float height = goal.Y + MathF.Min(3, MathF.Max(0, far - 2) * 0.4f);
