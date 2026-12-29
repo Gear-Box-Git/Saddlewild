@@ -140,7 +140,7 @@
   {"id": "quest.main.04", "text": "What the Bell Was For"},
   {"id": "quest.main.04.1", "text": "Speak with Aldous Penn, the reeve, by the bell tower in Marrow Ford"},
   {"id": "quest.main.04.2", "text": "Ask Wick at Odile's Tower what the bell did"},
-  {"id": "quest.main.04.3", "text": "Get stronger before you go down. Reach level 6"},
+  {"id": "quest.main.04.3", "text": "Get stronger before you go down. Reach level 5"},
   {"id": "quest.main.04.4", "text": "Go down into Snapper Hollow"},
   {"id": "quest.main.04.5", "text": "Put Mother Snapper to rest"},
   {"id": "quest.main.04.6", "text": "Tell Aldous Penn what you found"},

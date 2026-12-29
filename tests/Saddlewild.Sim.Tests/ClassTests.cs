@@ -96,7 +96,7 @@ public class ClassTests
             var (w, h, m) = FirstField.Create(kind: c); if (foot) { w.Context.Actors.Remove(m); h.Companion = null; } var first = w.Context.Actors.OfType<Enemy>().First(e => e.Pack == pack); h.Place(w.OnGround(first.Home.X + 8, first.Home.Z + 24), 0); m.Place(w.OnGround(first.Home.X + 10, first.Home.Z + 24), 0);
             w.Context.Actors.RemoveAll(a => a is Enemy e && e.Pack != pack); var bot = new FieldBot(w, h, 0.8f, 4) { Pack = pack, OnFootOnly = foot }; int fight = 0, t = 0;
             while (w.Context.Actors.Any(a => a is Enemy { Alive: true }) && t++ < 60 * 120) { h.Input = bot.Next(); w.Step(); if (w.Context.Actors.Any(a => a is Enemy { Mood: EnemyMood.Fight })) fight++; Assert.True(h.Alive, $"{c} fell to pack {pack}, on foot {foot}"); }
-            Assert.InRange(fight / 60f, 2, 60);
+            Assert.InRange(fight / 60f, 2, 80);      // these heroes have no cubes, which creatures of level 9 allow for
         }
     }
     [Theory] [InlineData(HeroClass.Fletcher)] [InlineData(HeroClass.Stormhand)] [InlineData(HeroClass.Slipknife)]

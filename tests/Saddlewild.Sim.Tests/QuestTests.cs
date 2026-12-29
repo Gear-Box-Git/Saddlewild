@@ -38,7 +38,7 @@ public class QuestTests
     [Fact] public void ARewardIsGivenOnceEvenAcrossALoad()
     {
         var (w, h) = Start(); w.Step(); foreach (string f in new[] { "told.juniper.hello", "told.juniper.clear" }) h.Facts.Add(f, 1); h.Facts.Add("killed.enemy.snapper", 3);
-        long before = h.Xp; Settle(w); Assert.Single(w.Events.OfType<QuestCompleted>()); long after = h.Xp + (h.Level > 1 ? 100 : 0); Assert.Equal(80, after - before);
+        long before = h.Xp; Settle(w); Assert.Single(w.Events.OfType<QuestCompleted>()); long after = h.Xp + (h.Level > 1 ? 100 : 0); Assert.Equal(Db.Get<QuestDef>(new("quest.main.01")).RewardXp, after - before);
         var s = HeroSave.Capture(h, CharacterSave.Fresh("a", HeroClass.Warden), Guid.Empty, 0); var (w2, h2) = Start(); HeroSave.Apply(h2, s, w2, Guid.Empty); long xp = h2.Xp; Settle(w2); Assert.Empty(w2.Events.OfType<QuestCompleted>()); Assert.Equal(xp, h2.Xp);
     }
 
