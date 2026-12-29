@@ -136,4 +136,16 @@ public class PondbackTests
         for (int i = 0; i < 60 * 60 && h.Stable.Count == 0; i++) { pressed = !pressed && !m.Wild!.Offering && m.Wild.Startled <= 0; h.Input = new(0, pressed ? Buttons.Interact : 0, default, 0, 0); w.Step(); }
         Assert.Equal(MountKind.Pondback, Assert.Single(h.Stable).Kind);
     }
+
+    /// <summary>The whole trip with a friend aboard: out to sea, under, up with a leap, and home to a fight behind the wall.</summary>
+    [Theory] [InlineData(HeroClass.Warden)] [InlineData(HeroClass.Stormhand)] public void TheScriptedRiderEnjoysTheBeach(HeroClass kind)
+    {
+        var (w, h, m) = ShoreField.Create(kind: kind); var bot = new ShoreBot(w, h); var seen = new HashSet<string>(); var stages = new List<string>(); int blocked = 0, tick = 0;
+        for (; tick < 60 * 150 && !bot.Done; tick++)
+        {
+            h.Input = bot.Next(); if (stages.Count == 0 || stages[^1] != bot.Doing) stages.Add(bot.Doing); w.Step(); foreach (var e in w.Events) { seen.Add(e is Surfaced { Leapt: true } ? "Leapt" : e.GetType().Name); if (e is ShellStruck) blocked++; }
+            foreach (var a in w.Context.Actors) Assert.True(float.IsFinite(a.Feet.Length()));
+        }
+        Assert.True(bot.Done, string.Join(" ", stages)); foreach (string what in new[] { "MountedUp", "Dived", "Leapt", "ShellRaised", "ShellDropped", "ShotLoosed" }) Assert.Contains(what, seen); Assert.True(blocked > 0, "nothing hit the wall");
+    }
 }
