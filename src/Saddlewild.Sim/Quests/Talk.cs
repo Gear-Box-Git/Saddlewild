@@ -2,6 +2,7 @@ using System.Numerics;
 using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Content;
 using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Items;
 namespace Saddlewild.Sim.Quests;
 
 /// <summary>True while the fact is at least AtLeast and, if Below is given, less than Below.</summary>
@@ -27,8 +28,11 @@ public sealed record TalkDef(ContentId Id, ContentId Npc, IReadOnlyList<TalkNode
 /// <param name="Lines">Text keys, shown one at a time. The hero answers only through choices.</param>
 /// <param name="Facts">Become true as soon as this is said, so leaving half-way loses nothing.</param>
 /// <param name="Starts">A quest that begins when this is said.</param>
+/// <param name="Gives">Handed over the first time this is said, which is when the first of its Facts becomes true.</param>
+/// <param name="SetsCube">They set one cube on the hero's weapon.</param>
 public sealed record TalkNode(string Name, IReadOnlyList<string> Lines, bool Open = false, IReadOnlyList<When>? When = null, IReadOnlyList<string>? Facts = null,
-    ContentId? Starts = null, IReadOnlyList<TalkChoice>? Choices = null, string? Then = null);
+    ContentId? Starts = null, IReadOnlyList<TalkChoice>? Choices = null, string? Then = null, IReadOnlyList<Gift>? Gives = null, bool SetsCube = false);
+public sealed record Gift(ContentId Item, int Count);
 /// <param name="Go">The node that answers, or null to end the talk.</param>
 public sealed record TalkChoice(string TextKey, string? Go = null, IReadOnlyList<When>? When = null);
 
@@ -103,9 +107,21 @@ public sealed class TalkSystem(IContentDb content)
 
     static void Say(SimContext ctx, Hero h, NpcDef n, TalkNode node)
     {
+        bool first = node.Facts is { Count: > 0 } f0 && !h.Facts.Has(f0[0]);
         h.Talk = new(n, node); if (node.Facts is not null) foreach (string f in node.Facts) if (!h.Facts.Has(f)) h.Facts.Add(f, 1);
         if (node.Starts is { } q && !h.Facts.Has(Facts.Started(q))) h.Facts.Add(Facts.Started(q), 1);
+        if (first && node.Gives is { } gifts) foreach (var g in gifts) LootSystem.Give(ctx, h, g.Item, g.Count, PlaceOf(ctx, n) + Vector3.UnitY);
+        if (node.SetsCube) SetCube(h);
         ctx.Events.Add(new TalkTurned(ctx.Tick, h.Id, n.Id, node.Name));
+    }
+    /// <summary>One cube on the far end of the weapon in hand: the hero's own if they have any, or one of the smith's.</summary>
+    static void SetCube(Hero h)
+    {
+        if (h.Items is not { } mine || mine.Worn(Slots.Weapon) is not { } weapon || mine.ShapeOf(weapon) is not { } shape) return;
+        var stuff = CubeMaterial.Copper; if (mine.Count(ItemIds.Cubes[stuff]) == 0) { foreach (var (m, id) in ItemIds.Cubes) if (mine.Count(id) > 0) stuff = m; }
+        if (mine.Count(ItemIds.Cubes[stuff]) == 0) mine.Add(ItemIds.Cubes[stuff], 1);
+        foreach (var c in shape.Cells.SelectMany(c => Cell.Sides, (c, side) => c + side).Distinct().OrderByDescending(c => c.X * c.X + c.Y * c.Y + c.Z * c.Z).ThenBy(c => c.X).ThenBy(c => c.Y).ThenBy(c => c.Z))
+            if (mine.Do(new PlaceCube(weapon.Uid, new((sbyte)c.X, (sbyte)c.Y, (sbyte)c.Z, stuff))) is null) { HeroStats.Refresh(h); return; }
     }
     public static void End(SimContext ctx, Hero h)
     {

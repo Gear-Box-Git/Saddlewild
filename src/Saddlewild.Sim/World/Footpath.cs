@@ -1,0 +1,32 @@
+using System.Numerics;
+namespace Saddlewild.Sim.World;
+
+/// <summary>Finds a way on foot round walls, trees and water, by trying real steps. For scripted players; too slow to ask for every tick.</summary>
+public static class Footpath
+{
+    const float Pace = 2, HalfWidth = .45f, Height = 1.8f, Hop = 1.05f;
+    static readonly (int X, int Z)[] Ways = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+
+    /// <summary>Points two metres apart, ending near the goal or, if it cannot be reached, as near as was found.</summary>
+    public static List<Vector3> Find(IVoxelWorld w, Vector3 from, Vector3 to, int most = 20000)
+    {
+        var came = new Dictionary<(int, int), (int, int)>(); var feet = new Dictionary<(int, int), Vector3> { [(0, 0)] = from }; var cost = new Dictionary<(int, int), float> { [(0, 0)] = 0 };
+        var open = new PriorityQueue<(int X, int Z), float>(); open.Enqueue((0, 0), 0); (int, int) best = (0, 0); float nearest = float.MaxValue; var done = new HashSet<(int, int)>();
+        float Left(Vector3 p) => new Vector2(p.X - to.X, p.Z - to.Z).Length();
+        while (open.TryDequeue(out var at, out _) && done.Count < most)
+        {
+            if (!done.Add(at)) continue;
+            var p = feet[at]; float left = Left(p); if (left < nearest) (nearest, best) = (left, at); if (left < Pace) break;
+            foreach (var (x, z) in Ways)
+            {
+                var next = (at.X + x, at.Z + z); if (done.Contains(next)) continue;
+                var m = w.Move(p, HalfWidth, Height, new(x * Pace, 0, z * Pace), Hop); if (m.HitWall) continue;
+                var q = w.Move(m.Feet, HalfWidth, Height, new(0, -4, 0), 0); if (!q.Grounded || q.Feet.Y < w.WaterLevel) continue;
+                float c = cost[at] + Pace + MathF.Abs(q.Feet.Y - p.Y); if (cost.TryGetValue(next, out float was) && was <= c) continue;
+                cost[next] = c; came[next] = at; feet[next] = q.Feet; open.Enqueue(next, c + Left(q.Feet) * 1.4f);
+            }
+        }
+        var way = new List<Vector3>(); for (var n = best; ; n = came[n]) { way.Add(feet[n]); if (!came.ContainsKey(n)) break; }
+        way.Reverse(); return way;
+    }
+}
