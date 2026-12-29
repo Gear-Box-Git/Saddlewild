@@ -187,8 +187,8 @@ public sealed partial class HeroSystem : ISimSystem
 
     void LeapOff(SimContext ctx, Hero h)
     {
-        var m = h.Riding!; var v = Angles.Flat(m.Velocity);
-        h.Riding = null; m.Rider = null; m.State = MountState.Following; m.RunOn = 0.8f; _mounts.Of(m).Stop(m);
+        var m = h.Riding!; _mounts.Of(m).Stop(m); var v = Angles.Flat(m.Velocity);
+        h.Riding = null; m.Rider = null; m.State = MountState.Following; m.RunOn = 0.8f;
         h.Feet = m.Feet + new Vector3(0, 1.0f, 0);
         if (Overlaps(ctx, h)) h.Feet = m.Feet;
         float speed = v.Length(); h.Yaw = m.Yaw; h.LeapPower = speed;
@@ -225,7 +225,8 @@ public sealed partial class HeroSystem : ISimSystem
     /// <summary>A plain step down when standing still; at speed the player leaps with the leap button instead.</summary>
     static void StepDown(SimContext ctx, Hero h)
     {
-        var m = h.Riding!; if (Angles.Flat(m.Velocity).Length() > 4) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "slow down to step off")); return; }
+        var m = h.Riding!; if (m.Doing == MountDoing.Climbing) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "find a ledge first")); return; }
+        if (Angles.Flat(m.Velocity).Length() > 4) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "slow down to step off")); return; }
         h.Riding = null; m.Rider = null; m.State = MountState.Following;
         var side = Angles.Forward(m.Yaw + MathF.PI / 2);
         h.Feet = m.Feet; var r = ctx.World.Move(m.Feet, h.HalfWidth, h.Height, side * 1.2f, 1.05f); h.Feet = r.Feet; h.Velocity = Vector3.Zero; h.Action = default;

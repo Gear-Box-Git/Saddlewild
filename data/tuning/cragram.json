@@ -1,0 +1,3 @@
+{ "kind": "rideTuning", "items": [
+  { "id": "tuning.ride.cragram", "acceleration": 17, "coast": 11, "brake": 32, "turnSlow": 8.5, "turnFast": 3.7, "turnSnap": 11, "grip": 11, "gravity": 27, "jumpSpeed": 11.6, "chargeSpeed": 20, "chargeSeconds": 0.42, "chargeWindup": 0.26, "chargeTurn": 0.8, "chargeCost": 0.3, "meterRefill": 3.5, "callSpeed": 16 }
+] }
