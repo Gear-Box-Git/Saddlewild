@@ -51,7 +51,7 @@ public sealed class NetClient : ISession
     void Changed(int peer, bool joined)
     {
         if (!joined) { End(State == SessionState.Connecting ? "Could not reach the host." : "The connection to the host was lost."); return; }
-        _w.Clear(); _w.U8((byte)Msg.Hello); _w.U16(Protocol.Version); _w.U64(WorldCheck.BuildStamp); _w.Text(_ask.Name, Protocol.MaxNameLength); _w.U8((byte)_ask.Class); _net.Send(0, Channel.Events, _w.Written); State = SessionState.Joining;
+        _w.Clear(); _w.U8((byte)Msg.Hello); _w.U16(Protocol.Version); _w.U64(WorldCheck.BuildStamp); _w.Text(_ask.Name, Protocol.MaxNameLength); _w.U8((byte)_ask.Class); _w.U32(_ask.Key); _net.Send(0, Channel.Events, _w.Written); State = SessionState.Joining;
     }
     void End(string why) { if (State == SessionState.Ended) return; State = SessionState.Ended; Ended = why; }
     public uint Do(IHeroCommand command)

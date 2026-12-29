@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. In a trade, each side agrees to a numbered table, and any change takes both agreements back.** Nobody can swap something out at the last moment. Everything but worn gear can be traded.
+- **2026-12-29. In a group of different levels, everyone fights a creature at its own level, within the levels of the group.** A level 3 and a level 15 player hit a level 9 creature equally hard and lose the same share of health. So a beginner is no burden and an old hand is not bored. Experience and gear stop at three levels above your own, so nobody is carried to the top. Alone, or among equals, nothing changes.
+- **2026-12-29. An invite holds the addresses themselves, the port and a key, and nothing is looked up.** Rival: a short code and a server that knows what it means, which would cost money to run and could go away. So an invite is 24 to 34 characters, made to be pasted. It holds the home address too, so that friends in the same house can use the same one.
+- **2026-12-29. The key changes each time a world is opened.** An old invite does not let anyone back in. A friend can also type the address with the key after it.
+- **2026-12-29. Opening a world asks the home router to pass the port on, and closing it takes that back.** Only the player's own router is asked, for this one port, for twelve hours at most where the router allows a limit. Where that fails, the player is told that the invite only works at home.
 - **2026-12-29. A skill whose ranks do nothing yet takes no points.** Its tile says "Coming later". A point spent on nothing would feel like a fault. Whoever makes a rank count sets `works` in `data/progression/skills.json`.
 - **2026-12-29. Taking a control that is in use swaps the two.** Nothing is ever left without a button by accident. Esc and the pad's menu button cannot be given away, so the menu can always be reached.
 - **2026-12-29. One character for each class.** The start screen carries on with whoever was last played in the class you choose, so there is no list of saves to manage.

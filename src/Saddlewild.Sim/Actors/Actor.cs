@@ -53,6 +53,12 @@ public sealed class Hero : Actor
     public readonly List<MountRecord> Stable = [];
     /// <summary>Seconds left in which a friend can help this fallen hero up, and how far along that is, 0 to 1.</summary>
     public float DownLeft, Help;
+    /// <summary>The lowest and highest level in the company near by, or 0 when nobody is of another level.</summary>
+    public int PartyLow, PartyHigh;
+    /// <summary>The level this hero fights a creature at. Alone it is their own. In mixed company it moves towards the creature's, no further than the company's levels reach.</summary>
+    public int LevelAgainst(int foe) => PartyHigh == 0 ? Level : Math.Clamp(foe, Math.Min(PartyLow, Level), Math.Max(PartyHigh, Level));
+    /// <summary>What a reward from a creature or place of some level is worth to this hero: in mixed company, never far above their own.</summary>
+    public int RewardLevel(int from) => PartyHigh == 0 ? from : Math.Min(from, Level + 3);
     /// <summary>What is left of a lunge towards a target, or negative without one.</summary>
     public float LungeGap = -1;
     /// <summary>The number of the last command the host has handled.</summary>

@@ -57,7 +57,8 @@ public sealed record Welcome(ushort ProtocolVersion, uint WorldSeed, ulong Terra
 
 /// <summary>What a player asks for when joining. The host decides what they get.</summary>
 /// <param name="Character">Who they bring, or null for someone the host makes up. Players own their characters, so the host checks that one is sound, not that it was earned.</param>
-public sealed record JoinRequest(string Name, HeroClass Class, Save.CharacterSave? Character = null);
+/// <param name="Key">The world's key, from an invite. 0 for none.</param>
+public sealed record JoinRequest(string Name, HeroClass Class, Save.CharacterSave? Character = null, uint Key = 0);
 
 /// <summary>Lets the rules allow for the delay of distant players. Null in solo play and on clients.</summary>
 public interface ILagPolicy
