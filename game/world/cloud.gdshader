@@ -1,0 +1,13 @@
+shader_type spatial;
+render_mode unshaded, shadows_disabled, fog_disabled;
+// Fixed shading by face, so clouds stay soft white all round, as thick cloud does, and never go flat.
+varying vec3 face;
+void vertex() { face = normalize(mat3(MODEL_MATRIX) * NORMAL); }
+void fragment() {
+	vec3 sun = normalize(vec3(-0.64, 0.59, 0.50));
+	float lit = clamp(dot(face, sun) * 0.5 + 0.5, 0.0, 1.0);
+	vec3 c = mix(vec3(0.735, 0.815, 0.865), vec3(0.965, 0.975, 0.96), smoothstep(0.12, 0.72, lit));
+	if (face.y > 0.5) c = vec3(0.985, 0.985, 0.965);
+	c = mix(c, vec3(0.93, 0.93, 0.87), smoothstep(500.0, 2000.0, length(VERTEX)) * 0.7);
+	ALBEDO = pow(c, vec3(2.2));
+}

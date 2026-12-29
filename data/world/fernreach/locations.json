@@ -1,0 +1,15 @@
+{ "kind": "location", "items": [
+  {"id": "location.thornworks", "nameKey": "location.thornworks", "region": "Fernreach", "kind": "Dungeon", "centre": [-1080, 880], "flatRadius": 22, "minLevel": 11, "maxLevel": 11, "mountHint": null},
+  {"id": "location.amberfall", "nameKey": "location.amberfall", "region": "Fernreach", "kind": "Camp", "centre": [-620, 560], "flatRadius": 20, "minLevel": 8, "maxLevel": 9, "mountHint": null},
+  {"id": "location.cracked_bell", "nameKey": "location.cracked_bell", "region": "Fernreach", "kind": "Shrine", "centre": [-850, 700], "flatRadius": 16, "minLevel": 10, "maxLevel": 12, "mountHint": null},
+  {"id": "location.bramble_court", "nameKey": "location.bramble_court", "region": "Fernreach", "kind": "Den", "centre": [-1180, 1080], "flatRadius": 20, "minLevel": 12, "maxLevel": 12, "mountHint": null},
+  {"id": "location.hushwing_roost", "nameKey": "location.hushwing_roost", "region": "Fernreach", "kind": "Landmark", "centre": [-930, 420], "flatRadius": 14, "minLevel": 9, "maxLevel": 11, "mountHint": "Hushwing"},
+  {"id": "location.mushroom_ring", "nameKey": "location.mushroom_ring", "region": "Fernreach", "kind": "Landmark", "centre": [-700, 820], "flatRadius": 12, "minLevel": 9, "maxLevel": 10, "mountHint": null},
+  {"id": "location.stag_stones", "nameKey": "location.stag_stones", "region": "Fernreach", "kind": "Landmark", "centre": [-520, 760], "flatRadius": 12, "minLevel": 8, "maxLevel": 10, "mountHint": null},
+  {"id": "location.leafcutter_camp", "nameKey": "location.leafcutter_camp", "region": "Fernreach", "kind": "Camp", "centre": [-980, 1150], "flatRadius": 14, "minLevel": 10, "maxLevel": 12, "mountHint": null},
+  {"id": "location.owl_stair", "nameKey": "location.owl_stair", "region": "Fernreach", "kind": "Ruin", "centre": [-760, 1050], "flatRadius": 14, "minLevel": 10, "maxLevel": 12, "mountHint": "Hushwing"},
+  {"id": "location.fallen_giant", "nameKey": "location.fallen_giant", "region": "Fernreach", "kind": "Landmark", "centre": [-1240, 560], "flatRadius": 14, "minLevel": 10, "maxLevel": 11, "mountHint": null},
+  {"id": "location.honeycomb_den", "nameKey": "location.honeycomb_den", "region": "Fernreach", "kind": "Den", "centre": [-480, 960], "flatRadius": 14, "minLevel": 9, "maxLevel": 11, "mountHint": null},
+  {"id": "location.rustle_gate", "nameKey": "location.rustle_gate", "region": "Fernreach", "kind": "RaceStart", "centre": [-540, 440], "flatRadius": 14, "minLevel": 8, "maxLevel": 12, "mountHint": "Hushwing"},
+  {"id": "location.odiles_hideaway", "nameKey": "location.odiles_hideaway", "region": "Fernreach", "kind": "Ruin", "centre": [-1250, 900], "flatRadius": 12, "minLevel": 11, "maxLevel": 12, "mountHint": null}
+] }

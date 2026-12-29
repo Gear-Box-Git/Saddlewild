@@ -43,6 +43,12 @@ public struct SimRandom(ulong seed)
 /// <summary>Everything the presentation layer reacts to: animation, sound, particles, captions, numbers.
 /// Systems append events; they never call the client. Add new event types here, additively.</summary>
 public interface ISimEvent { uint Tick { get; } }
+/// <summary>An event only one player is told about: the hero named by its first EntityId.</summary>
+public interface IPersonalEvent : ISimEvent;
+
+/// <summary>A choice that buttons cannot carry, such as equipping an item or answering in a conversation. Make it a small record with the same kinds of field as events.
+/// Send it with ISession.Do; systems find it in SimContext.Commands. It may come from a stranger's machine, so check everything against the rules.</summary>
+public interface IHeroCommand;
 
 /// <summary>A gameplay system. Order is fixed in one place (SimWorld) and is part of the contract:
 /// Input, Mounts, Movement, Skills, Combat, Ai, Taming, Loot, Progression, Quests, World.</summary>
@@ -58,6 +64,10 @@ public sealed class SimContext
     public List<Actors.Actor> Actors { get; } = [];
     public List<Actors.Projectile> Projectiles { get; } = [];
     public List<Actors.Hazard> Hazards { get; } = [];
+    /// <summary>What players have chosen this tick, in order. Cleared when the tick ends.</summary>
+    public List<(Actors.Hero Hero, IHeroCommand Command)> Commands { get; } = [];
+    /// <summary>Allows for the delay of distant players. Null unless someone has joined over a network.</summary>
+    public Net.ILagPolicy? Lag { get; set; }
     uint _nextId = 1, _nextHit = 1;
     public EntityId NewId() => new(_nextId++);
     public uint NewHit() => _nextHit++;

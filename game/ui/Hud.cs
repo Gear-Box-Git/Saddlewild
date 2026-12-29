@@ -65,7 +65,7 @@ public sealed partial class Hud : Control
     public override void _Draw()
     {
         TextureFilter = TextureFilterEnum.Nearest; float k = TextScale; var size = Size;
-        Numbers(); Foes();
+        Numbers(); Foes(); Friends();
         if (_hurt > 0) { var c = new Color(Red, _hurt * .28f); float e = 90 * _hurt; DrawRect(new(0, 0, size.X, e * .5f), c); DrawRect(new(0, size.Y - e * .5f, size.X, e * .5f), c); DrawRect(new(0, 0, e * .5f, size.Y), c); DrawRect(new(size.X - e * .5f, 0, e * .5f, size.Y), c); }
 
         DrawSetTransform(new(40, 36), 0, Vector2.One * k);
@@ -135,6 +135,17 @@ public sealed partial class Hud : Control
             if (n.Under != "") Outline(_bold, new(-300, size * .5f), n.Under, Math.Max(18, size * 9 / 20), new(White, fade), 8, 600, fade);
         }
         DrawSetTransform(Vector2.Zero);
+    }
+
+    /// <summary>A name and health over each friend, from any distance, so you can find each other.</summary>
+    void Friends()
+    {
+        foreach (var a in World.Context.Actors)
+        {
+            if (a is not Hero h || h == Hero) continue;
+            var at = Conv.View(h.Feet) + new Vector3(0, h.Riding is null ? 2.3f : 3.4f, 0); if (Camera.IsPositionBehind(at)) continue; var p = Camera.UnprojectPosition(at);
+            Outline(_bold, new(p.X - 150, p.Y - 10), h.Name, (int)(24 * TextScale), White, 8, 300, 1); Panel(new(p.X - 39, p.Y - 4, 78, 15), Indigo, null, 5, 2); Bar(new(p.X - 35, p.Y, 70, 7), (float)h.Health / Math.Max(1, h.MaxHealth), Teal);
+        }
     }
 
     void Foes()
