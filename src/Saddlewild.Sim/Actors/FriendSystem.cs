@@ -20,7 +20,15 @@ public sealed class FriendSystem : ISimSystem
         for (int i = 0, n = ctx.Events.Count; i < n; i++)
             if (ctx.Events[i] is Combat.ActorDefeated d && ctx.Find(d.Actor) is Hero h && Hope(ctx, h)) { h.DownLeft = WaitSeconds; h.Help = 0; }
         foreach (var a in ctx.Actors) if (a is Hero { DownLeft: > 0 } h) Down(ctx, h);
-        if (ctx.Tick % 15 == 0) foreach (var a in ctx.Actors) if (a is Enemy { Alive: true } e) Toughen(ctx, e);
+        if (ctx.Tick % 15 != 0) return;
+        foreach (var a in ctx.Actors) if (a is Enemy { Alive: true } e) Toughen(ctx, e); else if (a is Hero h) Match(ctx, h);
+    }
+
+    /// <summary>Lets friends of different levels fight side by side.</summary>
+    static void Match(SimContext ctx, Hero h)
+    {
+        int low = h.Level, high = h.Level; foreach (var a in ctx.Actors) if (a is Hero o && Vector3.Distance(o.Feet, h.Feet) < Near) { low = Math.Min(low, o.Level); high = Math.Max(high, o.Level); }
+        (h.PartyLow, h.PartyHigh) = low == high ? (0, 0) : (low, high);
     }
 
     static bool Hope(SimContext ctx, Hero h) { foreach (var a in ctx.Actors) if (a is Hero { Alive: true } o && o != h && Vector3.Distance(o.Feet, h.Feet) < Near) return true; return false; }
