@@ -7,6 +7,11 @@ Newest first. Each entry says what was decided and why.
 - **2026-12-29. Places you have not found are question marks with a level; towns and dungeons are always named.** There is something to discover, and nobody rides into a level 18 place unwarned.
 - **2026-12-29. A breed is looks and a home, nothing else.** A breed that ran faster would make three of four wrong. You see which it is before you tame it, and each lives in the region its coat suits, so collecting them means travelling. Breed 0 is the look from before, so mounts in old saves stay as they were.
 - **2026-12-29. Tack is built once and fitted to each mount by its measurements** (`tools/models/tack.py`), so a new piece appears on all four.
+- **2026-12-29. Whitehorn's packs are level 13 to 15 and follow the hero up to 18 or 19**, so the region can come second, third or fourth. An ordinary place there is not easier than its dungeons, only shorter.
+- **2026-12-29. Snow leaves grass showing.** A slope of plain white has no scale; patches of green show which way it runs.
+- **2026-12-29. The tide has gone out in the Belltide Sea, so the story can be walked.** Sandbars join the harbour, the wreck and Tidemaw's pool. Rival: isles that need a Pondback, which would stop anyone who has not tamed one. The outer isles still ask for a swim or a mount.
+- **2026-12-29. Tidemaw is fought in a wading pool, not in deep water.** Every class, on foot or riding, then has all its moves. Scripted players of each class won all their fights both ways, in about 3 to 5 minutes.
+- **2026-12-29. The drowned see badly (11 to 13 m).** The holds of the Long Vesper lie 10 m apart. At the usual 16 m each fight woke the next room, and scripted players fell 6 to 12 times there; now it is 2 to 6.
 - **2026-12-29. Fernreach asks for level 10 before the Thornworks.** Scripted heroes who went at level 8 fell again and again. The side quests and packs on the way carry a hero there without repeating anything.
 - **2026-12-29. Bramble Bully is beaten by where you stand.** His rush topples him on any post of his own court, so every class, on foot or riding, has the same answer to him.
 - **2026-12-29. People stand where the talk camera has room.** The view swings to one side during a talk; in a hollow log or between hives it showed a wall. `--record ... meet.<name> --story` checks it.
@@ -120,3 +125,6 @@ Newest first. Each entry says what was decided and why.
 - **2026-12-29. Pull requests are squash-merged once the checks pass.** Main must always play.
 - **2026-12-29. Repository copies of the contracts and design documents are the true ones.** They came from the planning work and may be extended, not reshaped.
 - **2026-12-29. Godot 4.8 .NET with an engine-free C# rules library.** Reasons in [design/02-engine-and-setup.md](design/02-engine-and-setup.md).
+- **2026-12-29. Old Quarry's lost limbs take their attacks with them.** Each limb is a part that breaks at its own health, so he keeps enough attacks that need only his body for the fight to go on.
+- **2026-12-29. Things to read are people who stand still.** A ledger or a note is a row of kind `person` with a `still` look, so quests, saves and guests treat it like any talk.
+- **2026-12-29. Tuff's shard is told, not carried.** The Rustlands end by setting the fact `told.tuff.shard`, so the ending can count shards won in any order.

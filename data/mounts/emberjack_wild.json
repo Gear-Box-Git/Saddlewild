@@ -1,0 +1,3 @@
+{ "kind": "wild", "items": [
+  { "id": "wild.emberjack.canyon_run", "mount": "mount.emberjack", "level": 11, "homes": [[-341, -628], [-346, -622]], "breeds": [2, 2], "forage": "forage.ember_pepper", "bushes": [[-344, -633], [-337, -634], [-350, -627]] }
+] }

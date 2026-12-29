@@ -1,0 +1,14 @@
+{ "kind": "patch", "items": [
+  {"id": "patch.rustlands.rest_redleaf", "forage": "forage.redleaf", "centre": [-600, -540]},
+  {"id": "patch.rustlands.rest_barley", "forage": "forage.wild_barley", "centre": [-520, -478]},
+  {"id": "patch.rustlands.seam_redleaf", "forage": "forage.redleaf", "centre": [-760, -460]},
+  {"id": "patch.rustlands.bell_redleaf", "forage": "forage.redleaf", "centre": [-668, -778]},
+  {"id": "patch.rustlands.sink_berries", "forage": "forage.duskberry", "centre": [-985, -748]},
+  {"id": "patch.rustlands.sink_barley", "forage": "forage.wild_barley", "centre": [-1040, -760]},
+  {"id": "patch.rustlands.run_barley", "forage": "forage.wild_barley", "centre": [-360, -600]},
+  {"id": "patch.rustlands.cart_berries", "forage": "forage.duskberry", "centre": [-420, -770]},
+  {"id": "patch.rustlands.cistern_caps", "forage": "forage.bell_cap", "centre": [-500, -948]},
+  {"id": "patch.rustlands.arch_caps", "forage": "forage.bell_cap", "centre": [-612, -1100]},
+  {"id": "patch.rustlands.quarry_redleaf", "forage": "forage.redleaf", "centre": [-846, -908]},
+  {"id": "patch.rustlands.shelf_berries", "forage": "forage.duskberry", "centre": [-944, -520]}
+] }

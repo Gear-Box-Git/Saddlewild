@@ -1,0 +1,5 @@
+{ "kind": "loot", "items": [
+  {"id": "loot.belltide", "gearChance": 0.08, "rarity": [45, 34, 16, 4.5, 0.5], "drops": [{"item": "cube.any", "chance": 0.1, "min": 1, "max": 1}, {"item": "material.scrap", "chance": 0.35, "min": 1, "max": 2}, {"item": "potion.red", "chance": 0.08, "min": 1, "max": 1}]},
+  {"id": "loot.belltide_elite", "gearChance": 0.6, "rarity": [10, 40, 36, 12.5, 1.5], "drops": [{"item": "cube.any", "chance": 1, "min": 1, "max": 2}, {"item": "material.scrap", "chance": 1, "min": 3, "max": 6}, {"item": "potion.red", "chance": 0.5, "min": 1, "max": 1}]},
+  {"id": "loot.tidemaw", "gearChance": 1, "rarity": [0, 0, 50, 42, 8], "drops": [{"item": "cube.any", "chance": 1, "min": 2, "max": 4}, {"item": "cube.saddle_gold", "chance": 1, "min": 1, "max": 2}, {"item": "material.scrap", "chance": 1, "min": 14, "max": 20}]}
+] }

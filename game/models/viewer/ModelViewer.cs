@@ -29,8 +29,8 @@ public sealed partial class ModelViewer : Node3D
         var rows = args.Skip(1).DefaultIfEmpty("warden:idle:4").Select(a => a.Split(':')).ToArray();
         var size = GetViewport().GetVisibleRect().Size;
         int most = rows.Max(r => int.Parse(r[2]));
-        bool big = rows.Any(r => r[0].Contains("ember") || r[0].Contains("hush") || r[0].Contains("wild") || r[0].Contains("stag") || r[0].Contains("knight") || r[0].Contains("cragram") || r[0].Contains("pondback"));
-        float cell = big ? 4.2f : 2.7f, high = big ? 3.4f : 2.6f; if (rows.Any(r => r[0] == "mother" || r[0].Contains("bully"))) (cell, high) = (6.6f, 4.6f);
+        bool big = rows.Any(r => r[0].Contains("ember") || r[0].Contains("hush") || r[0].Contains("wild") || r[0].Contains("stag") || r[0].Contains("knight") || r[0].Contains("cragram") || r[0] == "enemy.snow_ogre" || r[0].Contains("pondback"));
+        float cell = big ? 4.2f : 2.7f, high = big ? 3.4f : 2.6f; if (rows.Any(r => r[0] == "mother" || r[0].Contains("bully"))) (cell, high) = (6.6f, 4.6f); if (rows.Any(r => r[0] == "enemy.pale_antler")) (cell, high) = (6.8f, 6.2f);
         var tilt = Basis.FromEuler(new Vector3(-.3f, 0, 0));
         for (int r = 0; r < rows.Length; r++)
         {
@@ -167,7 +167,7 @@ public sealed partial class ModelViewer : Node3D
     static void Show(BoxModel m, string clip, float at)
     {
         m.AutoAdvance = false;
-        var a = m.Animator!;
+        if (m.Animator is not { } a) return;      // a thing that stands still
         if (clip.StartsWith("ride", StringComparison.Ordinal) || clip is "climb" or "cling" or "slide" or "idle" or "walk" or "trot" or "run" or "charge" or "back" or "strafe_l" or "strafe_r" or "fall" or "sit" or "rest" or "eat" or "glide" or "swim" or "swim_fast" or "tread" or "dive" or "drift" or "shell" or "shell_swim")
         {
             a.SetLocomotion(clip, 0, 0);

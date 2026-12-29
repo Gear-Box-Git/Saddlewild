@@ -10,7 +10,7 @@ public class MiniatureTests
     public void TheMapHoldsEveryPlaceInEveryWorld(uint seed)
     {
         var m = new Miniature(Reach, seed);
-        foreach (var l in ContentDb.Load().All<LocationDef>()) { Assert.True(m.At(l.Centre.X, l.Centre.Y) is not null, $"{l.Id} is off the map"); Assert.True(m.KindAt(l.Centre.X, l.Centre.Y) != Cube.Water, $"{l.Id} is under water on the map"); }
+        foreach (var l in ContentDb.Load().All<LocationDef>()) { Assert.True(m.At(l.Centre.X, l.Centre.Y) is not null, $"{l.Id} is off the map"); if (l.Id.Value != "location.tidemaw_deep")     /* a boss in its own pool */ Assert.True(m.KindAt(l.Centre.X, l.Centre.Y) != Cube.Water, $"{l.Id} is under water on the map"); }
         Assert.InRange(m.Trees.Count, 500, 3000);
         // It is a cut-out: the corners are open, and nothing touches the border.
         for (int i = 0; i < Miniature.Across; i++) foreach (var (x, z) in new[] { (i, 0), (i, Miniature.Across - 1), (0, i), (Miniature.Across - 1, i) }) Assert.Equal(Miniature.Nothing, m.Top(x, z));

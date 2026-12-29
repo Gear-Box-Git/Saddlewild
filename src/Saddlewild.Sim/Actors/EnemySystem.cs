@@ -142,7 +142,7 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
         AttackDef? pick = null; bool helping = e.Kind.Tactic == Tactic.Support && Shelter(ctx, e, t) is not null;
         foreach (var a in e.Kind.Attacks)
             if (InReach(e, a, gap) && Usable(ctx, e, a) && !(helping && Close(a) && gap > 2.5f)) { pick = a; if (ctx.Random.NextFloat() < 0.5f) break; }
-        if (pick is not null && e.AttackWait <= 0 && e.Grounded && t.DodgeLeft <= 0 && SincePressed(ctx, t) > 0.45f && Attackers(ctx, t, out bool boss) < (boss ? 1 : AttackersAtOnce)
+        if (pick is not null && e.AttackWait <= 0 && (e.Grounded || e.InWater) && t.DodgeLeft <= 0 && SincePressed(ctx, t) > 0.45f && Attackers(ctx, t, out bool boss) < (boss ? 1 : AttackersAtOnce)
             && MathF.Abs(Angles.Wrap(Angles.Of(to) - e.Yaw)) < 0.6f && !(e.Kind.Tactic == Tactic.Flank && Close(pick) && !Behind(e, t) && e.AttackWait > -PatientFor))
         {
             Start(ctx, e, pick, toward); return Vector3.Zero;

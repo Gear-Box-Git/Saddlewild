@@ -67,6 +67,259 @@
    "tell": 0.0,
    "caption": "[strong wind]"
   },
+  "antler.alert": {
+   "files": [
+    "sfx/antler.alert.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[The Pale Antler lifts its head]"
+  },
+  "antler.bell": {
+   "files": [
+    "sfx/antler.bell.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 140,
+   "loop": false,
+   "tell": 1.1,
+   "caption": "[The stolen bell calls the ice]"
+  },
+  "antler.bite": {
+   "files": [
+    "sfx/antler.bite.1.ogg",
+    "sfx/antler.bite.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "antler.defeat": {
+   "files": [
+    "sfx/antler.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[The Pale Antler is beaten]"
+  },
+  "antler.hurt": {
+   "files": [
+    "sfx/antler.hurt.1.ogg",
+    "sfx/antler.hurt.2.ogg",
+    "sfx/antler.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "antler.idle": {
+   "files": [
+    "sfx/antler.idle.1.ogg",
+    "sfx/antler.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "antler.rear": {
+   "files": [
+    "sfx/antler.rear.1.ogg",
+    "sfx/antler.rear.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 110,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[The Pale Antler rears]"
+  },
+  "antler.ring": {
+   "files": [
+    "sfx/antler.ring.1.ogg",
+    "sfx/antler.ring.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "antler.roar": {
+   "files": [
+    "sfx/antler.roar.1.ogg",
+    "sfx/antler.roar.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[The Pale Antler is furious]"
+  },
+  "antler.scrape": {
+   "files": [
+    "sfx/antler.scrape.1.ogg",
+    "sfx/antler.scrape.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 110,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[The Pale Antler paws the ice]"
+  },
+  "antler.snort": {
+   "files": [
+    "sfx/antler.snort.1.ogg",
+    "sfx/antler.snort.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 100,
+   "loop": false,
+   "tell": 0.9,
+   "caption": "[The Pale Antler snorts frost]"
+  },
+  "antler.splat": {
+   "files": [
+    "sfx/antler.splat.1.ogg",
+    "sfx/antler.splat.2.ogg",
+    "sfx/antler.splat.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 75,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "antler.topple": {
+   "files": [
+    "sfx/antler.topple.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[The Pale Antler falls]"
+  },
+  "antler.windup": {
+   "files": [
+    "sfx/antler.windup.1.ogg",
+    "sfx/antler.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 90,
+   "loop": false,
+   "tell": 0.75,
+   "caption": "[The Pale Antler swings its head]"
+  },
+  "archer.alert": {
+   "files": [
+    "sfx/archer.alert.1.ogg",
+    "sfx/archer.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[archer calls out]"
+  },
+  "archer.defeat": {
+   "files": [
+    "sfx/archer.defeat.1.ogg",
+    "sfx/archer.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[archer beaten]"
+  },
+  "archer.draw": {
+   "files": [
+    "sfx/archer.draw.1.ogg",
+    "sfx/archer.draw.2.ogg",
+    "sfx/archer.draw.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 55,
+   "loop": false,
+   "tell": 0.75,
+   "caption": "[bow creaks]"
+  },
+  "archer.hurt": {
+   "files": [
+    "sfx/archer.hurt.1.ogg",
+    "sfx/archer.hurt.2.ogg",
+    "sfx/archer.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "archer.idle": {
+   "files": [
+    "sfx/archer.idle.1.ogg",
+    "sfx/archer.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "archer.shoot": {
+   "files": [
+    "sfx/archer.shoot.1.ogg",
+    "sfx/archer.shoot.2.ogg",
+    "sfx/archer.shoot.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "archer.windup": {
+   "files": [
+    "sfx/archer.windup.1.ogg",
+    "sfx/archer.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 36,
+   "loop": false,
+   "tell": 0.45,
+   "caption": "[archer steps in to kick]"
+  },
   "badger.alert": {
    "files": [
     "sfx/badger.alert.1.ogg",
@@ -506,6 +759,100 @@
    "tell": 0.75,
    "caption": "[the Bully drops a horn]"
   },
+  "caller.alert": {
+   "files": [
+    "sfx/caller.alert.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[a conch sounds]"
+  },
+  "caller.defeat": {
+   "files": [
+    "sfx/caller.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the conch falls silent]"
+  },
+  "caller.fill": {
+   "files": [
+    "sfx/caller.fill.1.ogg",
+    "sfx/caller.fill.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 55,
+   "loop": false,
+   "tell": 0.7,
+   "caption": "[a caller draws water]"
+  },
+  "caller.horn": {
+   "files": [
+    "sfx/caller.horn.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 80,
+   "loop": false,
+   "tell": 1.2,
+   "caption": "[a caller mends the crew]"
+  },
+  "caller.hurt": {
+   "files": [
+    "sfx/caller.hurt.1.ogg",
+    "sfx/caller.hurt.2.ogg",
+    "sfx/caller.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "caller.idle": {
+   "files": [
+    "sfx/caller.idle.1.ogg",
+    "sfx/caller.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "caller.shoot": {
+   "files": [
+    "sfx/caller.shoot.1.ogg",
+    "sfx/caller.shoot.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "caller.windup": {
+   "files": [
+    "sfx/caller.windup.1.ogg",
+    "sfx/caller.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 70,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[the water draws back]"
+  },
   "calm.done": {
    "files": [
     "sfx/calm.done.1.ogg"
@@ -540,6 +887,80 @@
    "loop": false,
    "tell": 0.7,
    "caption": "[captain draws back]"
+  },
+  "crab.alert": {
+   "files": [
+    "sfx/crab.alert.1.ogg",
+    "sfx/crab.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 38,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[crab clacks a warning]"
+  },
+  "crab.defeat": {
+   "files": [
+    "sfx/crab.defeat.1.ogg",
+    "sfx/crab.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 38,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[crab defeated]"
+  },
+  "crab.drum": {
+   "files": [
+    "sfx/crab.drum.1.ogg",
+    "sfx/crab.drum.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 42,
+   "loop": false,
+   "tell": 0.85,
+   "caption": "[crab drums its legs]"
+  },
+  "crab.hurt": {
+   "files": [
+    "sfx/crab.hurt.1.ogg",
+    "sfx/crab.hurt.2.ogg",
+    "sfx/crab.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 38,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "crab.idle": {
+   "files": [
+    "sfx/crab.idle.1.ogg",
+    "sfx/crab.idle.2.ogg",
+    "sfx/crab.idle.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 38,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "crab.windup": {
+   "files": [
+    "sfx/crab.windup.1.ogg",
+    "sfx/crab.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 38,
+   "loop": false,
+   "tell": 0.55,
+   "caption": "[crab opens its claw]"
   },
   "cragram.answer": {
    "files": [
@@ -651,6 +1072,80 @@
    "loop": false,
    "tell": 0.0,
    "caption": "[Cragram strains]"
+  },
+  "drowned.alert": {
+   "files": [
+    "sfx/drowned.alert.1.ogg",
+    "sfx/drowned.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 42,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the drowned stir]"
+  },
+  "drowned.defeat": {
+   "files": [
+    "sfx/drowned.defeat.1.ogg",
+    "sfx/drowned.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 42,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[drowned sailor sinks]"
+  },
+  "drowned.heave": {
+   "files": [
+    "sfx/drowned.heave.1.ogg",
+    "sfx/drowned.heave.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 50,
+   "loop": false,
+   "tell": 0.95,
+   "caption": "[a drowned sailor heaves]"
+  },
+  "drowned.hurt": {
+   "files": [
+    "sfx/drowned.hurt.1.ogg",
+    "sfx/drowned.hurt.2.ogg",
+    "sfx/drowned.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 42,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "drowned.idle": {
+   "files": [
+    "sfx/drowned.idle.1.ogg",
+    "sfx/drowned.idle.2.ogg",
+    "sfx/drowned.idle.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 42,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "drowned.windup": {
+   "files": [
+    "sfx/drowned.windup.1.ogg",
+    "sfx/drowned.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 42,
+   "loop": false,
+   "tell": 0.65,
+   "caption": "[a drowned sailor draws back]"
   },
   "drummer.alert": {
    "files": [
@@ -811,6 +1306,66 @@
    "tell": 0.0,
    "caption": "[Emberjack pants]"
   },
+  "finback.alert": {
+   "files": [
+    "sfx/finback.alert.1.ogg",
+    "sfx/finback.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[a fin cuts the water]"
+  },
+  "finback.defeat": {
+   "files": [
+    "sfx/finback.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[finback rolls over]"
+  },
+  "finback.hurt": {
+   "files": [
+    "sfx/finback.hurt.1.ogg",
+    "sfx/finback.hurt.2.ogg",
+    "sfx/finback.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "finback.idle": {
+   "files": [
+    "sfx/finback.idle.1.ogg",
+    "sfx/finback.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "finback.windup": {
+   "files": [
+    "sfx/finback.windup.1.ogg",
+    "sfx/finback.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 50,
+   "loop": false,
+   "tell": 0.6,
+   "caption": "[finback gathers itself]"
+  },
   "fire.trail": {
    "files": [
     "sfx/fire.trail.1.ogg"
@@ -857,6 +1412,200 @@
    "loop": false,
    "tell": 0.0,
    "caption": "[guard breaks]"
+  },
+  "folk.alert": {
+   "files": [
+    "sfx/folk.alert.1.ogg",
+    "sfx/folk.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[quarryfolk calls out]"
+  },
+  "folk.bite": {
+   "files": [
+    "sfx/folk.bite.1.ogg",
+    "sfx/folk.bite.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "folk.defeat": {
+   "files": [
+    "sfx/folk.defeat.1.ogg",
+    "sfx/folk.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[quarryfolk beaten]"
+  },
+  "folk.hurt": {
+   "files": [
+    "sfx/folk.hurt.1.ogg",
+    "sfx/folk.hurt.2.ogg",
+    "sfx/folk.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "folk.idle": {
+   "files": [
+    "sfx/folk.idle.1.ogg",
+    "sfx/folk.idle.2.ogg",
+    "sfx/folk.idle.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "folk.shoot": {
+   "files": [
+    "sfx/folk.shoot.1.ogg",
+    "sfx/folk.shoot.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "folk.sling": {
+   "files": [
+    "sfx/folk.sling.1.ogg",
+    "sfx/folk.sling.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 55,
+   "loop": false,
+   "tell": 0.8,
+   "caption": "[quarryfolk swings a stone]"
+  },
+  "folk.stone": {
+   "files": [
+    "sfx/folk.stone.1.ogg",
+    "sfx/folk.stone.2.ogg",
+    "sfx/folk.stone.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.08,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "folk.windup": {
+   "files": [
+    "sfx/folk.windup.1.ogg",
+    "sfx/folk.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 40,
+   "loop": false,
+   "tell": 0.7,
+   "caption": "[quarryfolk lifts a pick]"
+  },
+  "foreman.alert": {
+   "files": [
+    "sfx/foreman.alert.1.ogg",
+    "sfx/foreman.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 55,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[foreman bellows]"
+  },
+  "foreman.bash": {
+   "files": [
+    "sfx/foreman.bash.1.ogg",
+    "sfx/foreman.bash.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 45,
+   "loop": false,
+   "tell": 0.6,
+   "caption": "[foreman braces the slab]"
+  },
+  "foreman.defeat": {
+   "files": [
+    "sfx/foreman.defeat.1.ogg",
+    "sfx/foreman.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 55,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[foreman beaten]"
+  },
+  "foreman.hurt": {
+   "files": [
+    "sfx/foreman.hurt.1.ogg",
+    "sfx/foreman.hurt.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 55,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "foreman.idle": {
+   "files": [
+    "sfx/foreman.idle.1.ogg",
+    "sfx/foreman.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 55,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "foreman.whistle": {
+   "files": [
+    "sfx/foreman.whistle.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 80,
+   "loop": false,
+   "tell": 1.1,
+   "caption": "[shift whistle: the quarryfolk work harder]"
+  },
+  "foreman.windup": {
+   "files": [
+    "sfx/foreman.windup.1.ogg",
+    "sfx/foreman.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 50,
+   "loop": false,
+   "tell": 0.95,
+   "caption": "[foreman raises the maul]"
   },
   "hare.alert": {
    "files": [
@@ -1009,6 +1758,77 @@
    "loop": false,
    "tell": 0.0,
    "caption": ""
+  },
+  "hull.alert": {
+   "files": [
+    "sfx/hull.alert.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[hull crab rears its timbers]"
+  },
+  "hull.defeat": {
+   "files": [
+    "sfx/hull.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 80,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[hull crab breaks up]"
+  },
+  "hull.drum": {
+   "files": [
+    "sfx/hull.drum.1.ogg",
+    "sfx/hull.drum.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 70,
+   "loop": false,
+   "tell": 0.95,
+   "caption": "[hull crab stamps]"
+  },
+  "hull.hurt": {
+   "files": [
+    "sfx/hull.hurt.1.ogg",
+    "sfx/hull.hurt.2.ogg",
+    "sfx/hull.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "hull.idle": {
+   "files": [
+    "sfx/hull.idle.1.ogg",
+    "sfx/hull.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "hull.windup": {
+   "files": [
+    "sfx/hull.windup.1.ogg",
+    "sfx/hull.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 65,
+   "loop": false,
+   "tell": 0.85,
+   "caption": "[hull crab heaves up]"
   },
   "hushwing.answer": {
    "files": [
@@ -1294,6 +2114,160 @@
    "tell": 0.85,
    "caption": "[bramble knight raises its sword]"
   },
+  "lizard.alert": {
+   "files": [
+    "sfx/lizard.alert.1.ogg",
+    "sfx/lizard.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught lizard flares its frill]"
+  },
+  "lizard.defeat": {
+   "files": [
+    "sfx/lizard.defeat.1.ogg",
+    "sfx/lizard.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught lizard beaten]"
+  },
+  "lizard.hurt": {
+   "files": [
+    "sfx/lizard.hurt.1.ogg",
+    "sfx/lizard.hurt.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "lizard.idle": {
+   "files": [
+    "sfx/lizard.idle.1.ogg",
+    "sfx/lizard.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "lizard.rattle": {
+   "files": [
+    "sfx/lizard.rattle.1.ogg",
+    "sfx/lizard.rattle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 55,
+   "loop": false,
+   "tell": 0.85,
+   "caption": "[fraught lizard rattles, about to spring]"
+  },
+  "lizard.windup": {
+   "files": [
+    "sfx/lizard.windup.1.ogg",
+    "sfx/lizard.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 40,
+   "loop": false,
+   "tell": 0.45,
+   "caption": "[fraught lizard draws back]"
+  },
+  "mate.alert": {
+   "files": [
+    "sfx/mate.alert.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the mate shouts all hands]"
+  },
+  "mate.call": {
+   "files": [
+    "sfx/mate.call.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 100,
+   "loop": false,
+   "tell": 1.1,
+   "caption": "[the mate calls the watch]"
+  },
+  "mate.defeat": {
+   "files": [
+    "sfx/mate.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the mate goes under]"
+  },
+  "mate.heave": {
+   "files": [
+    "sfx/mate.heave.1.ogg",
+    "sfx/mate.heave.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 75,
+   "loop": false,
+   "tell": 0.95,
+   "caption": "[the mate heaves the anchor]"
+  },
+  "mate.hurt": {
+   "files": [
+    "sfx/mate.hurt.1.ogg",
+    "sfx/mate.hurt.2.ogg",
+    "sfx/mate.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "mate.idle": {
+   "files": [
+    "sfx/mate.idle.1.ogg",
+    "sfx/mate.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "mate.windup": {
+   "files": [
+    "sfx/mate.windup.1.ogg",
+    "sfx/mate.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 65,
+   "loop": false,
+   "tell": 0.7,
+   "caption": "[the mate draws back]"
+  },
   "mother.alert": {
    "files": [
     "sfx/mother.alert.1.ogg"
@@ -1482,6 +2456,79 @@
    "tell": 0.0,
    "caption": ""
   },
+  "ogre.alert": {
+   "files": [
+    "sfx/ogre.alert.1.ogg",
+    "sfx/ogre.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[snow ogre bellows]"
+  },
+  "ogre.defeat": {
+   "files": [
+    "sfx/ogre.defeat.1.ogg",
+    "sfx/ogre.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[snow ogre beaten]"
+  },
+  "ogre.heave": {
+   "files": [
+    "sfx/ogre.heave.1.ogg",
+    "sfx/ogre.heave.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 80,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[ogre tears up a boulder]"
+  },
+  "ogre.hurt": {
+   "files": [
+    "sfx/ogre.hurt.1.ogg",
+    "sfx/ogre.hurt.2.ogg",
+    "sfx/ogre.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "ogre.idle": {
+   "files": [
+    "sfx/ogre.idle.1.ogg",
+    "sfx/ogre.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "ogre.windup": {
+   "files": [
+    "sfx/ogre.windup.1.ogg",
+    "sfx/ogre.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 70,
+   "loop": false,
+   "tell": 0.9,
+   "caption": "[ogre raises its fists]"
+  },
   "player.defeat": {
    "files": [
     "sfx/player.defeat.1.ogg"
@@ -1651,6 +2698,332 @@
    "loop": false,
    "tell": 0.0,
    "caption": "[Pondback needs air]"
+  },
+  "quarry.alert": {
+   "files": [
+    "sfx/quarry.alert.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Old Quarry wakes]"
+  },
+  "quarry.bite": {
+   "files": [
+    "sfx/quarry.bite.1.ogg",
+    "sfx/quarry.bite.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 110,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "quarry.call": {
+   "files": [
+    "sfx/quarry.call.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 130,
+   "loop": false,
+   "tell": 1.2,
+   "caption": "[Old Quarry beats on his chest]"
+  },
+  "quarry.crane": {
+   "files": [
+    "sfx/quarry.crane.1.ogg",
+    "sfx/quarry.crane.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 100,
+   "loop": false,
+   "tell": 1.1,
+   "caption": "[Old Quarry raises the hammer]"
+  },
+  "quarry.defeat": {
+   "files": [
+    "sfx/quarry.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Old Quarry sits down]"
+  },
+  "quarry.hurt": {
+   "files": [
+    "sfx/quarry.hurt.1.ogg",
+    "sfx/quarry.hurt.2.ogg",
+    "sfx/quarry.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 110,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "quarry.idle": {
+   "files": [
+    "sfx/quarry.idle.1.ogg",
+    "sfx/quarry.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 110,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "quarry.lift": {
+   "files": [
+    "sfx/quarry.lift.1.ogg",
+    "sfx/quarry.lift.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 100,
+   "loop": false,
+   "tell": 1.1,
+   "caption": "[Old Quarry lifts a foot]"
+  },
+  "quarry.limb": {
+   "files": [
+    "sfx/quarry.limb.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 110,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[part of Old Quarry breaks away]"
+  },
+  "quarry.ring": {
+   "files": [
+    "sfx/quarry.ring.1.ogg",
+    "sfx/quarry.ring.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "quarry.roar": {
+   "files": [
+    "sfx/quarry.roar.1.ogg",
+    "sfx/quarry.roar.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Old Quarry will not stop]"
+  },
+  "quarry.shrug": {
+   "files": [
+    "sfx/quarry.shrug.1.ogg",
+    "sfx/quarry.shrug.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 90,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[Old Quarry's back rumbles]"
+  },
+  "quarry.splat": {
+   "files": [
+    "sfx/quarry.splat.1.ogg",
+    "sfx/quarry.splat.2.ogg",
+    "sfx/quarry.splat.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 80,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "quarry.topple": {
+   "files": [
+    "sfx/quarry.topple.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 110,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Old Quarry goes down on one knee]"
+  },
+  "quarry.tuck": {
+   "files": [
+    "sfx/quarry.tuck.1.ogg",
+    "sfx/quarry.tuck.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 100,
+   "loop": false,
+   "tell": 1.15,
+   "caption": "[Old Quarry curls up to roll]"
+  },
+  "quarry.windup": {
+   "files": [
+    "sfx/quarry.windup.1.ogg",
+    "sfx/quarry.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 90,
+   "loop": false,
+   "tell": 0.8,
+   "caption": "[Old Quarry leans back]"
+  },
+  "seal.alert": {
+   "files": [
+    "sfx/seal.alert.1.ogg",
+    "sfx/seal.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught seal barks]"
+  },
+  "seal.defeat": {
+   "files": [
+    "sfx/seal.defeat.1.ogg",
+    "sfx/seal.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[seal lies still]"
+  },
+  "seal.drum": {
+   "files": [
+    "sfx/seal.drum.1.ogg",
+    "sfx/seal.drum.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 55,
+   "loop": false,
+   "tell": 0.85,
+   "caption": "[seal slaps the ground]"
+  },
+  "seal.hurt": {
+   "files": [
+    "sfx/seal.hurt.1.ogg",
+    "sfx/seal.hurt.2.ogg",
+    "sfx/seal.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "seal.idle": {
+   "files": [
+    "sfx/seal.idle.1.ogg",
+    "sfx/seal.idle.2.ogg",
+    "sfx/seal.idle.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "seal.windup": {
+   "files": [
+    "sfx/seal.windup.1.ogg",
+    "sfx/seal.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 50,
+   "loop": false,
+   "tell": 0.6,
+   "caption": "[seal lifts a flipper]"
+  },
+  "shard.alert": {
+   "files": [
+    "sfx/shard.alert.1.ogg",
+    "sfx/shard.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[ice cracks and stands up]"
+  },
+  "shard.defeat": {
+   "files": [
+    "sfx/shard.defeat.1.ogg",
+    "sfx/shard.defeat.2.ogg",
+    "sfx/shard.defeat.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[ice shard shatters]"
+  },
+  "shard.hurt": {
+   "files": [
+    "sfx/shard.hurt.1.ogg",
+    "sfx/shard.hurt.2.ogg",
+    "sfx/shard.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "shard.idle": {
+   "files": [
+    "sfx/shard.idle.1.ogg",
+    "sfx/shard.idle.2.ogg",
+    "sfx/shard.idle.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "shard.windup": {
+   "files": [
+    "sfx/shard.windup.1.ogg",
+    "sfx/shard.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 42,
+   "loop": false,
+   "tell": 0.8,
+   "caption": "[ice shard creaks]"
   },
   "shell.block": {
    "files": [
@@ -1981,6 +3354,79 @@
    "loop": false,
    "tell": 0.0,
    "caption": ""
+  },
+  "skitter.alert": {
+   "files": [
+    "sfx/skitter.alert.1.ogg",
+    "sfx/skitter.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[skitter rattles its claws]"
+  },
+  "skitter.defeat": {
+   "files": [
+    "sfx/skitter.defeat.1.ogg",
+    "sfx/skitter.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[skitter beaten]"
+  },
+  "skitter.dig": {
+   "files": [
+    "sfx/skitter.dig.1.ogg",
+    "sfx/skitter.dig.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 45,
+   "loop": false,
+   "tell": 0.7,
+   "caption": "[skitter digs in]"
+  },
+  "skitter.hurt": {
+   "files": [
+    "sfx/skitter.hurt.1.ogg",
+    "sfx/skitter.hurt.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "skitter.idle": {
+   "files": [
+    "sfx/skitter.idle.1.ogg",
+    "sfx/skitter.idle.2.ogg",
+    "sfx/skitter.idle.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "skitter.windup": {
+   "files": [
+    "sfx/skitter.windup.1.ogg",
+    "sfx/skitter.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 36,
+   "loop": false,
+   "tell": 0.5,
+   "caption": "[skitter lifts its claws]"
   },
   "snapper.alert": {
    "files": [
@@ -2682,6 +4128,172 @@
    "tell": 0.48,
    "caption": "[thornling creaks back]"
   },
+  "tidemaw.alert": {
+   "files": [
+    "sfx/tidemaw.alert.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 160,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Tidemaw sings]"
+  },
+  "tidemaw.bite": {
+   "files": [
+    "sfx/tidemaw.bite.1.ogg",
+    "sfx/tidemaw.bite.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "tidemaw.call": {
+   "files": [
+    "sfx/tidemaw.call.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 130,
+   "loop": false,
+   "tell": 1.1,
+   "caption": "[Tidemaw calls the drowned]"
+  },
+  "tidemaw.defeat": {
+   "files": [
+    "sfx/tidemaw.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 160,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Tidemaw is at rest]"
+  },
+  "tidemaw.gurgle": {
+   "files": [
+    "sfx/tidemaw.gurgle.1.ogg",
+    "sfx/tidemaw.gurgle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 100,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[Tidemaw draws in the sea]"
+  },
+  "tidemaw.hurt": {
+   "files": [
+    "sfx/tidemaw.hurt.1.ogg",
+    "sfx/tidemaw.hurt.2.ogg",
+    "sfx/tidemaw.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "tidemaw.idle": {
+   "files": [
+    "sfx/tidemaw.idle.1.ogg",
+    "sfx/tidemaw.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "tidemaw.rear": {
+   "files": [
+    "sfx/tidemaw.rear.1.ogg",
+    "sfx/tidemaw.rear.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 110,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[Tidemaw heaves itself up]"
+  },
+  "tidemaw.ring": {
+   "files": [
+    "sfx/tidemaw.ring.1.ogg",
+    "sfx/tidemaw.ring.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "tidemaw.roar": {
+   "files": [
+    "sfx/tidemaw.roar.1.ogg",
+    "sfx/tidemaw.roar.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 160,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Tidemaw is furious]"
+  },
+  "tidemaw.shoot": {
+   "files": [
+    "sfx/tidemaw.shoot.1.ogg",
+    "sfx/tidemaw.shoot.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "tidemaw.splat": {
+   "files": [
+    "sfx/tidemaw.splat.1.ogg",
+    "sfx/tidemaw.splat.2.ogg",
+    "sfx/tidemaw.splat.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 75,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "tidemaw.topple": {
+   "files": [
+    "sfx/tidemaw.topple.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 100,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Tidemaw is stranded]"
+  },
+  "tidemaw.windup": {
+   "files": [
+    "sfx/tidemaw.windup.1.ogg",
+    "sfx/tidemaw.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 100,
+   "loop": false,
+   "tell": 0.8,
+   "caption": "[Tidemaw opens its jaw]"
+  },
   "toll.alert": {
    "files": [
     "sfx/toll.alert.1.ogg"
@@ -3144,9 +4756,95 @@
    "loop": true,
    "tell": 0.0,
    "caption": ""
+  },
+  "wolf.alert": {
+   "files": [
+    "sfx/wolf.alert.1.ogg",
+    "sfx/wolf.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught wolf growls]"
+  },
+  "wolf.defeat": {
+   "files": [
+    "sfx/wolf.defeat.1.ogg",
+    "sfx/wolf.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught wolf beaten]"
+  },
+  "wolf.howl": {
+   "files": [
+    "sfx/wolf.howl.1.ogg",
+    "sfx/wolf.howl.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 90,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[wolf howls to the pack]"
+  },
+  "wolf.hurt": {
+   "files": [
+    "sfx/wolf.hurt.1.ogg",
+    "sfx/wolf.hurt.2.ogg",
+    "sfx/wolf.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "wolf.idle": {
+   "files": [
+    "sfx/wolf.idle.1.ogg",
+    "sfx/wolf.idle.2.ogg",
+    "sfx/wolf.idle.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 48,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "wolf.windup": {
+   "files": [
+    "sfx/wolf.windup.1.ogg",
+    "sfx/wolf.windup.2.ogg",
+    "sfx/wolf.windup.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 42,
+   "loop": false,
+   "tell": 0.5,
+   "caption": "[wolf snarls]"
   }
  },
  "music": {
+  "belltide": {
+   "layers": {
+    "bed": "music/belltide.bed.ogg",
+    "lead": "music/belltide.lead.ogg",
+    "ride": "music/belltide.ride.ogg",
+    "fight": "music/belltide.fight.ogg"
+   },
+   "seconds": 87.27272727272728,
+   "beatsPerMinute": 66,
+   "beatsPerBar": 2
+  },
   "bramble_bully": {
    "layers": {
     "bed": "music/bramble_bully.bed.ogg",
@@ -3222,6 +4920,61 @@
    },
    "seconds": 51.42857142857143,
    "beatsPerMinute": 112,
+   "beatsPerBar": 2
+  },
+  "old_quarry": {
+   "layers": {
+    "bed": "music/old_quarry.bed.ogg",
+    "lead": "music/old_quarry.lead.ogg",
+    "ride": "music/old_quarry.ride.ogg",
+    "fight": "music/old_quarry.fight.ogg"
+   },
+   "seconds": 80.0,
+   "beatsPerMinute": 96,
+   "beatsPerBar": 4
+  },
+  "pale_antler": {
+   "layers": {
+    "bed": "music/pale_antler.bed.ogg",
+    "lead": "music/pale_antler.lead.ogg",
+    "ride": "music/pale_antler.ride.ogg",
+    "fight": "music/pale_antler.fight.ogg"
+   },
+   "seconds": 45.0,
+   "beatsPerMinute": 128,
+   "beatsPerBar": 2
+  },
+  "rustlands": {
+   "layers": {
+    "bed": "music/rustlands.bed.ogg",
+    "lead": "music/rustlands.lead.ogg",
+    "ride": "music/rustlands.ride.ogg",
+    "fight": "music/rustlands.fight.ogg"
+   },
+   "seconds": 83.07692307692307,
+   "beatsPerMinute": 104,
+   "beatsPerBar": 4
+  },
+  "tidemaw": {
+   "layers": {
+    "bed": "music/tidemaw.bed.ogg",
+    "lead": "music/tidemaw.lead.ogg",
+    "ride": "music/tidemaw.ride.ogg",
+    "fight": "music/tidemaw.fight.ogg"
+   },
+   "seconds": 72.72727272727272,
+   "beatsPerMinute": 132,
+   "beatsPerBar": 4
+  },
+  "whitehorn": {
+   "layers": {
+    "bed": "music/whitehorn.bed.ogg",
+    "lead": "music/whitehorn.lead.ogg",
+    "ride": "music/whitehorn.ride.ogg",
+    "fight": "music/whitehorn.fight.ogg"
+   },
+   "seconds": 102.4,
+   "beatsPerMinute": 75,
    "beatsPerBar": 2
   }
  }
