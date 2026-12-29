@@ -1,0 +1,3 @@
+{ "kind": "wild", "items": [
+  { "id": "wild.hushwing.hushwing_roost", "mount": "mount.hushwing", "level": 10, "homes": [[-922, 414], [-939, 427]], "forage": "forage.moonmoth", "bushes": [[-918, 429], [-942, 413], [-928, 407], [-935, 434], [-908, 416]] }
+] }

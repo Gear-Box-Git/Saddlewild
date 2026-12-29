@@ -8,16 +8,9 @@ public static class FlightField
 {
     public const float RoostX = -930, RoostZ = 420;
 
-    /// <summary>The wild owls of Hushwing Roost and the moonmoths round it.</summary>
-    public static void Place(SimWorld w)
-    {
-        w.AddWild("mount.hushwing", RoostX + 8, RoostZ - 6, 10); w.AddWild("mount.hushwing", RoostX - 9, RoostZ + 7, 9);
-        foreach (var (x, z) in new[] { (12f, 9f), (-12f, -7f), (2f, -13f), (-5f, 14f), (22f, -4f) }) w.AddForage("forage.moonmoth", RoostX + x, RoostZ + z);
-    }
-
     public static (SimWorld World, Hero Hero, Mount Mount) Create(uint seed = FirstField.Seed, HeroClass kind = HeroClass.Warden)
     {
-        var w = new SimWorld(seed); var h = w.AddHero(kind, 10, w.OnGround(RoostX, RoostZ)); FirstField.Gift(h); Place(w);
+        var w = new SimWorld(seed); var h = w.AddHero(kind, 10, w.OnGround(RoostX, RoostZ)); FirstField.Gift(h); w.AddWildFromData();
         var m = w.AddMount("mount.hushwing", h, w.OnGround(RoostX + 2, RoostZ), "tuning.ride.hushwing"); w.AddPack(RoostX + 10, RoostZ + 88, 10, "enemy.snapper", "enemy.snapper", "enemy.snapper", "enemy.snapper_bruiser"); return (w, h, m);
     }
 }
