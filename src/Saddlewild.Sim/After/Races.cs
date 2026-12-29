@@ -40,7 +40,7 @@ public sealed class RaceCourse
     /// <summary>Lays a course out in the background, on a copy of the land, because looking at a kilometre of ground takes longer than a frame.</summary>
     public static Task<RaceCourse> Prepare(World.VoxelWorld land, IContentDb content, RaceDef def)
     {
-        var known = Laid.GetOrCreateValue(land); lock (known) { if (!known.TryGetValue(def.Id, out var c)) known[def.Id] = c = Task.Run(() => new RaceCourse(new(land.Generator, land.Seed, land.WaterLevel), content, def)); return c; }
+        var known = Laid.GetOrCreateValue(land); lock (known) { if (!known.TryGetValue(def.Id, out var c)) known[def.Id] = c = Task.Factory.StartNew(() => new RaceCourse(new(land.Generator, land.Seed, land.WaterLevel), content, def), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default); return c; }
     }
     public static RaceCourse Of(World.VoxelWorld land, IContentDb content, RaceDef def) => Prepare(land, content, def).GetAwaiter().GetResult();
 
