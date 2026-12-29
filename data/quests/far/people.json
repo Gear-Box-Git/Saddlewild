@@ -1,3 +1,3 @@
 { "kind": "person", "items": [
-  {"id": "npc.dorrit_shore", "nameKey": "npc.dorrit_shore", "spot": "spot.answering_shore.dorrit", "look": "guest_dorrit", "when": [{"fact": "quest.done.quest.main.20"}]}
+  {"id": "npc.dorrit_shore", "nameKey": "npc.dorrit_shore", "spot": "spot.answering_shore.dorrit", "look": "dorrit", "when": [{"fact": "quest.done.quest.main.20"}]}
 ] }

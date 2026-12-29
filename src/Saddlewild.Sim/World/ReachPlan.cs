@@ -11,6 +11,8 @@ public sealed class ReachPlan
     public int CausewayFrom { get; }
     /// <summary>Pairs of places joined by a road. Together they connect every place that is not an isle.</summary>
     public IReadOnlyList<(int From, int To)> Roads { get; }
+    /// <summary>Banks of sand that join isles to the shore, so that nobody needs a mount to reach them.</summary>
+    public IReadOnlyList<SandbarDef> Sandbars { get; }
     /// <summary>River courses, from source to mouth.</summary>
     public IReadOnlyList<(float X, float Z)[]> Rivers { get; } =
     [
@@ -26,7 +28,7 @@ public sealed class ReachPlan
 
     public ReachPlan(IContentDb content)
     {
-        var all = content.All<LocationDef>(); Locations = [.. all.Where(l => l.Region != Region.FarReach)]; Roads = Join(Locations); Landing = all.FirstOrDefault(l => l.Region == Region.FarReach);
+        var all = content.All<LocationDef>(); Locations = [.. all.Where(l => l.Region != Region.FarReach)]; Roads = Join(Locations); Sandbars = content.All<SandbarDef>(); Landing = all.FirstOrDefault(l => l.Region == Region.FarReach);
         if (Landing is { } shore) CausewayFrom = Enumerable.Range(0, Locations.Count).Where(i => !Locations[i].Isle).MinBy(i => System.Numerics.Vector2.DistanceSquared(Locations[i].Centre, shore.Centre));
     }
 

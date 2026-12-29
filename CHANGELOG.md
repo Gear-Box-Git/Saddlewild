@@ -4,6 +4,16 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The Belltide Sea, for levels 12 to 18: a harbour the tide has left, sandbars you can walk, isles and wrecks to find, and 64 packs. New creatures: wreck crabs, hull crabs, the drowned crew and their mate, fraught seals, finbacks and tide callers.
+- The Long Vesper, a dungeon in a ferry broken in three, and Tidemaw, a boss fought knee-deep in its own pool: three phases, a dive, water jets, and a rush that ends badly for it if coral is in the way.
+- Three main quests, six side quests and seven people in the Belltide Sea, with twelve chests, plants to gather, and music and voices of its own.
+- Shallow water is clear on computers that draw with OpenGL. It used to be covered in foam.
+- Creatures that swim can fight while they swim.
+- Fernreach, the autumn forest, for levels 8 to 12: Amberfall and twelve more places to find, seven new creatures in 53 packs, plants to gather, chests, and music of its own.
+- The Thornworks, a dungeon of five halls that ends with the Head Gardener.
+- Bramble Bully, the second boss: a hedge with horns who can be made to run into his own gateposts. Three phases and his own music.
+- Three main quests and six side quests in Fernreach, with eight people to meet.
+- On older graphics cards, rivers and lakes are blue again instead of white. Bright gaps no longer show when the camera backs into a hedge or a wall.
 - Copperhold Keep, for levels 18 to 20, and the end of the story. Get in by the gate, by the old drain or by the watchers' winch; face Castellan Vane in his court and the Hollow Toll in its pit; then take the pieces home to Marrow Ford and ring the new bell, once. Four main quests, eleven side quests, closing pages with the credits, and the Reach stays open afterwards.
 - The copper keepguard: spears, crossbows, ringers who keep the rest in step, and captains behind their shields. Break the bell on the belt and they sit down and ask what day it is.
 - Bosses can say what they are about to do, and a wave can close in as well as spread. "Go" and "come" are jumped; "stay" is not.

@@ -1,3 +1,4 @@
 { "kind": "echo", "items": [
-  {"id": "echo.mother_snapper", "enemy": "enemy.mother_snapper"}
+  {"id": "echo.mother_snapper", "enemy": "enemy.mother_snapper"},
+  {"id": "echo.bramble_bully", "enemy": "enemy.bramble_bully"}
 ] }

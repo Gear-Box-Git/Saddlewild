@@ -56,7 +56,7 @@ public sealed partial class FieldGame
                     AddChild(d); _sores.Add(new() { Drawn = d, Left = p.Seconds, Whole = p.Seconds, Radius = p.Radius }); break;
                 }
             case Burst { Kind: not "goo" } b: { var at = Conv.View(b.At); _cubes.Burst(at + Vector3.Up * .2f, Vector3.Up * 4, 34, 7, .28f, Earth); _cubes.Ring(at, b.Radius, 26, Earth, 0, .26f); _sound.PlayAt("foe.erupt", at); _camera.Jolt(.4f * Near(at, 14)); _camera.Kick(3 * Near(at, 8)); break; }
-            case GuardBroken g when _views.TryGetValue(g.Enemy, out var v): _cubes.Burst(v.Feet + Vector3.Up * (v.Actor.Height * .6f), Vector3.Up * 3, 26, 7, .2f, Shield, .5f); _sound.PlayAt("foe.guard_break", v.Feet); _camera.Jolt(.3f * Near(v.Feet, 14)); _hud.Pop(v.Feet + Vector3.Up * (v.Actor.Height + .6f), "Guard broken!", "strike now", Golden[0], 42); break;
+            case GuardBroken g when _views.TryGetValue(g.Enemy, out var v): if (v.Actor is Enemy { Kind.Guard: { } lost }) v.Bare = lost.Down; _cubes.Burst(v.Feet + Vector3.Up * (v.Actor.Height * .6f), Vector3.Up * 3, 26, 7, .2f, Shield, .5f); _sound.PlayAt("foe.guard_break", v.Feet); _camera.Jolt(.3f * Near(v.Feet, 14)); _hud.Pop(v.Feet + Vector3.Up * (v.Actor.Height + .6f), "Guard broken!", "strike now", Golden[0], 42); break;
             case FoesRoused r when _views.TryGetValue(r.Enemy, out var v): _cubes.Ring(v.Feet, 3, 36, Angry, .8f, .2f); break;
             case PartBroken p when _views.TryGetValue(p.Enemy, out var v) && v.Actor is Enemy big:
                 if (p.Part < 0) break;

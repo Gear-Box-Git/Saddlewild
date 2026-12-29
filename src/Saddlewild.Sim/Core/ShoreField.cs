@@ -7,7 +7,7 @@ namespace Saddlewild.Sim.Core;
 /// <summary>The beach below Belltide Harbour, for trying the Pondback: one saddled and ready, open sea to the south, and snappers up the beach.</summary>
 public static class ShoreField
 {
-    public const float X = 560, Shore = 500;
+    public const float X = 530, Shore = 513;
     public static (SimWorld World, Hero Hero, Mount Mount) Create(uint seed = FirstField.Seed, HeroClass kind = HeroClass.Warden, int level = FirstField.HeroLevel, bool packs = true)
     {
         var w = new SimWorld(seed); var h = w.AddHero(kind, level, w.OnGround(X, Shore), MathF.PI); FirstField.Gift(h); var m = w.AddMount("mount.pondback", h, w.OnGround(X + 3, Shore + 1));
@@ -31,7 +31,7 @@ public static class ShoreField
         }
     }
 
-    /// <summary>The nearest low ground with water deep enough to swim in beside it, or null if there is none within reach.</summary>
+    /// <summary>The nearest low ground with water deep enough to swim in beside it, or null if there is none within reach. Never under a steep bank, where a turtle could not come to whoever feeds it.</summary>
     public static Vector2? Beach(SimWorld w, Vector2 near, float reach)
     {
         float Up(Vector2 p) => w.Terrain.GroundAt(p.X, p.Y) - w.Terrain.WaterLevel;
@@ -39,6 +39,7 @@ public static class ShoreField
             for (int i = 0, n = 1 + (int)(out_ * 2); i < n; i++)
             {
                 float a = MathF.Tau * i / n; var p = near + new Vector2(MathF.Cos(a), MathF.Sin(a)) * out_; if (Up(p) is < 0.1f or > 1.4f) continue;
+                bool bank = false; for (int k = 0; k < 8 && !bank; k++) bank = Up(p + new Vector2(MathF.Cos(k * MathF.PI / 4), MathF.Sin(k * MathF.PI / 4)) * 5) > Up(p) + 2; if (bank) continue;
                 for (int k = 0; k < 8; k++) if (Up(p + new Vector2(MathF.Cos(k * MathF.PI / 4), MathF.Sin(k * MathF.PI / 4)) * 9) < -2) return p;
             }
         return null;

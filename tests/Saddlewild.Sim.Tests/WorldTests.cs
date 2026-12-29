@@ -47,6 +47,7 @@ public class ReachTests
         for (int i = 0; i < plan.Locations.Count; i++)
         {
             var p = plan.Locations[i]; int x = (int)(p.Centre.X * 2), z = (int)(p.Centre.Y * 2), h = l.PlaceCube(i);
+            if (p.Basin > 0) { Assert.True(h is ReachGenerator.WaterCube - 2 or ReachGenerator.WaterCube - 1, $"seed {seed}: nobody can stand in {p.Id}, at {h}"); continue; }
             Assert.True(h > ReachGenerator.WaterCube && h < 210, $"seed {seed}: {p.Id} stands at {h}");
             for (int k = 0; k < 8; k++) { int r = (int)(p.FlatRadius * 1.6f), a = g.SurfaceCube(seed, x + (k % 3 - 1) * r, z + (k / 3 - 1) * r); Assert.True(a > ReachGenerator.WaterCube - 1 || Math.Abs(a - h) <= 2, $"seed {seed}: {p.Id} is flooded"); }
             if (p.Region is Region.Rustlands or Region.Whitehorn or Region.Fernreach) Assert.True(g.RegionAt(seed, p.Centre.X, p.Centre.Y) == p.Region, $"seed {seed}: {p.Id} lies in {g.RegionAt(seed, p.Centre.X, p.Centre.Y)}");
@@ -121,5 +122,5 @@ public class ReachTests
         foreach (var (cx, cz) in Spots) for (int cy = 0; cy < 6; cy++) { g.FillChunk(7, new(cx, cy, cz), c); foreach (byte b in c) h = (h ^ b) * 1099511628211; }
         Assert.Equal(Known, h);
     }
-    const ulong Known = 5812726588305990847;
+    const ulong Known = 14188057591969809280;
 }
