@@ -112,9 +112,10 @@ public sealed class EmberjackKit(IContentDb content, CombatResolver combat) : Ru
 /// <summary>The kit for each kind. A new kind of mount adds its line here.</summary>
 public sealed class MountKits(IContentDb content, CombatResolver combat)
 {
-    readonly EmberjackKit _emberjack = new(content, combat);
+    readonly EmberjackKit _emberjack = new(content, combat); readonly HushwingKit _hushwing = new(content, combat);
     public MountKit Of(MountKind kind) => kind switch
     {
+        MountKind.Hushwing => _hushwing,
         _ => _emberjack,
     };
     public MountKit Of(Mount m) => Of(m.Kind.Kind);
