@@ -4,6 +4,8 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 
 **Milestone:** 0.1 First field. **Playable:** the first field with any of the four classes (start the practice field with `-- --class fletcher`, `stormhand` or `slipknife`), the Emberjack and six snapper packs, standing in the whole 3 x 3 km Reach, and Marrow Ford: the town, a valley of packs for levels 1 to 7, Snapper Hollow and its boss. Fernreach follows for levels 8 to 12: thirteen places, the Thornworks and its boss, Bramble Bully. The Rustlands are for levels 10 to 15: two canyon dungeons and Old Quarry. The Belltide Sea is for levels 12 to 18: isles joined by sandbars, the Long Vesper and Tidemaw. Copperhold Keep, levels 18 to 20, ends the story. Whitehorn is for levels 14 to 20: two dungeons on the snow cliffs and the Pale Antler. Every region can be played to its end.
 
+**How good it is, row by row, and what still needs a person:** [docs/design/07-scorecard.md](docs/design/07-scorecard.md). Score a row again when you change it.
+
 ## Works
 - Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four classes with four skills each on foot and riding, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
 - Taming (`Sim/Mounts`): wild and snared mounts, bushes, trust, and what a mount does when hurt or stuck. `SimWorld.AddWild`, `AddRescue` and `AddForage` place them; `RescueField` sets up a whole rescue. A new kind of mount needs a row in `data/mounts` in each of `mounts`, `taming` and `forage`, a `tuning.ride` row, models for the animal, its bush and its food, and the text `forage.<food>.pick`.
