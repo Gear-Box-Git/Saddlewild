@@ -122,7 +122,7 @@ public sealed class NetHost : ISession
     {
         _peers.Remove(p.Id); if (p.Hero is not { } h) return;
         if (h.Character != default) _stood[h.Character] = HeroSave.PlaceOf(h, WorldId);
-        var ctx = _world.Context; _lag.SetDelay(h.Id, 0); h.Health = 0; if (h.Riding is { } m) { m.Rider = null; h.Riding = null; }
+        var ctx = _world.Context; _lag.SetDelay(h.Id, 0); h.Health = 0; Mounts.SecondSeat.GetOff(h); foreach (var a in ctx.Actors) if (a is Mount { Passenger: { } friend } mine && mine.Owner == h) Mounts.SecondSeat.SetDown(ctx, friend);
         foreach (var a in ctx.Actors) if (a is Enemy e && e.Target == h) { e.Target = null; e.Attack = null; if (e.Alive) e.Mood = EnemyMood.Return; }
         ctx.Actors.Remove(h); ctx.Actors.RemoveAll(a => a is Mount m && m.Owner == h); p.Hero = null;
     }

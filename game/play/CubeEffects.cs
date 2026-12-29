@@ -53,6 +53,12 @@ public sealed partial class CubeEffects : MultiMeshInstance3D
     }
     public void Sparkle(Vector3 at, int count, ReadOnlySpan<Color> colours) { for (int i = 0; i < count; i++) Add(at + new Vector3(R(-.7f, .7f), R(-.2f, 1.4f), R(-.7f, .7f)), new(R(-.4f, .4f), R(1, 3), R(-.4f, .4f)), R(.07f, .16f), R(.6f, 1.2f), colours[_r.Range(0, colours.Length)], .9f, -.5f, 0); }
 
+    /// <summary>Bubbles: they climb and are gone at the surface.</summary>
+    public void Rise(Vector3 at, int count, float spread, float size, float surface, ReadOnlySpan<Color> colours)
+    {
+        for (int i = 0; i < count; i++) { var p = at + new Vector3(R(-1, 1), R(-.5f, .5f), R(-1, 1)) * spread; float up = R(.8f, 1.9f), life = MathF.Min(2.6f, (surface - p.Y) / up); if (life > .1f) Add(p, new(R(-.2f, .2f), up, R(-.2f, .2f)), size * R(.6f, 1.3f), life, colours[_r.Range(0, colours.Length)], .5f, 0, 0); }
+    }
+
     /// <summary>One small cube left hanging behind something in flight.</summary>
     public void Trail(Vector3 at, ReadOnlySpan<Color> colours, float size) => Add(at + new Vector3(R(-.06f, .06f), R(-.06f, .06f), R(-.06f, .06f)), new(R(-.3f, .3f), R(-.2f, .5f), R(-.3f, .3f)), size, R(.18f, .34f), colours[_r.Range(0, colours.Length)], 1.1f, 0, 0);
     /// <summary>Slow, dull cubes that hang and rise: smoke.</summary>

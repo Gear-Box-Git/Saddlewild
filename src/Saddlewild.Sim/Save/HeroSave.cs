@@ -50,7 +50,7 @@ public static class HeroSave
     /// <summary>Fields of Hero that are deliberately left out of the save, with the reason.</summary>
     public static readonly IReadOnlyDictionary<string, string> NotSaved = new Dictionary<string, string>
     {
-        ["Riding"] = "you start on foot", ["Companion"] = "made from the stable",
+        ["Riding"] = "you start on foot", ["Seat"] = "you start on foot", ["Companion"] = "made from the stable",
         ["Input"] = "this moment only", ["Previous"] = "this moment only", ["Buffered"] = "this moment only", ["BufferLeft"] = "this moment only", ["Cooldowns"] = "this moment only",
         ["DodgeLeft"] = "this moment only", ["DodgeWait"] = "this moment only", ["Coyote"] = "this moment only", ["AimYaw"] = "this moment only", ["RallyLeft"] = "this moment only",
         ["HealLeft"] = "this moment only", ["DefeatedLeft"] = "this moment only", ["SinceHurt"] = "this moment only", ["LeapPower"] = "this moment only", ["DodgeDirection"] = "this moment only",

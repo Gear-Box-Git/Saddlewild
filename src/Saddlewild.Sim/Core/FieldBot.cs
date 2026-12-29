@@ -1,6 +1,7 @@
 using System.Numerics;
 using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Combat;
+using Saddlewild.Sim.Mounts;
 namespace Saddlewild.Sim.Core;
 
 /// <summary>A scripted player for tests, balance runs and recordings: whistle, ride at a pack, charge, leap off, fight on foot, repeat.
@@ -14,6 +15,18 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
     /// <summary>Head for this pack only; 0 means the nearest.</summary>
     public int Pack { get; set; }
     public float CameraYaw => _camera;
+
+    /// <summary>Whether to have the Shell Wall up: just before a blow or a rush from ahead, held until it has landed.</summary>
+    bool Walls(Mount m, Enemy? danger)
+    {
+        if (m.Doing != MountDoing.Shelled && m.Meter < 0.25f) return false;
+        if (danger is not null && _willReact && danger.Attack!.Windup - danger.AttackTime < 0.35f && Ahead(danger)) return true;
+        foreach (var a in world.Context.Actors)
+            if (a is Enemy { Alive: true, Attack: { } atk } e && Ahead(e) && (atk.Style == Content.AttackStyle.Rush && e.AttackTime > atk.Windup * 0.7f && e.AttackTime < atk.Windup + atk.Active && Vector3.Distance(e.Feet, m.Feet) < 10
+                || m.Doing == MountDoing.Shelled && e.Target == hero && e.AttackTime < atk.Windup + atk.Active && Vector3.Distance(e.Feet, m.Feet) < e.HalfWidth + atk.Range + atk.Lunge + 1.5f)) return true;
+        return false;
+        bool Ahead(Enemy e) => MathF.Abs(Angles.Wrap(Angles.Of(e.Feet - m.Feet) - m.Yaw)) < 1.1f;
+    }
 
     public InputFrame Next()
     {
@@ -35,14 +48,16 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
             bool butts = m.Kind.Kind == Mounts.MountKind.Cragram; float reach = butts ? m.Tuning.ChargeSpeed * m.Tuning.ChargeSeconds + 1.5f : 15;
             move = to; float off = MathF.Abs(Angles.Wrap(Angles.Of(to) - m.Yaw));
             if (foe.Mood == EnemyMood.Idle && gap > 24) { }
+            else if (m.Kind.Kind == MountKind.Pondback && Walls(m, danger)) { b |= Buttons.Dodge; if (gap < 4) move = Vector3.Zero; }       // turn to it and take it on the shell
             else if (m.Kind.Wingbeats > 0 && (m.Charging || m.ChargeWindup > 0 || gap < 28 && m.Meter >= m.Tuning.ChargeCost)) { b |= Wings(m, foe); return Frame(b, to); }
-            else if (gap < reach && gap > (butts ? 2.5f : 6) && off < 0.25f && m.Meter >= m.Tuning.ChargeCost && _style != 2) b |= Buttons.Dodge;
+            else if (m.Kind.Kind != MountKind.Pondback && gap < reach && gap > (butts ? 2.5f : 6) && off < 0.25f && m.Meter >= m.Tuning.ChargeCost && _style != 2) b |= Buttons.Dodge;
             else if (m.Charging && gap > 3) { }
-            else if (_shoots && gap < 22 && _style == 1)
+            else if (_shoots && gap < 22 && (_style == 1 || m.Kind.Kind == MountKind.Pondback && m.Meter >= 0.6f))
             {   // circle and shoot
                 if (gap < 12) move = Vector3.Normalize(new Vector3(-to.Z, 0, to.X) - to * (gap < 7 ? 0.8f : 0)); if (_think <= 0) { _think = 0.12f; b |= Ready(h, 1) && h.SaddleStrike > 0 ? Buttons.AltSkill : Buttons.Attack; }
             }
-            else if (gap < 9 && off < 0.6f && (h.Health > h.MaxHealth * 0.4f) && !m.Charging && _style != 1) { b |= Buttons.Skill2; }
+            else if (gap < 9 && off < 0.6f && (h.Health > h.MaxHealth * 0.4f) && !m.Charging && _style != 1 && (m.Kind.Kind != MountKind.Pondback || m.Meter < (foe.Boss ? 0.75f : 0.6f))) { b |= Buttons.Skill2; }     // a turtle is worth staying on while its wall can go up
+            else if (gap < 4 && m.Kind.Kind == MountKind.Pondback) { if (_think <= 0) { _think = 0.12f + (1 - skill) * (h.Class == HeroClass.Slipknife ? 0.25f : 0.35f); b |= Buttons.Attack; } }     // it stays put, so it swings no faster than on foot
             else if (gap < 4) b |= Buttons.Attack;
             if (gap < 5 && off > 1.2f) move = m.Forward;                       // ride through, then come round
         }
@@ -75,17 +90,17 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
         if (h.Riding is null && Round(h, foe) is { } way) { move = way; if (_shoots) b &= ~(Buttons.Attack | Buttons.Skill2 | Buttons.Skill3); }
         else if (foe.Boss && _shoots && Angles.Flat(h.Feet - foe.Home).Length() > foe.Kind.Leash - 8) move = Vector3.Normalize(Angles.FlatUnit(foe.Home - h.Feet, h.Forward) + move * 0.5f);      // do not back out of the arena
         if (Avoid(out var away, out var act)) { if (away != Vector3.Zero) move = away; if (act != 0) b = act; else if (h.Riding is null) b &= Buttons.Attack | Buttons.Potion | Buttons.Whistle; }
-        if (foe.Boss && Angles.Flat(h.Feet - foe.Home).Length() > foe.Kind.Leash - 4) { move = Angles.FlatUnit(foe.Home - h.Feet, h.Forward); b &= ~(Buttons.Dodge | Buttons.Skill1); }      // outside, a boss gives up and heals
-        return Frame(b | Wedged(h, ref move), move);
+        bool edge = foe.Boss && Angles.Flat(h.Feet - foe.Home).Length() > foe.Kind.Leash - 4; if (edge) { move = Angles.FlatUnit(foe.Home - h.Feet, h.Forward); b &= ~(Buttons.Dodge | Buttons.Skill1); }      // outside, a boss gives up and heals
+        return Frame(b | Wedged(h, ref move, edge), move);
     }
     Vector3 _was; float _still, _off; int _side = 1;
     /// <summary>What anyone does who is caught on something: hops off to one side.</summary>
-    Buttons Wedged(Hero h, ref Vector3 move)
+    Buttons Wedged(Hero h, ref Vector3 move, bool onward)
     {
         _still = h.Riding is null && move.Length() > 0.5f && Angles.Flat(h.Feet - _was).Length() < 0.01f ? _still + SimConst.Dt : 0; _was = h.Feet;
         if (_still > 1) { _still = 0; _off = 0.8f; _side = -_side; }
         if ((_off -= SimConst.Dt) <= 0 || move == Vector3.Zero) return 0;
-        move = Vector3.Normalize(new Vector3(-move.Z, 0, move.X) * _side - move * 0.4f); return Buttons.Jump;
+        move = Vector3.Normalize(new Vector3(-move.Z, 0, move.X) * _side + move * (onward ? 0.6f : -0.4f)); return Buttons.Jump;
     }
     /// <summary>On an owl: up a few beats, then a Talon Drop.</summary>
     static Buttons Wings(Mount m, Enemy foe)

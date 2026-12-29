@@ -124,6 +124,14 @@ public class HushwingTests
         var plain = Fly(null); Assert.True(plain.Hit > 0, "missed"); Assert.InRange(Fly("tack.saddle.racing").Speed / plain.Speed, 1.05f, 1.09f); Assert.True(Fly("tack.saddle.war").Hit > plain.Hit * 1.04f, $"{Fly("tack.saddle.war").Hit} against {plain.Hit}");
     }
 
+    [Fact] public void WildOwlsComeAtNightAndStayWhileSomeoneCourtsThem()
+    {
+        static int Owls(SimWorld w) => w.Context.Actors.Count(a => a is Mount { Wild: not null });
+        var w = new SimWorld(7); w.Sky.Start = 0.5; w.AddWildFromData(); var h = w.AddHero(HeroClass.Warden, 9, w.OnGround(FlightField.RoostX, FlightField.RoostZ + 60)); Run(w, h, 2.1f); Assert.Equal(0, Owls(w)); Assert.Equal(5, w.Context.Actors.Count(a => a is Forage));
+        w.Sky.Start = 0.9; Run(w, h, 2.1f); Assert.Equal(2, Owls(w)); var courted = w.Context.Actors.OfType<Mount>().First(); courted.Wild!.Suitor = h;
+        w.Sky.Start = 1.5; Run(w, h, 2.1f); Assert.Same(courted, w.Context.Actors.OfType<Mount>().Single()); courted.Wild.Suitor = null; Run(w, h, 2.1f); Assert.Equal(0, Owls(w)); w.Sky.Start = 1.9; Run(w, h, 2.1f); Assert.Equal(2, Owls(w));
+    }
+
     [Fact] public void ALooseOwlLandsBesideAFoeAndBites()
     {
         var (w, h, m) = Saddled(); h.Companion = m; w.AddEnemy("enemy.snapper_bruiser", 9, w.OnGround(h.Feet.X, h.Feet.Z - 8), 1); Climb(w, h, m, 2); int bites = 0; bool landed = false;

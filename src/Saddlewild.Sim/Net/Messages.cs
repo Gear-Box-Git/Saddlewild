@@ -68,7 +68,7 @@ public sealed class ActorCodec(IContentDb content)
         if (a.Action.Def is { } d) { action = IndexOf(d); time = a.Action.Time; }
         switch (a)
         {
-            case Hero h: other = h.Riding?.Id ?? EntityId.None; if (h.Leaping) f |= ActorFlags.Leaping; if (h.DodgeLeft > 0) f |= ActorFlags.Dodging; if (h.RallyLeft > 0) f |= ActorFlags.Rallied; if (h.HiddenLeft > 0) f |= ActorFlags.Hidden; if (h.HawkLeft > 0) f |= ActorFlags.Hawk; if (h.RainLeft > 0) f |= ActorFlags.Raining; if (h is { Alive: false, DownLeft: > 0 }) mood = (byte)(1 + Math.Clamp(h.Help, 0, 1) * 200); else if (h.Climbing) mood = ClimbingMood; else if (h.Gliding) mood = GlidingMood; break;
+            case Hero h: other = h.Riding?.Id ?? EntityId.None; if (h.Seat == 1) f |= ActorFlags.SecondSeat; if (h.Leaping) f |= ActorFlags.Leaping; if (h.DodgeLeft > 0) f |= ActorFlags.Dodging; if (h.RallyLeft > 0) f |= ActorFlags.Rallied; if (h.HiddenLeft > 0) f |= ActorFlags.Hidden; if (h.HawkLeft > 0) f |= ActorFlags.Hawk; if (h.RainLeft > 0) f |= ActorFlags.Raining; if (h is { Alive: false, DownLeft: > 0 }) mood = (byte)(1 + Math.Clamp(h.Help, 0, 1) * 200); else if (h.Climbing) mood = ClimbingMood; else if (h.Gliding) mood = GlidingMood; break;
             case Mount m: if (m.Charging) f |= ActorFlags.Charging; if (m.ChargeWindup > 0) f |= ActorFlags.ChargeWindup; if (m.Skidding) f |= ActorFlags.Skidding; mood = (byte)((int)m.State | (int)m.Doing << 4);
                 if (m.Wild is { } wd) { f |= ActorFlags.Wild; trust = (byte)MathF.Round(wd.Trust * 50); wild = (byte)wd.Mood; other = wd.Suitor?.Id ?? EntityId.None; } break;
             case Enemy e:
@@ -127,13 +127,14 @@ public sealed class ActorCodec(IContentDb content)
         var g = h.Gear; w.F32(g.Damage); w.F32(g.Copper); w.F32(g.Speed); w.F32(g.Handling); w.F32(g.Mounted); w.F32(g.Armour); w.F32(g.Health); w.F32(g.Mending); w.F32(g.Breath);
         w.U8((byte)(h.Meal is { } eaten ? _meals.IndexOf(eaten) + 1 : 0)); w.F32(h.MealLeft);
         w.U8((byte)(h.Skills?.Nodes.Count ?? 0)); if (h.Skills is { } book) foreach (var n in book.Nodes) w.U8((byte)book.Rank(n.Id));
-        w.U8((byte)((h.Riding is not null ? 1 : 0) | (m is not null ? 2 : 0)));
+        bool behind = h.Seat == 1 && h.Riding is not null; w.U8((byte)((h.Riding is not null && !behind ? 1 : 0) | (m is not null ? 2 : 0) | (behind ? 4 : 0))); if (behind) w.Id(h.Riding!.Id);
         if (m is null) return;
         w.Id(m.Id); Common(w, m); w.Var((ulong)m.Level); w.U8((byte)m.State);
-        w.F32(m.Meter); w.F32(m.YawRate); w.F32(m.Speed); w.F32(m.ChargeWindup); w.F32(m.ChargeLeft); w.F32(m.FireTimer); w.F32(m.RunOn); w.F32(m.StuckFor); w.F32(m.BiteWait); w.F32(m.RetreatLeft); w.F32(m.SinceHurt); w.Bool(m.Skidding); w.Bool(m.WarnedLow); w.U8((byte)m.Doing); w.U8((byte)m.Wingbeats); w.F32(m.BeatWait); w.F32(m.FloatFor); w.F32(m.DropFrom); w.Id(m.DropMark); m.Gear.Write(w);
+        w.F32(m.Meter); w.F32(m.YawRate); w.F32(m.Speed); w.F32(m.ChargeWindup); w.F32(m.ChargeLeft); w.F32(m.FireTimer); w.F32(m.RunOn); w.F32(m.StuckFor); w.F32(m.BiteWait); w.F32(m.RetreatLeft); w.F32(m.SinceHurt); w.Bool(m.Skidding); w.Bool(m.WarnedLow); w.U8((byte)m.Doing); w.U8((byte)m.Wingbeats); w.F32(m.BeatWait); w.F32(m.FloatFor); w.F32(m.DropFrom); w.Id(m.DropMark); m.Gear.Write(w); w.F32(m.ShellFor);
     }
     /// <summary>Returns the id of the mount the state is about, or None. The caller must check it is the one it gave.</summary>
-    public EntityId ReadOwner(ref WireReader r, Hero h, Mount? m)
+    /// <param name="behind">The friend's mount they are riding on, for the caller to seat them on, or None.</param>
+    public EntityId ReadOwner(ref WireReader r, Hero h, Mount? m, out EntityId behind)
     {
         Common(ref r, h);
         h.Level = r.Int(); h.Xp = r.Signed(); h.Previous = (Buttons)r.U16(); h.Buffered = (Buttons)r.U16(); h.BufferLeft = r.F32(); for (int i = 0; i < h.Cooldowns.Length; i++) h.Cooldowns[i] = r.F32();
@@ -143,11 +144,11 @@ public sealed class ActorCodec(IContentDb content)
         h.Gear = new(r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32());
         int meal = r.U8(); h.Meal = meal > 0 && meal <= _meals.Count ? _meals[meal - 1] : null; h.MealLeft = r.F32();
         for (int i = 0, n = r.U8(); i < n; i++) { int rank = r.U8(); h.Skills?.Set(i, rank); }
-        byte has = r.U8(); h.Riding = null;
+        byte has = r.U8(); h.Riding = null; h.Seat = (byte)((has & 4) != 0 ? 1 : 0); behind = h.Seat == 1 ? r.Id() : EntityId.None;
         if ((has & 2) == 0) return EntityId.None;
         if (m is null) throw new WireException("state for a mount that has not appeared");
         var id = r.Id(); Common(ref r, m); m.Level = r.Int(); m.State = (Mounts.MountState)r.U8(); m.Rider = (has & 1) != 0 ? h : null; h.Riding = (has & 1) != 0 ? m : null;
-        m.Meter = r.F32(); m.YawRate = r.F32(); m.Speed = r.F32(); m.ChargeWindup = r.F32(); m.ChargeLeft = r.F32(); m.FireTimer = r.F32(); m.RunOn = r.F32(); m.StuckFor = r.F32(); m.BiteWait = r.F32(); m.RetreatLeft = r.F32(); m.SinceHurt = r.F32(); m.Skidding = r.Bool(); m.WarnedLow = r.Bool(); m.Doing = (Mounts.MountDoing)r.U8(); m.Wingbeats = r.U8(); m.BeatWait = r.F32(); m.FloatFor = r.F32(); m.DropFrom = r.F32(); m.DropMark = r.Id(); m.Gear = Mounts.MountGear.Read(ref r); return id;
+        m.Meter = r.F32(); m.YawRate = r.F32(); m.Speed = r.F32(); m.ChargeWindup = r.F32(); m.ChargeLeft = r.F32(); m.FireTimer = r.F32(); m.RunOn = r.F32(); m.StuckFor = r.F32(); m.BiteWait = r.F32(); m.RetreatLeft = r.F32(); m.SinceHurt = r.F32(); m.Skidding = r.Bool(); m.WarnedLow = r.Bool(); m.Doing = (Mounts.MountDoing)r.U8(); m.Wingbeats = r.U8(); m.BeatWait = r.F32(); m.FloatFor = r.F32(); m.DropFrom = r.F32(); m.DropMark = r.Id(); m.Gear = Mounts.MountGear.Read(ref r); m.ShellFor = r.F32(); return id;
     }
     void Common(WireWriter w, Actor a)
     {
@@ -170,7 +171,7 @@ public static class OwnerFields
     {
         ["Id"] = "sent once, on first sight", ["Def"] = "sent once", ["Side"] = "never changes", ["HalfWidth"] = "set from the kind", ["Height"] = "set from the kind",
         ["PrevFeet"] = "only for drawing", ["PrevYaw"] = "only for drawing", ["Class"] = "sent once", ["Name"] = "sent once", ["Input"] = "the client made it",
-        ["Kind"] = "sent once", ["Tuning"] = "sent once", ["Owner"] = "sent once", ["Companion"] = "sent once", ["Riding"] = "sent as a flag", ["Rider"] = "sent as a flag",
+        ["Kind"] = "sent once", ["Tuning"] = "sent once", ["Owner"] = "sent once", ["Companion"] = "sent once", ["Riding"] = "sent as a flag", ["Seat"] = "sent as a flag", ["Rider"] = "sent as a flag", ["Passenger"] = "read from the friend's own state",
         ["Interact"] = "used up by the host within the tick", ["Swap"] = "used up by the host within the tick", ["Rushed"] = "used up within the tick", ["Stable"] = "sent whole as StableTold", ["Record"] = "sent once", ["Wild"] = "nobody owns a wild one",
         ["Facts"] = "each change is sent as FactRaised", ["Character"] = "only for saving", ["Tracked"] = "the client chose it", ["Talk"] = "each turn is sent as TalkTurned",
         ["Items"] = "sent whole when it changes", ["Look"] = "sent on first sight and when it changes",
