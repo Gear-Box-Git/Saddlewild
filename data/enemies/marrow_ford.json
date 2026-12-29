@@ -5,7 +5,7 @@
   { "id": "enemy.snapper_spitter", "nameKey": "enemy.snapper_spitter", "region": "MarrowFord", "rank": "Normal", "healthScale": 0.75, "damageScale": 1.0, "moveSpeed": 4.4, "calmable": false, "lootTable": "loot.snapper",
     "attacks": [
       { "name": "spit", "windup": 0.7, "active": 0.1, "recovery": 0.9, "range": 15, "arcDegrees": 20, "power": 0.08, "poseKey": "spit", "soundKey": "spitter.windup", "blockable": true, "cooldown": 3.0, "minRange": 5, "projectile": true, "knock": 2 } ] },
-  { "id": "enemy.snapper_bruiser", "nameKey": "enemy.snapper_bruiser", "region": "MarrowFord", "rank": "Elite", "healthScale": 0.8, "damageScale": 1.0, "moveSpeed": 3.8, "calmable": false, "lootTable": "loot.snapper_elite",
+  { "id": "enemy.snapper_bruiser", "nameKey": "enemy.snapper_bruiser", "region": "MarrowFord", "rank": "Elite", "healthScale": 1.0, "damageScale": 1.0, "moveSpeed": 3.8, "calmable": false, "lootTable": "loot.snapper_elite",
     "attacks": [
       { "name": "slam", "windup": 0.9, "active": 0.12, "recovery": 1.2, "range": 3.4, "arcDegrees": 360, "power": 0.22, "poseKey": "slam", "soundKey": "bruiser.windup", "blockable": false, "cooldown": 3.2, "knock": 9, "launch": 5 },
       { "name": "sweep", "windup": 0.65, "active": 0.15, "recovery": 0.8, "range": 3.0, "arcDegrees": 150, "power": 0.15, "poseKey": "sweep", "soundKey": "bruiser.windup", "blockable": true, "lunge": 1.5, "cooldown": 2.2, "knock": 7 } ] }

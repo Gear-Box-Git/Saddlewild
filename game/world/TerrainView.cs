@@ -49,6 +49,9 @@ public sealed partial class TerrainView : Node3D
         for (int i = 0; i < AddsPerFrame && _done.TryDequeue(out var d); i++) Add(d.At, d.Meshes);
     }
 
+    /// <summary>Tells the shader how far away the hero is, so leaves in front of them open up.</summary>
+    public void OpenLeaves(float heroDepth) => _material.SetShaderParameter("hero_depth", heroDepth);
+
     void Plan()
     {
         _ring.Clear(); _next = 0; int r = _radius;

@@ -1,12 +1,13 @@
 name: checks
 on:
   pull_request:
+  workflow_call:
   push:
     branches: [main]
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: checks-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:

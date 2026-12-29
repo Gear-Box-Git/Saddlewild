@@ -40,7 +40,7 @@ public sealed partial class SkyView : Node3D
     {
         const int P = SimConst.ChunkCubes + 2, Shapes = 5, Each = 8;
         var r = new SimRandom(seed + 77); var cubes = new byte[P * P * P]; var mesher = new ChunkMesher(); _clouds = new MultiMeshInstance3D[Shapes];
-        var white = new StandardMaterial3D { AlbedoColor = new(.97f, .98f, .97f), Roughness = 1, SpecularMode = BaseMaterial3D.SpecularModeEnum.Disabled, EmissionEnabled = true, Emission = new(.62f, .68f, .72f), EmissionEnergyMultiplier = .55f, DisableFog = true };
+        var white = new StandardMaterial3D { AlbedoColor = new(.97f, .98f, .97f), Roughness = 1, SpecularMode = BaseMaterial3D.SpecularModeEnum.Disabled, EmissionEnabled = true, Emission = new(.72f, .78f, .80f), EmissionEnergyMultiplier = .62f, DisableFog = true };
         for (int s = 0; s < Shapes; s++)
         {
             Array.Clear(cubes); int puffs = 4 + r.Range(0, 4);

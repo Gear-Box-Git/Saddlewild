@@ -20,9 +20,17 @@ godot --headless --path game -- --bench
 ```
 The first saves pictures of the scripted player from tick 60 to 420, every 90. The second times 20 seconds of play.
 
+`dotnet run -c Release --project tools/Trials` measures handling, kill times and how scripted players fare against each pack.
+
+A drawn recording can take a minute or two without a graphics card. Search its output for `SHADER ERROR`: a broken shader still draws, in grey.
+
+## Making a release
+Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, merge, then push the tag `vX.Y.Z`. The release workflow tests, exports, starts the game on Windows and publishes the download with checksums.
+
 ## Next
-1. Compare rival riding, camera and combat versions and keep the best.
-2. Play, compare with the concept, fix the weakest parts, tag 0.1.
+1. A person plays 0.1 on a real graphics card: feel, frame rate, loudness.
+2. The rest of milestone 0.1 in [docs/design/04-milestones.md](docs/design/04-milestones.md): full terrain and the network base.
+3. Known small faults are in the issues.
 
 ## Who owns what
 | Folder | Thread |

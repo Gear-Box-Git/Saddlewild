@@ -1,6 +1,8 @@
 shader_type spatial;
 // One material for all land. The cube kind arrives in COLOR.r; tints and patches come from each cube's whole-number position,
 // so merged faces still look like single cubes and every chunk agrees with its neighbours.
+// Leaves between the lens and the hero open up, as dots rather than glass, so nothing needs sorting.
+uniform float hero_depth = 0.0;
 varying vec3 world_at;
 varying vec3 face;
 varying flat float kind_in;
@@ -23,6 +25,13 @@ void vertex() {
 
 void fragment() {
 	int kind = int(kind_in);
+	if (kind >= 14 && kind <= 16) {
+		float depth = -VERTEX.z; vec2 middle = (SCREEN_UV - vec2(0.5, 0.52)) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
+		float open = (1.0 - smoothstep(0.30, 0.62, length(middle))) * (1.0 - smoothstep(hero_depth - 0.5, hero_depth + 1.5, depth));
+		open = max(open, 1.0 - smoothstep(1.2, 2.6, depth));
+		ivec2 dot_at = ivec2(FRAGCOORD.xy) & ivec2(3); float order = float((dot_at.x * 5 + dot_at.y * 11 + (dot_at.x ^ dot_at.y) * 3) & 15) / 16.0;
+		if (open > 0.0 && order < open * 0.97) discard;
+	}
 	ivec3 cube = ivec3(floor((world_at - face * 0.05) * 2.0));
 	float far = clamp((length(VERTEX) - 50.0) / 110.0, 0.0, 1.0);   // calm the grain before it can shimmer
 	float t = cell(cube, 1u) - 0.5;
