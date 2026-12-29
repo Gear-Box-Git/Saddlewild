@@ -18,6 +18,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     /// <summary>Whatever the plan is, nobody stands in one spot for fifteen seconds unless they are resting: then it is a walk in some other direction.</summary>
     public InputFrame Next()
     {
+        foreach (var e in _ctx.Events) if (e is After.FarSiteTold { Phase: After.FarPhase.Done } done) _rung.Add((done.X, done.Z));      // answered, for me or for others
         uint t = _ctx.Tick; if (hero.Climbing) return new(t, 0, new(hero.Forward.X, hero.Forward.Z), CameraYaw, 0);      // up and over
         var f = Plan();
         if (Vector3.Distance(_spot, hero.Feet) > 3 || hero.Talk.Going || hero.Health < hero.MaxHealth / 2) (_spot, _since) = (hero.Feet, t);
@@ -49,9 +50,9 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         var prey = goal?.Fact is "did.saddle_hit" or "did.leap_off" or "killed.mounted" ? _ctx.Actors.OfType<Enemy>().Where(e => e.Alive && _chased.GetValueOrDefault(e.Id) < 2700).MinBy(e => Vector3.Distance(e.Feet, hero.Feet)) : null;
         if (prey is not null) _chased[prey.Id] = _chased.GetValueOrDefault(prey.Id) + 1;
         if (prey is not null && Vector3.Distance(prey.Feet, hero.Feet) < 22 && Clear(prey.Centre)) { var f = _rider.Next(); CameraYaw = _rider.CameraYaw; return f; }
-        if (goal is not null && Den(goal) is { } den && Vector2.Distance(den.Centre, new(hero.Feet.X, hero.Feet.Z)) is var off && (off < 15 || off < 40 && _fighter?.Pack == world.PackNumber(den.Id.Value)) && Sees(den))
+        if (goal is not null && Den(goal) is { } den && Vector2.Distance(den.Centre, new(hero.Feet.X, hero.Feet.Z)) is var off && (off < 15 || off < 40 && _fighter?.Pack == Number(den)) && Sees(den))
         {
-            _fighter ??= new(world, hero, 0.8f) { OnFootOnly = true }; _fighter.Pack = world.PackNumber(den.Id.Value);
+            _fighter ??= new(world, hero, 0.8f) { OnFootOnly = true }; _fighter.Pack = Number(den);
             foreach (var a in _ctx.Actors) if (a is Enemy { Alive: true } e && e.Pack == _fighter.Pack) { var f = _fighter.Next(); CameraYaw = _fighter.CameraYaw; return f; }
             if (off < 8 && goal.Count > 1) _empty[den] = t;
         }
@@ -64,12 +65,13 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         else if (goal is not null) to = prey?.Feet ?? Where(goal);
         if (to is not null && foe is null && !Hunted() && Fire() is { } fire && Vector2.Distance(fire, new(hero.Feet.X, hero.Feet.Z)) < 40) { to = world.OnGround(fire.X + 2.2f, fire.Y + 1.4f); near = .5f; }      // wake up nearer next time
         // A galloping mount circles whoever is waiting, so rein in and step off a little way short.
-        if (hero.Riding is not null && goal is not null && to is { } person && Vector3.Distance(person, hero.Feet) < 9 && (goal.Fact.StartsWith("quest.started.", StringComparison.Ordinal) || QuestLog.Teller(_ctx.Content, goal.Fact, hero.Facts) is not null)) { to = null; if (t % 60 < 3) held |= Buttons.Whistle; }
+        if (hero.Riding is not null && goal is not null && to is { } person && Vector3.Distance(person, hero.Feet) < 9 && (goal.Fact == "far.bells" || goal.Fact.StartsWith("quest.started.", StringComparison.Ordinal) || QuestLog.Teller(_ctx.Content, goal.Fact, hero.Facts) is not null)) { to = null; if (t % 60 < 3) held |= Buttons.Whistle; }
         // Hemmed in on a mount, between tables perhaps: step off and walk a while. Otherwise ride when it is a long way.
         if (hero.Riding is not null && _path.Count is > 0 and < 4 && to is { } far && Vector3.Distance(far, _path[^1]) > (_path.Count == 1 ? 6 : 12)) { _walk = t + 1200; if (t % 60 < 3) held |= Buttons.Whistle; }
         if (t > _walk && hero is { Riding: null, Companion: not null, WantsMount: <= 0 } && foe is null && to is { } off_ && Vector3.Distance(off_, hero.Feet) > 80 && t % 120 < 3) held |= Buttons.Whistle;
         if (Chest(goal) is { } chest && Vector3.Distance(chest, hero.Feet) < Items.TreasureSystem.Reach && t % 30 == 0) held |= Buttons.Interact;
         if (goal?.Fact.StartsWith("foraged.", StringComparison.Ordinal) == true && foe is null && t % 30 == 0) held |= Buttons.Interact;
+        if (goal?.Fact == "far.bells" && foe is null && hero.Riding is null && t % 30 == 0) held |= Buttons.Interact;
         if (foe is null && hero.Riding is null && goal is not null && world.Quests.Talk.Near(_ctx, hero) is { } n && Tells(n, goal.Fact) && t % 30 == 0) held |= Buttons.Interact;
         if (to is { } at)
         {
@@ -147,12 +149,15 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     PackDef? _practice; bool _round; uint _chosen, _walk; readonly HashSet<PackDef> _tried = [];
     /// <summary>Told only to get stronger: the nearest pack not yet beaten that is no match for the hero. One that takes more than two and a half minutes to get at is left for later.</summary>
     IEnumerable<PackDef> Open() => _ctx.Content.All<PackDef>().Where(d => _ctx.Content.Get<World.LocationDef>(d.Location) is { Kind: not World.LocationKind.Dungeon } l && l.Region == Region && !d.Members.Any(m => _ctx.Content.Get<EnemyDef>(new(m)).Rank == EnemyRank.Boss));
+    /// <summary>What the creatures of a pack carry. A guest's own world holds no packs, but the host's are numbered in the order of the data.</summary>
+    int Number(PackDef p) { if (world.PackNumber(p.Id.Value) is > 0 and var n) return n; int i = 1; foreach (var d in _ctx.Content.All<PackDef>()) { if (d == p) return i; i++; } return 0; }
     PackDef? Practice()
     {
-        // Once everything has been beaten it is round again, so then a pack is done with when nobody is left in it.
-        if (_practice is { } p && _ctx.Tick - _chosen < 9000 && !(_round ? Vector2.Distance(p.Centre, new(hero.Feet.X, hero.Feet.Z)) < 8 && !_ctx.Actors.Any(a => a is Enemy { Alive: true } e && e.Pack == world.PackNumber(p.Id.Value)) : hero.Facts.Has("cleared." + p.Id.Value))) return p;
+        // A pack is done with once it is beaten, or when nobody is in: friends may have been here first, and nobody comes back while they stand about.
+        if (_practice is { } p && _ctx.Tick - _chosen < 9000 && !(!_round && hero.Facts.Has("cleared." + p.Id.Value)) && !(Vector2.Distance(p.Centre, new(hero.Feet.X, hero.Feet.Z)) < 8 && !_ctx.Actors.Any(a => a is Enemy { Alive: true } e && e.Pack == Number(p)))) return p;
         if (_practice is { } done) _tried.Add(done); _chosen = _ctx.Tick;
-        var at = new Vector2(hero.Feet.X, hero.Feet.Z); var left = Open().Where(d => !hero.Facts.Has("cleared." + d.Id.Value)).ToList(); if (_round = left.Count == 0) left = [.. Open().Where(d => Vector2.Distance(d.Centre, at) > 60)]; if (left.All(_tried.Contains)) _tried.Clear();
+        var at = new Vector2(hero.Feet.X, hero.Feet.Z); var left = Open().Where(d => !hero.Facts.Has("cleared." + d.Id.Value) && !_tried.Contains(d)).ToList();
+        if (_round = left.Count == 0) { left = [.. Open().Where(d => Vector2.Distance(d.Centre, at) > 60)]; if (left.All(_tried.Contains)) _tried.Clear(); }       // all beaten or nobody in: round again
         return _practice = left.Where(d => d.Level <= hero.Level + 1 && !_tried.Contains(d)).MinBy(d => Vector2.Distance(d.Centre, at)) ?? left.Where(d => !_tried.Contains(d)).MinBy(d => d.Level);
     }
     /// <summary>The nearest campfire, unless it is the one the hero would wake at.</summary>
@@ -164,13 +169,37 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     readonly Dictionary<PackDef, uint> _empty = [];
     bool Sees(PackDef den) { var at = world.OnGround(den.Centre.X, den.Centre.Y); return MathF.Abs(at.Y - hero.Feet.Y) < 5 && Clear(at + Vector3.UnitY * 1.5f); }      // seen up on a wall is not yet reached
     bool Clear(Vector3 to) => !world.Terrain.Raycast(hero.Centre, to - hero.Centre, Vector3.Distance(to, hero.Centre), out _);
+    readonly Dictionary<Vector2, uint> _picked = [];
+    /// <summary>No such plant in sight, and a guest sees only those nearby: to the nearest place where they grow, and on to the next if it has been picked bare.</summary>
+    Vector3? Grows(string food)
+    {
+        bool Is(ContentId f) => _ctx.Content.Get<Mounts.ForageDef>(f).Food.Value == food; var at = new Vector2(hero.Feet.X, hero.Feet.Z);
+        var all = _ctx.Content.All<Mounts.PatchDef>().Where(p => Is(p.Forage)).Select(p => p.Centre).Concat(_ctx.Content.All<Mounts.WildDef>().Where(d => Is(d.Forage)).SelectMany(d => d.Bushes)).ToList(); if (all.Count == 0) return null;
+        foreach (var p in all) if (Vector2.Distance(p, at) < 8) _picked[p] = _ctx.Tick;
+        var to = all.OrderBy(p => _picked.TryGetValue(p, out uint t) && _ctx.Tick - t < 5400).ThenBy(p => Vector2.Distance(p, at)).First(); return world.OnGround(to.X, to.Y);
+    }
+    readonly HashSet<(int, int)> _rung = []; int _bells; (int, int) _bell;
+    /// <summary>The nearest old bell of the Far Reach that has not been answered yet.</summary>
+    Vector3? Bell()
+    {
+        if ((world.Terrain.Generator as World.ReachGenerator)?.Layout(world.Terrain.Seed).Far is not { } land) return null;
+        if (hero.Facts.Get("far.bells") is var n && n > _bells) { _bells = n; _rung.Add(_bell); }
+        var at = new Vector2(hero.Feet.X, hero.Feet.Z); var (cx, cz) = World.FarLand.CellAt(at.X, at.Y); World.FarSite? best = null; float least = float.MaxValue;
+        for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++)
+            {
+                if (cx + i < 0 || _rung.Contains((cx + i, cz + j)) || land.SiteOf(cx + i, cz + j) is not { Kind: World.FarSiteKind.Bell } s) continue;
+                float d = Vector2.Distance(s.Centre, at); if ((s.CellX, s.CellZ) == _bell) d -= 150; if (d < least) (least, best) = (d, s);
+            }
+        if (best is not { } to) return null; _bell = (to.CellX, to.CellZ); return world.OnGround(to.Centre.X + 1.5f, to.Centre.Y + 2);
+    }
     Vector3? Where(FactGoal g)
     {
+        if (g.Fact == "far.bells") return Bell();
         if (Den(g) is { } den) return world.OnGround(den.Centre.X, den.Centre.Y);
         foreach (var n in _ctx.Content.All<NpcDef>()) if (When.All(n.When, hero.Facts) && Tells(n, g.Fact)) return TalkSystem.PlaceOf(_ctx, n);
         if (g.Fact.StartsWith("visited.", StringComparison.Ordinal)) { var c = _ctx.Content.Get<World.LocationDef>(new(g.Fact[8..])).Centre; return world.OnGround(c.X, c.Y); }
         if (g.Fact.StartsWith("foraged.", StringComparison.Ordinal)) return _ctx.Actors.OfType<Forage>().Where(f => "foraged." + f.Kind.Food.Value == g.Fact).MinBy(f => Vector3.Distance(f.Feet, hero.Feet))?.Feet
-            ?? _ctx.Content.All<Mounts.WildDef>().Where(d => "foraged." + _ctx.Content.Get<Mounts.ForageDef>(d.Forage).Food.Value == g.Fact).SelectMany(d => d.Bushes).OrderBy(b => Vector2.Distance(b, new(hero.Feet.X, hero.Feet.Z))).Select(b => (Vector3?)world.OnGround(b.X, b.Y)).FirstOrDefault();      // none in sight: back to where it grows
+            ?? Grows(g.Fact[8..]);
         if (Chest(g) is { } chest) return chest;
         if (!g.Fact.StartsWith("killed.", StringComparison.Ordinal) && !g.Fact.StartsWith("calmed.", StringComparison.Ordinal)) return null;
         Enemy? best = null; float d = float.MaxValue; foreach (var a in _ctx.Actors) if (a is Enemy { Alive: true } e && e.Def.Value == g.Fact[7..] && Vector3.Distance(e.Feet, hero.Feet) < d) { d = Vector3.Distance(e.Feet, hero.Feet); best = e; }
