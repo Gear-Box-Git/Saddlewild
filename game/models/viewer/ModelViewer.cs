@@ -7,7 +7,7 @@ namespace Saddlewild.Game.Models.Viewer;
 
 /// <summary>Draws models and clips to a picture, for checking art without playing. See tools/models/README.md.
 /// Each row after "--" is subject:clip:frames[:turn]. A subject is a class (warden, fletcher, stormhand, slipknife),
-/// emberjack, wild, a short name below, any model id such as enemy.snapper, or a class riding: warden@emberjack.
+/// emberjack, cragram, hushwing, wild, wild_cragram, a short name below, any model id such as enemy.snapper, or a class riding: warden@emberjack.
 /// With only "test" after "--" it checks every model and clip instead.</summary>
 public sealed partial class ModelViewer : Node3D
 {

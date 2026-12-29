@@ -94,7 +94,7 @@ mounts = tuple(m["id"].split(".")[1] + "." for p in DATA.glob("mounts/**/*.json"
 voices = {e.get("voice", "snapper") for p in DATA.glob("enemies/**/*.json") if (d := json.loads(p.read_text()))["kind"] == "enemy" for e in d["items"]}
 friend = min(v for k, v in tone_of.items() if k.startswith(mounts) and not k.startswith("cragram.") and not k.endswith((".idle", ".beat")))
 foe = max(v for k, v in tone_of.items() if k.split(".")[0] in voices and (k.endswith(".alert") or SOUNDS[k].tell))
-# The Cragram is big and speaks low, so only its glad and hurt voices are held to it.
+# The Cragram is big enough to be low, but what it says to you must still stand clear of a threat.
 ram = min(v for k, v in tone_of.items() if k.startswith("cragram.") and k.split(".")[1] in ("happy", "answer", "hurt", "retreat"))
 need(ram > foe, f"Cragram ({ram:.0f} Hz) and foes ({foe:.0f} Hz) overlap in tone")
 need(friend > foe, f"Mounts ({friend:.0f} Hz) and foes ({foe:.0f} Hz) overlap in tone")

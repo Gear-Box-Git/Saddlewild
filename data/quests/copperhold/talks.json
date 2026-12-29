@@ -77,6 +77,8 @@
     {"name": "sorry_go", "lines": ["talk.odile_home.sorry_go.1"], "starts": "quest.copperhold.sorry"},
     {"name": "sorry_wait", "open": true, "when": [{"fact": "quest.started.quest.copperhold.sorry"}, {"fact": "told.odile.sorry", "atLeast": 0, "below": 1}], "lines": ["talk.odile_home.sorry_wait.1"]},
     {"name": "after", "open": true, "lines": ["talk.odile_home.after.1", "talk.odile_home.after.2"]}]},
+  {"id": "talk.wick_end", "npc": "npc.wick_end", "nodes": [
+    {"name": "idle", "open": true, "lines": ["talk.wick_end.idle.1", "talk.wick_end.idle.2"]}]},
   {"id": "talk.maud_end", "npc": "npc.maud_end", "nodes": [
     {"name": "idle", "open": true, "lines": ["talk.maud_end.idle.1"]}]},
   {"id": "talk.tuff_end", "npc": "npc.tuff_end", "nodes": [
