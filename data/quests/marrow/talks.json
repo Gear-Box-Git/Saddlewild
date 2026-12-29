@@ -7,6 +7,11 @@
       "choices": [{"textKey": "talk.juniper.ask.bell", "go": "bell"}, {"textKey": "talk.juniper.ask.snappers", "go": "snappers"}]},
     {"name": "bell", "lines": ["talk.juniper.bell.1", "talk.juniper.bell.2"], "then": "snappers"},
     {"name": "snappers", "lines": ["talk.juniper.snappers.1", "talk.juniper.snappers.2"]},
+    {"name": "ember", "open": true, "when": [{"fact": "told.juniper.clear"}, {"fact": "tamed.emberjack"}, {"fact": "told.juniper.ember", "atLeast": 0, "below": 1}],
+      "lines": ["talk.juniper.ember.1", "talk.juniper.ember.2", "talk.juniper.ember.3"], "facts": ["told.juniper.ember"]},
+    {"name": "snare", "open": true, "when": [{"fact": "told.juniper.clear"}, {"fact": "tamed.emberjack", "atLeast": 0, "below": 1}],
+      "lines": ["talk.juniper.snare.1"], "choices": [{"textKey": "talk.juniper.ask.tame", "go": "tame"}, {"textKey": "talk.bye"}]},
+    {"name": "tame", "lines": ["talk.juniper.tame.1", "talk.juniper.tame.2"]},
     {"name": "waiting", "open": true, "when": [{"fact": "told.juniper.clear", "atLeast": 0, "below": 1}], "lines": ["talk.juniper.waiting.1"]},
     {"name": "idle", "open": true, "lines": ["talk.juniper.idle.1"], "choices": [{"textKey": "talk.juniper.ask.bell", "go": "bell2"}, {"textKey": "talk.bye"}]},
     {"name": "bell2", "lines": ["talk.juniper.bell.1", "talk.juniper.bell.2"]}

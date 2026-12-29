@@ -4,10 +4,10 @@ using Saddlewild.Sim.Mounts;
 using Saddlewild.Sim.Quests;
 namespace Saddlewild.Sim.Save;
 
-/// <summary>Saves a character by itself: soon after anything that would hurt to lose, and at least once a minute.</summary>
+/// <summary>Saves a character by itself: soon after anything that would hurt to lose, and at least every 20 seconds, so a crash costs little even on a long ride.</summary>
 public sealed class Autosave(SaveStore store, CharacterSave character, WorldSave world)
 {
-    public const float Every = 60, Gap = 5;
+    public const float Every = 20, Gap = 5;
     float _since; bool _due; double _played = character.PlayedSeconds; CharacterSave _last = character;
     public CharacterSave Last => _last;
 
@@ -21,7 +21,8 @@ public sealed class Autosave(SaveStore store, CharacterSave character, WorldSave
     static bool Matters(ISimEvent e, Hero h) => e switch
     {
         LevelledUp l => l.Hero == h.Id, QuestStarted q => q.Hero == h.Id, QuestAdvanced q => q.Hero == h.Id, QuestCompleted q => q.Hero == h.Id, PlaceFound p => p.Hero == h.Id,
-        MountTamed t => t.Player == h.Id, HeroReturned r => r.Hero == h.Id, _ => false,
+        MountTamed t => t.Player == h.Id, HeroReturned r => r.Hero == h.Id,
+        Items.LootGained g => g.Hero == h.Id && g.Rarity >= Items.Rarity.Rare, Items.WeaponChanged c => c.Hero == h.Id, _ => false,
     };
     /// <summary>For pausing and leaving. Follow with SaveStore.Flush when leaving.</summary>
     public void Now(Hero h)

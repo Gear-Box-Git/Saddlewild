@@ -8,7 +8,7 @@ namespace Saddlewild.Sim.Actors;
 /// Runs inside the hero's own step, so a distant player's shots meet creatures where that player saw them.</summary>
 public sealed partial class HeroSystem
 {
-    public const float RainReach = 6.5f, HawkBonus = 1.25f, AmbushBonus = 1.8f, BehindBonus = 1.3f, SoakedBonus = 1.3f;
+    public const float RainReach = 6.5f, HawkBonus = 1.25f, AmbushBonus = 1.5f, BehindBonus = 1.2f, SoakedBonus = 1.3f;
     const float ArcJump = 6.5f, ArcFade = 0.85f; const int ArcMost = 5;
 
     /// <summary>The moment an action lands. Called once for each of its hits.</summary>

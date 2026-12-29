@@ -1,0 +1,37 @@
+# Items, loot and weapon cubes
+
+| File in `src/Saddlewild.Sim/Items` | Holds |
+|---|---|
+| `Items.cs`, `ItemDefs.cs` | the records: items, slots, gifts, loot tables |
+| `Inventory.cs` | one hero's bag, chest and worn gear, and every rule about them |
+| `ItemOrders.cs` | what a player can ask for |
+| `WeaponShape.cs` | which cells a weapon fills and where cubes may go |
+| `HeroStats.cs` | what gear adds up to |
+| `LootSystem.cs` | orders carried out, loot rolled and handed over |
+
+## Using it
+- **Read:** `hero.Items` has `Bag`, `Equipped`, `Chest`, `Worn(slot)` and `Count(id)`. `Version` goes up with every change. It is null for other players' heroes in a world you have joined; use `hero.Look` to draw their weapon.
+- **Change, as a player:** ask `Items.WhyNot(order)` for a reason to show, then send the order with `ISession.Do(order)`. A joined player sees it at once, and the host has the last word.
+- **Give, as a rule:** `LootSystem.Give(ctx, hero, id, count, at)` or `GiveTable(ctx, hero, table, level, at)`. It cannot fail: what does not fit goes to the chest.
+- **Use up:** `hero.Items.Take(id, count)` returns false and changes nothing if there are too few.
+- **Hit:** power comes from `hero.HitPower(source)`. After changing level or gear by hand, call `HeroStats.Refresh(hero)`.
+
+## Cubes
+A cube must touch the weapon or another cube that holds on to it, at most 4 cells out, and never where a hand, a bowstring or an arrow needs room. The weapon's own cells are read from its model in `game/models`, so a changed model changes the rules with it. Space to keep clear is in `data/items/weapon_frames.json`.
+
+Each cube adds 1.25%, so a full weapon adds 40% whatever the mix.
+
+| Cube | Adds |
+|---|---|
+| Skysteel | attack speed; a skill's wind-up and recovery, but not its active part |
+| Copper | damage of the weapon itself |
+| Oak | skills return sooner, and swinging slows you less |
+| Saddle gold | damage from the saddle: swings, charge, fire and leaping off |
+
+`dotnet run -c Release --project tools/Trials` compares the four.
+
+## Loot
+Tables are in `data/loot`. Gear always suits the hero who finds it. After three times the usual wait with none, the next roll gives a piece. By simulation, the 85 kills to level 5 give about 10 pieces and enough cubes to fill one weapon.
+
+## Not here yet
+Opening treasure chests in the world, crafting, cooking, trade, and tack for mounts.

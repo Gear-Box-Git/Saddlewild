@@ -75,7 +75,7 @@ public class ClassTests
     {
         var (w, h) = Field(HeroClass.Slipknife); var e = Dummy(w, h, 2); int plain = Hurt(Press(w, h, Buttons.Attack, 0.4f), e); Run(w, h, 1.2f); Assert.Same(h, e.Target);
         Press(w, h, Buttons.Skill1, 0.4f); Assert.Null(e.Target); Assert.True(h.HiddenLeft > 1); h.Place(w.OnGround(e.Feet.X, e.Feet.Z + 2), 0); e.Place(e.Feet, MathF.PI); var seen = Press(w, h, Buttons.Attack, 0.3f);
-        Assert.True(Hurt(seen, e) > plain * 1.5f); Assert.Contains(seen, x => x is DamageDealt { Source: DamageSource.Ambush }); Assert.Equal(0, h.HiddenLeft);
+        Assert.True(Hurt(seen, e) > plain * 1.35f); Assert.Contains(seen, x => x is DamageDealt { Source: DamageSource.Ambush }); Assert.Equal(0, h.HiddenLeft);
     }
     [Fact] public void SlipcutEndsBehindTheTargetHavingCutItOnce()
     { var (w, h) = Field(HeroClass.Slipknife); var e = Dummy(w, h, 5); var seen = Press(w, h, Buttons.Skill2, 0.5f); Assert.True(h.Feet.Z < e.Feet.Z - 0.5f, "not behind"); Assert.Equal(1, seen.Count(x => x is DamageDealt)); }

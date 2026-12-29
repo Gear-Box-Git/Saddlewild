@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using Saddlewild.Game.Models;
 using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Combat;
+using Saddlewild.Sim.Content;
+using Saddlewild.Sim.Items;
 using Saddlewild.Sim.Mounts;
 using Saddlewild.Sim.World;
 
@@ -26,19 +29,20 @@ public sealed partial class ActorView : Node3D
     {
         var v = new ActorView { Actor = a, _land = land, Name = $"actor{a.Id.Value}" };
         v.Model = a is Mount { Wild: not null } ? BoxModel.Create(a.Def.Value, null, "tack") : BoxModel.Create(a.Def.Value); v.Model.AutoAdvance = false; v.AddChild(v.Model);
-        if (a is Hero h) Arm(v.Model, h.Class);
+        if (a is Hero h) v.Arm(h.Class, h.Look);
         OffTheGround(v.Model); v._lastTickY = a.Feet.Y; return v;
     }
 
-    /// <summary>Puts the class's weapons in its hands.</summary>
-    public static void Arm(BoxModel hero, HeroClass c)
+    /// <summary>Puts the hero's own weapon in their hands, with its colours and cubes. Slipknives hold two, and only Wardens carry a shield.</summary>
+    void Arm(HeroClass c, WeaponLook? look)
     {
-        foreach (var (id, socket) in c switch
-        {
-            HeroClass.Fletcher => new[] { ("bow", "hand_l") }, HeroClass.Stormhand => [("staff", "hand_r")], HeroClass.Slipknife => [("twinblade", "hand_r"), ("twinblade", "hand_l")], _ => [("mace", "hand_r"), ("shield", "shield")],
-        }) hero.Attach(BoxModel.Create("weapon." + id), socket);
-        foreach (var p in hero.Props) p.AutoAdvance = false;
+        _look = look; foreach (var old in _held) { Model.Detach(old); old.QueueFree(); } _held.Clear();
+        var (plain, hands) = c switch { HeroClass.Fletcher => ("weapon.bow", new[] { "hand_l" }), HeroClass.Stormhand => ("weapon.staff", ["hand_r"]), HeroClass.Slipknife => ("weapon.twinblade", ["hand_r", "hand_l"]), _ => ("weapon.mace", ["hand_r"]) };
+        foreach (string hand in hands) Hold(look is null ? BoxModel.Create(plain) : ItemLooks.Build(Content.Get<ItemDef>(look.Weapon), look.Cubes), hand);
+        if (c == HeroClass.Warden) Hold(BoxModel.Create("weapon.shield"), "shield");
     }
+    void Hold(BoxModel m, string socket) { Model.Attach(m, socket); m.AutoAdvance = false; OffTheGround(m); _held.Add(m); }
+    WeaponLook? _look; readonly List<BoxModel> _held = []; static readonly IContentDb Content = ContentDb.Load();
 
     /// <summary>Puts a model on its own drawing layer, so ground warnings paint the ground and not the creatures on it.</summary>
     static void OffTheGround(Node n) { if (n is VisualInstance3D v) v.Layers = 2; foreach (var c in n.GetChildren(true)) OffTheGround(c); }
@@ -78,6 +82,7 @@ public sealed partial class ActorView : Node3D
 
     void DrawHero(Hero h)
     {
+        if (h.Look is not null && !ReferenceEquals(h.Look, _look)) Arm(h.Class, h.Look);
         if (h.Riding is { } m)
         {
             Anim.SetLocomotion(m.Charging || m.ChargeWindup > 0 ? "ride_charge" : !m.Grounded ? "ride_air" : SpeedNow > 6 ? "ride_run" : SpeedNow > .7f ? "ride_walk" : "ride_idle");
@@ -137,7 +142,7 @@ public sealed partial class ActorView : Node3D
                 string clip = action switch { "attack.mace.1" => "mace_1", "attack.mace.2" => "mace_2", "attack.mace.3" => "mace_3", "attack.mace.mounted" => ++_swing % 2 == 0 ? "mace_2" : "mace_1", "skill.leap_off" => "leap_land",
                     "attack.bow.3" => "pinning_shot", "attack.staff.1" => "staff_1", "attack.staff.2" => "staff_2", "attack.staff.3" => "arc", "attack.staff.mounted" => ++_swing % 2 == 0 ? "staff_2" : "staff_1",
                     "attack.blades.1" => "blades_1", "attack.blades.2" => "blades_2", "attack.blades.3" => "blades_3", "attack.blades.mounted" => ++_swing % 2 == 0 ? "blades_2" : "blades_1", _ when action.StartsWith("attack.bow", StringComparison.Ordinal) => "bow_shot", _ => action["skill.".Length..] };
-                if (clip == "brace") Anim.PlayAction(clip); else Anim.PlayAction(clip, MathF.Max(.02f, d.Windup), d.Active, d.Recovery); break;
+                if (clip == "brace") Anim.PlayAction(clip); else Anim.PlayAction(clip, MathF.Max(.02f, windup), action.StartsWith("skill.", StringComparison.Ordinal) ? d.Active : d.Active / h.Pace, d.Recovery / h.Pace); break;
             case Mount: Anim.PlayAction("bite", windup, .08f, .35f); break;
             case Enemy { Attack: { } a }: Anim.PlayAction(a.PoseKey, a.Windup, a.Active, a.Recovery); break;
         }

@@ -11,7 +11,7 @@ enum Msg : byte
     // client to host
     Hello = 1, Ready, Inputs, Command,
     // host to client
-    Welcome = 32, Refused, Spawned, Appear, Gone, Events, Snapshot, Closing,
+    Welcome = 32, Refused, Spawned, Appear, Gone, Events, Snapshot, Closing, Bag,
 }
 
 /// <summary>One tick of input as sent, with how far in the past the player saw everyone else, in half ticks.</summary>
@@ -88,14 +88,14 @@ public sealed class ActorCodec(IContentDb content)
     public static void WriteAppear(WireWriter w, Actor a, uint tick)
     {
         w.U8((byte)Msg.Appear); w.U32(tick); w.Id(a.Id); w.U8(a switch { Hero => 0, Mount => 1, Forage => 3, _ => 2 }); w.Text(a.Def.Value); w.Var((ulong)a.Level); w.Var((ulong)a.Health); w.Var((ulong)a.MaxHealth); w.Place(a.Feet); w.Yaw(a.Yaw);
-        switch (a) { case Hero h: w.U8((byte)h.Class); w.Text(h.Name); break; case Mount m: w.Id(m.Owner?.Id ?? EntityId.None); w.Text(m.Tuning.Id.Value); w.U8((byte)m.State); break; case Enemy e: w.Var((ulong)e.Pack); break; }
+        switch (a) { case Hero h: w.U8((byte)h.Class); w.Text(h.Name); BagCodec.Look(w, h.Look); break; case Mount m: w.Id(m.Owner?.Id ?? EntityId.None); w.Text(m.Tuning.Id.Value); w.U8((byte)m.State); break; case Enemy e: w.Var((ulong)e.Pack); break; }
     }
     public Actor ReadAppear(ref WireReader r, SimContext ctx, out EntityId owner)
     {
         owner = EntityId.None; var id = r.Id(); byte kind = r.U8(); var def = new ContentId(r.Text()); int level = r.Int(), health = r.Int(), most = r.Int(); var feet = r.Place(); float yaw = r.Yaw(); Actor a;
         switch (kind)
         {
-            case 0: a = new Hero { Class = (HeroClass)r.U8(), Name = r.Text() }; break;
+            case 0: a = new Hero { Class = (HeroClass)r.U8(), Name = r.Text(), Look = BagCodec.Look(ref r) }; break;
             case 1: owner = r.Id(); a = new Mount { Kind = content.Get<Mounts.MountDef>(def), Tuning = content.Get<RideTuning>(new(r.Text())), HalfWidth = 0.55f, Height = 2.3f, Owner = ctx.Find(owner) as Hero, State = (Mounts.MountState)r.U8(), Wild = owner == EntityId.None ? new() : null }; break;
             case 2: { var e = content.Get<EnemyDef>(def); bool big = e.Rank != EnemyRank.Normal; a = new Enemy { Kind = e, Side = Side.Beasts, Pack = r.Int(), HalfWidth = big ? 0.75f : 0.45f, Height = big ? 1.8f : 0.85f, Home = feet, WanderTo = feet }; break; }
             case 3: a = new Forage { Kind = content.Get<Mounts.ForageDef>(def), HalfWidth = 0.4f, Height = 0.9f }; break;
@@ -115,6 +115,7 @@ public sealed class ActorCodec(IContentDb content)
         w.F32(h.DodgeLeft); w.F32(h.DodgeWait); w.F32(h.Coyote); w.F32(h.AimYaw); w.F32(h.RallyLeft); w.F32(h.HealLeft); w.F32(h.DefeatedLeft); w.F32(h.SinceHurt); w.F32(h.LeapPower); w.Exact(h.DodgeDirection);
         w.U8((byte)h.Combo); w.F32(h.ComboLeft); w.Bool(h.Leaping); w.Bool(h.JumpHeld); w.Var((ulong)h.Potions); w.F32(h.WantsMount); w.Exact(h.Campfire); w.Exact(h.LastSafe); w.Id(h.Focus); w.Var(h.LastCommand);
         w.Exact(h.Rush); w.F32(h.RushLeft); w.F32(h.HiddenLeft); w.F32(h.HawkLeft); w.F32(h.RainLeft);
+        var g = h.Gear; w.F32(g.Damage); w.F32(g.Copper); w.F32(g.Speed); w.F32(g.Handling); w.F32(g.Mounted); w.F32(g.Armour); w.F32(g.Health); w.F32(g.Mending); w.F32(g.Breath);
         w.U8((byte)((h.Riding is not null ? 1 : 0) | (m is not null ? 2 : 0)));
         if (m is null) return;
         w.Id(m.Id); Common(w, m); w.Var((ulong)m.Level); w.U8((byte)m.State);
@@ -128,6 +129,7 @@ public sealed class ActorCodec(IContentDb content)
         h.DodgeLeft = r.F32(); h.DodgeWait = r.F32(); h.Coyote = r.F32(); h.AimYaw = r.F32(); h.RallyLeft = r.F32(); h.HealLeft = r.F32(); h.DefeatedLeft = r.F32(); h.SinceHurt = r.F32(); h.LeapPower = r.F32(); h.DodgeDirection = r.Exact();
         h.Combo = r.U8() % 3; h.ComboLeft = r.F32(); h.Leaping = r.Bool(); h.JumpHeld = r.Bool(); h.Potions = r.Int(); h.WantsMount = r.F32(); h.Campfire = r.Exact(); h.LastSafe = r.Exact(); h.Focus = r.Id(); h.LastCommand = (uint)r.Var();
         h.Rush = r.Exact(); h.RushLeft = r.F32(); h.HiddenLeft = r.F32(); h.HawkLeft = r.F32(); h.RainLeft = r.F32();
+        h.Gear = new(r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32());
         byte has = r.U8(); h.Riding = null;
         if ((has & 2) == 0) return EntityId.None;
         if (m is null) throw new WireException("state for a mount that has not appeared");
@@ -156,8 +158,9 @@ public static class OwnerFields
         ["Id"] = "sent once, on first sight", ["Def"] = "sent once", ["Side"] = "never changes", ["HalfWidth"] = "set from the kind", ["Height"] = "set from the kind",
         ["PrevFeet"] = "only for drawing", ["PrevYaw"] = "only for drawing", ["Class"] = "sent once", ["Name"] = "sent once", ["Input"] = "the client made it",
         ["Kind"] = "sent once", ["Tuning"] = "sent once", ["Owner"] = "sent once", ["Companion"] = "sent once", ["Riding"] = "sent as a flag", ["Rider"] = "sent as a flag",
-        ["Interact"] = "used up by the host within the tick", ["Stable"] = "grows by MountTamed", ["Food"] = "stand-in", ["Record"] = "only the host saves", ["Wild"] = "nobody owns a wild one",
+        ["Interact"] = "used up by the host within the tick", ["Stable"] = "grows by MountTamed", ["Record"] = "only the host saves", ["Wild"] = "nobody owns a wild one",
         ["Facts"] = "each change is sent as FactRaised", ["Character"] = "only for saving", ["Tracked"] = "the client chose it", ["Talk"] = "each turn is sent as TalkTurned",
+        ["Items"] = "sent whole when it changes", ["Look"] = "sent on first sight and when it changes",
         ["ChargeHits"] = "the client keeps its own, so a replay never strikes twice",
     };
 }

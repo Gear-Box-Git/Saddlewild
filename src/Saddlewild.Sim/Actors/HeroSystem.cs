@@ -81,7 +81,7 @@ public sealed partial class HeroSystem : ISimSystem
         {
             float run = h.InWater ? _t.SwimSpeed : MountRules.OnFootSpeed;
             if ((held & Buttons.Walk) != 0) run *= 0.4f;
-            if (busy) run *= h.Action.Def!.Move;
+            if (busy) run *= MathF.Min(1, h.Action.Def!.Move * (1 + h.Gear.Handling));
             flat = Angles.Approach(flat, wish * run, (h.Grounded || h.InWater ? _t.Acceleration : _t.AirAcceleration * (h.Leaping ? 0.7f : 1)) * Dt);
             // The lunge replaces walking during the wind-up, then stops short, so it can never add up.
             if (busy && h.Action.Def!.Lunge > 0) flat = h.Action.Phase == ActionPhase.Windup ? LungeStep(ctx, h) : Angles.Approach(Angles.Flat(h.Velocity), wish * run, 130 * Dt);
@@ -155,12 +155,12 @@ public sealed partial class HeroSystem : ISimSystem
 
     Vector3 LungeStep(SimContext ctx, Hero h)
     {
-        var def = h.Action.Def!; float reach = def.Lunge / def.Windup;
+        var def = h.Action.Def!; float reach = def.Lunge / def.Windup * h.Pace;
         var mark = ctx.Find(h.Focus);
         if (mark is { Alive: true })
         {   // close the gap, but never run through the target
             float gap = Angles.Flat(mark.Feet - h.Feet).Length() - mark.HalfWidth - h.HalfWidth - 0.55f;
-            reach = Math.Clamp(gap / def.Windup, 0, reach * 2.1f);
+            reach = Math.Clamp(gap / def.Windup * h.Pace, 0, reach * 2.1f);
         }
         return h.Forward * reach;
     }
@@ -238,7 +238,7 @@ public sealed partial class HeroSystem : ISimSystem
             var def = kit.Skills[s];
             string? no = h.Level < def.UnlockLevel ? "not learned yet" : riding && s >= MountRules.MountedClassSkills(h.SaddleStrike) ? "needs Saddle Strike" : h.Cooldowns[s] > 0 ? "not ready" : !h.Grounded && !riding && def.Id.Value == "skill.quake" ? "needs solid ground" : null;
             if (no is not null) { if (h.Cooldowns[s] is 0 or > 0.16f) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, no)); h.Buffered = 0; } return; }
-            Take(h, button); h.Cooldowns[s] = def.Cooldown; Aim(ctx, h, def); Begin(ctx, h, def); return;
+            Take(h, button); h.Cooldowns[s] = def.Cooldown / (1 + h.Gear.Handling); Aim(ctx, h, def); Begin(ctx, h, def); return;
         }
         if (!Take(h, Buttons.Attack)) return;
         var swing = riding ? kit.Mounted : kit.Combo[h.Combo];
@@ -279,13 +279,14 @@ public sealed partial class HeroSystem : ISimSystem
     {
         var ids = h.Action.HitIds ?? []; ids.Clear();
         h.Action = new() { Def = def, StartTick = ctx.Tick, HitIds = ids };
-        ctx.Events.Add(new ActionStarted(ctx.Tick, h.Id, def.Id, def.Windup));
+        ctx.Events.Add(new ActionStarted(ctx.Tick, h.Id, def.Id, def.Windup / h.Pace));
     }
 
     void RunAction(SimContext ctx, Hero h, Buttons held)
     {
         if (h.Action.Def is not { } def) return;
-        h.Action.Time += Dt;
+        // Skysteel hurries whole attacks, but only the wind-up and recovery of a skill, whose active part may carry a dash.
+        h.Action.Time += h.Action.Phase == ActionPhase.Active && def.Id.Value.StartsWith("skill.", StringComparison.Ordinal) ? Dt : Dt * h.Pace;
         if (def.Id.Value == "skill.brace" && h.Action.Phase == ActionPhase.Active && (held & Buttons.Skill1) == 0 && h.Action.Time > 0.35f) h.Action.Time = def.Windup + def.Active;
         if (h.Action.Phase == ActionPhase.None) { h.Action = new() { HitIds = h.Action.HitIds }; return; }
         if (def.Far && h.Action.Phase == ActionPhase.Windup && ctx.Find(h.Focus) is { Alive: true } mark) h.Yaw = Angles.Of(mark.Feet - h.Feet);      // keep the bow on a moving target
@@ -326,7 +327,7 @@ public sealed partial class HeroSystem : ISimSystem
     static void Drink(SimContext ctx, Hero h)
     {
         if (h.Potions <= 0 || h.Health >= h.MaxHealth) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, h.Potions <= 0 ? "no potions left" : "already healthy")); return; }
-        h.Potions--; Heal(ctx, h, h.MaxHealth * 2 / 5, "potion");
+        h.Potions--; Heal(ctx, h, (int)(h.MaxHealth * 0.4f * (1 + h.Gear.Mending)), "potion");
     }
 
     static void Defeated(SimContext ctx, Hero h)

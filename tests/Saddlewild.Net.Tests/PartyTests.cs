@@ -1,5 +1,5 @@
 using System.Diagnostics; using System.Numerics;
-using Saddlewild.Net; using Saddlewild.Sim.Actors; using Saddlewild.Sim.Combat; using Saddlewild.Sim.Core; using Saddlewild.Sim.Net;
+using Saddlewild.Net; using Saddlewild.Sim.Actors; using Saddlewild.Sim.Combat; using Saddlewild.Sim.Core; using Saddlewild.Sim.Items; using Saddlewild.Sim.Net;
 using Xunit; using Xunit.Abstractions;
 
 public class PartyTests(ITestOutputHelper say)
@@ -159,5 +159,29 @@ public class PartyTests(ITestOutputHelper say)
             Assert.Equal(3, c.World!.Context.Actors.Count(a => a is Hero)); Assert.True(At(c.Stats.CorrectionSizes, .9f) < 0.1f); }          // one bite is a large share of nine seconds; the long runs above are stricter
         host.Close("Done."); var until = clock.Elapsed.TotalSeconds + 2; while (clock.Elapsed.TotalSeconds < until && all.Any(c => c.State != SessionState.Ended)) { relay.Pump(); ears.TryReceive(out _, out _, out _); foreach (var c in all) c.Step(default); Thread.Sleep(2); }
         Assert.All(all, c => Assert.Equal("Done.", c.Ended)); foreach (var c in all) c.Dispose();
+    }
+
+    /// <summary>Things change on your own screen at once, the host agrees, and the others see the weapon you built.</summary>
+    [Theory] [InlineData(0, 0)] [InlineData(150, 0.05f)]
+    public void ItemsAreTheHostsButAnswerAtOnce(float ping, float loss)
+    {
+        using var p = new Party(2, ping, 0, loss, packs: false) { Script = _ => default }; p.Run(3); var c = p.Clients[0]; var host = p.OnHost(c); var mine = c.Me!.Items!; string All(Inventory i) => System.Text.Json.JsonSerializer.Serialize((i.Bag.Select(b => b with { Traits = b.Traits ?? [] }), i.Equipped, i.Chest.Select(b => b with { Traits = b.Traits ?? [] })), new System.Text.Json.JsonSerializerOptions { IncludeFields = true });
+        Assert.Equal(All(host.Items!), All(mine)); var copper = ItemIds.Cubes[CubeMaterial.Copper]; host.Items!.Add(copper, 6); var rare = new ItemInstance(Guid.NewGuid(), new("gear.body.coat"), 9, Rarity.Rare, 1, [], [ItemTrait.Hearty]); host.Items.Add(rare); p.Run(1); Assert.Equal(6, mine.Count(copper));
+
+        var weapon = mine.Worn(Slots.Weapon)!.Uid; for (int i = 0; i < 5; i++) { c.Do(new PlaceCube(weapon, i < 4 ? new(0, (sbyte)(20 + i), 0, CubeMaterial.Copper) : new(-1, 20, 0, CubeMaterial.Copper))); Assert.Equal(i + 1, mine.Worn(Slots.Weapon)!.Cubes.Count); }
+        if (ping > 0) Assert.Empty(host.Items.Worn(Slots.Weapon)!.Cubes); int flicker = 0; p.After = k => { if (k == c && mine.Worn(Slots.Weapon)!.Cubes.Count is not (5 or 4)) flicker++; }; p.Run(0.1f); c.Do(new RemoveCube(weapon, -1, 20, 0)); c.Do(new Equip(rare.Uid)); p.Run(2);
+        Assert.Equal(0, flicker); Assert.Equal(All(host.Items), All(mine)); Assert.Equal(4, host.Look!.Cubes.Count); Assert.Equal(host.Gear, c.Me.Gear); Assert.Equal(host.MaxHealth, c.Me.MaxHealth); Assert.True(host.Gear.Health > 0);
+        var seen = p.Clients[1].World!.Context.Actors.OfType<Hero>().Single(h => h.Id == host.Id); Assert.Null(seen.Items); Assert.Equal(host.Look.Cubes, seen.Look!.Cubes);
+        var late = p.Join("Late"); p.Run(3); Assert.Equal(host.Look.Cubes, late.World!.Context.Actors.OfType<Hero>().Single(h => h.Id == host.Id).Look!.Cubes);
+
+        // A request the host will not allow is undone, even if this machine thought it was fine.
+        c.Me.Items!.Add(copper, 1); host.Items.Take(copper, 2); c.Do(new PlaceCube(weapon, new(-1, 20, 0, CubeMaterial.Copper))); p.Run(2); Assert.Equal(All(host.Items), All(mine)); Assert.Equal(4, mine.Worn(Slots.Weapon)!.Cubes.Count);
+    }
+
+    [Fact] public void LootIsToldOnlyToItsOwner()
+    {
+        using var p = new Party(2, 80, packs: false) { Script = _ => default }; var heard = new int[2]; p.After = c => heard[p.Clients.IndexOf(c)] += c.World?.Events.Count(e => e is LootGained) ?? 0; p.Run(2);
+        var h = p.OnHost(p.Clients[0]); p.OnHost(p.Clients[1]).Items = null; var foe = p.World.AddEnemy("enemy.snapper_bruiser", 9, h.Feet + new Vector3(0, 0, -8), 1); foe.Health = 1; h.Riding = null;
+        p.World.Context.Hazards.Add(new() { At = foe.Feet, From = h.Id, Power = 50, Radius = 3 }); p.Run(2); Assert.True(heard[0] >= 2, $"heard of {heard[0]}"); Assert.Equal(0, heard[1]);
     }
 }

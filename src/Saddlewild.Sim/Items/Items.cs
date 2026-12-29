@@ -8,7 +8,8 @@ public enum CubeMaterial : byte { Skysteel, Copper, Oak, SaddleGold }   // speed
 public readonly record struct WeaponCube(sbyte X, sbyte Y, sbyte Z, CubeMaterial Material);
 
 /// <summary>Saved and traded by Uid. An item exists in exactly one container; the host moves it in a single transaction.</summary>
-public sealed record ItemInstance(Guid Uid, ContentId Def, int Level, Rarity Rarity, int Count, IReadOnlyList<WeaponCube> Cubes);
+/// <param name="Traits">Extra gifts of rare gear. Null and empty mean the same.</param>
+public sealed record ItemInstance(Guid Uid, ContentId Def, int Level, Rarity Rarity, int Count, IReadOnlyList<WeaponCube> Cubes, IReadOnlyList<ItemTrait>? Traits = null);
 
 /// <param name="Speed">Each is a bonus fraction. Their sum never exceeds Formulas.MaxCubeBonus.</param>
 public readonly record struct CubeBonus(float Speed, float Damage, float Handling, float Mounted)

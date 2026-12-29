@@ -19,7 +19,7 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
             if (ctx.Actors[i] is not Mount { Wild: null } m) continue;             // wild ones belong to TamingSystem
             if (m.Owner is { } mine) ctx.Lag?.Enter(ctx, mine);
             m.BiteWait = MathF.Max(0, m.BiteWait - Dt); Mend(m);
-            if (!m.Charging) m.Meter = MathF.Min(1, m.Meter + Dt / m.Tuning.MeterRefill);
+            if (!m.Charging) m.Meter = MathF.Min(1, m.Meter + Dt / m.Tuning.MeterRefill * (1 + (m.Owner?.Gear.Breath ?? 0)));
             if (m.Meter > 0.5f) m.WarnedLow = false;
             if (m.Rider is { } r) Ridden(ctx, m, r); else Loose(ctx, m);
             if (m.Feet.Y < -20 && m.Owner is { } o) BringClose(ctx, m, o, 5);
@@ -114,7 +114,7 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
 
     void Trample(SimContext ctx, Mount m, Hero r, Vector3 before)
     {
-        float power = (float)Formulas.WeaponPower(r.Level) * _charge.Power;
+        float power = r.HitPower(DamageSource.SaddleSkill) * _charge.Power;
         for (int i = 0; i < ctx.Actors.Count; i++)
         {
             if (ctx.Actors[i] is not Enemy { Alive: true } e || m.ChargeHits.Contains(e.Id)) continue;
@@ -131,7 +131,7 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
     {
         m.FireTimer -= Dt; if (m.FireTimer > 0 || !m.Grounded) return;
         m.FireTimer = 0.05f; var at = m.Feet - m.Forward * 0.9f;
-        ctx.Hazards.Add(new() { At = at, From = r.Id, Power = (float)Formulas.WeaponPower(r.Level) * 0.12f });
+        ctx.Hazards.Add(new() { At = at, From = r.Id, Power = r.HitPower(DamageSource.Mount) * 0.12f });
         ctx.Events.Add(new FireLaid(ctx.Tick, at));
     }
 
