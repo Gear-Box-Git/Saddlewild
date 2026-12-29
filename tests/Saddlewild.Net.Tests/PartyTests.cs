@@ -201,6 +201,14 @@ public class PartyTests(ITestOutputHelper say)
         Assert.All(all, c => Assert.Equal("Done.", c.Ended)); foreach (var c in all) c.Dispose();
     }
 
+    [Fact] public void AGuestOpensAChestForThemselves()
+    {
+        bool press = false; using var p = new Party(2, 150, 0, 0.02f, packs: false); p.Script = c => new(0, press && c == p.Clients[0] ? Buttons.Interact : 0, default, 0, 0); p.Run(3); var (a, b) = (p.OnHost(p.Clients[0]), p.OnHost(p.Clients[1])); var t = p.World.Treasure.All[0]; var at = TreasureSystem.PlaceOf(p.World.Context, t);
+        a.Place(p.World.OnGround(at.X + 1.2f, at.Z), 0); b.Place(p.World.OnGround(at.X - 1.2f, at.Z), 0); p.Run(1.5f); Assert.NotNull(p.Clients[0].World!.Treasure.Near(p.Clients[0].World!.Context, p.Clients[0].Me!));
+        int had = a.Items!.Bag.Count, others = b.Items!.Bag.Count, heard = 0, told = 0; p.After = c => { foreach (var e in c.World!.Events) if (e is TreasureOpened) { if (c == p.Clients[0]) heard++; else told++; } }; press = true; p.Run(0.1f); press = false; p.Run(1.5f);
+        Assert.Equal((1, 0), (heard, told)); Assert.True(a.Items.Bag.Count > had); Assert.Equal(a.Items.Bag.Count, p.Clients[0].Me!.Items!.Bag.Count); Assert.Equal(others, b.Items.Bag.Count); Assert.False(b.Facts.Has(t.Fact));
+    }
+
     /// <summary>Things change on your own screen at once, the host agrees, and the others see the weapon you built.</summary>
     [Theory] [InlineData(0, 0)] [InlineData(150, 0.05f)]
     public void ItemsAreTheHostsButAnswerAtOnce(float ping, float loss)
