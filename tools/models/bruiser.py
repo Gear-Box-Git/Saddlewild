@@ -141,3 +141,6 @@ def clips(m):
             m.keep_above_ground(c)
         m.land_blow(c, HEAVY.get(c.name, ()), STRIKES, ["arm_r", "arm_l"])
     return out
+
+
+MODELS = [(bruiser, clips)]

@@ -58,43 +58,23 @@ sealed partial class Structure
         {
             var l = land.Plan.Locations[i]; var pad = land.Pads[i]; var s = new Structure((int)pad.X, Noise.Floor(pad.Height) + 1, (int)pad.Z, land.Seed * 131ul + (ulong)i);
             string id = l.Id.Value["location.".Length..];
-            switch (id)
+            // Each region builds its own landmarks, in a file of its own. A place it leaves alone gets what its kind always has.
+            bool built = l.Region switch
             {
-                case "marrow_ford": s.MarrowFord(); break;
-                case "snapper_hollow": s.SnapperHollow(); break;
-                case "copperhold_keep": s.Keep(); break;
-                case "clover_rest": break;                                   // the campfire is all it needs
-                case "old_mill": s.Mill(); break;
-                case "fallen_giant": s.Box(Cube.Wood, -26, 0, 5, 22, 7, 13); s.Box(Cube.Moss, -20, 7, 6, 12, 8, 12); s.Box(Cube.Wood, 22, -1, 2, 28, 11, 16); s.Box(Cube.Air, -26, 2, 7, 18, 5, 11); break;
-                case "echo_arch": s.Box(Cube.Rust, -20, -3, -4, -11, 24, 5); s.Box(Cube.Rust, 12, -3, -4, 21, 22, 5); s.Box(Cube.Rust, -20, 21, -4, 21, 30, 5); s.Box(Cube.Rust, -14, 30, -2, 12, 33, 3); break;
-                case "last_lantern": s.LastLantern(); break;
-                case "frozen_belfry": s.FrozenBelfry(); break;
-                case "antler_hall": s.AntlerHall(); break;
-                case "pale_crown": s.PaleCrown(land); break;
-                case "frostmoss_ledge": s.FrostmossLedge(); break;
-                case "ram_stair": s.RamStair(); break;
-                case "ogres_larder": s.OgresLarder(); break;
-                case "snowblind_camp": s.SnowblindCamp(land); break;
-                case "icefall": s.Icefall(); break;
-                case "wolf_cairn": s.WolfCairn(); break;
-                case "archers_notch": s.ArchersNotch(); break;
-                case "avalanche_run": s.AvalancheRun(); break;
-                case "mushroom_ring": for (int k = 0; k < 8; k++) { var (x, z) = Round(k, 8, 15); int t = 5 + s._r.Range(0, 5); s.Box(Cube.Masonry, x - 1, 0, z - 1, x + 1, t, z + 1); s.Add(Shape.Disc, Cube.RoofOrange, x - 4, t, z - 4, x + 4, t + 2, z + 4); s.Add(Shape.Disc, Cube.RoofOrange, x - 2, t + 2, z - 2, x + 2, t + 3, z + 2); } break;
-                default:
-                    switch (l.Kind)
-                    {
-                        case LocationKind.Camp: s.Camp(land); break;
-                        case LocationKind.Dungeon when id == "long_vesper": s.Ship(38); s.Gate(26); break;
-                        case LocationKind.Dungeon: s.Gate(0); break;
-                        case LocationKind.Shrine: s.Belfry(); break;
-                        case LocationKind.Den: s.Hollow(l.Region switch { Content.Region.Rustlands => Cube.Rust, Content.Region.Fernreach => Cube.Moss, _ => Cube.Stone }); break;
-                        case LocationKind.Wreck: s.Ship(28); break;
-                        case LocationKind.Ruin: s.Ruin(); break;
-                        case LocationKind.RaceStart: s.Banners(); break;
-                        default: s.Stones(); break;
-                    }
-                    break;
-            }
+                Content.Region.MarrowFord => s.InMarrow(id), Content.Region.Fernreach => s.InFernreach(id), Content.Region.Rustlands => s.InRustlands(id), Content.Region.BelltideSea => s.InBelltide(id),
+                Content.Region.Whitehorn => s.InWhitehorn(id, land), Content.Region.CopperholdKeep => s.InCopperhold(id), _ => false,
+            };
+            if (!built) switch (l.Kind)
+                {
+                    case LocationKind.Camp: s.Camp(land); break;
+                    case LocationKind.Dungeon: s.Gate(0); break;
+                    case LocationKind.Shrine: s.Belfry(); break;
+                    case LocationKind.Den: s.Hollow(l.Region switch { Content.Region.Rustlands => Cube.Rust, Content.Region.Fernreach => Cube.Moss, _ => Cube.Stone }); break;
+                    case LocationKind.Wreck: s.Ship(28); break;
+                    case LocationKind.Ruin: s.Ruin(); break;
+                    case LocationKind.RaceStart: s.Banners(); break;
+                    default: s.Stones(); break;
+                }
             if (s._pieces.Count > 0) all.Add(s);
         }
         return [.. all];
@@ -102,32 +82,6 @@ sealed partial class Structure
 
     static readonly (float, float)[] Turn16 = [(1, 0), (.92f, .38f), (.71f, .71f), (.38f, .92f), (0, 1), (-.38f, .92f), (-.71f, .71f), (-.92f, .38f), (-1, 0), (-.92f, -.38f), (-.71f, -.71f), (-.38f, -.92f), (0, -1), (.38f, -.92f), (.71f, -.71f), (.92f, -.38f)];
     static (int, int) Round(int k, int of, float radius) { var (a, b) = Turn16[k * 16 / of % 16]; return (Noise.Floor(a * radius + 0.5f), Noise.Floor(b * radius + 0.5f)); }
-
-    void Keep()
-    {
-        const int W = 62; // half the width of the walls, 31 m
-        Box(Cube.Masonry, -W, -10, -W, W, 34, W); Box(Cube.Air, -W + 6, 0, -W + 6, W - 6, 34, W - 6); Box(Cube.Path, -W + 6, -1, -W + 6, W - 6, 0, W - 6);
-        for (int k = -W; k < W; k += 6) { Box(Cube.Masonry, k, 34, -W, k + 3, 37, -W + 2); Box(Cube.Masonry, k, 34, W - 2, k + 3, 37, W); Box(Cube.Masonry, -W, 34, k, -W + 2, 37, k + 3); Box(Cube.Masonry, W - 2, 34, k, W, 37, k + 3); }
-        void Tower(int x, int z, int half, int tall, int roof)
-        {
-            Box(Cube.Masonry, x - half, -10, z - half, x + half, tall, z + half); Add(Shape.Spire, Cube.RoofOrange, x - half - 3, tall, z - half - 3, x + half + 3, tall + roof, z + half + 3);
-            for (int y = 22; y + 8 < tall; y += 26) { Box(Cube.Glow, x - 2, y, z - half, x + 2, y + 6, z - half + 1); Box(Cube.Glow, x - 2, y, z + half - 1, x + 2, y + 6, z + half); Box(Cube.Glow, x - half, y, z - 2, x - half + 1, y + 6, z + 2); Box(Cube.Glow, x + half - 1, y, z - 2, x + half, y + 6, z + 2); }
-        }
-        Tower(-W, -W, 12, 62, 26); Tower(-W, W, 12, 62, 26); Tower(W, -W, 12, 70, 26); Tower(W, W, 12, 58, 26);
-        // The great hall and the high tower, whose flat shoulder is a place to land.
-        Box(Cube.Masonry, -6, 0, -34, 50, 52, 34); for (int k = -30; k < 30; k += 12) Box(Cube.Glow, -6, 26, k, -5, 36, k + 5); for (int k = -6; k < 50; k += 6) { Box(Cube.Masonry, k, 52, -34, k + 3, 55, -32); Box(Cube.Masonry, k, 52, 32, k + 3, 55, 34); }
-        Tower(26, 0, 17, 112, 38);
-        // The gate looks west, down the road to Marrow Ford.
-        Tower(-W, -17, 8, 48, 18); Tower(-W, 17, 8, 48, 18); Box(Cube.Air, -W - 2, 0, -7, -W + 8, 18, 7); Box(Cube.Copper, -W + 3, 14, -7, -W + 4, 18, 7);
-        Box(Cube.Copper, -7, 0, -6, -6, 16, 6);
-    }
-
-    void Mill()
-    {
-        for (int y = 0; y < 26; y += 5) Add(Shape.Disc, Cube.Masonry, -9 + y / 7, y == 0 ? -4 : y, 6 + y / 7, 9 - y / 7, y + 5, 24 - y / 7);
-        Add(Shape.Spire, Cube.RoofOrange, -8, 28, 7, 8, 40, 23); Box(Cube.Plank, -2, 0, 5, 2, 6, 8); Box(Cube.Wood, -1, 23, 2, 1, 25, 8);
-        for (int k = 2; k < 17; k++) { Box(Cube.Wood, k, 23 + k / 2, 2, k + 1, 25 + k / 2, 3); Box(Cube.Thatch, k, 25 + k / 2, 2, k + 1, 28 + k / 2, 3); Box(Cube.Wood, -k - 1, 23 - k / 2, 2, -k, 25 - k / 2, 3); Box(Cube.Thatch, -k - 1, 20 - k / 2, 2, -k, 23 - k / 2, 3); Box(Cube.Wood, -k / 2 - 1, 24 + k, 2, -k / 2 + 1, 25 + k, 3); Box(Cube.Thatch, -k / 2 - 4, 24 + k, 2, -k / 2 - 1, 25 + k, 3); Box(Cube.Wood, k / 2 - 1, 23 - k, 2, k / 2 + 1, 24 - k, 3); Box(Cube.Thatch, k / 2 + 1, 23 - k, 2, k / 2 + 4, 24 - k, 3); }
-    }
 
     void Camp(ReachLayout land)
     {

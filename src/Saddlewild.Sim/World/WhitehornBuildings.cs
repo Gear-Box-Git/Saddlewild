@@ -4,6 +4,27 @@ namespace Saddlewild.Sim.World;
 /// The same for every seed, so data/world/whitehorn can name points in them. Lengths in cubes from the middle of the place; y 0 is the first cube above the ground; z grows to the south.</summary>
 sealed partial class Structure
 {
+    /// <summary>True if the place was built here.</summary>
+    bool InWhitehorn(string id, ReachLayout land)
+    {
+        switch (id)
+        {
+            case "last_lantern": LastLantern(); return true;
+            case "frozen_belfry": FrozenBelfry(); return true;
+            case "antler_hall": AntlerHall(); return true;
+            case "pale_crown": PaleCrown(land); return true;
+            case "frostmoss_ledge": FrostmossLedge(); return true;
+            case "ram_stair": RamStair(); return true;
+            case "ogres_larder": OgresLarder(); return true;
+            case "snowblind_camp": SnowblindCamp(land); return true;
+            case "icefall": Icefall(); return true;
+            case "wolf_cairn": WolfCairn(); return true;
+            case "archers_notch": ArchersNotch(); return true;
+            case "avalanche_run": AvalancheRun(); return true;
+            default: return false;
+        }
+    }
+
     internal readonly record struct Room(int X0, int Z0, int X1, int Z1);
 
     void Lump(Cube c, int x, int z, int r, int y0, int y1) => Add(Shape.Disc, c, x - r, y0, z - r, x + r, y1, z + r);

@@ -223,3 +223,6 @@ def boar_clips(m):
     c.key(.84, "s", P(f=1, h=2, **dict(set_, body_p=(0, -2.3, 3.2)))).key(1.0, "s").event(.05, "growl")
     k.common(11)
     return k.done()
+
+
+MODELS = [(hare, hare_clips), (boar, boar_clips)]

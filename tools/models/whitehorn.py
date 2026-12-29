@@ -326,3 +326,36 @@ def ogre_clips(m):
     c.key(1.55, "i", body=(-84, 0, 0), body_p=(0, -6.6, 0), head=(40, 0, 0), jaw=(-4, 0, 0)).key(1.8, "s").key(2.4, "s", rest).event(.05, "growl").event(.9, "jump").event(.95, "hit").event(1.55, "land")
     m.keep_above_ground(c, steps=40)
     return out
+
+
+
+# ---------------------------------------------------------------- things to read
+def note():
+    """A post with a paper on it, held by a turn of red rope."""
+    m = Model("prop.note", palette=dict(wood="#6e4c30", wood_dark="#523724", paper="#f6ecd2", ink="#5a5668", rope="#c9503f"))
+    m.bone("post", None, 0, 0, 0)
+    m.mid("post", -2, -.2, 3, 22, 3, "wood")
+    m.mid("post", 20, -.5, 4, 1.6, 4, "wood_dark")
+    m.mid("post", 10.6, -1.1, 9.4, 9.2, .9, "wood_dark")
+    m.mid("post", 11.4, -1.5, 7.6, 7.8, .5, "paper")
+    for y, w in (17, 5.4), (15.6, 4.6), (14.2, 5.2), (12.8, 2.6):
+        m.box("post", -2.9, y, -1.75, w, .5, .35, "ink")
+    m.mid("post", 8, -.6, 4, 1.3, 4, "rope")
+    m.box("post", 1.1, 4.4, -1.1, 1, 3.8, .8, "rope")
+    m.box("post", -1.8, 5.6, -1.1, 1, 2.6, .8, "rope")
+    return m
+
+
+def plate():
+    """A small brass plate on a stone, with a year on it."""
+    m = Model("prop.plate", palette=dict(stone="#8b919c", stone_dark="#6d7380", brass="#d9a441", ink="#6b4a1c", snow="#f4f8fc"))
+    m.bone("post", None, 0, 0, 0)
+    m.mid("post", -1, -2.4, 9, 6, 5, "stone")
+    m.mid("post", 5, -1.6, 7, 2, 3.6, "stone_dark")
+    m.mid("post", 7, -1.2, 6, .8, 3, "snow")
+    m.mid("post", 1.4, -2.9, 6, 3, .6, "brass")
+    m.mid("post", 2.4, -3.15, 3.6, .9, .4, "ink")
+    return m
+
+
+MODELS = [(wolf, wolf_clips), (shard, shard_clips), (archer, archer_clips), (ogre, ogre_clips), (note, None), (plate, None)]

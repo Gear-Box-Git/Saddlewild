@@ -224,3 +224,6 @@ def clips(m):
         if c.name in ("defeated", "tail"):
             m.keep_above_ground(c, steps=40 if c.name == "tail" else 14)
     return out
+
+
+MODELS = [(mother, clips)]

@@ -4,6 +4,7 @@
   python3 tools/models/build.py            write the files and run the checks
   python3 tools/models/build.py --check    change nothing; fail if the files are stale or a check fails
 """
+import importlib
 import json
 import math
 import pathlib
@@ -11,8 +12,11 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import antler, bandit, bruiser, emberjack, fraught, hero, hushwing, mother, props, snapper, weapons, whitehorn  # noqa: E402
 from boxkit import dump  # noqa: E402
+
+# Every script beside this one is picked up. MODELS lists what moves, as (model, clips or None); ALL lists what stands still.
+ART = [importlib.import_module(p.stem) for p in sorted(pathlib.Path(__file__).parent.glob("*.py")) if p.stem not in ("boxkit", "build")]
+import hero, weapons  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "game" / "models"
 
@@ -22,15 +26,13 @@ def everything():
     out = []
     heroes = [hero.hero(c) for c in hero.OUTFITS]
     hc = hero.clips(heroes[0])
-    sets = [(h, None) for h in heroes] + [(snapper.snapper(), snapper.clips), (snapper.snapper(spitter=True), None), (bruiser.bruiser(), bruiser.clips), (mother.mother(), mother.clips),
-                                    (fraught.hare(), fraught.hare_clips), (fraught.boar(), fraught.boar_clips), (bandit.bandit(), bandit.clips), (emberjack.emberjack(), emberjack.clips), (hushwing.hushwing(), hushwing.clips),
-                                    (whitehorn.wolf(), whitehorn.wolf_clips), (whitehorn.shard(), whitehorn.shard_clips), (whitehorn.archer(), whitehorn.archer_clips), (whitehorn.ogre(), whitehorn.ogre_clips), (antler.antler(), antler.clips)]
+    sets = [(h, None) for h in heroes] + [(f(), make) for a in ART for f, make in getattr(a, "MODELS", [])]
     for m, make in sets:
         out.append((m.id, m.to_json(), m, None))
         if make:
             out.append((m.id + ".anim", *anim(m, make(m))))
     out.append(("hero.anim", *anim(heroes[0], hc)))
-    for f in weapons.ALL + props.ALL:
+    for f in [f for a in ART for f in getattr(a, "ALL", [])]:
         m = f()
         out.append((m.id, m.to_json(), m, None))
         if m.id == "weapon.bow":
@@ -101,7 +103,7 @@ def check_clip(m, c):
             if low < -.9:
                 bad.append(f"{tag}: foot {low:.2f} cubes under ground at {c.length * i / 24:.2f}s")
                 break
-    heavy, strikes = next(((h.HEAVY, h.STRIKES) for h in (hero, bruiser) if m.rig == h.RIG), ({}, []))
+    heavy, strikes = next(((h.HEAVY, h.STRIKES) for h in ART if hasattr(h, "HEAVY") and m.rig == h.RIG), ({}, []))
     for t in heavy.get(c.name, ()):
         w = m.world(c.sample(t))
         low = min(m.place(w, b, p)[1] for b, p in strikes)
