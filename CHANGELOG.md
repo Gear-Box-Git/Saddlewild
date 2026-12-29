@@ -5,6 +5,7 @@ This project follows [semantic versioning](https://semver.org).
 ## Unreleased
 
 - Your stable is now the inside of a barn.
+- When several blows land at once, their numbers spread out instead of lying on top of each other.
 - The level of an elite creature can be read against any ground, and grows with the text size.
 - The start of a race is clear to read: the names of your rivals appear once you are off, and wild animals by the road wait until you are done.
 - If the line to a friend's world drops, what you did there is already at home: quests, levels, places and good finds are sent within about two seconds, no longer up to fifteen. Very large collections of gear travel too.
