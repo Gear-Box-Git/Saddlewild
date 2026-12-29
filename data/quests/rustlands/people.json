@@ -1,0 +1,12 @@
+{ "kind": "person", "items": [
+  {"id": "npc.tuff", "nameKey": "npc.tuff", "spot": "spot.foremans_rest.post", "look": "tuff", "when": [{"fact": "told.ames.ways", "atLeast": 0, "below": 1}]},
+  {"id": "npc.nessa", "nameKey": "npc.nessa", "spot": "spot.foremans_rest.cart", "look": "tea_seller"},
+  {"id": "npc.corin", "nameKey": "npc.corin", "spot": "spot.foremans_rest.tent", "look": "under_clerk"},
+  {"id": "npc.hitch", "nameKey": "npc.hitch", "spot": "spot.rust_bell.bell", "look": "tied_rope"},
+  {"id": "npc.odile_note", "nameKey": "npc.odile_note", "spot": "spot.dry_cistern.odile", "look": "red_note"},
+  {"id": "npc.ledger", "nameKey": "npc.ledger", "spot": "spot.deepcut_quarry.tally", "look": "shift_ledger"},
+  {"id": "npc.dob", "nameKey": "npc.dob", "place": "location.copper_seam", "offset": [-2, -3], "yaw": 3.14, "look": "prospector"},
+  {"id": "npc.ila", "nameKey": "npc.ila", "place": "location.lizard_shelf", "offset": [4, 4], "yaw": 2.2, "look": "lizard_keeper"},
+  {"id": "npc.farrow", "nameKey": "npc.farrow", "place": "location.canyon_run", "offset": [4, -5], "yaw": -1.6, "look": "steward"},
+  {"id": "npc.pebble", "nameKey": "npc.pebble", "place": "location.echo_arch", "offset": [0, 3], "yaw": 0, "look": "pebble"}
+] }

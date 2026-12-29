@@ -4,6 +4,15 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The Rustlands, levels 10 to 15: red canyons with Deepcut Quarry and the Dry Cistern to go down into, Foreman's Rest to rest at, fifty packs, and a field smithy, plants and wild Emberjacks along the way.
+- Old Quarry, the second boss: a stone foreman who loses both arms and the load of stone on his back, and has to fight without them. Uncut stones stop him when he rolls.
+- The quarryfolk, whose foremen carry shields and whose slingers throw stones that burst, dust skitters that dig under you, and fraught lizards that can be calmed.
+- Three main quests and six side quests in the Rustlands, with new people to meet and things to read.
+- The Rustlands and Old Quarry have music of their own, on iron and stone.
+- Whitehorn, the snow cliffs, for levels 14 to 20: twelve places from the lit tower of Last Lantern to a crown of ice, two dungeons, 59 packs, three main quests, six side quests and seven people to meet.
+- Four creatures of the cold: ice shards that burst where they fall, wolves that howl for each other and can be calmed, frost archers, and snow ogres that throw the ground at you.
+- The Pale Antler, the boss of Whitehorn: three phases, a stolen bell, and two antlers to lose.
+- Two new pieces of music, for the snow and for the hunt, and voices for everything that lives there.
 - The Belltide Sea, for levels 12 to 18: a harbour the tide has left, sandbars you can walk, isles and wrecks to find, and 64 packs. New creatures: wreck crabs, hull crabs, the drowned crew and their mate, fraught seals, finbacks and tide callers.
 - The Long Vesper, a dungeon in a ferry broken in three, and Tidemaw, a boss fought knee-deep in its own pool: three phases, a dive, water jets, and a rush that ends badly for it if coral is in the way.
 - Three main quests, six side quests and seven people in the Belltide Sea, with twelve chests, plants to gather, and music and voices of its own.

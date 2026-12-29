@@ -1,0 +1,17 @@
+{ "kind": "treasure", "items": [
+  {"id": "treasure.archers_notch", "place": "location.archers_notch", "offset": [-8, -12], "yaw": 3.1, "loot": "loot.treasure"},
+  {"id": "treasure.ram_stair", "place": "location.ram_stair", "offset": [6, -19], "yaw": 3.1, "loot": "loot.treasure"},
+  {"id": "treasure.frostmoss_ledge", "place": "location.frostmoss_ledge", "offset": [14, 15], "yaw": 2.3, "loot": "loot.treasure"},
+  {"id": "treasure.avalanche_run", "place": "location.avalanche_run", "offset": [-20, 8], "yaw": 0.8, "loot": "loot.treasure"},
+  {"id": "treasure.icefall", "place": "location.icefall", "offset": [0, -15], "yaw": 3.1, "loot": "loot.treasure"},
+  {"id": "treasure.snowblind_camp", "place": "location.snowblind_camp", "offset": [-17, -1], "yaw": 1.6, "loot": "loot.treasure"},
+  {"id": "treasure.wolf_cairn.cave", "spot": "spot.wolf_cairn.cave", "loot": "loot.treasure"},
+  {"id": "treasure.ogres_larder.cave", "spot": "spot.ogres_larder.cave", "loot": "loot.treasure"},
+  {"id": "treasure.frozen_belfry.refectory", "spot": "spot.frozen_belfry.refectory", "loot": "loot.treasure"},
+  {"id": "treasure.frozen_belfry.chapel", "spot": "spot.frozen_belfry.chapel", "loot": "loot.treasure"},
+  {"id": "treasure.frozen_belfry.bell", "spot": "spot.frozen_belfry.bell", "loot": "loot.treasure"},
+  {"id": "treasure.antler_hall.west_pens", "spot": "spot.antler_hall.west_pens", "loot": "loot.treasure"},
+  {"id": "treasure.antler_hall.east_pens", "spot": "spot.antler_hall.east_pens", "loot": "loot.treasure"},
+  {"id": "treasure.antler_hall.heap", "spot": "spot.antler_hall.heap", "loot": "loot.treasure"},
+  {"id": "treasure.pale_crown.boss", "spot": "spot.pale_crown.boss", "loot": "loot.treasure_boss", "needs": "killed.enemy.pale_antler"}
+] }

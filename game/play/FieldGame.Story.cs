@@ -22,10 +22,12 @@ public sealed partial class FieldGame
         CharacterSave character; WorldSave world;
         if (_folder != "" || Array.IndexOf(OS.GetCmdlineUserArgs(), "--screens") >= 0) (character, world) = (_folder == "" ? CharacterSave.Fresh("Rider", Online.Kind ?? default) with { Level = FirstField.HeroLevel } : Chapter(CharacterSave.Fresh("Rider", Online.Kind ?? default)), WorldSave.Fresh("The Reach", FirstField.Seed));
         else { _store = Saves(); (character, world) = Story.Continue(_store, out _note, Online.Kind); _autosave = new(_store, character, world); }
-        (Online.Character, Online.Home) = (character, world.Id); return Story.Create(character, world);
+        (Online.Character, Online.Home) = (character, world.Id); var made = Story.Create(character, world);
+        var a = OS.GetCmdlineUserArgs(); int i = Array.IndexOf(a, "--from"); if (_folder != "" && i >= 0) { var at = a[i + 1].Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); made.Hero.Place(made.World.OnGround(at[0], at[1]), 0); }
+        return made;
     }
 
-    /// <summary>"--chapter 4" starts a recording at the fourth main quest, at a level that suits it.</summary>
+    /// <summary>"--chapter 4" starts a recording at the fourth main quest, at a level that suits it, and "--from -560,-506" somewhere else than Clover Rest.</summary>
     static CharacterSave Chapter(CharacterSave c)
     {
         var a = OS.GetCmdlineUserArgs(); int i = Array.IndexOf(a, "--chapter"); if (i < 0) return c;
@@ -38,7 +40,7 @@ public sealed partial class FieldGame
     {
         var a = OS.GetCmdlineUserArgs(); int i = Array.IndexOf(a, "--chapter"); if (i < 0) return new(_world, _hero) { AnswerDelay = 240 };
         var db = _world.Context.Content; var quest = db.Get<QuestDef>(new($"quest.main.{int.Parse(a[i + 1], System.Globalization.CultureInfo.InvariantCulture):00}"));
-        if (QuestLog.Where(db, QuestLog.View(quest, _hero.Facts)) is { } to && db.All<Sim.World.SpotDef>().Where(s => s.Kind == Sim.World.SpotKind.Campfire).MinBy(s => System.Numerics.Vector2.Distance(s.Centre, to)) is { } fire) { _hero.Place(_world.OnGround(fire.Centre.X + 2.2f, fire.Centre.Y + 1.4f), 0); _hero.Campfire = _hero.LastSafe = _hero.Feet; }
+        if (Array.IndexOf(a, "--from") < 0 && QuestLog.Where(db, QuestLog.View(quest, _hero.Facts)) is { } to && db.All<Sim.World.SpotDef>().Where(s => s.Kind == Sim.World.SpotKind.Campfire).MinBy(s => System.Numerics.Vector2.Distance(s.Centre, to)) is { } fire) { _hero.Place(_world.OnGround(fire.Centre.X + 2.2f, fire.Centre.Y + 1.4f), 0); _hero.Campfire = _hero.LastSafe = _hero.Feet; }
         return new(_world, _hero) { AnswerDelay = 240, Region = quest.Region };
     }
 
@@ -107,7 +109,7 @@ public sealed partial class FieldGame
         float want = Towards(n) + _lean; return Mathf.Wrap(_camera.Yaw - want, -Mathf.Pi, Mathf.Pi) * (1 - Mathf.Exp(-4 * delta));
     }
 
-    string? Ask() => _talk.Open ? null : _world.Quests.Talk.Near(_world.Context, _hero) is { } n ? $"Talk to {Words.Of(_world.Context.Content, n.NameKey)}" : null;
+    string? Ask() => _talk.Open ? null : _world.Quests.Talk.Near(_world.Context, _hero) is { } n ? $"{(_world.Context.Content.Get<LookDef>(new("look." + n.Look)).Still ? "Look at" : "Talk to")} {Words.Of(_world.Context.Content, n.NameKey)}" : null;
 
     static SaveStore Saves() => new(ProjectSettings.GlobalizePath("user://saves"));
     /// <summary>Before joining a friend: takes your own character along, and opens the store they will come back to.</summary>

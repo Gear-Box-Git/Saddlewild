@@ -18,7 +18,10 @@ It needs only Python 3.10 or later. Never edit the JSON by hand.
 | `cragram.py` | the climbing mount. Its `climb`, `cling` and `slide` are drawn on level ground, and the game stands the whole animal against the wall |
 | `hushwing.py` | the owl, with folding wings and its flight clips |
 | `fraught.py`, `bandit.py` | the fraught hare and boar, which share their marks and many poses; the reed bandit, on the hero's skeleton |
+| `quarryfolk.py` | the stone people of the Rustlands, Tuff, and Old Quarry, whose arms and back load are bone groups that can be hidden |
+| `canyon.py`, `rustlands_things.py` | the dust skitter and the fraught lizard; the note, rope and ledger that can be read |
 | `mother.py` | Mother Snapper; a boss may use a larger unit |
+| `whitehorn.py`, `antler.py` | the wolf, ice shard, frost archer and snow ogre, a note on a post and a brass plate; The Pale Antler |
 | `crab.py`, `drowned.py`, `seal.py`, `finback.py`, `caller.py`, `tidemaw.py` | the creatures of the Belltide Sea, and its boss |
 | `wildwood.py` | Fernreach's fraught stag and badger |
 | `bramble.py`, `drummer.py` | the thornlings, the hedge knight and the Head Gardener; the drummer |

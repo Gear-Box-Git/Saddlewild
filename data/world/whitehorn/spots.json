@@ -1,0 +1,20 @@
+{ "kind": "spot", "items": [
+  {"id": "spot.last_lantern.campfire", "location": "location.last_lantern", "kind": "Campfire", "centre": [528, -548], "yaw": 0},
+  {"id": "spot.frostmoss_ledge.campfire", "location": "location.frostmoss_ledge", "kind": "Campfire", "centre": [887, -753], "yaw": 0},
+  {"id": "spot.frozen_belfry.campfire", "location": "location.frozen_belfry", "kind": "Campfire", "centre": [459, -871], "yaw": 0},
+  {"id": "spot.antler_hall.campfire", "location": "location.antler_hall", "kind": "Campfire", "centre": [730, -1082], "yaw": 0},
+  {"id": "spot.icefall.campfire", "location": "location.icefall", "kind": "Campfire", "centre": [561, -1263], "yaw": 0},
+  {"id": "spot.last_lantern.smithy", "location": "location.last_lantern", "kind": "Smith", "centre": [540, -535], "yaw": 90},
+  {"id": "spot.last_lantern.stable", "location": "location.last_lantern", "kind": "Stable", "centre": [552.5, -576], "yaw": 0},
+  {"id": "spot.last_lantern.inn", "location": "location.last_lantern", "kind": "Inn", "centre": [514, -532], "yaw": 180},
+  {"id": "spot.last_lantern.market", "location": "location.last_lantern", "kind": "Market", "centre": [528.5, -564.7], "yaw": 180},
+  {"id": "spot.frozen_belfry.refectory", "location": "location.frozen_belfry", "kind": "Chest", "centre": [412, -783], "yaw": 0},
+  {"id": "spot.frozen_belfry.chapel", "location": "location.frozen_belfry", "kind": "Chest", "centre": [491, -799], "yaw": -90},
+  {"id": "spot.frozen_belfry.bell", "location": "location.frozen_belfry", "kind": "Chest", "centre": [440, -729], "yaw": 0},
+  {"id": "spot.antler_hall.west_pens", "location": "location.antler_hall", "kind": "Chest", "centre": [706, -1161], "yaw": 90},
+  {"id": "spot.antler_hall.east_pens", "location": "location.antler_hall", "kind": "Chest", "centre": [775, -1150], "yaw": 180},
+  {"id": "spot.antler_hall.heap", "location": "location.antler_hall", "kind": "Chest", "centre": [725, -1248], "yaw": 0},
+  {"id": "spot.wolf_cairn.cave", "location": "location.wolf_cairn", "kind": "Chest", "centre": [1094, -693], "yaw": 90},
+  {"id": "spot.ogres_larder.cave", "location": "location.ogres_larder", "kind": "Chest", "centre": [960, -1188], "yaw": 0},
+  {"id": "spot.pale_crown.boss", "location": "location.pale_crown", "kind": "Chest", "centre": [658, -837], "yaw": 0}
+] }

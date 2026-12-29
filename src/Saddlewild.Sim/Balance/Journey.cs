@@ -24,7 +24,9 @@ public enum XpFrom : byte { Fights, Places, Quests, Taming }
 /// <summary>Seconds of a scripted player's time by what they were doing, and what a person would add.</summary>
 public sealed class Diary
 {
-    public float Fighting, Travelling, Resting, Taming; public float Words, Lines; public int Fights, Falls, Kills, Gear, Cubes, Levels;
+    public float Fighting, Travelling, Resting, Taming;
+    /// <summary>Of all that, the seconds in which every quest was waiting for a higher level.</summary>
+    public float Grinding; public float Words, Lines; public int Fights, Falls, Kills, Gear, Cubes, Levels;
     public readonly int[] Xp = new int[4];
     /// <summary>The same, counted in ordinary creatures of the hero's level at the time, so that it can be carried over to other levels. The boss is not in it.</summary>
     public readonly float[] Units = new float[4];
@@ -69,7 +71,7 @@ public static class Journey
             calm = fight ? 0 : calm + SimConst.Dt; if (fight && !fought) d.Fights++; fought = calm < 4;       // a pause of a few seconds is the same fight
             if (h.Talk.Going) { }                                         // counted by the words
             else if (fight) d.Fighting += SimConst.Dt; else if (tame) d.Taming += SimConst.Dt; else if (!h.Alive || h.Health < h.MaxHealth / 2) d.Resting += SimConst.Dt; else d.Travelling += SimConst.Dt;
-            var from = XpFrom.Fights;
+            if (bot.Practising) d.Grinding += SimConst.Dt; var from = XpFrom.Fights;
             foreach (var e in w.Events)
                 switch (e)
                 {
