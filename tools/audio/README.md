@@ -40,6 +40,7 @@ Add `game/audio/SoundBank.cs` as an autoload. It makes the Music, Sfx, Ui and Am
 | hero | `player.jump`, `.land`, `.dodge`, `.hurt`, `.defeat`, `.whistle`, `.potion` |
 | each foot contact | `step.hero.*`, `step.emberjack.*` with `grass`, `stone`, `wood` or `water` |
 | mount | `mount.up`, `mount.leap_off`, `mount.leap_hit`; after a whistle, `emberjack.answer` about 0.9 s later |
+| Cragram | the same as the Emberjack, and `.cling` as it takes hold of a cliff, loop `cragram.slide` out of grip, `skill.headbutt` and `skill.headbutt.hit` |
 | Emberjack | `.idle` now and then, `.happy`, `.tired` with a low meter, `.hurt`, `.retreat` |
 | Pondback | the same names under `pondback.`, and `step.pondback.*`; `skill.shell_wall` as the wall goes up, `shell.block` per blow it stops, `shell.down` |
 | water | `water.splash` on falling in, `.dive`, `.surface`, `.stroke` on each paddle; loop `amb.underwater` while the camera is under |

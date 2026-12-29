@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import numpy as np
-import sfx, voices, pondback, calm
+import sfx, voices, pondback, cragram, calm
 from build import OUT, THEMES, manifest
 from catalog import SOUNDS
 from dsp import SR, filt, loudness, n
@@ -56,7 +56,7 @@ with ThreadPoolExecutor(4) as pool:
     audio = dict(zip(on_disk, pool.map(decode, on_disk)))
 
 rows, tone_of = [], {}
-IMPACT = ("hit.", "step.", "mount.leap_hit", "skill.quake", "skill.charge.hit", "bruiser.slam", "spitter.splat", "mother.ring", "mother.splat", "ui.move", "ui.accept")
+IMPACT = ("hit.", "step.", "mount.leap_hit", "skill.quake", "skill.charge.hit", "skill.headbutt.hit", "bruiser.slam", "spitter.splat", "mother.ring", "mother.splat", "ui.move", "ui.accept")
 for id, s in SOUNDS.items():
     takes = [audio[f] for f in have["sounds"][id]["files"]]
     for i, x in enumerate(takes):
@@ -91,6 +91,8 @@ for id, s in SOUNDS.items():
 
 friend = min(v for k, v in tone_of.items() if k.startswith(("emberjack.", "hushwing.")) and not k.endswith((".idle", ".beat")))
 foe = max(tone_of[k] for k in ("snapper.alert", "snapper.windup", "bruiser.windup", "snapper.idle", "mother.alert", "mother.windup", "mother.rear", "hare.alert", "hare.windup", "hare.drum", "boar.alert", "boar.windup", "boar.scrape", "bandit.alert", "bandit.windup", "bandit.vault"))
+ram = min(v for k, v in tone_of.items() if k.startswith("cragram.") and k.split(".")[1] in ("happy", "answer", "hurt", "retreat"))
+need(ram > foe, f"Cragram ({ram:.0f} Hz) and foes ({foe:.0f} Hz) overlap in tone")
 need(friend > foe, f"Mounts ({friend:.0f} Hz) and foes ({foe:.0f} Hz) overlap in tone")
 
 for source in THEMES:

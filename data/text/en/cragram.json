@@ -1,0 +1,7 @@
+{ "kind": "text", "items": [
+  {"id": "mount.cragram", "text": "Cragram"},
+  {"id": "mount.kind.climber", "text": "Climber"},
+  {"id": "skill.headbutt", "text": "Headbutt"},
+  {"id": "forage.frost_moss", "text": "frost moss"},
+  {"id": "forage.frost_moss.many", "text": "frost moss"}
+] }

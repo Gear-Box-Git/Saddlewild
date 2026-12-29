@@ -114,7 +114,7 @@ public sealed partial class ActorView : Node3D
         if (h.Look is not null && !ReferenceEquals(h.Look, _look)) Arm(h.Class, h.Look);
         if (h.Riding is { } m)
         {
-            Glider(false); if (_handsFull) { _handsFull = false; foreach (var b in _held) b.Visible = true; } Anim.SetLocomotion(m.Charging || m.ChargeWindup > 0 ? "ride_charge" : !m.Grounded && !m.InWater ? "ride_air" : SpeedNow > 6 ? "ride_run" : SpeedNow > .7f ? "ride_walk" : "ride_idle");
+            Glider(false); if (_handsFull) { _handsFull = false; foreach (var b in _held) b.Visible = true; } Anim.SetLocomotion(Cliffs.Climbs(m) ? m.Velocity.Length() > .6f ? "ride_climb" : "ride_cling" : m.Charging || m.ChargeWindup > 0 ? "ride_charge" : !m.Grounded && !m.InWater ? "ride_air" : SpeedNow > 6 ? "ride_run" : SpeedNow > .7f ? "ride_walk" : "ride_idle");
             Anim.SetAim(h.Action.Running ? Mathf.Wrap(h.Yaw - m.Yaw, -Mathf.Pi, Mathf.Pi) : 0, 0); return;
         }
         Anim.SetAim(0, 0);
@@ -134,6 +134,7 @@ public sealed partial class ActorView : Node3D
     void DrawMount(Mount m, float delta)
     {
         if (m.Kind.Swims && (m.InWater || m.Doing != MountDoing.None)) { DrawSwimmer(m, delta); return; }
+        if (Stand(m, delta)) return;
         bool wings = m.Kind.Wingbeats > 0, aloft = wings && !m.Grounded && !m.InWater; if (aloft) _airFor += delta; else { if (_airFor > .5f && m.Grounded && Anim.Action is null) Anim.PlayAction("land"); _airFor = 0; }
         if (aloft) Anim.SetLocomotion(m.Doing == MountDoing.Dropping && m.ChargeWindup <= 0 ? "dive" : "glide", 0, m.Doing == MountDoing.Dropping ? .08f : .2f); else if (wings && m.InWater) Anim.SetLocomotion("swim", SpeedNow);
         else if (!m.Grounded && MathF.Abs(m.Velocity.Y) > 2) Anim.SetLocomotion(m.Velocity.Y > 0 ? "jump" : "fall");
@@ -155,6 +156,29 @@ public sealed partial class ActorView : Node3D
         float tilt = shell ? 0 : dive ? Mathf.Clamp(MathF.Atan2(m.Velocity.Y, MathF.Max(2.5f, SpeedNow)), -.8f, .8f) : Mathf.Clamp(m.Velocity.Y * .05f, -.3f, .3f);
         _pitch += (tilt - _pitch) * (1 - MathF.Exp(-6 * delta)); Anim.SetLean(Mathf.Clamp(m.YawRate * SpeedNow * .013f, -.4f, .4f), _pitch, m.YawRate);
     }
+    /// <summary>Stands a climbing mount on end against the cliff, with its hooves on the rock however the wall leans, and lays it down again at the top.</summary>
+    bool Stand(Mount m, float delta)
+    {
+        bool on = Cliffs.Climbs(m); if (!on && _wall == 0) return false;
+        if (on && _wall == 0) (_gap, _lean, _slew) = (m.HalfWidth, Mathf.Pi / 2, 0);
+        _wall = Mathf.MoveToward(_wall, on ? 1 : 0, delta * 5.5f);
+        if (on)
+        {
+            var way = Angles.Forward(m.Yaw); var side = new System.Numerics.Vector3(-way.Z, 0, way.X); Span<float> near = stackalloc float[4];
+            for (int i = 0; i < 4; i++) { near[i] = 9; for (int s = -1; s <= 1; s++) if (_land.Raycast(m.Feet + side * (s * .3f) + new System.Numerics.Vector3(0, .2f + i * .5f, 0), way, 2, out var hit)) near[i] = MathF.Min(near[i], hit.Distance); }
+            float wall = MathF.Min(MathF.Min(near[0], near[1]), MathF.Min(near[2], near[3])); if (wall > 2) wall = _gap;
+            for (int i = 0; i < 4; i++) near[i] = MathF.Min(near[i], wall + .9f);          // over the edge there is no wall: lean in towards it
+            float slant = (near[2] + near[3] - near[0] - near[1]) / 2, gap = 9; for (int i = 0; i < 4; i++) gap = MathF.Min(gap, near[i] - slant * (.2f + i * .5f - Middle));
+            float ease = 1 - MathF.Exp(-11 * delta); _gap += (gap - _gap) * ease; _lean += (Mathf.Clamp(Mathf.Pi / 2 - MathF.Atan(slant), .8f, 1.85f) - _lean) * ease;
+            var v = m.Velocity; float along = System.Numerics.Vector3.Dot(v, side), pace = v.Length(); bool slides = m.Meter <= 0, down = v.Y < -.6f && MathF.Abs(along) < 2;
+            _slew += ((slides || pace < .6f || down ? 0 : -MathF.Atan2(along, MathF.Max(1.5f, v.Y))) - _slew) * (1 - MathF.Exp(-7 * delta));
+            if (slides) Anim.SetLocomotion("slide"); else if (pace > .6f) Anim.SetLocomotion("climb", down ? -pace : pace); else Anim.SetLocomotion("cling", 0, .16f);
+            _pitch = 0; Anim.SetLean(0);
+        }
+        float t = _wall * _wall * (3 - 2 * _wall); if (_wall == 0) { Model.Transform = Transform3D.Identity; return false; }
+        var basis = Basis.FromEuler(new(_lean * t, 0, 0)) * Basis.FromEuler(new(0, _slew * t, 0)); Model.Transform = new(basis, new Vector3(0, Middle, -_gap) * t); return on;
+    }
+    const float Middle = .82f; float _wall, _gap, _lean, _slew;
 
     static string Resting(Mount m) => m.State switch
     {

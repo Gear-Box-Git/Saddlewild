@@ -1,0 +1,3 @@
+{ "kind": "taming", "items": [
+  { "id": "mount.cragram", "kindKey": "mount.kind.climber", "seconds": [2.6, 2.6, 3.4, 2.2], "noticeRange": 15, "fleeSpeed": 8 }
+] }

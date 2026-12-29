@@ -69,6 +69,36 @@ def lily_clump():
     return m
 
 
+def moss(m, x, y, z, s=1.0):
+    """A cushion of pale green, tipped with frost."""
+    m.box("root", x - 2 * s, y, z - 1.8 * s, 4 * s, 1.6 * s, 3.6 * s, "moss_dark")
+    m.box("root", x - 1.4 * s, y + 1.6 * s, z - 1.3 * s, 2.8 * s, 1.1 * s, 2.5 * s, "moss")
+    m.box("root", x - .9 * s, y + 2.7 * s, z - .3 * s, 1 * s, .7 * s, 1 * s, "frost")
+    m.box("root", x + 1.3 * s, y + 1.6 * s, z - 1.5 * s, .9 * s, .8 * s, .9 * s, "frost")
+
+
+def frost_moss():
+    """In the hand."""
+    m = Model("food.frost_moss", palette=dict(moss="#a6e07a", moss_dark="#5fae5c", frost="#e9fbff"))
+    m.bone("root", None, 0, 0, 0)
+    moss(m, 0, 0, 0)
+    return m
+
+
+def moss_rock():
+    """Where frost moss grows: the lee of a grey boulder."""
+    m = Model("forage.frost_moss", unit=.075, palette=dict(rock="#8d9aa0", rock_dark="#6f7c84", snow="#f4f8fb", moss="#a6e07a", moss_dark="#5fae5c", frost="#e9fbff"))
+    m.bone("root", None, 0, 0, 0)
+    b = lambda *a: m.box("root", *a)
+    b(-6, 0, -5, 12, 5, 10, "rock_dark")
+    b(-4.5, 5, -3.6, 9, 3, 7.4, "rock")
+    b(-8, 0, -2, 2, 3, 5, "rock")
+    b(-3.4, 8, -2.4, 6, .9, 5, "snow")
+    for x, y, z, s in ((-3.6, 5, -5, .9), (4.6, 5, .6, 1), (0, .1, -7.2, 1.3), (6.8, .1, -4.2, 1.1), (-7.6, 3, 1, .8), (-5, .1, 6.4, 1.1), (3, .1, 6.6, 1.2), (3.6, 8, 2.2, .7)):
+        moss(m, x, y, z, s)
+    return m
+
+
 def moth(m, x, y, z, s=1.0, up=1.0):
     """Wings up, as a moth rests on a flower."""
     b = lambda ax, ay, az, w, h, d, c: m.box("root", x + ax * s, y + ay * s, z + az * s, w * s, h * s, d * s, c)
@@ -149,4 +179,4 @@ def chest():
     return m
 
 
-ALL = [ember_pepper, pepper_bush, lantern_lily, lily_clump, moonmoth, moonbell, snare, chest]
+ALL = [ember_pepper, pepper_bush, lantern_lily, lily_clump, frost_moss, moss_rock, moonmoth, moonbell, snare, chest]

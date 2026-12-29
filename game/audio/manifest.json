@@ -225,6 +225,117 @@
    "tell": 0.0,
    "caption": "[humming]"
   },
+  "cragram.answer": {
+   "files": [
+    "sfx/cragram.answer.1.ogg",
+    "sfx/cragram.answer.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 120,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Cragram answers]"
+  },
+  "cragram.charge": {
+   "files": [
+    "sfx/cragram.charge.1.ogg",
+    "sfx/cragram.charge.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Cragram snorts]"
+  },
+  "cragram.cling": {
+   "files": [
+    "sfx/cragram.cling.1.ogg",
+    "sfx/cragram.cling.2.ogg",
+    "sfx/cragram.cling.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "cragram.happy": {
+   "files": [
+    "sfx/cragram.happy.1.ogg",
+    "sfx/cragram.happy.2.ogg",
+    "sfx/cragram.happy.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Cragram bleats happily]"
+  },
+  "cragram.hurt": {
+   "files": [
+    "sfx/cragram.hurt.1.ogg",
+    "sfx/cragram.hurt.2.ogg",
+    "sfx/cragram.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Cragram hurt]"
+  },
+  "cragram.idle": {
+   "files": [
+    "sfx/cragram.idle.1.ogg",
+    "sfx/cragram.idle.2.ogg",
+    "sfx/cragram.idle.3.ogg",
+    "sfx/cragram.idle.4.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Cragram grumbles]"
+  },
+  "cragram.retreat": {
+   "files": [
+    "sfx/cragram.retreat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Cragram retreats]"
+  },
+  "cragram.slide": {
+   "files": [
+    "sfx/cragram.slide.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 40,
+   "loop": true,
+   "tell": 0.0,
+   "caption": "[Hooves slipping]"
+  },
+  "cragram.tired": {
+   "files": [
+    "sfx/cragram.tired.1.ogg",
+    "sfx/cragram.tired.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Cragram strains]"
+  },
   "emberjack.answer": {
    "files": [
     "sfx/emberjack.answer.1.ogg",
@@ -1144,6 +1255,29 @@
    "tell": 0.0,
    "caption": "[hawk cry]"
   },
+  "skill.headbutt": {
+   "files": [
+    "sfx/skill.headbutt.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Cragram charges]"
+  },
+  "skill.headbutt.hit": {
+   "files": [
+    "sfx/skill.headbutt.hit.1.ogg",
+    "sfx/skill.headbutt.hit.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 80,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Headbutt]"
+  },
   "skill.mending_rain": {
    "files": [
     "sfx/skill.mending_rain.1.ogg"
@@ -1388,6 +1522,66 @@
    "loop": false,
    "tell": 0.7,
    "caption": "[spitter gurgles]"
+  },
+  "step.cragram.grass": {
+   "files": [
+    "sfx/step.cragram.grass.1.ogg",
+    "sfx/step.cragram.grass.2.ogg",
+    "sfx/step.cragram.grass.3.ogg",
+    "sfx/step.cragram.grass.4.ogg",
+    "sfx/step.cragram.grass.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "step.cragram.stone": {
+   "files": [
+    "sfx/step.cragram.stone.1.ogg",
+    "sfx/step.cragram.stone.2.ogg",
+    "sfx/step.cragram.stone.3.ogg",
+    "sfx/step.cragram.stone.4.ogg",
+    "sfx/step.cragram.stone.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "step.cragram.water": {
+   "files": [
+    "sfx/step.cragram.water.1.ogg",
+    "sfx/step.cragram.water.2.ogg",
+    "sfx/step.cragram.water.3.ogg",
+    "sfx/step.cragram.water.4.ogg",
+    "sfx/step.cragram.water.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "step.cragram.wood": {
+   "files": [
+    "sfx/step.cragram.wood.1.ogg",
+    "sfx/step.cragram.wood.2.ogg",
+    "sfx/step.cragram.wood.3.ogg",
+    "sfx/step.cragram.wood.4.ogg",
+    "sfx/step.cragram.wood.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
   },
   "step.emberjack.grass": {
    "files": [

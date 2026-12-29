@@ -188,8 +188,8 @@ public sealed partial class HeroSystem : ISimSystem
 
     void LeapOff(SimContext ctx, Hero h)
     {
-        var m = h.Riding!; var v = Angles.Flat(m.Velocity);
-        bool deep = PondbackKit.Under(ctx, m); if (h.Seat == 0) m.RunOn = deep ? 0 : 0.8f; SecondSeat.GetOff(h);
+        var m = h.Riding!; bool deep = PondbackKit.Under(ctx, m); if (h.Seat == 0) { _mounts.Of(m).Stop(m); m.RunOn = deep ? 0 : 0.8f; }
+        var v = Angles.Flat(m.Velocity); SecondSeat.GetOff(h);
         if (deep) { h.Place(m.Feet + new Vector3(0, 0.6f, 0), m.Yaw); h.Velocity = new(v.X * 0.5f, 3, v.Z * 0.5f); h.Grounded = false; h.Action = default; h.WantsMount = h.RushLeft = 0; return; }          // under water you just let go, and float up
         h.Feet = m.Feet + new Vector3(0, 1.0f, 0);
         if (Overlaps(ctx, h)) h.Feet = m.Feet;
@@ -227,7 +227,8 @@ public sealed partial class HeroSystem : ISimSystem
     /// <summary>A plain step down when standing still; at speed the player leaps with the leap button instead.</summary>
     static void StepDown(SimContext ctx, Hero h)
     {
-        var m = h.Riding!; if (m.Doing is MountDoing.Gliding or MountDoing.Dropping) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "land first, or leap off")); return; }
+        var m = h.Riding!; if (m.Doing == MountDoing.Climbing) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "find a ledge first")); return; }
+        if (m.Doing is MountDoing.Gliding or MountDoing.Dropping) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "land first, or leap off")); return; }
         if (Angles.Flat(m.Velocity).Length() > 4) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "slow down to step off")); return; }
         SecondSeat.SetDown(ctx, h);
     }
