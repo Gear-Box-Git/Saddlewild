@@ -188,7 +188,7 @@ public sealed partial class FieldGame : Node3D
         _treasure.Refresh(delta); _flight.Refresh(delta); _after.Refresh(delta);
         foreach (var v in _views.Values) if (v.Actor is Mount { Wild: null }) v.KeepClearOf(v.Actor == riding ? _camera.Position + Vector3.Up * 99 : _camera.Position, me.Feet + Vector3.Up, delta);
         me.Visible = _camera.Reach > 1.5f; if (riding is not null) _views[riding.Id].Visible = me.Visible;          // pressed against a wall, see past yourself
-        _terrain.Follow(at); _terrain.OpenLeaves(_camera.Reach); _sky.Follow(at, delta); DrawSky(at, delta); _sea.Draw(_camera.Position, delta); _cubes.Step(delta); _loot.Step(delta, at + Vector3.Up * 1.1f); Ambient(delta, at); _taming.Refresh(delta); Climbers(delta); Prompts(); DrawBoss(delta); DrawFoes(delta); _hud.Refresh(delta); _signs.Hushed = _taming.Card.Covers > 0 || _bossBar.Showing; if (_story) Follow(delta); _signs.Refresh(delta);
+        _terrain.Follow(at); _terrain.OpenLeaves(_camera.Reach); _sky.Follow(at, delta); DrawSky(at, delta); _sea.Draw(_camera.Position, delta); _cubes.Step(delta); _loot.Step(delta, at + Vector3.Up * 1.1f); Ambient(delta, at); _taming.Refresh(delta); Climbers(delta); Prompts(); DrawBoss(delta); DrawFoes(delta); _hud.Refresh(delta); _taming.Card.Hushed = _after.Card.Alone; _signs.Hushed = _taming.Card.Covers > 0 || _after.Card.Alone || _bossBar.Showing; if (_story) Follow(delta); _signs.Refresh(delta);
         HandOutInvite(); MindTrade(); if (scripted) Capture(); if (_trial) Judge(); if (Online.For > 0 && _time > Online.For) Tell();
     }
 
@@ -199,7 +199,7 @@ public sealed partial class FieldGame : Node3D
         foreach (var a in _world.Context.Actors) if (a is Enemy { Alive: true, Mood: EnemyMood.Fight } e) { float d = (e.Feet - _hero.Feet).Length(); if (d > 15) continue; float w = 1 / (d + 2); sum += Conv.View(e.Feet) * w; weight += w; }
         return weight > 0 ? sum / weight : null;
     }
-    bool _frameFights = true; float? _posed;
+    bool _frameFights = true; float? _posed; bool _charge;
 
     void Tick()
     {
@@ -211,6 +211,11 @@ public sealed partial class FieldGame : Node3D
             input = new(_world.Context.Tick, _input.Held(), new(turn.X, turn.Z), _camera.Yaw, _camera.Pitch);
         }
         if (_tour.StartsWith("cliff", StringComparison.Ordinal)) input = Climbing();
+        if (_charge && _world.Context.Actors.OfType<Enemy>().Where(e => e.Alive).MinBy(e => (e.Feet - _hero.Feet).LengthSquared()) is { } goal)
+        {
+            var to = new System.Numerics.Vector2(goal.Feet.X - _hero.Feet.X, goal.Feet.Z - _hero.Feet.Z); float far = to.Length(); _posed = MathF.Atan2(-to.X, -to.Y) + 1.15f; if (far < 5) _charge = false;
+            input = new(_world.Context.Tick, far < 11 ? Buttons.Dodge : 0, to / MathF.Max(.1f, far), 0, 0);
+        }
         if (_tour.StartsWith("meet.", StringComparison.Ordinal)) input = new(_world.Context.Tick, _world.Context.Tick is > 60 and < 66 ? Buttons.Interact : 0, default, _camera.Yaw, 0);
         if (_tour.StartsWith("chest", StringComparison.Ordinal)) input = new(_world.Context.Tick, _world.Context.Tick is > 150 and < 156 ? Buttons.Interact : 0, default, _camera.Yaw, 0);
         if (_story) input = Hold(input);
@@ -470,6 +475,11 @@ public sealed partial class FieldGame : Node3D
         else if (_tour.StartsWith("ride.", StringComparison.Ordinal))
         {   // "ride.-20,40,90": in the saddle at a spot, looking a way in degrees, 0 north and 90 west
             var n = _tour[5..].Split(',').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray(); float turn = Mathf.DegToRad(n[2]); Go(n[0], n[1]); _hero.Yaw = turn; if (_hero.Companion is { } pal) { pal.Yaw = turn; pal.Rider = _hero; _hero.Riding = pal; } _bot!.Pack = -1; _camera.Yaw = turn; _posed = turn;
+        }
+        else if (_tour == "charge")
+        {   // ridden straight through a pack, seen from the side as in the concept
+            foreach (var a in _world.Context.Actors) if (a is Enemy e && e.Pack == 0) { Go(e.Home.X, e.Home.Z + 17); break; }
+            if (_hero.Companion is { } pal) { pal.Rider = _hero; _hero.Riding = pal; } _bot!.Pack = -1; _charge = true; _camera.Yaw = 1.15f;
         }
         else if (_tour == "menu") _menu.Open("Menu");
         else if (_tour.StartsWith("meet.", StringComparison.Ordinal)) { var at = TalkSystem.PlaceOf(_world.Context, _world.Context.Content.Get<NpcDef>(new("npc." + _tour[5..]))); Go(at.X, at.Z + 2.4f); _reader = null; }

@@ -4,6 +4,9 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Your stable is now the inside of a barn.
+- The level of an elite creature can be read against any ground, and grows with the text size.
+- The start of a race is clear to read: the names of your rivals appear once you are off, and wild animals by the road wait until you are done.
 - Signs float over places, with a line down to the spot: towns and dungeons from far off, with the level of a dungeon, and other places when you are near. A place you have not found yet reads "Somewhere new". They step back in a fight and can be turned off in the settings.
 - Each kind of mount keeps its own place in the row at the bottom right, and mounts are swapped in that order.
 - Snow no longer clings to sheer cliffs: they are bare banded rock, with white ledges to rest on.

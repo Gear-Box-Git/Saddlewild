@@ -251,7 +251,7 @@ public sealed partial class Hud : Control
             Panel(new(p.X - w / 2 - 4, p.Y - 4, w + 8, h + 8), Indigo, elite ? Gold : null, 5, 2); Bar(new(p.X - w / 2, p.Y, w, h), (float)e.Health / e.MaxHealth, Red);
             if (e.Kind.Calmable) DrawRect(new(p.X - w / 2 + w * CalmSystem.Tired - 1.5f, p.Y - 3, 3, h + 6), CalmSystem.Listens(e) ? Gold : White);          // below this mark it will listen
             if (e.Calm > 0) { Panel(new(p.X - w / 2 - 4, p.Y - 20, w + 8, 14), Indigo, null, 5, 2); Bar(new(p.X - w / 2, p.Y - 16, w, 6), e.Calm, Teal); }
-            if (elite) Say(_bold, new(p.X - w / 2, p.Y - 10), $"Level {e.Level}", 18, White, HorizontalAlignment.Center, w);
+            if (elite) Outline(_bold, new(p.X - 80, p.Y - (e.Calm > 0 ? 28 : 12)), $"Level {e.Level}", (int)(20 * TextScale), White, 8, 160, 1);
         }
     }
 }
