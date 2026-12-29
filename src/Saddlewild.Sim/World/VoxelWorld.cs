@@ -96,7 +96,10 @@ public sealed class VoxelWorld(IWorldGenerator generator, uint seed, float water
         else { p.Z = MathF.Min(p.Z, (Cell(q.Z - hw + Skin) + 1) * Cs + hw); normal = Vector3.UnitZ; }
     }
 
-    public bool Raycast(in Vector3 from, in Vector3 dir, float maxDistance, out VoxelHit hit)
+    public bool Raycast(in Vector3 from, in Vector3 dir, float maxDistance, out VoxelHit hit) => Raycast(from, dir, maxDistance, false, out hit);
+
+    /// <param name="throughLeaves">For cameras, which look through tree tops.</param>
+    public bool Raycast(in Vector3 from, in Vector3 dir, float maxDistance, bool throughLeaves, out VoxelHit hit)
     {
         hit = default;
         if (dir.LengthSquared() < 1e-12f) return false;
@@ -110,7 +113,7 @@ public sealed class VoxelWorld(IWorldGenerator generator, uint seed, float water
         while (t <= maxDistance)
         {
             byte c = Raw(x, y, z);
-            if (Cubes.IsSolid(c)) { hit = new(from + u * t, n, t, (Cube)c); return true; }
+            if (Cubes.IsSolid(c) && !(throughLeaves && c is >= (byte)Cube.LeafGreen and <= (byte)Cube.Pine)) { hit = new(from + u * t, n, t, (Cube)c); return true; }
             if (tx <= ty && tx <= tz) { t = tx; tx += dx; x += sx; n = new(-sx, 0, 0); }
             else if (ty <= tz) { t = ty; ty += dy; y += sy; n = new(0, -sy, 0); }
             else { t = tz; tz += dz; z += sz; n = new(0, 0, -sz); }

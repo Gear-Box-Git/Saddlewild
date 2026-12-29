@@ -85,7 +85,7 @@ public sealed class FieldGenerator : IWorldGenerator
                 if (kind == Cube.Meadow && above >= 0 && above < P)
                 {
                     uint f = Hash(wx, wz, seed + 31);
-                    if (f % 420 == 0) cubes[x + z * P + above * P * P] = (byte)(Cube.FlowerWhite + (byte)((f >> 12) % 3));
+                    if (f % 700 == 0) cubes[x + z * P + above * P * P] = (byte)(Cube.FlowerWhite + (byte)((f >> 12) % 3));
                 }
             }
         int c0x = FloorDiv(ox - TreeReach, TreeCell), c1x = FloorDiv(ox + P + TreeReach, TreeCell);

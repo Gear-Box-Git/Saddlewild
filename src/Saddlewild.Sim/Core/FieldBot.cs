@@ -7,8 +7,10 @@ namespace Saddlewild.Sim.Core;
 /// Skill 0 is slow and careless, 1 reacts to every warning.</summary>
 public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint seed = 1)
 {
-    SimRandom _r = new(seed); Buttons _last; float _think, _camera; int _style; EntityId _judged; bool _willReact;
+    SimRandom _r = new(seed); Buttons _last; float _think, _camera, _wander; int _style; EntityId _judged; bool _willReact;
     public bool OnFootOnly { get; set; }
+    /// <summary>How far off the bot points the stick, in radians, to stand in for a hurried thumb.</summary>
+    public float AimError { get; set; }
     /// <summary>Head for this pack only; 0 means the nearest.</summary>
     public int Pack { get; set; }
     public float CameraYaw => _camera;
@@ -60,6 +62,7 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
     InputFrame Frame(Buttons b, Vector3 move)
     {
         if (b != Buttons.Skill1) { var again = b & _last; b &= ~again; }        // let go between presses, as a person must
+        if (AimError > 0 && move != Vector3.Zero) { if (world.Context.Tick % 20 == 0) _wander = (_r.NextFloat() * 2 - 1) * AimError; move = Vector3.Transform(move, Quaternion.CreateFromAxisAngle(Vector3.UnitY, _wander)); }
         _last = b; return new(world.Context.Tick, b, new(move.X, move.Z), _camera, 0);
     }
 }

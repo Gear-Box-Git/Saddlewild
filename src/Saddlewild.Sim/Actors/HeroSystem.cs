@@ -12,10 +12,10 @@ public sealed class HeroSystem : ISimSystem
     const float Dt = SimConst.Dt, StepUp = 0.55f;
     readonly CombatResolver _combat; readonly HeroTuning _t; readonly ActionDef[] _combo, _skills; readonly ActionDef _mounted, _leap;
 
-    public HeroSystem(IContentDb content, CombatResolver combat)
+    public HeroSystem(IContentDb content, CombatResolver combat, string tuning = "tuning.hero")
     {
         ActionDef A(string id) => content.Get<ActionDef>(new(id));
-        _combat = combat; _t = content.Get<HeroTuning>(new("tuning.hero"));
+        _combat = combat; _t = content.Get<HeroTuning>(new(tuning));
         _combo = [A("attack.mace.1"), A("attack.mace.2"), A("attack.mace.3")];
         _skills = [.. ClassSkills.Slots[HeroClass.Warden].Select(A)];
         _mounted = A("attack.mace.mounted"); _leap = A("skill.leap_off");
@@ -124,7 +124,8 @@ public sealed class HeroSystem : ISimSystem
         }
         float landing = -vy;
         a.Feet = move.Feet;
-        if (move.HitWall)
+        if (move.HitWall && flat.LengthSquared() > 1 && a.Grounded && SlipPast(world, a, ref flat)) { }
+        else if (move.HitWall)
         {
             if (move.WallNormal.X != 0) flat.X = 0; else flat.Z = 0;
         }
@@ -132,6 +133,22 @@ public sealed class HeroSystem : ISimSystem
         a.InWater = swim; a.Grounded = grounded; if (grounded) vy = 0;
         a.Velocity = new(flat.X, vy, flat.Z);
         if (grounded && !was && landing > 4) ctx.Events.Add(new Landed(ctx.Tick, a.Id, landing));
+    }
+
+    /// <summary>A tree trunk or post in the way should be brushed past, not run into. If there is room just to one side, slides there.</summary>
+    static bool SlipPast(World.IVoxelWorld land, Actor a, ref Vector3 flat)
+    {
+        if (land is not World.VoxelWorld w) return false;
+        float speed = flat.Length(); var ahead = flat / speed; var side = new Vector3(-ahead.Z, 0, ahead.X);
+        for (float off = 0.2f; off < a.HalfWidth + 0.95f; off += 0.2f)
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var to = a.Feet + side * (off * s) + new Vector3(0, 0.02f, 0);
+                if (w.Overlaps(to, a.HalfWidth, a.Height) || w.Overlaps(to + ahead * 0.6f, a.HalfWidth, a.Height)) continue;
+                float step = MathF.Min(off, MathF.Max(3, speed * 0.75f) * Dt);
+                a.Feet = w.Move(a.Feet, a.HalfWidth, a.Height, side * (step * s), 0.55f).Feet; flat *= 0.96f; return true;
+            }
+        return false;
     }
 
     Vector3 LungeStep(SimContext ctx, Hero h)
@@ -230,8 +247,8 @@ public sealed class HeroSystem : ISimSystem
     {
         var wish = new Vector3(h.Input.Move.X, 0, h.Input.Move.Y);
         float want = wish.LengthSquared() > 0.1f ? Angles.Of(wish) : h.Riding is null ? h.AimYaw : h.Riding.Yaw;
-        float reach = h.Riding is null ? 4.6f : def.Range + 1.5f;
-        var mark = Nearest(ctx, h, reach, want, h.Riding is null ? 1.15f : 1.9f);
+        float reach = h.Riding is null ? _t.AimReach : def.Range + 1.5f;
+        var mark = Nearest(ctx, h, reach, want, h.Riding is null ? _t.AimCone : 1.9f);
         h.Focus = mark?.Id ?? EntityId.None;
         if (h.Riding is null) h.Yaw = mark is null ? want : Angles.Of(mark.Feet - h.Feet);
         else h.Yaw = mark is null ? h.Riding.Yaw : Angles.Of(mark.Feet - h.Feet);

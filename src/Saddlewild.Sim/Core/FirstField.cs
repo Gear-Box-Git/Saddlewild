@@ -6,9 +6,9 @@ public static class FirstField
 {
     public const uint Seed = 7;
     public const int HeroLevel = 9;
-    public static (SimWorld World, Actors.Hero Hero, Actors.Mount Mount) Create(uint seed = Seed, string tuning = "tuning.ride.steered", bool packs = true)
+    public static (SimWorld World, Actors.Hero Hero, Actors.Mount Mount) Create(uint seed = Seed, string tuning = "tuning.ride.emberjack", bool packs = true, string heroTuning = "tuning.hero")
     {
-        var w = new SimWorld(seed); var h = w.AddHero(HeroClass.Warden, HeroLevel, w.OnGround(0, 4)); var m = w.AddMount("mount.emberjack", h, w.OnGround(2.6f, 3), tuning);
+        var w = new SimWorld(seed, heroTuning: heroTuning); var h = w.AddHero(HeroClass.Warden, HeroLevel, w.OnGround(0, 4)); var m = w.AddMount("mount.emberjack", h, w.OnGround(2.6f, 3), tuning);
         if (packs)
         {
             const string s = "enemy.snapper", p = "enemy.snapper_spitter", b = "enemy.snapper_bruiser";
