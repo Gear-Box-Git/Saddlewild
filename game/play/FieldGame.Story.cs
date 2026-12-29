@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Saddlewild.Game.Ui;
 using Saddlewild.Sim.Content;
@@ -13,7 +14,7 @@ namespace Saddlewild.Game.Play;
 /// <summary>The real game on top of the field: people, talks, quests and saving. "-- --field" starts the old practice field instead.</summary>
 public sealed partial class FieldGame
 {
-    bool _story; SaveStore? _store; Autosave? _autosave; DialoguePanel _talk = null!; QuestCard _card = null!; PeopleView _people = null!; string? _note; bool _toldTrouble; StoryBot? _reader;
+    bool _story; SaveStore? _store; Autosave? _autosave; DialoguePanel _talk = null!; QuestCard _card = null!; EndCard _end = null!; PeopleView _people = null!; string? _note; bool _toldTrouble; StoryBot? _reader;
 
     (SimWorld, Sim.Actors.Hero) BeginStory()
     {
@@ -30,14 +31,22 @@ public sealed partial class FieldGame
         var a = OS.GetCmdlineUserArgs(); int i = Array.IndexOf(a, "--chapter"); if (i < 0) return c;
         int n = int.Parse(a[i + 1], System.Globalization.CultureInfo.InvariantCulture); var facts = new Dictionary<string, int>();
         for (int q = 1; q < n; q++) { var id = new ContentId($"quest.main.{q:00}"); facts[Facts.Started(id)] = facts[Facts.Done(id)] = 1; }
-        return c with { Level = n + 3, Facts = facts };
+        return c with { Level = Math.Min(n + 3, 20), Facts = facts };
+    }
+    /// <summary>A later chapter begins at the campfire nearest to it, and the scripted player keeps to its region.</summary>
+    StoryBot Reader()
+    {
+        var a = OS.GetCmdlineUserArgs(); int i = Array.IndexOf(a, "--chapter"); if (i < 0) return new(_world, _hero) { AnswerDelay = 240 };
+        var db = _world.Context.Content; var quest = db.Get<QuestDef>(new($"quest.main.{int.Parse(a[i + 1], System.Globalization.CultureInfo.InvariantCulture):00}"));
+        if (QuestLog.Where(db, QuestLog.View(quest, _hero.Facts)) is { } to && db.All<Sim.World.SpotDef>().Where(s => s.Kind == Sim.World.SpotKind.Campfire).MinBy(s => System.Numerics.Vector2.Distance(s.Centre, to)) is { } fire) { _hero.Place(_world.OnGround(fire.Centre.X + 2.2f, fire.Centre.Y + 1.4f), 0); _hero.Campfire = _hero.LastSafe = _hero.Feet; }
+        return new(_world, _hero) { AnswerDelay = 240, Region = quest.Region };
     }
 
     void OpenStory(CanvasLayer layer)
     {
         var content = _world.Context.Content;
         AddChild(_people = new() { World = _world, Hero = _hero }); layer.AddChild(_card = new() { Hero = _hero, Content = content, Camera = _camera }); layer.AddChild(_talk = new() { Hero = _hero, Content = content });
-        layer.MoveChild(_menu, -1); Options.Announce();
+        layer.AddChild(_end = new() { Hero = _hero, Content = content }); layer.MoveChild(_menu, -1); Options.Announce();
         _talk.Answered += (node, choice) => { if (_with is { } n) _session.Do(new AnswerTalk(n.Id, node, choice)); };
         if (_note is not null) _hud.Banner("Save restored", _note);
     }
@@ -54,7 +63,7 @@ public sealed partial class FieldGame
     InputFrame Hold(in InputFrame input)
     {
         if (_quiet > 0) _quiet -= SimConst.Dt;
-        return (_talk.Open || _quiet > 0) && _reader is null ? input with { Held = 0, Move = default } : input;
+        return _end.Showing || (_talk.Open || _quiet > 0) && _reader is null ? input with { Held = 0, Move = default } : input;
     }
 
     void Hear(ISimEvent e)
@@ -65,10 +74,10 @@ public sealed partial class FieldGame
             case TalkTurned t when t.Hero == _hero.Id:
                 if (t.Node == "") { Quiet(); break; }
                 if (TalkSystem.Find(content, t.Npc, t.Node) is not { } node) break; var n = _with = content.Get<NpcDef>(t.Npc); if (!_talk.Open) _lean = Lean(n);
-                _input.Active = false; Input.MouseMode = Input.MouseModeEnum.Visible; _talk.Show(n, node); _people.Speak(n.Id.Value); _sound.Play("ui.accept"); break;
+                _input.Active = false; Input.MouseMode = Input.MouseModeEnum.Visible; _talk.Show(n, node); _people.Speak(n.Id.Value); if (node.Sound is { } heard) { _sound.Hush(14); _sound.Play(heard); } else _sound.Play("ui.accept"); break;
             case QuestStarted q when q.Hero == _hero.Id: _card.Glow(); _hud.Banner(Words.Of(content, content.Get<QuestDef>(q.Quest).NameKey), "New quest"); break;
             case QuestAdvanced q when q.Hero == _hero.Id: _card.Glow(); _sound.Play("ui.xp"); break;
-            case QuestCompleted q when q.Hero == _hero.Id: _card.Glow(); _hud.Banner(Words.Of(content, content.Get<QuestDef>(q.Quest).NameKey), "Quest complete"); _sound.Play("ui.quest"); break;
+            case QuestCompleted q when q.Hero == _hero.Id: _card.Glow(); _hud.Banner(Words.Of(content, content.Get<QuestDef>(q.Quest).NameKey), "Quest complete"); _sound.Play("ui.quest"); if (q.Quest.Value == "quest.main.20") _end.Begin(); break;
             case Sim.Items.MealEnded m when m.Hero == _hero.Id: _hud.Refuse("your meal has worn off"); break;
             case PlaceFound p when p.Hero == _hero.Id: _hud.Banner(Words.Of(content, content.Get<Sim.World.LocationDef>(p.Location).NameKey), "Discovered"); break;
         }
@@ -77,7 +86,7 @@ public sealed partial class FieldGame
     void Follow(float delta)
     {
         if (_reader is not null && _folder != "" && _frame % 50 == 0) _talk.Press();
-        _people.Refresh(delta); _card.Down = _taming.Card.Covers + _meter.Covers; _card.Refresh(delta); _hud.Visible = !_talk.Open && !_paused; _card.Visible = !_talk.Open;
+        _people.Refresh(delta); _card.Down = _taming.Card.Covers + _meter.Covers; _card.Refresh(delta); _end.Refresh(delta, _talk.Open || _paused); _hud.Visible = !_talk.Open && !_paused && !_end.Showing; _card.Visible = !_talk.Open && !_end.Showing;
         if (_store?.Problem is { } why && !_toldTrouble) { _toldTrouble = true; _hud.Banner("Could not save", why); } else if (_store?.Problem is null) _toldTrouble = false;
     }
 
@@ -93,6 +102,7 @@ public sealed partial class FieldGame
     /// <summary>During a talk the view swings to one side, so the hero does not stand in front of whoever is speaking.</summary>
     float TalkTurn(float delta)
     {
+        if (_end.Showing) return .07f * delta;        // once slowly round everybody who came
         if (!_talk.Open || _with is not { } n) return 0;
         float want = Towards(n) + _lean; return Mathf.Wrap(_camera.Yaw - want, -Mathf.Pi, Mathf.Pi) * (1 - Mathf.Exp(-4 * delta));
     }

@@ -33,7 +33,7 @@ public sealed record Refused(uint Tick, EntityId Hero, string Why) : ISimEvent;
 public sealed record PhaseBegan(uint Tick, EntityId Enemy, int Phase) : ISimEvent;
 /// <summary>A boss has lost its footing: by hard blows, or by running into something.</summary>
 public sealed record Toppled(uint Tick, EntityId Enemy, float Seconds) : ISimEvent;
-/// <summary>A wave runs out along the ground. Whoever stands on the ground when it passes is hit.</summary>
+/// <summary>A wave runs out along the ground, or in from Range when its speed is below 0. Whoever stands on the ground when it passes is hit.</summary>
 public sealed record RingLaid(uint Tick, Vector3 At, float Reach, float Speed, float Range) : ISimEvent;
 /// <summary>Something will land here.</summary>
 public sealed record GroundMarked(uint Tick, Vector3 At, float Radius, float Seconds) : ISimEvent;

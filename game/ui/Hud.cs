@@ -22,7 +22,7 @@ public sealed partial class Hud : Control
     Font _font = null!, _bold = null!; readonly StyleBoxFlat _panel = new(), _bar = new();
     sealed class Number { public Vector3 At; public string Text = "", Under = ""; public float Age, Size; public Color Colour; public Vector2 Drift; public bool Used; }
     readonly Number[] _numbers = new Number[40]; int _nextNumber;
-    float _shownHealth = 1, _hurt, _refused; string _refusal = ""; string _banner = "", _bannerUnder = ""; float _bannerLeft; readonly float[] _ready = new float[4];
+    float _shownHealth = 1, _hurt, _dark, _refused; string _refusal = ""; string _banner = "", _bannerUnder = ""; float _bannerLeft; readonly float[] _ready = new float[4];
     sealed class Heard { public string Text = ""; public Vector3? At; public float Left; }
     readonly List<Heard> _captions = []; public bool Captions;
     /// <summary>How far down the left side the boss's bar reaches. Cards there move below it, and captions keep to three lines.</summary>
@@ -51,6 +51,8 @@ public sealed partial class Hud : Control
     public void Banner(string text, string under) { _banner = text; _bannerUnder = under; _bannerLeft = 2.8f; }
     public void Refuse(string why) { _refusal = char.ToUpperInvariant(why[0]) + why[1..]; _refused = 1.2f; }
     public void Hurt() => _hurt = 1;
+    /// <summary>Goes dark and clears again, for stepping from one place to another.</summary>
+    public void Blink() => _dark = 1;
     /// <summary>The same sound again only refreshes its line, so a pack does not fill the screen.</summary>
     public void Caption(string text, Vector3? at)
     {
@@ -60,7 +62,7 @@ public sealed partial class Hud : Control
 
     public void Refresh(float delta)
     {
-        _hurt = MathF.Max(0, _hurt - delta * 2.2f); _refused -= delta; _bannerLeft -= delta; for (int i = _captions.Count - 1; i >= 0; i--) if ((_captions[i].Left -= delta) <= 0) _captions.RemoveAt(i);
+        _hurt = MathF.Max(0, _hurt - delta * 2.2f); _dark = MathF.Max(0, _dark - delta * 1.3f); _refused -= delta; _bannerLeft -= delta; for (int i = _captions.Count - 1; i >= 0; i--) if ((_captions[i].Left -= delta) <= 0) _captions.RemoveAt(i);
         float share = (float)Hero.Health / Hero.MaxHealth; _shownHealth = share > _shownHealth ? share : Mathf.MoveToward(_shownHealth, share, delta * .5f);
         for (int i = 0; i < 4; i++) _ready[i] = Hero.Cooldowns[i] > 0 ? 1 : MathF.Max(0, _ready[i] - delta * 3);
         foreach (var n in _numbers) if (n.Used && (n.Age += delta) > 1.15f) n.Used = false;
@@ -79,6 +81,7 @@ public sealed partial class Hud : Control
     {
         TextureFilter = TextureFilterEnum.Nearest; float k = TextScale; var size = Size;
         Target(); Numbers(); Foes(); Friends();
+        if (_dark > 0) DrawRect(new(Vector2.Zero, size), new(Dark, MathF.Min(1, _dark * 2)));
         if (_hurt > 0) { var c = new Color(Red, _hurt * .28f * Flash); float e = 90 * _hurt; DrawRect(new(0, 0, size.X, e * .5f), c); DrawRect(new(0, size.Y - e * .5f, size.X, e * .5f), c); DrawRect(new(0, 0, e * .5f, size.Y), c); DrawRect(new(size.X - e * .5f, 0, e * .5f, size.Y), c); }
 
         DrawSetTransform(new(40, 36), 0, Vector2.One * k);

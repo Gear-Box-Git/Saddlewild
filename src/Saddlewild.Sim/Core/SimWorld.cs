@@ -22,6 +22,7 @@ public sealed class SimWorld
     public IReadOnlyList<ISimEvent> Events => Context.Events;
     public Saddlewild.Sim.Quests.QuestSystem Quests { get; }
     public TreasureSystem Treasure { get; }
+    public PassageSystem Passages { get; }
     public StableSystem Stable { get; }
     public MountKits Kits { get; }
     public IReadOnlyList<ActionDef> SkillsOf(HeroClass c) => _heroes.Kit(c).Skills;
@@ -34,8 +35,8 @@ public sealed class SimWorld
         Terrain = new VoxelWorld(generator ?? new ReachGenerator(), seed, ReachGenerator.WaterCube * SimConst.CubeSize + 0.35f);
         Context = new() { World = Terrain, Content = content, Sky = new(seed, content), Random = new(seed), Loot = new(seed ^ 0x100715) };
         var combat = new CombatResolver(); Kits = new(content, combat); _heroes = new(content, combat, Kits, heroTuning);
-        // Order is part of the contract: input and skills, mounts, enemies, friends, calming, taming, the second seat, stable, treasure, items, trades, loot, rewards, then quests.
-        _systems = [_heroes, new MountSystem(Kits, combat), new EnemySystem(combat), new FriendSystem(), new CalmSystem(), _taming = new(content), new SecondSeat(), Stable = new(Kits), Treasure = new(content), new ItemSystem(), new TradeSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
+        // Order is part of the contract: input and skills, mounts, enemies, friends, calming, taming, the second seat, stable, treasure, items, trades, loot, rewards, passages, then quests.
+        _systems = [_heroes, new MountSystem(Kits, combat), new EnemySystem(combat), new FriendSystem(), new CalmSystem(), _taming = new(content), new SecondSeat(), Stable = new(Kits), Treasure = new(content), new ItemSystem(), new TradeSystem(), new LootSystem(), new RewardSystem(), Passages = new(content), Quests = new(content)];
     }
 
     public void Step()
@@ -158,10 +159,10 @@ public sealed class SimWorld
         if (Context.Tick % 60 != 0) return;
         foreach (var p in _packs)
         {
-            bool alive = false, busy = false; float near = float.MaxValue; int level = 0;
-            foreach (var a in Context.Actors) { if (a is Enemy e && e.Pack == p.Id) { alive = true; busy |= e.Mood != EnemyMood.Idle; } if (a is Hero h && Vector3.Distance(h.Feet, p.At) is var d && d < near) (near, level) = (d, h.Level); }
+            bool alive = false, busy = false; float near = float.MaxValue; int level = 0; bool ready = p.Def is not { } d0 || d0.Needs is null && d0.Unless is null;
+            foreach (var a in Context.Actors) { if (a is Enemy e && e.Pack == p.Id) { alive = true; busy |= e.Mood != EnemyMood.Idle; } if (a is not Hero h) continue; float d = Vector3.Distance(h.Feet, p.At); if (d < near) (near, level) = (d, h.Level); if (!ready && d < 115) ready = (p.Def!.Needs is not { } need || h.Facts.Has(need)) && !(p.Def.Unless is { } gone && h.Facts.Has(gone)); }
             if (alive) { p.Empty = 0; if (p.Def is not null && near > 190 && !busy) { Context.Actors.RemoveAll(a => a is Enemy e && e.Pack == p.Id); p.Asleep = true; } continue; }
-            if (p.Asleep) { if (near < 115) { if (p.Def is { } def) p.Level = def.LevelFor(level); Fill(p); } }
+            if (p.Asleep) { if (near < 115 && ready) { if (p.Def is { } def) p.Level = def.LevelFor(level); Fill(p); } }
             else if ((p.Empty += 1) > p.Again && near > 45) { if (p.Def is null) Fill(p); else p.Asleep = true; }
         }
     }
