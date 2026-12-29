@@ -141,6 +141,30 @@ public sealed class SaveTests : IDisposable
         }
     }
 
+    [Fact] public void OnlyOneCopyOfTheGameSavesACharacter()
+    {
+        var s = Full(); using var first = new SaveStore(_folder); Assert.True(first.Claim(s)); first.Put(s); Assert.True(first.Flush());
+        using (var second = new SaveStore(_folder)) { Assert.False(second.Claim(s)); Assert.True(second.Claim(s with { Id = Guid.NewGuid() })); Assert.Equal(321, second.Characters.Read(s.Id).Save!.Xp); }
+        first.Dispose(); using var next = new SaveStore(_folder); Assert.True(next.Claim(s)); next.Put(s with { Xp = 5 }); Assert.True(next.Flush()); Assert.Equal(5, next.Characters.Read(s.Id).Save!.Xp);
+    }
+
+    [Fact] public void ALostWorldIsMadeAgainAndTheHeroStillWakesWhereTheyWere()
+    {
+        using var store = new SaveStore(_folder); var world = WorldSave.Fresh("Home", 41); var at = new Vector3(60, 0, 40); var who = CharacterSave.Fresh("Wren", HeroClass.Fletcher) with { SavedAt = DateTime.UtcNow };
+        var (w, h) = Story.Create(who, world); h.Place(w.Terrain.StandingAt(at.X, at.Z), 0); h.Grounded = true; who = HeroSave.Capture(h, who, world.Id, 5); store.Put(who); store.Put(world); store.Put(WorldSave.Fresh("Other", 41) with { SavedAt = DateTime.UtcNow }); Assert.True(store.Flush());
+        foreach (string f in Directory.GetFiles(Path.Combine(_folder, "worlds", world.Id.ToString("N")))) File.WriteAllText(f, "ruined");
+        var (c2, w2) = Story.Continue(store, out var note); Assert.Equal((world.Id, 41u, (string?)null), (w2.Id, w2.Seed, note)); var (_, h2) = Story.Create(c2, w2); Assert.True(Vector3.Distance(h.Feet, h2.Feet) < .1f, $"{h.Feet} {h2.Feet}");
+        // One character spoilt beyond help is said aloud when its class is chosen, though another can still be played.
+        var lost = CharacterSave.Fresh("Ash", HeroClass.Warden); store.Put(lost); Assert.True(store.Flush()); foreach (string f in Directory.GetFiles(Path.Combine(_folder, "characters", lost.Id.ToString("N")))) File.WriteAllText(f, "");
+        Assert.Equal(who.Id, Story.Continue(store, out note, HeroClass.Fletcher).Item1.Id); Assert.Null(note); Assert.NotEqual(lost.Id, Story.Continue(store, out note, HeroClass.Warden).Item1.Id); Assert.Contains("could not be read", note);
+    }
+
+    [Fact] public void ABadNumberInAHeroNeverStopsTheSave()
+    {
+        var (w, h, _) = FirstField.Create(packs: false); w.Step(); h.Yaw = float.NaN; h.Feet = new(float.NaN, 1, float.PositiveInfinity); h.Velocity = new(float.NaN); var s = HeroSave.Capture(h, Full(), Guid.NewGuid(), 1);
+        Assert.Equal(SaveTrouble.None, SaveFormats.Character.Read(SaveFormats.Character.Write(s), out var back)); var (w2, h2, _) = FirstField.Create(packs: false); HeroSave.Apply(h2, back!, w2, back!.Place!.World); for (int i = 0; i < 60; i++) w2.Step(); Assert.True(h2.Grounded);
+    }
+
     [Fact] public void EveryHeroFieldIsSavedOrListedAsNotNeedingIt()
     {
         var fields = typeof(Hero).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly).Select(f => f.Name).ToHashSet();

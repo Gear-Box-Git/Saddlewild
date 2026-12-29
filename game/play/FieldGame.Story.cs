@@ -14,14 +14,14 @@ namespace Saddlewild.Game.Play;
 /// <summary>The real game on top of the field: people, talks, quests and saving. "-- --field" starts the old practice field instead.</summary>
 public sealed partial class FieldGame
 {
-    bool _story; SaveStore? _store; Autosave? _autosave; DialoguePanel _talk = null!; QuestCard _card = null!; EndCard _end = null!; PeopleView _people = null!; string? _note; bool _toldTrouble; StoryBot? _reader;
+    bool _story; SaveStore? _store; Autosave? _autosave; DialoguePanel _talk = null!; QuestCard _card = null!; EndCard _end = null!; PeopleView _people = null!; string? _note; string _noteTitle = "About your saves"; bool _toldTrouble; StoryBot? _reader;
 
     (SimWorld, Sim.Actors.Hero) BeginStory()
     {
         // A recording or a check must not touch, or depend on, anyone's saves.
         CharacterSave character; WorldSave world;
         if (_folder != "" || Array.IndexOf(OS.GetCmdlineUserArgs(), "--screens") >= 0) (character, world) = (_folder == "" ? CharacterSave.Fresh("Rider", Online.Kind ?? default) with { Level = FirstField.HeroLevel } : Chapter(CharacterSave.Fresh("Rider", Online.Kind ?? default)), WorldSave.Fresh("The Reach", FirstField.Seed));
-        else { _store = Saves(); (character, world) = Story.Continue(_store, out _note, Online.Kind); _autosave = new(_store, character, world); }
+        else { _store = Saves(); (character, world) = Story.Continue(_store, out _note, Online.Kind); if (MayKeep(character)) _autosave = new(_store, character, world); }
         (Online.Character, Online.Home) = (character, world.Id); var made = Story.Create(character, world);
         var a = OS.GetCmdlineUserArgs(); int i = Array.IndexOf(a, "--from"); if (_folder != "" && i >= 0) { var at = a[i + 1].Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); made.Hero.Place(made.World.OnGround(at[0], at[1]), 0); }
         return made;
@@ -50,7 +50,7 @@ public sealed partial class FieldGame
         AddChild(_people = new() { World = _world, Hero = _hero }); layer.AddChild(_card = new() { Hero = _hero, Content = content, Camera = _camera }); layer.AddChild(_talk = new() { Hero = _hero, Content = content });
         layer.AddChild(_end = new() { Hero = _hero, Content = content }); layer.MoveChild(_menu, -1); Options.Announce();
         _talk.Answered += (node, choice) => { if (_with is { } n) _session.Do(new AnswerTalk(n.Id, node, choice)); };
-        if (_note is not null) _hud.Banner("Save restored", _note);
+        if (_note is not null) _hud.Banner(_noteTitle, _note);
     }
 
     void Quiet()
@@ -113,7 +113,13 @@ public sealed partial class FieldGame
 
     static SaveStore Saves() => new(ProjectSettings.GlobalizePath("user://saves"));
     /// <summary>Before joining a friend: takes your own character along, and opens the store they will come back to.</summary>
-    void PackForJourney() { if (!_story || Online.Join is null) return; _store = Saves(); Online.Character ??= Story.Continue(_store, out _, Online.Kind).Item1; }
+    void PackForJourney() { if (!_story || Online.Join is null) return; _store = Saves(); Online.Character ??= Story.Continue(_store, out _, Online.Kind).Item1; if (!MayKeep(Online.Character)) Online.Notice ??= _note; }
+    /// <summary>Two copies of the game playing one character would write over each other, so only the first one saves.</summary>
+    bool MayKeep(CharacterSave who)
+    {
+        if (_store!.Claim(who)) return true;
+        _store.Dispose(); _store = null; (_noteTitle, _note) = ("Not saving", "This character is already being played in another window. Nothing done here is kept."); return false;
+    }
     /// <summary>After a visit: writes down what the friend's host sent back.</summary>
     void KeepGuest() { if (_session is NetClient && _store is not null && Online.Character is { } c) { _store.Put(c); _store.Flush(); } }
 

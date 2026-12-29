@@ -123,6 +123,16 @@ public class RidingAndFightingTests
         static Vector3 Play() { var (w, h, _) = FirstField.Create(); var r = new SimRandom(3); for (int i = 0; i < 1500; i++) { if (i % 20 == 0) h.Input = new(0, (Buttons)(r.NextULong() & 511), new(r.NextFloat() * 2 - 1, r.NextFloat() * 2 - 1), 0, 0); w.Step(); } return h.Feet; }
         Assert.Equal(Play(), Play());
     }
+    /// <summary>Out past the edge there is only water, for ever. The sea brings you back, on foot, swimming or on the wing.</summary>
+    [Theory] [InlineData(0, -1500, 0, -1, false)] [InlineData(-1500, 200, -1, 0, false)] [InlineData(100, 1500, 0, 1, true)] [InlineData(1500, 1500, 1, 0, true)]
+    public void TheSeaBringsBackWhoeverLeavesTheWorld(float x, float z, float dx, float dz, bool wing)
+    {
+        var (w, h, _) = FirstField.Create(packs: false); var shore = h.Feet; h.Place(new(x, w.Terrain.WaterLevel - 1, z), 0); if (wing) { w.Context.Actors.Remove(h.Companion!); h.Companion = null; var owl = w.AddMount("mount.hushwing", h, h.Feet); owl.Place(h.Feet + new Vector3(0, 30, 0), 0); MountSystem.Climb(w.Context, owl, h); }
+        bool back = false; for (int i = 0; i < 60 * 90 && !back; i++) { h.Input = new(0, wing && i % 40 < 3 ? Buttons.Jump : 0, new(dx, dz), 0, 0); w.Step(); foreach (var e in w.Events) back |= e is HeroReturned; Assert.True((MathF.Abs(h.Feet.X) < 1600 || dx > 0) && MathF.Abs(h.Feet.Z) < 1600 + (dx > 0 ? 900 : 0), $"at {h.Feet}"); }
+        if (dx > 0) { Assert.False(back); return; }          // that way lies the Far Reach
+        Assert.True(back); Assert.True(Vector3.Distance(h.Feet, shore) < 3 && h.Riding is null, $"{h.Feet}");
+    }
+
     [Fact] public void RandomButtonsNeverBreakTheRules()
     {
         Parallel.For(0, 24, s =>
