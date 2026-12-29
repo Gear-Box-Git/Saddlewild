@@ -22,3 +22,7 @@ The server does not ask your router for anything. Pass UDP port 28001 on to this
 - `--seed 7` picks the land.
 
 Players bring their own characters and take them home again. The server writes no files. Until it is stopped it remembers where each player stood. The game and the server must be the same version.
+
+## Licences
+
+The `licences` folder holds the licences of the parts made by others, such as the engine. By using this program you accept them. Everything else belongs to the makers of Saddlewild; all rights reserved.

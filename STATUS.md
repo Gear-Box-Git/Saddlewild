@@ -2,12 +2,12 @@
 
 Read this first when picking the work up. Keep it true: change it in the same pull request as the work.
 
-**Milestone:** 0.1 First field. **Playable:** the first field with any of the four classes (start the practice field with `-- --class fletcher`, `stormhand` or `slipknife`), the Emberjack and six snapper packs, standing in the whole 3 x 3 km Reach, and Marrow Ford: the town, a valley of packs for levels 1 to 8, Snapper Hollow and its boss. Fernreach follows for levels 8 to 12: thirteen places, the Thornworks and its boss, Bramble Bully. The Rustlands are for levels 10 to 15: two canyon dungeons and Old Quarry. The Belltide Sea is for levels 12 to 18: isles joined by sandbars, the Long Vesper and Tidemaw. Copperhold Keep, levels 18 to 20, ends the story. Whitehorn is for levels 14 to 20: two dungeons on the snow cliffs and the Pale Antler. Every region can be played to its end.
+**Milestone:** 0.9 Release candidate. All content is in and two of the three play-and-fix rounds are done; the third waits for a person to play. **Playable:** the whole story from a fresh save to the ending, with any class and any order of the three middle regions, alone or with up to three friends, and the Far Reach, races and tolls after it. By level: Marrow Ford 1 to 8, Fernreach 8 to 12, the Rustlands 10 to 15, the Belltide Sea 12 to 18, Whitehorn 14 to 20, Copperhold Keep 18 to 20. No version has been tagged yet; see "Before 1.0" below.
 
 **How good it is, row by row, and what still needs a person:** [docs/design/07-scorecard.md](docs/design/07-scorecard.md). Score a row again when you change it.
 
 ## Works
-- Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four classes with four skills each on foot and riding, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
+- Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four classes with four skills each on foot and riding, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
 - Taming (`Sim/Mounts`): wild and snared mounts, bushes, trust, and what a mount does when hurt or stuck. `SimWorld.AddWild`, `AddRescue` and `AddForage` place them; `RescueField` sets up a whole rescue. A new kind of mount needs a row in `data/mounts` in each of `mounts`, `taming` and `forage`, a `tuning.ride` row, models for the animal, its bush and its food, and the text `forage.<food>.pick`.
 - The Pondback (`PondbackKit.cs`, `SecondSeat.cs`): swims, dives on one breath, raises the Shell Wall and carries a friend. `ShoreField` places wild ones and lantern lilies on Belltide's beaches and builds the practice beach. `SeaView` draws the sea from below, rings, splashes and bubbles.
 - Breeds (`data/mounts/breeds.json`): colours that replace the model's own, and shapes in the model's box group `breed.N`. `region` is where a wild one lives and is what the map tells; a test holds the two together. A row of kind `wild` names the breed at each home in `breeds`. Tack shapes are groups too, such as `saddle.war` (`tools/models/tack.py`).
@@ -96,12 +96,22 @@ Add `--chapter 8 --from -560,-506` to a `--story --record` to begin at a later m
 A drawn recording can take a minute or two without a graphics card. Search its output for `SHADER ERROR`: a broken shader still draws, in grey.
 
 ## Making a release
-Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, merge, then push the tag `vX.Y.Z`. The release workflow tests, exports, starts the game on Windows and publishes the download with checksums.
+Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, merge, then push the tag `vX.Y.Z`. `tools/licences/write.sh` puts the licence texts in each build. The release workflow tests, exports, starts the game on Windows and publishes the download with checksums.
 
-## Next
-1. A person plays 0.1 on a real graphics card: feel, frame rate, loudness.
-2. The rest of milestone 0.1 in [docs/design/04-milestones.md](docs/design/04-milestones.md): full terrain and the network base.
-3. Known small faults are in the issues.
+## Before 1.0
+Checked against the brief on 2026-12-29.
+
+| The brief asks for | State |
+|---|---|
+| Story finished from a fresh save with every class | Done by scripted players, 12 of 12 runs |
+| Four players together, proven | Done by scripted players over a poor line, every quest of every region. Not yet by people in different homes |
+| All content, docs and tests | Done. `CountTests` counts the content |
+| No placeholders, no serious bugs | No placeholders. #68, one crash at a start on Linux, has not come back in about 60 starts, and its cause is unknown |
+| Licences clean | Done. The full texts travel in the `licences` folder of each download. What the source and game themselves may be used for is the owner's choice: all rights are reserved until then |
+| 60 frames a second at 1080p on a mid-range PC | **Unmeasured** (#6). Needs a real graphics card |
+| Feel, sound, a real pad | **Unjudged** (#7). Needs a person |
+| A public 1.0, downloaded and checked | **Not published.** Needs a version tag, which the owner has to allow, and a try on a clean Windows PC |
+| Then the ten weakest things, again and again | Third round, after a person has played |
 
 ## Who owns what
 | Folder | Thread |
@@ -127,7 +137,7 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 ## Not proven
 - What the access options are like for the people they are for. They were judged from pictures and scripted players only, and nobody has listened to the rain, wind, night and thunder.
 - What rain and night cost on a real graphics card.
-- How long real people take. The hour to level 5 is a scripted player's time with guesses added for reading, looking round and menus, and level 20 is projected from Marrow Ford alone.
+- How long real people take. The hour to level 5 and the 14 to 16 hours to the ending are scripted players' times with guesses added for reading, looking round and menus.
 - Whether the Rustlands are fun, and how long they take a person. Scripted players of every class finish them and beat Old Quarry in 3 to 5 minutes; nobody has walked them by hand or listened to their music in play.
 - Whether Mother Snapper is fun. Scripted Wardens of her level win in 2 to 6 minutes when careful and lose when careless. All four classes can win with scripted players; Fletcher and Stormhand find her hardest on foot.
 - Whether Fernreach and Bramble Bully are fun, and what the region's music sounds like: levels and loops were measured, but no person has heard it or played there. Scripted players of every class finish it.
@@ -139,7 +149,6 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 - Whether the hares, boars and bandits are fun. Scripted Wardens of the right level have beaten their packs, on foot and mounted; nobody has fought them by hand.
 - How taming feels in the hand. Scripted players finish it in 10 to 28 seconds; nobody has judged whether that is tense or slow.
 - How flying feels in the hand. Scripted riders take off, glide, dive and land, also at 150 ms; nobody has flown by hand.
-- Wild Hushwings should come out at night. There is a night now (`WorldSky.IsNight`), but they do not use it yet and are there all day.
 - How the land feels to ride, and whether the change between rings catches the eye in motion. Only still pictures have been looked at.
 - Online play between two houses. It has run between separate programs on one machine, over a relay that delays and drops messages.
 - Frame rate on a real graphics card.

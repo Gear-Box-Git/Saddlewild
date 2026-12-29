@@ -9,7 +9,7 @@
 | Install Godot 4.8-stable .NET and .NET SDK 10.0.116 | Works; Godot checksums verified |
 | Terrain test world: 14 x 16 chunks, 3 high (224 x 256 m) | Rendered at 1600x900 on a software renderer, see `spike/first-frame.png`; 352 draws, 185k triangles |
 | Fill one 32-cube chunk / mesh it (Release build) | 0.16 ms / 0.34 ms average, 0.69 ms worst, about 95 quads, no garbage per chunk |
-| Windows x64 export from Linux | Produces exe, pck and .NET folder, 183 MB. **Not yet run on Windows** |
+| Windows x64 export from Linux | Produces exe, pck and .NET folder, 183 MB. Every pull request starts it on Windows without graphics |
 | Contract library and 12 tests | Pass |
 
 **Not measured:** frame rate on a real graphics card. The 60 fps at 1080p target must be proven on real hardware in M1. The meshing numbers are from simple rolling terrain, without trees or buildings.
