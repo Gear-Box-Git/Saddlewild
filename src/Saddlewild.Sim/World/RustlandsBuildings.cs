@@ -74,6 +74,9 @@ sealed partial class Structure
 
     void DeepcutQuarry()
     {
+        // Spoil tips all round, so that from the road it reads as a hill with holes in it.
+        foreach (var (x, z, r, t) in new[] { (-98, -122, 26, 16), (-150, -126, 30, 23), (-206, -118, 24, 15), (-238, -62, 28, 19), (-284, 0, 24, 17), (-238, 64, 28, 21), (-206, 120, 24, 14), (-150, 124, 30, 24), (-98, 122, 26, 17), (-66, -50, 14, 13), (-66, 48, 14, 11) })
+            for (int k = 0; k < 4; k++) Lump(k == 2 ? Cube.Sand : Cube.Rust, x, z, r - k * 4, k == 0 ? -12 : t * k / 4, t * (k + 1) / 4);
         foreach (var (_, x0, z0, x1, z1) in QuarryRooms) Rock(x0 - 16, z0 - 16, x1 + 16, z1 + 16, 12);
         foreach (var (_, x0, z0, x1, z1) in QuarryRooms) Rock(x0 - 11, z0 - 11, x1 + 11, z1 + 11, 20);
         Rock(-76, -14, -44, 14, 14); Rock(-150, -20, -120, 20, 24);
