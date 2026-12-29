@@ -8,13 +8,13 @@ namespace Saddlewild.Sim.Save;
 public sealed class Autosave(SaveStore store, CharacterSave character, WorldSave world)
 {
     public const float Every = 20, Gap = 5;
-    float _since; bool _due; double _played = character.PlayedSeconds; CharacterSave _last = character;
+    float _since; double _time = world.TimeOfDay; bool _due; double _played = character.PlayedSeconds; CharacterSave _last = character;
     public CharacterSave Last => _last;
 
     /// <summary>Call after each tick of the world.</summary>
     public void Step(SimWorld w, Hero h)
     {
-        _since += SimConst.Dt; _played += SimConst.Dt;
+        _time = w.Context.Now; _since += SimConst.Dt; _played += SimConst.Dt;
         if (!_due) for (int i = 0; i < w.Events.Count; i++) if (Matters(w.Events[i], h)) { _due = true; break; }
         if (_since >= Every || _due && _since >= Gap) Now(h);
     }
@@ -27,6 +27,6 @@ public sealed class Autosave(SaveStore store, CharacterSave character, WorldSave
     /// <summary>For pausing and leaving. Follow with SaveStore.Flush when leaving.</summary>
     public void Now(Hero h)
     {
-        _since = 0; _due = false; _last = HeroSave.Capture(h, _last, world.Id, _played); store.Put(_last); store.Put(world with { SavedAt = DateTime.UtcNow });
+        _since = 0; _due = false; _last = HeroSave.Capture(h, _last, world.Id, _played); store.Put(_last); store.Put(world with { TimeOfDay = _time, SavedAt = DateTime.UtcNow });
     }
 }

@@ -56,14 +56,14 @@ public sealed partial class FieldGame
     void LayWave(RingLaid r)
     {
         _waveCube ??= new BoxMesh { Size = Vector3.One, Material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 1 } };
-        var m = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = _waveCube, InstanceCount = WaveCubes }; for (int i = 0; i < WaveCubes; i++) m.SetInstanceColor(i, i % 3 == 0 ? new("c98a4a") : i % 3 == 1 ? new("b9cf4e") : new("e6c98a"));
+        var m = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = _waveCube, InstanceCount = WaveCubes }; for (int i = 0; i < WaveCubes; i++) m.SetInstanceColor(i, _hud.Marks ? i % 4 < 2 ? Colors.White : new("1a1535") : i % 3 == 0 ? new("c98a4a") : i % 3 == 1 ? new("b9cf4e") : new("e6c98a"));
         var w = new Wave_ { Drawn = new() { Multimesh = m, CustomAabb = new(new(-60, -10, -60), new(120, 20, 120)) }, At = Conv.View(r.At), Reach = r.Reach, Speed = r.Speed, Most = r.Range }; w.Drawn.Position = w.At; AddChild(w.Drawn); _waves.Add(w);
         _sound.PlayAt("mother.ring", w.At); _camera.Jolt(.5f * Near(w.At, 26)); _camera.Kick(5 * Near(w.At, 20)); _cubes.Burst(w.At + Vector3.Up * .2f, Vector3.Up * 3, 24, 6, .3f, Earth);
     }
 
     void MarkGround(GroundMarked g)
     {
-        var d = new Decal { TextureAlbedo = _ringArt, Size = new(g.Radius * 2, 3, g.Radius * 2), Position = Conv.View(g.At) + Vector3.Up * .4f, AlbedoMix = 1, UpperFade = .1f, LowerFade = .1f, CullMask = 1 }; AddChild(d); _marks.Add(new() { Drawn = d, Whole = g.Seconds, Radius = g.Radius });
+        var d = new Decal { TextureAlbedo = Ring, Size = new(g.Radius * 2, 3, g.Radius * 2), Position = Conv.View(g.At) + Vector3.Up * .4f, AlbedoMix = 1, UpperFade = .1f, LowerFade = .1f, CullMask = 1 }; AddChild(d); _marks.Add(new() { Drawn = d, Whole = g.Seconds, Radius = g.Radius });
     }
 
     void DrawBoss(float delta)

@@ -9,13 +9,15 @@ public sealed partial class ChaseCamera : Camera3D
 {
     public VoxelWorld Terrain = null!;
     public bool ReducedMotion;
+    /// <summary>How strongly blows shake the view, 0 to 1.</summary>
+    public float Shake = 1;
     /// <summary>How firmly the view swings in behind a mount when the player leaves it alone.</summary>
     public float Trail = 2.4f;
     public float Yaw, Pitch = -.17f;
     float _distance = 5, _pulled = 5, _alone = 9, _trauma, _kick, _time; Vector3 _pivot; bool _started; float _lookAhead;
 
-    public void Jolt(float amount) => _trauma = MathF.Min(1, _trauma + amount);
-    public void Kick(float degrees) => _kick = MathF.Max(_kick, degrees);
+    public void Jolt(float amount) => _trauma = MathF.Min(1, _trauma + amount * Shake);
+    public void Kick(float degrees) => _kick = MathF.Max(_kick, degrees * Shake);
     /// <summary>Metres from the lens to whoever it follows.</summary>
     public float Reach => _pulled;
     public void Snap() => _started = false;

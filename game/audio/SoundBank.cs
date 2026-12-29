@@ -25,7 +25,8 @@ public partial class SoundBank : Node
     {
         internal Node Player = null!;
         internal float Gain, Target = 1f;
-        internal bool Stopping;
+        internal bool Stopping, Told;
+        internal string Caption = "";
         public float Volume { get => Target; set => Target = Math.Clamp(value, 0f, 1f); }
         public float Pitch { get; set; } = 1f;
     }
@@ -159,8 +160,7 @@ public partial class SoundBank : Node
             var p = new AudioStreamPlayer { Stream = Take(e), Bus = e.Bus, VolumeDb = -80f };
             AddChild(p); p.Play(); h.Player = p;
         }
-        _loops.Add(h);
-        if (e.Caption != "") Caption?.Invoke(e.Caption, follow?.GlobalPosition);
+        h.Caption = e.Caption; _loops.Add(h);
         return h;
     }
 
@@ -207,6 +207,8 @@ public partial class SoundBank : Node
             var h = _loops[i];
             if (!IsInstanceValid(h.Player)) { _loops.RemoveAt(i); continue; }       // the node it followed is gone
             h.Gain = Mathf.MoveToward(h.Gain, h.Stopping ? 0f : h.Target, dt / 0.25f);
+            // A loop is told of when it can first be heard, not when it is made ready.
+            if (h.Gain > .2f && !h.Told) { h.Told = true; if (h.Caption != "") Caption?.Invoke(h.Caption, h.Player is Node3D at ? at.GlobalPosition : null); } else if (h.Gain < .04f) h.Told = false;
             if (h.Stopping && h.Gain <= 0f) { h.Player.QueueFree(); _loops.RemoveAt(i); continue; }
             float db = Mathf.LinearToDb(Math.Max(h.Gain, Silent)), pitch = Math.Clamp(h.Pitch, 0.25f, 4f);
             if (h.Player is AudioStreamPlayer3D w) { w.VolumeDb = db; w.PitchScale = pitch; }

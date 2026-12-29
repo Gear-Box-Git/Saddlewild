@@ -29,7 +29,8 @@ public sealed partial class BossBar : Control
     public override void _Draw()
     {
         if (_boss is not { } b || _seen <= 0) return;
-        float k = TextScale(), w = Wide, share = (float)b.Health / b.MaxHealth; DrawSetTransform(new(Size.X / 2 - w / 2 * k, 46 - 90 * (1 - _seen)), 0, Vector2.One * k);
+        float k = TextScale(), w = Wide, share = (float)b.Health / b.MaxHealth; bool under = Size.X / 2 - (w / 2 + 22) * k < 40 + 402 * k + 14;        // below the hero's own panel when large text leaves no room beside it
+        DrawSetTransform(new(Size.X / 2 - w / 2 * k, (under ? 56 + 120 * k : 46) - 90 * (1 - _seen)), 0, Vector2.One * k);
         _panel.BgColor = new(Indigo, .94f * _seen); _panel.SetBorderWidthAll(_pulse > 0 ? 5 : 0); _panel.BorderColor = new(Gold, _pulse); DrawStyleBox(_panel, new(-22, -14, w + 44, 84));
         DrawString(_bold, new(0, 20), _name, HorizontalAlignment.Left, -1, 27, new(White, _seen)); DrawString(_bold, new(0, 20), $"Level {b.Level}", HorizontalAlignment.Right, w, 20, new(Gold, _seen));
         DrawRect(new(0, 34, w, Tall), Dark); DrawRect(new(0, 34, w * _trail, Tall), new("ffd9c9")); DrawRect(new(0, 34, w * share, Tall), Red);

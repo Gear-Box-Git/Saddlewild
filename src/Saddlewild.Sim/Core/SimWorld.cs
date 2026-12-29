@@ -15,6 +15,8 @@ public sealed class SimWorld
     readonly List<PackSpawn> _packs = []; readonly TamingSystem _taming;
     public SimContext Context { get; }
     public VoxelWorld Terrain { get; }
+    /// <summary>Time of day and weather.</summary>
+    public WorldSky Sky => Context.Sky;
     /// <summary>What happened in the last tick. Cleared at the start of the next.</summary>
     public IReadOnlyList<ISimEvent> Events => Context.Events;
     public Saddlewild.Sim.Quests.QuestSystem Quests { get; }
@@ -27,7 +29,7 @@ public sealed class SimWorld
     {
         content ??= ContentDb.Load();
         Terrain = new VoxelWorld(generator ?? new ReachGenerator(), seed, ReachGenerator.WaterCube * SimConst.CubeSize + 0.35f);
-        Context = new() { World = Terrain, Content = content, Random = new(seed), Loot = new(seed ^ 0x100715) };
+        Context = new() { World = Terrain, Content = content, Sky = new(seed, content), Random = new(seed), Loot = new(seed ^ 0x100715) };
         var combat = new CombatResolver(); _heroes = new(content, combat, heroTuning);
         // Order is part of the contract: input and skills, mounts, enemies, friends, taming, treasure, items, loot, rewards, then quests.
         _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), new FriendSystem(), _taming = new(content), Treasure = new(content), new ItemSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];

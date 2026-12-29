@@ -55,7 +55,7 @@ public sealed partial class ScreenShots : Node
     void Next()
     {
         _host?.QueueFree(); _start?.QueueFree(); (_host, _start, _wait) = (null, null, 0); if (!_left.TryDequeue(out string? n)) { GetTree().Quit(); return; } _now = n;
-        if (n == "Class") AddChild(_start = new() { Options = new(false) }); else { _host = Host(HeroClass.Warden); _host.Open(n); }
+        if (n == "Class") AddChild(_start = new() { Options = new(false) }); else { _host = Host(HeroClass.Warden); if (n.StartsWith("Settings", StringComparison.Ordinal) && n.Length > 8) SettingsScreen.StartAt(n[8] - '0'); _host.Open(n.StartsWith("Settings", StringComparison.Ordinal) ? "Settings" : n); }
     }
     public override void _Process(double step)
     {

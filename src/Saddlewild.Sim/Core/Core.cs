@@ -65,6 +65,9 @@ public sealed class SimContext
     public uint Tick { get; set; }
     public required World.IVoxelWorld World { get; init; }
     public required Content.IContentDb Content { get; init; }
+    /// <summary>Time of day and weather. Now is the time in days.</summary>
+    public required World.WorldSky Sky { get; init; }
+    public double Now => Sky.At(Tick);
     public SimRandom Random;                    // field on purpose: SimRandom is a mutable struct
     /// <summary>Kept apart from Random, so that a roll for loot never changes how a creature moves.</summary>
     public SimRandom Loot;

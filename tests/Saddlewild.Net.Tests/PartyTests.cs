@@ -193,6 +193,13 @@ public class PartyTests(ITestOutputHelper say)
     { var (w, me, _) = FirstField.Create(packs: false); using var h = new NetHost(w, me); for (int i = 0; i < 90; i++) h.Step(new(0, 0, North, 0, 0)); Assert.Equal(1u, h.Do(new Unstick())); h.Step(default); Assert.Equal(1u, me.LastCommand); Assert.True(Vector3.Distance(me.Feet, me.Campfire) < 0.5f); }
 
     [Fact] public void ClosingTellsEveryoneWhy() { var p = new Party(2, 60); p.Run(3); p.Host.Close("Supper time."); p.Run(1); Assert.All(p.Clients, c => { Assert.Equal(SessionState.Ended, c.State); Assert.Equal("Supper time.", c.Ended); }); }
+    /// <summary>Everyone has the host's time of day, and each player their own difficulty.</summary>
+    [Fact] public void GuestsShareTheSkyAndChooseTheirOwnDifficulty()
+    {
+        using var p = new Party(2, 150); p.World.Sky.Start = 6.9; p.Run(3); p.Clients[0].Do(new SetDifficulty(Difficulty.Gentle)); p.Run(2);
+        foreach (var c in p.Clients) { Assert.Equal(p.World.Context.Now, c.World!.Context.Now, 0.0005); Assert.True(Saddlewild.Sim.World.WorldSky.IsNight(c.World.Context.Now)); }
+        Assert.Equal((Difficulty.Gentle, Difficulty.Normal), (p.Clients[0].Me!.Difficulty, p.Clients[1].Me!.Difficulty)); Assert.Equal((Difficulty.Gentle, Difficulty.Normal), (p.OnHost(p.Clients[0]).Difficulty, p.OnHost(p.Clients[1]).Difficulty));
+    }
     [Fact] public void ADifferentLandIsRefused() { using var p = new Party(1, 40, build: _ => new SimWorld(99)); p.Run(2); Assert.Contains("came out differently", p.Clients[0].Ended); Assert.DoesNotContain(p.World.Context.Actors, a => a is Hero); }
     [Fact] public void ADifferentVersionIsRefused()
     {

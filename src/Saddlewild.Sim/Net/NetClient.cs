@@ -112,10 +112,10 @@ public sealed class NetClient : ISession
         {
             case Msg.Welcome:
                 {
-                    ushort version = r.U16(); uint seed = r.U32(); ulong hash = r.U64(); r.U32(); r.Signed(); Span<byte> g = stackalloc byte[16]; for (int i = 0; i < 16; i++) g[i] = r.U8(); _worldId = new(g);
+                    ushort version = r.U16(); uint seed = r.U32(); ulong hash = r.U64(); r.U32(); double start = r.F64(); r.Signed(); Span<byte> g = stackalloc byte[16]; for (int i = 0; i < 16; i++) g[i] = r.U8(); _worldId = new(g);
                     if (version != Protocol.Version) { End("You and the host have different versions of the game."); return; }
-                    _world = _build(seed); _world.Context.Actors.Clear(); var c = _world.Context.Content; _codec = new(c); var combat = new CombatResolver();
-                    _mind = new() { World = _world.Terrain, Content = c, FirstId = MyIds }; _heroes = new(c, combat); _mounts = new(c, combat);
+                    _world = _build(seed); _world.Sky.Start = start; _world.Context.Actors.Clear(); var c = _world.Context.Content; _codec = new(c); var combat = new CombatResolver();
+                    _mind = new() { World = _world.Terrain, Content = c, Sky = _world.Sky, FirstId = MyIds }; _heroes = new(c, combat); _mounts = new(c, combat);
                     _hash = WorldCheck.TerrainHash(_world.Terrain.Generator, _world.Terrain.Seed); if (_hash != hash) End("Your world came out differently from the host's.");
                     _w.Clear(); _w.U8((byte)Msg.Ready); _w.U64(_hash); var who = Character is { } mine ? SaveFormats.Character.Write(mine) : []; _w.Var((ulong)who.Length); _w.Raw(who); _net.Send(0, Channel.Events, _w.Written); _asked = _clock; break;
                 }

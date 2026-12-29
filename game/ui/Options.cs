@@ -9,11 +9,16 @@ public sealed class Options
 {
     const string Path = "user://options.cfg";
     public static readonly IReadOnlyDictionary<string, float> Usual = new Dictionary<string, float>
-    { ["volume"] = .8f, ["music"] = 1, ["effects"] = 1, ["look"] = 1, ["stick"] = 1, ["text"] = 1, ["invert"] = 0, ["sticks"] = 0, ["calm"] = 0, ["captions"] = 0, ["full"] = 0, ["vsync"] = 1 };
+    { ["volume"] = .8f, ["music"] = 1, ["effects"] = 1, ["look"] = 1, ["stick"] = 1, ["text"] = 1, ["invert"] = 0, ["sticks"] = 0, ["calm"] = 0, ["captions"] = 0, ["marks"] = 0, ["nights"] = 0, ["haze"] = 1, ["shake"] = 1, ["soft"] = 0, ["difficulty"] = 2, ["full"] = 0, ["vsync"] = 1 };
     readonly ConfigFile _file = new(); readonly bool _keep;
     public event Action<string, float>? Changed;
     /// <param name="keep">False for pictures and tests: nothing is read or written.</param>
-    public Options(bool keep = true) { _keep = keep; if (keep) _file.Load(Path); }
+    public Options(bool keep = true) 
+    {
+        // "--set text=1.4 marks=1" tries options out for pictures and checks, without touching anyone's own.
+        var a = OS.GetCmdlineUserArgs(); int i = Array.IndexOf(a, "--set"); _keep = keep && i < 0; if (_keep) _file.Load(Path); if (i < 0) return;
+        for (i++; i < a.Length && a[i].Split('=') is [var k, var v] && Usual.ContainsKey(k); i++) _file.SetValue("options", k, float.Parse(v, System.Globalization.CultureInfo.InvariantCulture));
+    }
     public float Get(string key) { var v = _file.GetValue("options", key, Usual[key]); return v.VariantType is Variant.Type.Float or Variant.Type.Int ? v.AsSingle() : Usual[key]; }
     public bool On(string key) => Get(key) > .5f;
     public void Set(string key, float v) { _file.SetValue("options", key, v); if (_keep) _file.Save(Path); Changed?.Invoke(key, v); }

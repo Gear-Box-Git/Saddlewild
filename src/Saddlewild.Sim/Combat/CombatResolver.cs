@@ -18,7 +18,8 @@ public sealed class CombatResolver : ICombatResolver
         if (ctx.Lag?.Hold(ctx, r) == true) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
 
         double damage = Formulas.Mitigate(r.Power, target.Armour);
-        if (attacker is Hero h) damage *= h.DamageBonus;
+        if (attacker is Hero h) damage *= h.DamageBonus * DifficultyDef.Of(ctx.Content, h).Dealt;
+        if (target is Hero whom) damage *= DifficultyDef.Of(ctx.Content, whom).Taken;
         if (target is Enemy { Boss: true, StaggerLeft: > 0 }) damage *= ToppledBonus;
         bool blocked = false; float knock = r.Knock, launch = r.Launch, stagger = r.Stagger;
         if (target is Hero hero && hero.Bracing && Vector3.Dot(hero.Riding?.Forward ?? hero.Forward, -Angles.FlatUnit(r.Direction, -hero.Forward)) > 0.05f)

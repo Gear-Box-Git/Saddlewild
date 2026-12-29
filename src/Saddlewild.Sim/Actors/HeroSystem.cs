@@ -22,7 +22,7 @@ public sealed partial class HeroSystem : ISimSystem
     public void Step(SimContext ctx)
     {
         Progression.SkillOrders.Step(ctx);
-        foreach (var (h, c) in ctx.Commands) if (c is Unstick && h.Alive) Rescue(ctx, h, "stuck", h.Campfire);
+        foreach (var (h, c) in ctx.Commands) if (c is Unstick && h.Alive) Rescue(ctx, h, "stuck", h.Campfire); else if (c is SetDifficulty d && Enum.IsDefined(d.To)) h.Difficulty = d.To;
         for (int i = 0; i < ctx.Actors.Count; i++) if (ctx.Actors[i] is Hero h) { ctx.Lag?.Enter(ctx, h); StepHero(ctx, h); ctx.Lag?.Leave(ctx, h); }
         for (int i = ctx.Projectiles.Count - 1; i >= 0; i--) if (ctx.Projectiles[i] is { ByHero: true } p && ctx.Find(p.From) is null) ctx.Projectiles.RemoveAt(i);      // the shooter has left
     }

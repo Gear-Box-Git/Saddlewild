@@ -150,7 +150,7 @@ public sealed class NetHost : ISession
                     if (stamp != WorldCheck.BuildStamp) { Refuse(p, "You and the host have different versions of the game."); return; }
                     if (_peers.Values.Count(o => o.Stage != Stage.New) >= _seats) { Refuse(p, "This world is full."); return; }
                     string name = Clean(r.Text(Protocol.MaxNameLength * 2)); var kind = (HeroClass)r.U8(); p.Asked = new(name, Enum.IsDefined(kind) ? kind : HeroClass.Warden); p.Stage = Stage.Checking;
-                    _w.Clear(); _w.U8((byte)Msg.Welcome); _w.U16(Protocol.Version); _w.U32(_world.Terrain.Seed); _w.U64(_terrain); _w.U32(ctx.Tick); _w.Signed(p.Id); Span<byte> g = stackalloc byte[16]; WorldId.TryWriteBytes(g); _w.Raw(g);
+                    _w.Clear(); _w.U8((byte)Msg.Welcome); _w.U16(Protocol.Version); _w.U32(_world.Terrain.Seed); _w.U64(_terrain); _w.U32(ctx.Tick); _w.F64(_world.Sky.Start); _w.Signed(p.Id); Span<byte> g = stackalloc byte[16]; WorldId.TryWriteBytes(g); _w.Raw(g);
                     _net!.Send(p.Id, Channel.Events, _w.Written); break;
                 }
             case Msg.Ready when p.Stage == Stage.Checking:
