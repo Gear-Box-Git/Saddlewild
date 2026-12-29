@@ -24,7 +24,7 @@ public sealed partial class TreasureView : Node3D
             _look = .3f; var me = Conv.View(Hero.Feet);
             foreach (var t in World.Treasure.All)
             {
-                bool near = Conv.View(TreasureSystem.PlaceOf(World.Context, t)).DistanceTo(me) < Seen;
+                var c = World.Context.Content.Get<Saddlewild.Sim.World.LocationDef>(t.Place).Centre + t.Offset; bool near = new Vector2(c.X, c.Y).DistanceTo(new(me.X, me.Z)) < Seen;
                 if (near && !_chests.ContainsKey(t.Id)) Put(t); else if (!near && _chests.Remove(t.Id, out var far)) far.Model.QueueFree();
             }
         }
@@ -42,7 +42,7 @@ public sealed partial class TreasureView : Node3D
 
     void Put(TreasureDef t)
     {
-        bool had = Hero.Facts.Has(t.Fact); var m = BoxModel.Create("prop.chest", null, had ? ["glow"] : []); AddChild(m); m.Position = Conv.View(TreasureSystem.PlaceOf(World.Context, t)); m.Rotation = new(0, t.Yaw, 0);
+        bool had = Hero.Facts.Has(t.Fact); var m = BoxModel.Create("prop.chest", null, had ? ["glow"] : []); AddChild(m); m.Position = Conv.View(World.Treasure.PlaceOf(World.Context, t)); m.Rotation = new(0, t.Yaw, 0);
         var c = _chests[t.Id] = new() { Model = m, Lid = m.Skeleton!.FindBone("lid"), Open = had ? Wide : 0 }; Turn(c);
     }
     static void Turn(Chest c) => c.Model.Skeleton!.SetBonePoseRotation(c.Lid, new Quaternion(Vector3.Right, c.Open));
