@@ -47,8 +47,7 @@ public sealed partial class FieldGame : Node3D
     void Begin()
     {
         _begun = true; _waiting?.QueueFree(); (_world, _hero) = (_session.World!, _session.Me!);
-        if (_session is NetClient) _story = false;          // until the host sends a guest their quests
-        if (_story && _folder != "") _reader = new(_world, _hero) { AnswerDelay = 240 }; else if (_folder != "" || _bench || _trial || Online.Bot) _bot = new(_world, _hero); if (_bot is not null && Online.Rescue) _rescuer = new(_world, _hero);
+        if (_story && (_folder != "" || Online.Bot)) _reader = new(_world, _hero) { AnswerDelay = 240 }; else if (_folder != "" || _bench || _trial || Online.Bot) _bot = new(_world, _hero); if (_bot is not null && Online.Rescue) _rescuer = new(_world, _hero);
         AddChild(_sky = new()); _sky.Start(_world.Terrain.Seed, _world.Terrain.WaterLevel);
         AddChild(_terrain = new()); _terrain.Start(_world.Terrain.Generator, _world.Terrain.Seed);
         AddChild(_cubes = new()); _cubes.Start(_world.Terrain); AddChild(_loot = new());
@@ -171,7 +170,7 @@ public sealed partial class FieldGame : Node3D
     void Tick()
     {
         InputFrame input;
-        if (_reader is not null) input = _reader.Next(); else if (_bot is not null) input = _rescuer?.Next() ?? _bot.Next();
+        if (_reader is not null) { input = _reader.Next(); if (_session is NetClient) { foreach (var (_, c) in _world.Context.Commands) _session.Do(c); _world.Context.Commands.Clear(); } } else if (_bot is not null) input = _rescuer?.Next() ?? _bot.Next();
         else
         {
             var stick = _input.Move(); var turn = new Basis(Vector3.Up, _camera.Yaw) * new Vector3(stick.X, 0, stick.Y);

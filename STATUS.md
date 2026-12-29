@@ -11,7 +11,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - Network (`src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`) and console server (`src/Saddlewild.Server`): scripted players share the field at 150 ms with jitter and loss. From the pause menu a player can let friends join, or join one by address. Characters travel to the host and back; they come from the save files and return to them.
 - Saves (`src/Saddlewild.Sim/Save`): characters and worlds, with older copies and checks for damage. Used by the story start: `Autosave` writes after anything that matters and at least every 20 seconds.
 - Quests (`src/Saddlewild.Sim/Quests`, `data/quests`): a quest is worked out from facts about the character, never stored as a position. `QuestSystem` turns events into facts, `TalkSystem` runs conversations. One main and one side quest are written.
-- The story start: `Story.Create`, which is how the game starts, up to taming and riding an Emberjack. `-- --field` opens the practice field, and the scripted checks use it too unless given `--story`. Quests do not run in a joined game yet.
+- The story start: `Story.Create`, which is how the game starts, up to taming and riding an Emberjack. `-- --field` opens the practice field, and the scripted checks use it too unless given `--story`. Guests have their own quests and talks in a friend's world.
 - Drawing (`game/`): `TerrainView` draws full cubes nearby and rings of 1, 2 and 4 m cubes to the horizon; `FieldGame` steps the rules and turns events into sound, cubes and numbers.
 - Every pull request is tested, exported for Windows and started on a Windows machine without graphics.
 
