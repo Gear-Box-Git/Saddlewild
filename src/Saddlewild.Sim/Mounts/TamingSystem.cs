@@ -142,6 +142,7 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
         {
             w.Offering = false; w.Trust = w.Parts; if (gap < 6) Bolt(ctx, m, w, h, 3.5f, 0.7f); ctx.Events.Add(new OfferEnded(ctx.Tick, h.Id, m.Id, broke)); return;
         }
+        h.Yaw = Angles.Towards(h.Yaw, Angles.Of(m.Feet - h.Feet), 4 * Dt);
         int part = Math.Min(w.Parts, MountRules.TrustParts - 1); float done = w.Trust - part, length = t.Seconds[part];
         if (done < 0.98f) w.Trust = part + MathF.Min(0.98f, done + Dt / length);
         done = w.Trust - part; bool come = done >= 0.98f; var away = Angles.FlatUnit(m.Feet - h.Feet, h.Forward); w.Mood = come ? WildMood.Coming : WildMood.Testing;

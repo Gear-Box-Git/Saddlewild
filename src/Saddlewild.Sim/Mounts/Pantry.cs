@@ -3,7 +3,9 @@ using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Core;
 namespace Saddlewild.Sim.Mounts;
 
-/// <summary>Where mount food is kept.</summary>
+/// <summary>For the screen: does this hero hold what this mount eats?</summary>
+public static class MountFood { public static bool Any(Hero h, Mount m) => Pantry.Count(h, m.Kind.Food) > 0; }
+
 static class Pantry
 {
     public static int Count(Hero h, ContentId food) => h.Food.GetValueOrDefault(food);

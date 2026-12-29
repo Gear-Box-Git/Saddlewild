@@ -26,7 +26,7 @@ public sealed record ForageDef(ContentId Id, ContentId Food, int Count) : Conten
 
 /// <summary>How one kind of mount wins trust. Four parts, each a different test of keeping still.</summary>
 /// <param name="Seconds">How long each part takes before it comes to eat.</param>
-/// <param name="KindKey">What it is good for, in a word: Runner, Climber.</param>
+/// <param name="KindKey">Text key for what it is good for, in a word: Runner, Climber.</param>
 public sealed record TamingDef(ContentId Id, string KindKey, IReadOnlyList<float> Seconds, float NoticeRange, float FleeSpeed) : Content.IContentDef;
 
 public sealed record MountFreed(uint Tick, EntityId Player, EntityId Mount) : ISimEvent;
