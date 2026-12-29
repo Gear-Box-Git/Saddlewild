@@ -22,12 +22,14 @@ public sealed class SimWorld
     public IReadOnlyList<ISimEvent> Events => Context.Events;
     public Saddlewild.Sim.Quests.QuestSystem Quests { get; }
     public TreasureSystem Treasure { get; }
+    /// <summary>Races, dungeons rung awake again and the Far Reach.</summary>
+    public After.AfterStory After { get; }
     public PassageSystem Passages { get; }
     public StableSystem Stable { get; }
     public MountKits Kits { get; }
     public IReadOnlyList<ActionDef> SkillsOf(HeroClass c) => _heroes.Kit(c).Skills;
 
-    sealed class PackSpawn { public Vector3 At; public int Level; public IReadOnlyList<string> Members = []; public float Empty, Again = 40; public int Id; public PackDef? Def; public bool Asleep; }
+    sealed class PackSpawn { public Vector3 At; public int Level; public IReadOnlyList<string> Members = []; public float Empty, Again = 40; public int Id; public PackDef? Def; public bool Asleep; /* rung awake again: the level asked for, and no coming back until it is over */ public int Rung; }
 
     public SimWorld(uint seed, IContentDb? content = null, IWorldGenerator? generator = null, string heroTuning = "tuning.hero")
     {
@@ -35,17 +37,20 @@ public sealed class SimWorld
         Terrain = new VoxelWorld(generator ?? new ReachGenerator(), seed, ReachGenerator.WaterCube * SimConst.CubeSize + 0.35f);
         Context = new() { World = Terrain, Content = content, Sky = new(seed, content), Random = new(seed), Loot = new(seed ^ 0x100715) };
         var combat = new CombatResolver(); Kits = new(content, combat); _heroes = new(content, combat, Kits, heroTuning);
-        // Order is part of the contract: input and skills, mounts, enemies, friends, calming, taming, the second seat, stable, treasure, items, trades, loot, rewards, passages, then quests.
-        _systems = [_heroes, new MountSystem(Kits, combat), new EnemySystem(combat), new FriendSystem(), new CalmSystem(), _taming = new(content), new SecondSeat(), Stable = new(Kits), Treasure = new(content), new ItemSystem(), new TradeSystem(), new LootSystem(), new RewardSystem(), Passages = new(content), Quests = new(content)];
+        // Order is part of the contract: input and skills, mounts, enemies, friends, calming, taming, the second seat, stable, treasure, items, trades, loot, rewards, what comes after the story, passages, then quests.
+        _systems = [_heroes, new MountSystem(Kits, combat), new EnemySystem(combat), new FriendSystem(), new CalmSystem(), _taming = new(content), new SecondSeat(), Stable = new(Kits), Treasure = new(content), new ItemSystem(), new TradeSystem(), new LootSystem(), new RewardSystem(), After = new(this), Passages = new(content), Quests = new(content)];
     }
 
     public void Step()
     {
         Context.Tick++; Context.Events.Clear();
         foreach (var a in Context.Actors) { a.PrevFeet = a.Feet; a.PrevYaw = a.Yaw; }
-        foreach (var s in _systems) { if (s == Quests) Fallen(); s.Step(Context); }       // quests want to hear of a cleared pack in the same tick
+        foreach (var s in _systems) { if (s == After) Fallen(); s.Step(Context); }       // replays and quests want to hear of a cleared pack in the same tick
         Context.Commands.Clear(); Respawn(); Campfires();
     }
+
+    /// <summary>For tests that put events in by hand: lets everything that answers to events have its turn.</summary>
+    internal void Settle() { foreach (var s in _systems.SkipWhile(s => s is not LootSystem)) { if (s == After) Fallen(); s.Step(Context); } }
 
     public Vector3 OnGround(float x, float z) => new(x, Terrain.GroundAt(x, z) + 0.01f, z);
 
@@ -110,13 +115,31 @@ public sealed class SimWorld
 
     void Fill(PackSpawn p)
     {
-        for (int i = 0; i < p.Members.Count; i++)
-        {
-            float a = MathF.Tau * i / p.Members.Count; var kind = Context.Content.Get<EnemyDef>(new(p.Members[i]));
-            AddEnemy(p.Members[i], p.Level, Room(p.At + Angles.Forward(a) * (p.Members.Count == 1 ? 0 : 2.2f), kind), p.Id);
-        }
-        p.Empty = 0; p.Asleep = false;
+        Place(p.Members, p.Level, p.At, p.Id); p.Empty = 0; p.Asleep = false;
     }
+    /// <summary>Puts a company of creatures in a ring about a point.</summary>
+    internal void Place(IReadOnlyList<string> members, int level, Vector3 at, int pack)
+    {
+        for (int i = 0; i < members.Count; i++)
+        {
+            float a = MathF.Tau * i / members.Count; var kind = Context.Content.Get<EnemyDef>(new(members[i]));
+            AddEnemy(members[i], level, Room(at + Angles.Forward(a) * (members.Count == 1 ? 0 : 2.2f), kind), pack);
+        }
+    }
+
+    /// <summary>Everything in these packs is back at once, at one level, and stays down once beaten until Rest.</summary>
+    internal void Rouse(IReadOnlyList<string> packs, int level)
+    {
+        foreach (var p in Named(packs)) { Context.Actors.RemoveAll(a => a is Enemy e && e.Pack == p.Id); p.Rung = level; p.Asleep = true; p.Empty = 0; }
+    }
+    /// <summary>The packs go back to their own ways. What still stands leaves.</summary>
+    internal void Rest(IReadOnlyList<string> packs)
+    {
+        foreach (var p in Named(packs)) { Context.Actors.RemoveAll(a => a is Enemy { Alive: true } e && e.Pack == p.Id); p.Rung = 0; p.Asleep = false; p.Empty = 0; }
+    }
+    IEnumerable<PackSpawn> Named(IReadOnlyList<string> packs) => _packs.Where(p => p.Def is { } d && packs.Contains(d.Id.Value[5..]));
+    /// <summary>The pack from data behind a number that creatures carry.</summary>
+    internal ContentId? PackOf(int number) => number >= 1 && number <= _packs.Count ? _packs[number - 1].Def?.Id : null;
     /// <summary>The nearest standing room, so nothing starts inside a rock, a tree or a tent.</summary>
     Vector3 Room(Vector3 at, EnemyDef kind)
     {
@@ -162,7 +185,8 @@ public sealed class SimWorld
             bool alive = false, busy = false; float near = float.MaxValue; int level = 0; bool ready = p.Def is not { } d0 || d0.Needs is null && d0.Unless is null;
             foreach (var a in Context.Actors) { if (a is Enemy e && e.Pack == p.Id) { alive = true; busy |= e.Mood != EnemyMood.Idle; } if (a is not Hero h) continue; float d = Vector3.Distance(h.Feet, p.At); if (d < near) (near, level) = (d, h.Level); if (!ready && d < 115) ready = (p.Def!.Needs is not { } need || h.Facts.Has(need)) && !(p.Def.Unless is { } gone && h.Facts.Has(gone)); }
             if (alive) { p.Empty = 0; if (p.Def is not null && near > 190 && !busy) { Context.Actors.RemoveAll(a => a is Enemy e && e.Pack == p.Id); p.Asleep = true; } continue; }
-            if (p.Asleep) { if (near < 115 && ready) { if (p.Def is { } def) p.Level = def.LevelFor(level); Fill(p); } }
+            if (p.Asleep) { if (near < 115 && (ready || p.Rung > 0)) { if (p.Def is { } def) p.Level = p.Rung > 0 ? p.Rung : def.LevelFor(level); Fill(p); } }
+            else if (p.Rung > 0) { }
             else if ((p.Empty += 1) > p.Again && near > 45) { if (p.Def is null) Fill(p); else p.Asleep = true; }
         }
     }

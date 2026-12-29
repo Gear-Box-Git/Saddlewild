@@ -1,0 +1,4 @@
+{ "kind": "spot", "items": [
+  {"id": "spot.answering_shore.campfire", "location": "location.answering_shore", "kind": "Campfire", "centre": [1672, 67], "yaw": 0},
+  {"id": "spot.answering_shore.dorrit", "location": "location.answering_shore", "kind": "Person", "centre": [1670.5, 70], "yaw": -27}
+] }

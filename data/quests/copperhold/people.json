@@ -9,7 +9,7 @@
   {"id": "npc.odile_home", "nameKey": "npc.odile_home", "spot": "spot.marrow_ford.odile_home", "look": "odile", "when": [{"fact": "told.bettany.recast"}]},
   {"id": "npc.maud_end", "nameKey": "npc.maud_end", "spot": "spot.marrow_ford.maud_end", "look": "maud", "when": [{"fact": "told.odile.ring"}]},
   {"id": "npc.tuff_end", "nameKey": "npc.tuff_end", "spot": "spot.marrow_ford.tuff_end", "look": "tuff", "when": [{"fact": "told.odile.ring"}]},
-  {"id": "npc.dorrit_end", "nameKey": "npc.dorrit_end", "spot": "spot.marrow_ford.dorrit_end", "look": "dorrit", "when": [{"fact": "told.odile.ring"}]},
+  {"id": "npc.dorrit_end", "nameKey": "npc.dorrit_end", "spot": "spot.marrow_ford.dorrit_end", "look": "dorrit", "when": [{"fact": "told.odile.ring"}, {"fact": "visited.location.answering_shore", "atLeast": 0, "below": 1}]},
   {"id": "npc.hesper_end", "nameKey": "npc.hesper_end", "spot": "spot.marrow_ford.hesper_end", "look": "lampkeeper", "when": [{"fact": "told.odile.ring"}]},
   {"id": "npc.ames_end", "nameKey": "npc.ames_end", "spot": "spot.marrow_ford.ames_end", "look": "guest_ames", "when": [{"fact": "told.odile.ring"}]},
   {"id": "npc.vane_end", "nameKey": "npc.vane_end", "spot": "spot.marrow_ford.vane_end", "look": "castellan", "when": [{"fact": "told.odile.ring"}]},

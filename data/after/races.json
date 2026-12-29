@@ -1,0 +1,7 @@
+{ "kind": "race", "items": [
+  {"id": "race.haywain_downs", "nameKey": "race.haywain_downs", "start": "location.haywain_start", "mount": "Emberjack", "pace": [14.5, 12.3, 9.5], "via": ["location.millers_rise", "location.orchard_ruin", "location.marrow_ford", "location.old_mill", "location.haywain_start"]},
+  {"id": "race.canyon_run", "nameKey": "race.canyon_run", "start": "location.canyon_run", "mount": "Emberjack", "pace": [14.5, 12.3, 9.5], "via": ["location.foremans_rest", "location.rust_bell", "location.cart_road_end", "location.canyon_run"]},
+  {"id": "race.avalanche_run", "nameKey": "race.avalanche_run", "start": "location.avalanche_run", "mount": "Cragram", "pace": [9.8, 8.5, 6.8], "every": 130, "wide": 8, "via": ["location.frostmoss_ledge", "location.wolf_cairn", "location.snowblind_camp", "location.frostmoss_ledge", "location.avalanche_run"]},
+  {"id": "race.saltwind_swim", "nameKey": "race.saltwind_swim", "start": "location.saltwind_point", "mount": "Pondback", "pace": [9.6, 8.5, 6.8], "wide": 7, "gates": [[-20, 760], [50, 840], [110, 920], [150, 1010], [158, 1085], [180, 1155], [250, 1163], [310, 1145], [332, 1075], [322, 995], [280, 910], [210, 850], [150, 790]]},
+  {"id": "race.amber_rings", "nameKey": "race.amber_rings", "start": "location.rustle_gate", "mount": "Hushwing", "pace": [11.4, 9.8, 7.6], "wide": 7, "every": 62, "via": ["location.amberfall", "location.stag_stones", "location.mushroom_ring", "location.cracked_bell"], "up": [4, 7, 4, 0]}
+] }

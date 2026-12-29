@@ -128,7 +128,7 @@ public class QuestTests
     // ---- the content itself ----
 
     static IEnumerable<string> Facts0() => Db.All<EnemyDef>().Select(e => "killed." + e.Id.Value).Concat(Db.All<LocationDef>().Select(l => "visited." + l.Id.Value)).Concat(Db.All<PackDef>().Select(p => "cleared." + p.Id.Value)).Concat(Db.All<EnemyDef>().Where(e => e.Calmable).Select(e => "calmed." + e.Id.Value)).Concat(Db.All<ForageDef>().Select(f => "foraged." + f.Food.Value)).Concat(Db.All<TreasureDef>().Select(t => t.Fact)).Concat(Db.All<MountDef>().Select(m => "tamed." + m.Kind.ToString().ToLowerInvariant()))
-        .Concat(["killed.any", "calmed.any", "killed.mounted", "did.saddle_hit", "did.leap_off", "did.place_cube", "tamed.any", "freed.emberjack", "level"]).Distinct();
+        .Concat(["killed.any", "calmed.any", "killed.mounted", "did.saddle_hit", "did.leap_off", "did.place_cube", "tamed.any", "freed.emberjack", "level", "far.bells", "far.hoards", "far.echoes", "far.league"]).Distinct();
 
     [Fact] public void EveryKeyHasWordsAndEveryNameLeadsSomewhere()
     {

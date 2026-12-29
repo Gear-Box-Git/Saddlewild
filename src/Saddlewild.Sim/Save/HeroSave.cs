@@ -40,8 +40,8 @@ public static class HeroSave
     /// <summary>The land may have changed since the save. The same spot if it is free, the ground there if that is close, or nothing.</summary>
     static Vector3? Free(SimWorld world, Hero h, Vector3 at)
     {
-        const float edge = SimConst.WorldMetres / 2f;
-        if (!(MathF.Abs(at.X) < edge && MathF.Abs(at.Z) < edge && MathF.Abs(at.Y) < 1000)) return null;
+        const float edge = SimConst.WorldMetres / 2f, far = World.FarLand.End / 2f; bool beyond = World.FarLand.Holds(at.X);
+        if (!(MathF.Abs(at.X) < (beyond ? far : edge) && MathF.Abs(at.Z) < (beyond ? far : edge) && MathF.Abs(at.Y) < 1000)) return null;
         bool Room(Vector3 p) => !world.Terrain.Overlaps(p, h.HalfWidth, h.Height);
         if (Room(at) && !Room(at - new Vector3(0, 0.6f, 0))) return at;
         var ground = world.OnGround(at.X, at.Z); return Room(ground) && ground.Y > world.Terrain.WaterLevel ? ground : null;

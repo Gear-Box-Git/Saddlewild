@@ -9,7 +9,7 @@ public sealed class RoadMap
     public RoadMap(ReachGenerator land, uint seed, ReachPlan plan)
     {
         _plan = plan; _roads = [.. plan.Roads.Select(_ => new List<Vector2>())];
-        foreach (var s in land.Layout(seed).Roads) { var r = _roads[s.Road]; if (r.Count == 0) r.Add(new Vector2(s.Ax, s.Az) / 2); r.Add(new Vector2(s.Ax + s.Dx, s.Az + s.Dz) / 2); }
+        foreach (var s in land.Layout(seed).Roads) { if (s.Road >= _roads.Length) continue; /* the causeway to the Far Reach */ var r = _roads[s.Road]; if (r.Count == 0) r.Add(new Vector2(s.Ax, s.Az) / 2); r.Add(new Vector2(s.Ax + s.Dx, s.Az + s.Dz) / 2); }
     }
 
     /// <summary>From the nearest bit of road to the place nearest the goal, a point every seven metres. Empty if both are nearest the same place, unless it is asked for all the same.</summary>

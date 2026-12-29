@@ -64,6 +64,7 @@ public static class TackWords
     }
 }
 
-public enum PageState : byte { Offered, Active, Done }
+/// <summary>Record: nothing to do, but something to look back on.</summary>
+public enum PageState : byte { Offered, Active, Done, Record }
 public sealed record JournalStep(string Text, bool Done, bool Now, int Have, int Need);
 public sealed record JournalPage(string Id, string Title, string About, bool Main, int Level, PageState State, bool Tracked, IReadOnlyList<JournalStep> Steps, int Xp);

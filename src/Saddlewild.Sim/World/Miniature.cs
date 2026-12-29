@@ -10,7 +10,7 @@ public sealed record RegionFace(Region Region, Vector2 Middle, int From, int To,
 /// Lengths are in cells, the middle of the world is at (0, 0), and the water lies at height 0. Pure, so it can be built on any thread.</summary>
 public sealed class Miniature
 {
-    public const int Across = 220; public const float Cell = 14, Taller = 2.3f;
+    public const int Across = 280; public const float Cell = 14, Taller = 2.3f;
     public readonly record struct Tree(Vector3 At, Cube Kind, float Size, float Turn);
 
     public uint Seed { get; }
@@ -37,15 +37,17 @@ public sealed class Miniature
     /// <summary>Takes the open sea away. The Belltide stays, as a bay with an edge of its own.</summary>
     void Cut(uint seed)
     {
+        // Of the Far Reach only the first shore is on any map; the rest has no edge to draw.
+        for (int z = 0; z < Across; z++) for (int x = 0; x < Across; x++) if (FarLand.Holds((x - Across / 2) * Cell)) { float a = ((x - Across / 2) * Cell - 1690) / 150, b = ((z - Across / 2) * Cell - 60) / 210; if (a * a + b * b + (Noise.At(x, z, 9, seed + 73) - 0.5f) * 0.5f > 1) _top[x + z * Across] = Nothing; }
         var todo = new Stack<int>(); var sea = new bool[Across * Across];
         bool Bay(int x, int z) { float a = ((x - Across / 2) * Cell - 545) / 700, b = ((z - Across / 2) * Cell - 1010) / 480; return a * a + b * b + (Noise.At(x, z, 9, seed + 71) - 0.5f) * 0.16f < 1; }
-        void Try(int x, int z) { if ((uint)x >= Across || (uint)z >= Across) return; int i = x + z * Across; if (sea[i] || _kind[i] != (byte)Cube.Water || Bay(x, z)) return; sea[i] = true; todo.Push(i); }
+        void Try(int x, int z) { if ((uint)x >= Across || (uint)z >= Across) return; int i = x + z * Across; if (sea[i] || _top[i] != Nothing && _kind[i] != (byte)Cube.Water || Bay(x, z)) return; sea[i] = true; todo.Push(i); }
         for (int i = 0; i < Across; i++) { Try(i, 0); Try(i, Across - 1); Try(0, i); Try(Across - 1, i); }
         while (todo.TryPop(out int i)) { int x = i % Across, z = i / Across; Try(x - 1, z); Try(x + 1, z); Try(x, z - 1); Try(x, z + 1); }
         for (int i = 0; i < sea.Length; i++) if (sea[i]) _top[i] = Nothing;
         // Only what hangs together with the middle stays, so that no crumbs float beside it.
         var keep = new bool[Across * Across]; void Hold(int x, int z) { if ((uint)x >= Across || (uint)z >= Across) return; int i = x + z * Across; if (keep[i] || _top[i] == Nothing) return; keep[i] = true; todo.Push(i); }
-        Hold(Across / 2, Across / 2); while (todo.TryPop(out int i)) { int x = i % Across, z = i / Across; Hold(x - 1, z); Hold(x + 1, z); Hold(x, z - 1); Hold(x, z + 1); }
+        Hold(Across / 2, Across / 2); Hold(Index(1670), Index(60)); while (todo.TryPop(out int i)) { int x = i % Across, z = i / Across; Hold(x - 1, z); Hold(x + 1, z); Hold(x, z - 1); Hold(x, z + 1); }
         for (int i = 0; i < keep.Length; i++) if (!keep[i]) _top[i] = Nothing;
     }
 
@@ -70,7 +72,7 @@ public sealed class Miniature
 
     static readonly Region[] Lands = Enum.GetValues<Region>();
     /// <summary>The mount that helps most in a region.</summary>
-    public static Mounts.MountKind Bring(Region r) => r switch { Region.Whitehorn => Mounts.MountKind.Cragram, Region.BelltideSea => Mounts.MountKind.Pondback, Region.Fernreach or Region.CopperholdKeep or Region.FarReach => Mounts.MountKind.Hushwing, _ => Mounts.MountKind.Emberjack };
+    public static Mounts.MountKind Bring(Region r) => r switch { Region.Whitehorn => Mounts.MountKind.Cragram, Region.BelltideSea => Mounts.MountKind.Pondback, Region.Fernreach or Region.CopperholdKeep => Mounts.MountKind.Hushwing, _ => Mounts.MountKind.Emberjack };
     /// <summary>Every region that has places, with its middle in metres and its levels.</summary>
     public static IReadOnlyList<RegionFace> Regions(IReadOnlyList<LocationDef> places) => [.. Lands.Select(r => (r, At: places.Where(p => p.Region == r).ToList())).Where(p => p.At.Count > 0)
         .Select(p => new RegionFace(p.r, new((p.At.Min(l => l.Centre.X) + p.At.Max(l => l.Centre.X)) / 2, (p.At.Min(l => l.Centre.Y) + p.At.Max(l => l.Centre.Y)) / 2), p.At.Min(l => l.MinLevel), p.At.Max(l => l.MaxLevel), Bring(p.r)))];

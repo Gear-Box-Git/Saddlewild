@@ -17,14 +17,14 @@ public sealed partial class JournalScreen : Screen
         }
         var list = UiKit.Column(10); var scroll = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }; scroll.AddChild(list.Wide()); AddChild(UiKit.Panel(18).With(scroll).At(44, 130, 480, high));
         Card? first = null;
-        foreach (var (title, some) in new[] { ("The story", Book.Pages.Where(p => p.Main && p.State != PageState.Done)), ("Asked of you", Book.Pages.Where(p => !p.Main && p.State != PageState.Done)), ("Done", Book.Pages.Where(p => p.State == PageState.Done)) })
+        foreach (var (title, some) in new[] { ("The story", Book.Pages.Where(p => p.Main && p.State != PageState.Done)), ("Asked of you", Book.Pages.Where(p => !p.Main && p.State is PageState.Offered or PageState.Active)), ("For its own sake", Book.Pages.Where(p => p.State == PageState.Record)), ("Done", Book.Pages.Where(p => p.State == PageState.Done)) })
         {
             bool any = false;
             foreach (var p in some)
             {
                 if (!any) { list.AddChild(UiKit.Say(title, 24, UiKit.Gold)); any = true; }
-                var c = new Card(new(428, 72 * MathF.Max(1, UiKit.Scale)), null, 10); var row = UiKit.Row(14); row.AddChild(UiKit.Icon(p.State == PageState.Done ? "tick" : p.Main ? "bell" : "scroll", 42)); var words = UiKit.Column(0); words.Alignment = BoxContainer.AlignmentMode.Center; words.AddChild(UiKit.Say(p.Title, 23, null, true, true));
-                words.AddChild(UiKit.Say(p.State == PageState.Done ? "Done" : p.Tracked ? "Following now" : p.State == PageState.Offered ? "Not begun" : $"Level {p.Level}", 18, p.Tracked && p.State != PageState.Done ? UiKit.Gold : UiKit.Soft)); row.AddChild(words.Wide()); c.Body.AddChild(row);
+                var c = new Card(new(428, 72 * MathF.Max(1, UiKit.Scale)), null, 10); var row = UiKit.Row(14); row.AddChild(UiKit.Icon(p.State == PageState.Done ? "tick" : p.State == PageState.Record ? "medal" : p.Main ? "bell" : "scroll", 42)); var words = UiKit.Column(0); words.Alignment = BoxContainer.AlignmentMode.Center; words.AddChild(UiKit.Say(p.Title, 23, null, true, true));
+                words.AddChild(UiKit.Say(p.State == PageState.Done ? "Done" : p.State == PageState.Record ? "Your records" : p.Tracked ? "Following now" : p.State == PageState.Offered ? "Not begun" : $"Level {p.Level}", 18, p.Tracked && p.State != PageState.Done ? UiKit.Gold : UiKit.Soft)); row.AddChild(words.Wide()); c.Body.AddChild(row);
                 if (p.State == PageState.Done) row.Modulate = new(1, 1, 1, .6f); c.Chosen += () => { _at = p; _last = p.Id; Turn(); }; c.Pressed += Follow; list.AddChild(c); if (first is null || p.Id == _last || _last == "" && p.Tracked) first = c;
             }
         }
@@ -34,7 +34,7 @@ public sealed partial class JournalScreen : Screen
     void Turn()
     {
         foreach (var c in _page.GetChildren()) { _page.RemoveChild(c); c.QueueFree(); } if (_at is not { } p) return;
-        _page.AddChild(UiKit.Say(p.Title, 36, UiKit.Gold, true, true)); _page.AddChild(UiKit.Say($"{(p.Main ? "Main story" : "Side quest")}. Level {p.Level}{(p.Xp > 0 ? $". {p.Xp} XP" : "")}", 20, UiKit.Soft)); if (p.About != "") _page.AddChild(UiKit.Say(p.About, 24, null, false, true)); _page.AddChild(UiKit.Gap(0, 6));
+        _page.AddChild(UiKit.Say(p.Title, 36, UiKit.Gold, true, true)); if (p.State != PageState.Record) _page.AddChild(UiKit.Say($"{(p.Main ? "Main story" : "Side quest")}. Level {p.Level}{(p.Xp > 0 ? $". {p.Xp} XP" : "")}", 20, UiKit.Soft)); if (p.About != "") _page.AddChild(UiKit.Say(p.About, 24, null, false, true)); _page.AddChild(UiKit.Gap(0, 6));
         foreach (var s in p.Steps)
         {
             var row = UiKit.Row(14); row.AddChild(UiKit.Icon(s.Done ? "tick" : "empty", 30)); var words = UiKit.Say(s.Text, 24, s.Now ? UiKit.White : UiKit.Soft, true, true); row.AddChild(words); if (s.Need > 1) row.AddChild(UiKit.Say($"{Math.Min(s.Have, s.Need)} / {s.Need}", 24, s.Done ? UiKit.Soft : UiKit.Teal)); if (!s.Done && !s.Now) row.Modulate = new(1, 1, 1, .6f); _page.AddChild(row);

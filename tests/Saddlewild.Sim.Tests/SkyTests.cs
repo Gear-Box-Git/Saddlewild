@@ -43,4 +43,13 @@ public class SkyTests
         }
         finally { Directory.Delete(folder, true); }
     }
+
+    [Fact] public async Task SavingWaitsForNobody()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "busy-" + Guid.NewGuid()); Directory.CreateDirectory(folder); using var open = new ManualResetEventSlim();
+        // Everyone who helps out in the background has their hands full.
+        Task[] busy = [];
+        try { using var store = new SaveStore(folder); bool saved = false; var game = new Thread(() => { busy = [.. Enumerable.Range(0, 200).Select(_ => Task.Run(() => open.Wait(20000)))]; store.Put(WorldSave.Fresh("Home", 7)); saved = store.Flush(3000); }); game.Start(); game.Join(); Assert.True(saved); }
+        finally { open.Set(); await Task.WhenAll(busy); Directory.Delete(folder, true); }
+    }
 }
