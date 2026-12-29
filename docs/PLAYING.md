@@ -19,7 +19,7 @@ It needs 64-bit Windows 10 or later and a graphics card that supports Vulkan or 
 | Pick, open, offer food, calm | Tap D-pad down | G |
 | Potion | Hold D-pad down | 1 |
 | Bag | View | I |
-| Skills, journal | LB and RB in any menu | K, J |
+| Map, skills, journal | LB and RB in any menu | M, K, J |
 | Menu | Start | Esc |
 
 On a Pondback, press jump to dive and look up or down to steer. Hold jump to rise; come up fast to leap. One breath lasts twenty seconds, and the turtle floats up by itself when it runs out. A friend standing beside your Pondback can press the use button to climb on behind you.

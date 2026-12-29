@@ -19,6 +19,7 @@ It needs only Python 3.10 or later. Never edit the JSON by hand.
 | `hushwing.py` | the owl, with folding wings and its flight clips |
 | `fraught.py`, `bandit.py` | the fraught hare and boar, which share their marks and many poses; the reed bandit, on the hero's skeleton |
 | `mother.py` | Mother Snapper; a boss may use a larger unit |
+| `tack.py` | saddles, barding and bells, fitted to each mount by its measurements (`Fit`) |
 | `weapons.py` | weapons on a whole-cube grid, so hand-placed cubes fit; the bow's own clips |
 | `props.py` | the pepper bush, the mossy rock, the snare, food held in the hand |
 | `plants.py` | plants gathered for cooking |
@@ -33,6 +34,11 @@ A new script is picked up by itself. End it with `MODELS = [(model, clips)]`, wi
 - No clip moves the root. `stride` is the distance one loop covers, and the game sets the pace from it so planted feet hold still.
 - `active` and `recover` mark the end of the wind-up and of the strike. The game stretches each phase to the simulation's times.
 - `mask`: `full` is the whole body, `upper` is above the hips, `auto` is the whole body standing and the upper body when moving or riding.
+
+## Breeds and tack
+- `breeds(m)` in each mount's file adds what a breed has of its own, in the group `breed.N`; its colours are in `data/mounts/breeds.json` and replace the palette by name.
+- `dress(m, Fit(...))` adds every piece of tack: `saddle.war`, `barding.copper`, `bell.first` and so on. `saddle.plain+trail` shows with either, `breed.0+3` for either breed, and `saddle`, `barding` or `bell` alone is shared by every piece of that kind. The game hides the groups that do not apply (`TackLooks`).
+- `settle` moves such parts a hair apart where two faces would lie in one plane.
 
 ## What the checks catch
 Stale files, faces that would flicker, loops that jump, planted feet that slip or float, feet under the ground, overhead blows that miss the ground, enemy wind-ups too short to read, and weapon boxes off the grid.

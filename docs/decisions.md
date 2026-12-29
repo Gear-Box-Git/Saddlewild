@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. The map is made from the land of the world being played, not painted.** 14 m to a cube, hills 2.3 times as high, and one tree for each clump of real ones, so a wood on the map is a wood in the world. It takes under a second, on another thread, when the game starts. Rival: a drawn picture, which would be wrong for every other seed.
+- **2026-12-29. The map does not take you anywhere.** Riding there is the game. It shows the way, the levels and the mount to bring.
+- **2026-12-29. Places you have not found are question marks with a level; towns and dungeons are always named.** There is something to discover, and nobody rides into a level 18 place unwarned.
+- **2026-12-29. A breed is looks and a home, nothing else.** A breed that ran faster would make three of four wrong. You see which it is before you tame it, and each lives in the region its coat suits, so collecting them means travelling. Breed 0 is the look from before, so mounts in old saves stay as they were.
+- **2026-12-29. Tack is built once and fitted to each mount by its measurements** (`tools/models/tack.py`), so a new piece appears on all four.
+
 - **2026-12-29. A Pondback is steered under water by looking.** Up and down come from the view, so no extra buttons are needed on a pad, and jump always means "towards the air".
 - **2026-12-29. The Shell Wall and the dive share one meter.** Hiding under water and hiding in the shell cost the same breath, so neither lasts for ever.
 - **2026-12-29. A boss's blow on the Shell Wall costs a quarter of the breath, and the wall cannot topple a boss.** Without that, scripted riders stood behind it and beat Mother Snapper in two minutes, not three to six. On land the breath takes 14 seconds to come back, in the water 7.

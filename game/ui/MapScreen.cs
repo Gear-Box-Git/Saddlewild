@@ -68,7 +68,7 @@ public sealed partial class MapScreen : Screen
     /// <summary>Puts everything back over its spot after the picture has moved, and keeps the region cards apart.</summary>
     void Settle()
     {
-        foreach (var (what, at, lift, hold) in _pins) { what.Position = _land!.On(at, lift) - what.Size * hold; what.Visible = _inside is null || what.Position.X + what.Size.X / 2 > 44 + Side; }
+        foreach (var (what, at, lift, hold) in _pins) { what.Position = _land!.On(at, lift) - what.Size * hold; what.Visible = new Rect2(_inside is null ? 0 : 44 + Side, 0, Size.X - (_inside is null ? 0 : 44 + Side), Size.Y).Encloses(new(what.Position, what.Size)); }
         if (_cards.Count == 0) return; var view = new Rect2(24, 112, Size.X - 48, Size.Y - 112 - 116); var box = _cards.Select(c => new Rect2(_land!.On(c.Face.Middle, 9) - new Vector2(c.Card.Size.X / 2, c.Card.Size.Y), c.Card.Size).Grow(6)).ToArray();
         for (int turn = 0; turn < 60; turn++)
         {
@@ -130,6 +130,8 @@ public sealed partial class MapScreen : Screen
     {
         if (act != Act.Back || _inside is not { } r || _land is null) return false; _inside = null; _last = "region" + r; Sound("ui.back"); Card.Quiet = true; Fill(false); Card.Quiet = false; return true;
     }
+    /// <summary>For the check: places that cannot be reached, because they lie off the picture or under something.</summary>
+    public IEnumerable<string> Lost() => _land is null ? ["the land"] : _pins.Where(p => p.What is Card && (!p.What.Visible || p.What.Position.Y < 84 || p.What.Position.Y + 30 > Size.Y - 100)).Select(p => p.What.Name.ToString());
     /// <summary>For pictures: the region to open in, or the whole Reach.</summary>
     public static void StartAt(Region? region) => (_inside, _last) = (region, "");
 }

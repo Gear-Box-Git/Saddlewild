@@ -92,6 +92,12 @@ public sealed partial class ScreenShots : Node
         try
         {
             await Whole(bad);
+            foreach (float scale in (float[])[1, 1.4f]) foreach (var region in Enum.GetValues<Region>())
+            {
+                UiKit.Scale = scale; MapScreen.StartAt(region); var h = Host(HeroClass.Warden); h.Open("Map"); var map = (MapScreen)h.Current!; for (int i = 0; i < 600 && map.Lost().Contains("the land"); i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); foreach (string p in map.Lost()) bad.Add($"Map of {region} at {scale}: {p} cannot be reached"); Fits(h, $"Map of {region} at {scale}", bad); h.Close(); h.QueueFree();
+            }
+            MapScreen.StartAt(null);
             foreach (float scale in (float[])[.85f, 1, 1.4f]) foreach (var kind in Enum.GetValues<HeroClass>()) foreach (string name in All[1..])
             {
                 UiKit.Scale = scale; var h = Host(kind); h.Open(name); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); Fits(h, $"{name} at {scale}", bad);

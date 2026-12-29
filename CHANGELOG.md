@@ -4,6 +4,10 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The map (M, or a page of the menu): the whole Reach as a small model, made from the real land of your world. Each region shows its levels and which mount to bring. Look closer to see the places you have found, those still to find, the dungeons, your friends, the quest you follow, and which wild mounts live there.
+- Four breeds of each mount, sixteen in all, each with its own colours and shape and a home in the wild. A breed changes how a mount looks, never what it can do.
+- Saddles, barding and bells now look like what they are, on every mount, and have pictures of their own in the bag and the stable.
+- On a PC without Vulkan graphics the colours of the land and its creatures are now right, no longer far too strong.
 - Copperhold Keep, for levels 18 to 20, and the end of the story. Get in by the gate, by the old drain or by the watchers' winch; face Castellan Vane in his court and the Hollow Toll in its pit; then take the pieces home to Marrow Ford and ring the new bell, once. Four main quests, eleven side quests, closing pages with the credits, and the Reach stays open afterwards.
 - The copper keepguard: spears, crossbows, ringers who keep the rest in step, and captains behind their shields. Break the bell on the belt and they sit down and ask what day it is.
 - Bosses can say what they are about to do, and a wave can close in as well as spread. "Go" and "come" are jumped; "stay" is not.
