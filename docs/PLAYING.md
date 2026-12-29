@@ -30,7 +30,7 @@ First choose who you are. The bottom of each menu always shows what the buttons 
 
 Up to four can play in one world. One person opens the menu, then Friends, and chooses "Let friends join". A moment later an invite is copied, ready to paste into a message. The others go to the same page, paste it and choose "Join". The host can remove someone from there too.
 
-The game asks your router to let friends in. Some routers and internet providers do not allow that, and the game says so. The invite then works at home only. For friends elsewhere, pass UDP port 28001 on to your computer in the router's settings, or run the server on a machine that can be reached. Send an invite only to people you trust: it holds your internet address. It stops working when you close the world.
+The game asks your router to let friends in. Some routers and internet providers do not allow that, and the game says so. The invite then works at home only. For friends elsewhere, pass UDP port 28001 on to your computer in the router's settings, or run the separate server on a machine that can be reached. Send an invite only to people you trust: it holds your internet address. It stops working when you close the world.
 
 Friends of different levels can play together: everyone fights a creature as if they were about its level.
 
