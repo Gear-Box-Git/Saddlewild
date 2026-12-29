@@ -35,7 +35,7 @@ public static class HeroSave
     }
 
     /// <summary>Where they will wake: here, or the last safe ground.</summary>
-    public static SavedPlace PlaceOf(Hero h, Guid world) => new(world, h.Alive && h.Grounded && !h.InWater && h.Riding is null ? h.Feet : h.Alive ? h.LastSafe : h.Campfire, h.Yaw, h.Campfire);
+    public static SavedPlace PlaceOf(Hero h, Guid world) => new(world, h.Alive && h.Grounded && !h.InWater && h.Riding is null ? h.Feet : h.Alive ? h.LastSafe : h.Campfire, float.IsFinite(h.Yaw) ? h.Yaw : 0, h.Campfire);
 
     /// <summary>The land may have changed since the save. The same spot if it is free, the ground there if that is close, or nothing.</summary>
     static Vector3? Free(SimWorld world, Hero h, Vector3 at)
@@ -44,7 +44,7 @@ public static class HeroSave
         if (!(MathF.Abs(at.X) < (beyond ? far : edge) && MathF.Abs(at.Z) < (beyond ? far : edge) && MathF.Abs(at.Y) < 1000)) return null;
         bool Room(Vector3 p) => !world.Terrain.Overlaps(p, h.HalfWidth, h.Height);
         if (Room(at) && !Room(at - new Vector3(0, 0.6f, 0))) return at;
-        var ground = world.OnGround(at.X, at.Z); return Room(ground) && ground.Y > world.Terrain.WaterLevel ? ground : null;
+        var ground = world.Terrain.StandingAt(at.X, at.Z); return Room(ground) && ground.Y > world.Terrain.WaterLevel ? ground : null;
     }
 
     /// <summary>Fields of Hero that are deliberately left out of the save, with the reason.</summary>

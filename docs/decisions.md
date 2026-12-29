@@ -142,3 +142,6 @@ Newest first. Each entry says what was decided and why.
 - **2026-12-29. Old Quarry's lost limbs take their attacks with them.** Each limb is a part that breaks at its own health, so he keeps enough attacks that need only his body for the fight to go on.
 - **2026-12-29. Things to read are people who stand still.** A ledger or a note is a row of kind `person` with a `still` look, so quests, saves and guests treat it like any talk.
 - **2026-12-29. Tuff's shard is told, not carried.** The Rustlands end by setting the fact `told.tuff.shard`, so the ending can count shards won in any order.
+- **2026-12-29. Anyone placed in the world uses `VoxelWorld.StandingAt`, not the plain ground height.** One column of ground says nothing about the slope or tree beside it, so people and heroes could start inside a cube.
+- **2026-12-29. A guest's character goes home soon after anything that matters.** At least two seconds apart, and longer for a very large one, so that copies never queue up on a slow line.
+- **2026-12-29. Signs over places are chosen by the rules library and placed by the game.** At most three show at once, towns and dungeons first, never over the cards of the display. Only towns and dungeons are named before they are found, so looking is still worth it.

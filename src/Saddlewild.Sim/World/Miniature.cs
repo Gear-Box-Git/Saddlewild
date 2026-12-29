@@ -74,8 +74,10 @@ public sealed class Miniature
     /// <summary>The mount that helps most in a region.</summary>
     public static Mounts.MountKind Bring(Region r) => r switch { Region.Whitehorn => Mounts.MountKind.Cragram, Region.BelltideSea => Mounts.MountKind.Pondback, Region.Fernreach or Region.CopperholdKeep => Mounts.MountKind.Hushwing, _ => Mounts.MountKind.Emberjack };
     /// <summary>Every region that has places, with its middle in metres and its levels.</summary>
+    /// <summary>The levels each region is made for. A place at its edge may lie a level outside them.</summary>
+    static (int From, int To)? Meant(Region r) => r switch { Region.MarrowFord => (1, 8), Region.Fernreach => (8, 12), Region.Rustlands => (10, 15), Region.BelltideSea => (12, 18), Region.Whitehorn => (14, 20), Region.CopperholdKeep => (18, 20), _ => null };
     public static IReadOnlyList<RegionFace> Regions(IReadOnlyList<LocationDef> places) => [.. Lands.Select(r => (r, At: places.Where(p => p.Region == r).ToList())).Where(p => p.At.Count > 0)
-        .Select(p => new RegionFace(p.r, new((p.At.Min(l => l.Centre.X) + p.At.Max(l => l.Centre.X)) / 2, (p.At.Min(l => l.Centre.Y) + p.At.Max(l => l.Centre.Y)) / 2), p.At.Min(l => l.MinLevel), p.At.Max(l => l.MaxLevel), Bring(p.r)))];
+        .Select(p => new RegionFace(p.r, new((p.At.Min(l => l.Centre.X) + p.At.Max(l => l.Centre.X)) / 2, (p.At.Min(l => l.Centre.Y) + p.At.Max(l => l.Centre.Y)) / 2), Meant(p.r)?.From ?? p.At.Min(l => l.MinLevel), Meant(p.r)?.To ?? p.At.Max(l => l.MaxLevel), Bring(p.r)))];
 
     /// <summary>In half cells; Nothing outside.</summary>
     public short Top(int x, int z) => (uint)x < Across && (uint)z < Across ? _top[x + z * Across] : Nothing;

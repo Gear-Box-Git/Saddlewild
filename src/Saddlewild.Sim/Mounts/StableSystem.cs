@@ -100,10 +100,10 @@ public sealed class StableSystem(MountKits kits) : ISimSystem
     void Next(SimContext ctx, Hero h, int way)
     {
         if (!h.Alive || _again.TryGetValue(h.Id, out uint wait) && ctx.Tick < wait) return;
-        int n = h.Stable.Count, now = h.Stable.FindIndex(r => r.Id == h.Companion?.Record); string? no = n < 2 ? "you have no other mount yet" : null;
+        var row = MountRules.InOrder(h.Stable).ToList(); int n = row.Count, now = row.FindIndex(r => r.Id == h.Companion?.Record); string? no = n < 2 ? "you have no other mount yet" : null;
         for (int i = 1; i < n || now < 0 && i <= n; i++)
         {
-            var to = h.Stable[((now < 0 && way > 0 ? -1 : Math.Max(0, now)) + way * i % n + n) % n]; if (WhyNot(ctx, h, to) is { } why) { no ??= why; continue; }
+            var to = row[((now < 0 && way > 0 ? -1 : Math.Max(0, now)) + way * i % n + n) % n]; if (WhyNot(ctx, h, to) is { } why) { no ??= why; continue; }
             no = ChangeTo(ctx, h, to); break;
         }
         if (no is not null) ctx.Events.Add(new Refused(ctx.Tick, h.Id, no)); else _again[h.Id] = ctx.Tick + (uint)(Pause * SimConst.TicksPerSecond);

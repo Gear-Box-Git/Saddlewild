@@ -17,7 +17,7 @@ public sealed class NetHost : ISession
         public int Id; public Stage Stage; public JoinRequest? Asked; public Hero? Hero; public Mount? Mount; public uint Since;
         public readonly SentInput[] Inputs = new SentInput[Ring]; public readonly bool[] Has = new bool[Ring];
         public uint Newest; public SentInput Last; public Buttons Rescue; public int Missed, Margin = NoMargin; public float Behind;
-        public readonly Dictionary<EntityId, float> Known = []; public readonly Queue<(uint Number, IHeroCommand Command)> Commands = new(); public float Allowance; public int BagSent = -1, ChestSent = -1;
+        public readonly Dictionary<EntityId, float> Known = []; public readonly Queue<(uint Number, IHeroCommand Command)> Commands = new(); public float Allowance; public int BagSent = -1, ChestSent = -1; public uint HomeAt, Gap = Protocol.KeepGapSeconds * SimConst.TicksPerSecond; public bool Owed;
     }
     const int NoMargin = 127;
 
@@ -103,8 +103,10 @@ public sealed class NetHost : ISession
         {
             if (p.Stage != Stage.Playing) { if (ctx.Tick - p.Since > PatienceTicks) { Refuse(p, "The host waited too long for an answer."); } continue; }
             Tell(p); Pack(p); if ((ctx.Tick + (uint)p.Id) % Protocol.TicksPerSnapshot == 0) Show(p);
-            foreach (var e in ctx.Events) if (e is Items.TradeEnded { Made: true } t && t.Hero == p.Hero!.Id) { Return(p, Channel.Events); break; }          // so that a lost connection cannot leave a thing with both
-            if ((ctx.Tick - p.Since) % (Protocol.KeepEverySeconds * SimConst.TicksPerSecond) == 0 && ctx.Tick != p.Since) Return(p, Channel.Bulk);
+            bool traded = false; foreach (var e in ctx.Events) { traded |= e is Items.TradeEnded { Made: true } t && t.Hero == p.Hero!.Id; p.Owed |= Autosave.Matters(e, p.Hero!); }
+            uint since = ctx.Tick - Math.Max(p.HomeAt, p.Since);
+            if (traded) Return(p, Channel.Events);          // so that a lost connection cannot leave a thing with both
+            else if (since >= Math.Max(p.Gap, Protocol.KeepEverySeconds * SimConst.TicksPerSecond) || p.Owed && since >= p.Gap) Return(p, Channel.Bulk);          // soon after anything that would hurt to lose
         }
         foreach (var s in ctx.Projectiles) _lastShot = Math.Max(_lastShot, s.Id.Value);
         Clear();
@@ -194,8 +196,9 @@ public sealed class NetHost : ISession
     /// <summary>Gives a player their character as it is now. The last one goes on the Events channel, so that it arrives before the goodbye.</summary>
     void Return(Peer p, Channel channel)
     {
-        if (p.Hero is not { } h || p.Asked?.Character is not { } brought) return;
+        p.HomeAt = _world.Context.Tick; p.Owed = false; if (p.Hero is not { } h || p.Asked?.Character is not { } brought) return;
         var bytes = SaveFormats.Character.Write(HeroSave.Capture(h, brought, WorldId, brought.PlayedSeconds + (_world.Context.Tick - p.Since) / (double)SimConst.TicksPerSecond));
+        p.Gap = (uint)(Math.Max(Protocol.KeepGapSeconds, bytes.Length / Protocol.KeepBytesPerSecond) * SimConst.TicksPerSecond);          // a big one must arrive before the next one leaves
         if (bytes.Length > Protocol.MaxCharacterBytes) { Log?.Invoke($"{h.Name}'s character is too large to send"); return; }
         _one.Clear(); _one.U8((byte)Msg.Character); _one.Var((ulong)bytes.Length); _one.Raw(bytes); _net!.Send(p.Id, channel, _one.Written);
     }
