@@ -76,7 +76,7 @@ public static class Journey
         var db = ContentDb.Load(); var mine = db.All<QuestDef>().Where(q => q.Region == region).ToArray(); int level = mine.Min(q => q.Level); var (w, h) = Story.Create(CharacterSave.Fresh("a", kind) with { Level = level }, world);
         void Done(Core.ContentId id) { var q = db.Get<QuestDef>(id); if (q.Region == region || h.Facts.Has(Facts.Done(id))) return; h.Facts.Add(Facts.Started(id), 1); h.Facts.Add(Facts.Done(id), 1); foreach (var n in q.NeedsQuests) Done(n); }
         foreach (var q in mine) foreach (var n in q.NeedsQuests) Done(n);
-        var fires = db.All<World.SpotDef>().Where(s => s.Kind == World.SpotKind.Campfire && db.Get<World.LocationDef>(s.Location).Region == region).ToArray(); var fire = fires.MinBy(s => db.Get<World.LocationDef>(s.Location).MinLevel) ?? throw new InvalidOperationException($"{region} has no campfire");
+        var fires = db.All<World.SpotDef>().Where(s => s.Kind == World.SpotKind.Campfire && db.Get<World.LocationDef>(s.Location).Region == region).ToArray(); var fire = fires.OrderBy(s => db.Get<World.LocationDef>(s.Location).MinLevel).ThenBy(s => s.Centre.LengthSquared()).FirstOrDefault() ?? throw new InvalidOperationException($"{region} has no campfire");
         h.Place(w.OnGround(fire.Centre.X + 2.2f, fire.Centre.Y + 1.4f), 0); h.Campfire = h.LastSafe = h.Feet; Lab.SpendPoints(h); Lab.Equip(h, new(kind, null, level)); w.AddMount("mount.emberjack", h, w.OnGround(fire.Centre.X + 5, fire.Centre.Y + 3), "tuning.ride.emberjack"); h.Facts.Add("tamed.emberjack", 1); h.Facts.Add("tamed.any", 1); return (w, h);
     }
     /// <summary>Puts on whatever is better than what is worn.</summary>

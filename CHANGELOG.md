@@ -4,6 +4,10 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Copperhold Keep, for levels 18 to 20, and the end of the story. Get in by the gate, by the old drain or by the watchers' winch; face Castellan Vane in his court and the Hollow Toll in its pit; then take the pieces home to Marrow Ford and ring the new bell, once. Four main quests, eleven side quests, closing pages with the credits, and the Reach stays open afterwards.
+- The copper keepguard: spears, crossbows, ringers who keep the rest in step, and captains behind their shields. Break the bell on the belt and they sit down and ask what day it is.
+- Bosses can say what they are about to do, and a wave can close in as well as spread. "Go" and "come" are jumped; "stay" is not.
+- Three pieces of music for the keep, its castellan and the Toll.
 - The Pondback, a giant turtle to tame on the beaches of Belltide with lantern lilies. It swims, and it dives for twenty seconds on one breath: look up or down to steer, jump to rise, and come up fast to leap from the sea.
 - Shell Wall, the Pondback's saddle skill: hold it to block everything from the front for both riders. Raised at the last moment it throws back whoever struck. A boss is too heavy for that, and each of its blows costs breath.
 - A second seat: a friend can climb on behind you, fight from there and hop off whenever they like. The turtle carries them even if you leave the saddle.
@@ -56,7 +60,7 @@ This project follows [semantic versioning](https://semver.org).
 - Mounts can be driven off by a beating and come back rested, and wait near by when they cannot follow.
 - The Cragram, a woolly ram. It runs up sheer cliffs for 12 seconds, gets its grip back on any ledge, and slides rather than falls when grip runs out. Headbutt throws whatever is in front of it. Wild ones live at Frostmoss Ledge and Ram Stair in the Whitehorn, and eat frost moss.
 - Change between the mounts in your stable at any time, even at a gallop. A tired or beaten one rests while it is away.
-- The Hushwing, a blue owl you can ride. Five wingbeats gain height, then it glides and never drops. Its Talon Drop dives on a foe and hits harder from higher up. Wild ones roost in Fernreach and eat moonmoths. It wears saddles, barding and bells like any mount.
+- The Hushwing, a blue owl you can ride. Five wingbeats gain height, then it glides and never drops. Its Talon Drop dives on a foe and hits harder from higher up. Wild ones come to a roost in Fernreach at night and eat moonmoths. It wears saddles, barding and bells like any mount.
 - An owl from your stable can catch you in mid-air, or lift you out of deep water.
 - A mount that follows you keeps to your side, out of the picture, and thins out if it does get in front of you.
 - Play together: up to four players, from the pause menu or by address. You bring your own character and keep what they earn. Includes a console server, a client that hides delay, and tools to try a poor connection.

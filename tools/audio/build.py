@@ -14,10 +14,10 @@ import numpy as np
 from catalog import SOUNDS
 from dsp import SR, level
 
-# Every script beside this one is picked up: @sound adds sounds, and one with PARTS of its own is a theme.
+# Every script beside this one is picked up: @sound adds sounds, and one with PARTS of its own is a theme. One that holds several lists them in THEMES.
 TOOLS = ("build", "check", "demo", "catalog", "dsp", "instruments")
 PARTS = [importlib.import_module(p.stem) for p in sorted(Path(__file__).parent.glob("*.py")) if p.stem not in TOOLS]
-THEMES = sorted((m for m in PARTS if hasattr(m, "MANIFEST")), key=lambda m: m.PARTS[0])
+THEMES = sorted((t for m in PARTS for t in getattr(m, "THEMES", [m]) if hasattr(t, "MANIFEST")), key=lambda t: t.PARTS[0])
 OUT = Path(__file__).resolve().parents[2] / "game" / "audio"
 
 

@@ -45,6 +45,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         {
             _fighter ??= new(world, hero, 0.8f) { OnFootOnly = true }; _fighter.Pack = world.PackNumber(den.Id.Value);
             foreach (var a in _ctx.Actors) if (a is Enemy { Alive: true } e && e.Pack == _fighter.Pack) { var f = _fighter.Next(); CameraYaw = _fighter.CameraYaw; return f; }
+            if (off < 8 && goal.Count > 1) _empty[den] = t;
         }
         if (foe is not null && hero.Riding is not null && goal?.Fact.StartsWith("killed.", StringComparison.Ordinal) == true) { if (t % 60 < 3) held |= Buttons.Whistle; }      // step off and fight
         else if (foe is not null && hero.Riding is null) { to = foe.Feet; near = 1.4f; if (foe.Attack is { } atk && foe.AttackTime > atk.Windup * .6f && foe.AttackTime < atk.Windup && gap < 4) held |= Buttons.Dodge; else if (gap < 2.6f && t % 12 < 6) held |= Buttons.Attack; }
@@ -59,7 +60,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         if ((foe is null || hero.Riding is not null) && goal is not null && world.Quests.Talk.Near(_ctx, hero) is { } n && Tells(n, goal.Fact) && t % 30 == 0) held |= Buttons.Interact;
         if (to is { } at)
         {
-            if (foe is null && Vector3.Distance(at, hero.Feet) > 6) at = Along(at);
+            if ((foe is null || at != foe.Feet) && Vector3.Distance(at, hero.Feet) > 6) at = Along(at);
             var way = Angles.Flat(at - hero.Feet); CameraYaw = Angles.Towards(CameraYaw, Angles.Of(way), .05f); if (way.Length() > near) { var u = Vector3.Normalize(way); move = new(u.X, u.Z); }
             // Blocked: hop, and go round to one side for a moment.
             if (move != default && _dodgeFor <= 0 && t - _stuckAt > 40) { if (Vector3.Distance(_was, hero.Feet) < 1) { _dodgeFor = 50; _side = -_side; _path.Clear(); } _was = hero.Feet; _stuckAt = t; }
@@ -71,8 +72,13 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     /// <summary>The next corner on the way to somewhere far, worked out once and again when stuck.</summary>
     Vector3 Along(Vector3 goal)
     {
-        if (_on >= _path.Count || Vector3.Distance(_aim, goal) > 12) { _path = hero.Riding is { } m ? World.Footpath.Find(_ctx.World, m.Feet, goal, m.HalfWidth + .15f, m.Height + 1.2f) : World.Footpath.Find(_ctx.World, hero.Feet, goal); _on = 0; _aim = goal; }
-        while (_on < _path.Count - 1 && Angles.Flat(_path[_on] - hero.Feet).Length() < (hero.Riding is null ? 1.6f : 5)) _on++;
+        if (_on >= _path.Count || Vector3.Distance(_aim, goal) > 12)
+        {
+            List<Vector3> Find(float spare) => hero.Riding is { } m ? World.Footpath.Find(_ctx.World, m.Feet, goal, m.HalfWidth + spare, m.Height + 1.2f) : World.Footpath.Find(_ctx.World, hero.Feet, goal, .3f + spare);
+            _path = Find(.15f); if (_path.Count == 1) _path = Find(0);       // with a shoulder against a wall there is nothing to spare
+            _on = 0; _aim = goal;
+        }
+        while (_on < _path.Count - 1 && Angles.Flat(_path[_on] - hero.Feet).Length() < (hero.Riding is null ? 1.6f : Clear(_path[_on + 1] + Vector3.UnitY) ? 5 : 2) && MathF.Abs(_path[_on].Y - hero.Feet.Y) < 2) _on++;
         return _on == _path.Count - 1 && Angles.Flat(_path[_on] - hero.Feet).Length() < 2 ? goal : _path[_on];      // boxed in: push on and hop, and look again
     }
 
@@ -87,7 +93,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     bool Offers(QuestDef q) => _ctx.Content.All<TalkDef>().Where(t => t.Npc == q.Giver).SelectMany(t => t.Nodes).FirstOrDefault(n => n.Open && When.All(n.When, hero.Facts))?.Choices?.Any(c => c.Go is { } go && TalkSystem.Find(_ctx.Content, q.Giver!.Value, go)?.Starts == q.Id) == true;
 
     bool Tells(NpcDef n, string fact) => fact.StartsWith("quest.started.", StringComparison.Ordinal) ? _ctx.Content.Get<QuestDef>(new(fact[14..])).Giver == n.Id : fact == "did.place_cube" ? n.Id.Value == "npc.bettany" : _ctx.Content.All<TalkDef>().Any(t => t.Npc == n.Id && t.Nodes.Any(x => x.Facts?.Contains(fact) == true));
-    PackDef? Den(FactGoal g) => g.Fact == Facts.Level ? Practice() : QuestLog.Den(_ctx.Content, g.Fact, null);
+    PackDef? Den(FactGoal g) => g.Fact == Facts.Level ? Practice() : QuestLog.Den(_ctx.Content, g.Fact, null) is { } d && !(_empty.TryGetValue(d, out uint at) && _ctx.Tick - at < 7200) ? d : null;
     PackDef? _practice; uint _chosen, _walk; readonly HashSet<PackDef> _tried = [];
     /// <summary>Told only to get stronger: the nearest pack not yet beaten that is no match for the hero. One that takes more than two and a half minutes to get at is left for later.</summary>
     IEnumerable<PackDef> Open() => _ctx.Content.All<PackDef>().Where(d => _ctx.Content.Get<World.LocationDef>(d.Location) is { Kind: not World.LocationKind.Dungeon } l && l.Region == Region);
@@ -98,7 +104,9 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         var at = new Vector2(hero.Feet.X, hero.Feet.Z); var left = Open().Where(d => !hero.Facts.Has("cleared." + d.Id.Value)).ToList(); if (left.Count == 0) left = [.. Open().Where(d => Vector2.Distance(d.Centre, at) > 60)]; if (left.All(_tried.Contains)) _tried.Clear();
         return _practice = left.Where(d => d.Level <= hero.Level + 1 && !_tried.Contains(d)).MinBy(d => Vector2.Distance(d.Centre, at)) ?? left.Where(d => !_tried.Contains(d)).MinBy(d => d.Level);
     }
-    bool Sees(PackDef den) => Clear(world.OnGround(den.Centre.X, den.Centre.Y) + Vector3.UnitY * 1.5f);
+    /// <summary>When each home was last found with nobody in.</summary>
+    readonly Dictionary<PackDef, uint> _empty = [];
+    bool Sees(PackDef den) { var at = world.OnGround(den.Centre.X, den.Centre.Y); return MathF.Abs(at.Y - hero.Feet.Y) < 5 && Clear(at + Vector3.UnitY * 1.5f); }      // seen up on a wall is not yet reached
     bool Clear(Vector3 to) => !world.Terrain.Raycast(hero.Centre, to - hero.Centre, Vector3.Distance(to, hero.Centre), out _);
     Vector3? Where(FactGoal g)
     {
@@ -110,6 +118,8 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         Enemy? best = null; float d = float.MaxValue; foreach (var a in _ctx.Actors) if (a is Enemy { Alive: true } e && "killed." + e.Def.Value == g.Fact && Vector3.Distance(e.Feet, hero.Feet) < d) { d = Vector3.Distance(e.Feet, hero.Feet); best = e; }
         if (best is not null) return best.Feet;
         // None is awake near here, so go to where the weakest of them live.
-        var home = _ctx.Content.All<PackDef>().Where(p => p.Members.Contains(g.Fact[7..])).OrderBy(p => _ctx.Content.Get<World.LocationDef>(p.Location).Region != Region).ThenBy(p => p.Level).FirstOrDefault(); return home is null ? null : world.OnGround(home.Centre.X, home.Centre.Y);
+        var home = _ctx.Content.All<PackDef>().Where(p => p.Needs is null && p.Members.Contains(g.Fact[7..])).OrderBy(p => _ctx.Content.Get<World.LocationDef>(p.Location).Region != Region).ThenBy(p => _empty.GetValueOrDefault(p)).ThenBy(p => p.Level).FirstOrDefault();
+        if (home is not null && Vector2.Distance(home.Centre, new(hero.Feet.X, hero.Feet.Z)) < 8) _empty[home] = _ctx.Tick;        // nobody in: on to the next, and round again
+        return home is null ? null : world.OnGround(home.Centre.X, home.Centre.Y);
     }
 }

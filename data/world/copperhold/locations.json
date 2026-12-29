@@ -1,5 +1,5 @@
 { "kind": "location", "items": [
-  {"id": "location.copperhold_keep", "nameKey": "location.copperhold_keep", "region": "CopperholdKeep", "kind": "Dungeon", "centre": [750, 50], "flatRadius": 52, "minLevel": 18, "maxLevel": 20, "mountHint": "Hushwing", "height": 32},
+  {"id": "location.copperhold_keep", "nameKey": "location.copperhold_keep", "region": "CopperholdKeep", "kind": "Dungeon", "centre": [750, 50], "flatRadius": 62, "minLevel": 18, "maxLevel": 20, "mountHint": "Hushwing", "height": 32, "doors": [[-72, 0], [30, -45], [30, 45]]},
   {"id": "location.road_gate", "nameKey": "location.road_gate", "region": "CopperholdKeep", "kind": "Ruin", "centre": [510, 60], "flatRadius": 14, "minLevel": 18, "maxLevel": 18, "mountHint": null},
   {"id": "location.sewer_mouth", "nameKey": "location.sewer_mouth", "region": "CopperholdKeep", "kind": "Landmark", "centre": [860, 190], "flatRadius": 12, "minLevel": 18, "maxLevel": 19, "mountHint": null},
   {"id": "location.tollkeepers_house", "nameKey": "location.tollkeepers_house", "region": "CopperholdKeep", "kind": "Camp", "centre": [470, -150], "flatRadius": 14, "minLevel": 18, "maxLevel": 18, "mountHint": null},

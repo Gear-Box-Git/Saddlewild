@@ -19,6 +19,13 @@ public sealed partial class FlightView : Node3D
     public int Beats { get; private set; }
     public int Drops { get; private set; }
 
+    /// <summary>For someone who looks for owls by day.</summary>
+    public string? Hint()
+    {
+        if (Sim.World.WorldSky.IsNight(World.Now) || Angles.Flat(Hero.Feet - new System.Numerics.Vector3(FlightField.RoostX, 0, FlightField.RoostZ)).Length() > 26) return null;
+        foreach (var a in World.Actors) if (a is Mount { Wild: not null, Kind.Wingbeats: > 0 }) return null; return "The owls come here at night";
+    }
+
     public void Refresh(float delta)
     {
         Card.Refresh(delta); Camera.Aloft = Hero.Riding is { Kind.Wingbeats: > 0, Grounded: false, InWater: false };

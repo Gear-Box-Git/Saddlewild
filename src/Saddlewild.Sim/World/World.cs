@@ -49,12 +49,15 @@ public readonly record struct VoxelHit(Vector3 Point, Vector3 Normal, float Dist
 /// <param name="Isle">Stands in the sea, so no road leads there.</param>
 /// <param name="Height">Ground height in metres; 0 takes the height of the land around.</param>
 /// <param name="Yard">More level ground beside it, if it needs any.</param>
+/// <param name="Doors">Where roads arrive, in metres from the centre, for a place with walls round it. Each road takes the door nearest to where it comes from. Without any, roads meet in the middle.</param>
 public sealed record LocationDef(ContentId Id, string NameKey, Content.Region Region, LocationKind Kind, Vector2 Centre, float FlatRadius,
-    int MinLevel, int MaxLevel, Mounts.MountKind? MountHint, bool Isle = false, float Height = 0, Yard? Yard = null) : Content.IContentDef;
+    int MinLevel, int MaxLevel, Mounts.MountKind? MountHint, bool Isle = false, float Height = 0, Yard? Yard = null, IReadOnlyList<Vector2>? Doors = null) : Content.IContentDef;
 /// <summary>A second level area beside a place, at the same height: the ground under a dungeon. Offset from the centre of the place, in metres.</summary>
 public sealed record Yard(Vector2 Offset, float Radius);
 
 /// <summary>A fixed point inside a place where something stands: a campfire, a shop, a chest, a person. Yaw in degrees, 0 facing north.</summary>
-public sealed record SpotDef(ContentId Id, ContentId Location, SpotKind Kind, Vector2 Centre, float Yaw = 0) : Content.IContentDef;
-public enum SpotKind : byte { Campfire, Smith, Stable, Inn, Board, Market, Chest, Person, Nest }
+/// <param name="To">For a passage: the spot it leads to.</param>
+/// <param name="AskKey">For a passage: what the button says it does.</param>
+public sealed record SpotDef(ContentId Id, ContentId Location, SpotKind Kind, Vector2 Centre, float Yaw = 0, ContentId? To = null, string? AskKey = null) : Content.IContentDef;
+public enum SpotKind : byte { Campfire, Smith, Stable, Inn, Board, Market, Chest, Person, Nest, Passage }
 public enum LocationKind : byte { Town, Camp, Dungeon, Landmark, Den, Shrine, Wreck, Ruin, RaceStart }
