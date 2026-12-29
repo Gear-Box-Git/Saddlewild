@@ -56,6 +56,8 @@ public sealed partial class TerrainView : Node3D
     }
 
     /// <summary>Tells the shader how far away the hero is, so leaves in front of them open up.</summary>
+    /// <summary>Light plays over the sea bed while the camera is below this height; pass a very low one when it is not.</summary>
+    public void UnderWater(float level) => _material.SetShaderParameter("under_water", level);
     public void OpenLeaves(float heroDepth) => _material.SetShaderParameter("hero_depth", heroDepth);
 
     float Gap(Key k)

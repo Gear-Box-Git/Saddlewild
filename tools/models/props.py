@@ -32,6 +32,43 @@ def pepper_bush():
     return m
 
 
+def lily(m, x, y, z, s=1.0):
+    """A lantern lily: a closed gold flower that glows, in a cup of pale petals."""
+    b = lambda *a: m.box("root", *a)
+    b(x - 1.4 * s, y, z - 1.4 * s, 2.8 * s, 3.4 * s, 2.8 * s, "glow")
+    for dx, dz, w, d in ((-2.2, -1.2, .8, 2.4), (1.4, -1.2, .8, 2.4), (-1.2, -2.2, 2.4, .8), (-1.2, 1.4, 2.4, .8)):
+        b(x + dx * s, y - .4 * s, z + dz * s, w * s, 2.8 * s, d * s, "petal")
+    b(x - .7 * s, y + 3.4 * s, z - .7 * s, 1.4 * s, .8 * s, 1.4 * s, "petal")
+
+
+LILY = dict(glow="#ffce4a", petal="#fff0c8", stem="#3f8f6a")
+
+
+def lantern_lily():
+    """In the hand."""
+    m = Model("food.lantern_lily", palette=dict(LILY))
+    m.glow = ["glow"]
+    m.bone("root", None, 0, 0, 0)
+    lily(m, 0, 1.4, 0)
+    m.box("root", -.5, -2.6, -.5, 1, 3.6, 1, "stem")
+    return m
+
+
+def lily_clump():
+    """Broad leaves and three lanterns, at the edge of the water."""
+    m = Model("forage.lantern_lily", unit=.075, palette=dict(LILY, leaf="#4f9a6a", leaf_dark="#357a58"))
+    m.glow = ["glow"]
+    m.bone("root", None, 0, 0, 0)
+    b = lambda *a: m.box("root", *a)
+    for x, z, w, d, y, c in ((-8, -5, 7, 6, .4, "leaf"), (1, -8, 7, 6, .7, "leaf_dark"), (2, 1, 7, 7, .3, "leaf"), (-7, 3, 6, 6, .8, "leaf_dark")):
+        b(x, y, z, w, .8, d, c)
+        b(x + 1, y + .8, z + 1, w - 2, .4, d - 2, c)
+    for x, z, h in ((-2.4, -1.5, 8), (2.8, .6, 5.6), (-.6, 3.6, 4)):
+        b(x - .5, 0, z - .5, 1, h, 1, "stem")
+        lily(m, x, h, z, 1.05)
+    return m
+
+
 def moss(m, x, y, z, s=1.0):
     """A cushion of pale green, tipped with frost."""
     m.box("root", x - 2 * s, y, z - 1.8 * s, 4 * s, 1.6 * s, 3.6 * s, "moss_dark")
@@ -142,4 +179,4 @@ def chest():
     return m
 
 
-ALL = [ember_pepper, pepper_bush, frost_moss, moss_rock, moonmoth, moonbell, snare, chest]
+ALL = [ember_pepper, pepper_bush, lantern_lily, lily_clump, frost_moss, moss_rock, moonmoth, moonbell, snare, chest]

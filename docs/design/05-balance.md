@@ -13,7 +13,7 @@ Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays th
 
 - A charge is meant to nearly finish a lone creature, so riders fall below 3 seconds there. The meter pays for it.
 - With the best gear an ordinary creature lasts 2.6-3.9 s on foot and an elite 14-25 s.
-- Three mounts exist, so this is 12 of the 16 class and mount pairs, plus the 4 classes on foot. The Pondback joins by itself, but `FieldBot` must learn to use its saddle skill.
+- All four mounts exist, so this is all 16 class and mount pairs, plus the 4 classes on foot.
 - Each class has two paths from level 10. `Fighter.Path` picks one, and `fights` prints them side by side: they end the same fight within a fifth of each other.
 - Bramble Bully lasts 3 to 6 minutes at level 12 and is won at least 55% of the time by scripted players of ordinary skill, for every class, on foot and mounted. `BalanceTests` holds this.
 - Mother Snapper is the only boss measured at several levels. Her figures at other levels come from placing her there.

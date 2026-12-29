@@ -3,6 +3,7 @@ shader_type spatial;
 // so merged faces still look like single cubes and every chunk agrees with its neighbours.
 // Leaves between the lens and the hero open up, as dots rather than glass, so nothing needs sorting.
 uniform float hero_depth = 0.0;
+uniform float under_water = -1000.0;   // the water level while the camera is below it: light plays over the sea bed
 varying vec3 world_at;
 varying vec3 face;
 varying flat float kind_in;
@@ -86,6 +87,11 @@ void fragment() {
 	else if (kind == 27) c = cell(cube, 5u) > 0.72 ? hex(0xf08a98) : hex(0xf6ead0);
 	else if (kind == 28) { c = hex(0x7be0c8); EMISSION = lin(c) * 0.55; }
 	else { c = cell(cube, 5u) > 0.5 ? hex(0x3f9f4a) : hex(0x2f8a42); grain = 0.12; }
+	if (world_at.y < under_water) c *= vec3(0.72, 0.83, 0.94);
+	if (world_at.y < under_water && face.y > 0.5) {
+		vec2 q = vec2(cube.xz) * 0.21; float w = sin(q.x + TIME * 0.7 + sin(q.y * 1.3 + TIME * 0.5) * 1.6) * sin(q.y - TIME * 0.6 + sin(q.x * 1.1 - TIME * 0.4) * 1.6);
+		c *= 1.0 + 0.2 * smoothstep(0.45, 0.0, abs(w)) * (1.0 - far);
+	}
 	ALBEDO = lin(c * (1.0 + t * grain * (1.0 - far)));
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
