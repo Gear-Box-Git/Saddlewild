@@ -4,6 +4,10 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The Far Reach: ride the causeway east of Copperhold Keep to a land with no end. Ring its old bells, hold out until each is answered, and follow the light to the next. Hoards with keepers, echoes of old enemies, and creatures that grow stronger with every league. It carries you from level 20 to 30, and on from there. A quest from Dorrit, and music of its own.
+- Mount races: five courses, one or more for each kind of mount, over downs, canyons, ledges, sea and through rings in the air. Three rivals to beat, medals, best times, and friends beside you at the start are taken along.
+- Dungeons can be rung awake again by the small bell outside, once you have beaten them: ten tolls, each stronger and richer, with a second prize for being quick.
+- The journal keeps your records: medals and best times, tolls, bells and leagues.
 - The Belltide Sea, for levels 12 to 18: a harbour the tide has left, sandbars you can walk, isles and wrecks to find, and 64 packs. New creatures: wreck crabs, hull crabs, the drowned crew and their mate, fraught seals, finbacks and tide callers.
 - The Long Vesper, a dungeon in a ferry broken in three, and Tidemaw, a boss fought knee-deep in its own pool: three phases, a dive, water jets, and a rush that ends badly for it if coral is in the way.
 - Three main quests, six side quests and seven people in the Belltide Sea, with twelve chests, plants to gather, and music and voices of its own.

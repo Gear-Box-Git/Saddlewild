@@ -2,6 +2,14 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. The Far Reach is part of the same world, over a causeway east of the keep, and never locked.** Rival: a separate map behind a portal. One land means one save, one network and one set of rules, and you can see it from the coast. It has no edge a rider will meet: the land goes on for some thirty kilometres, and creatures gain a level every 400 m.
+- **2026-12-29. What answers in the Far Reach is never explained.** The new bell asks and waits; out there somebody has been doing the same for much longer. Dorrit says there is no last bell, only the next one. An endless place needs a reason that does not promise an ending.
+- **2026-12-29. Bells, hoards and echoes last for as long as the world stays open, and are not saved.** What a hero has done is saved: bells answered, the furthest league, the fire they wake at. Coming back another evening finds the bells silent again, which is what an endless place is for.
+- **2026-12-29. A dungeon is rung again in tolls, one to ten.** Each toll adds a level to everything inside and betters the loot. Rival: random modifiers, as other games have. They would need balancing in eight dungeons and would dilute what each one is about. Fights inside are the bell's memories, so nobody in the story is undone.
+- **2026-12-29. Castellan Vane and the Hollow Toll are not among the echoes of the Far Reach.** Vane is a person who went home, and the Toll was the point of the story. Their keep can be rung again, where it makes sense.
+- **2026-12-29. Race times are worked out from the length of the course.** Roads wind differently in every world, so a fixed time would be a gift in one and hopeless in another. Gold, silver and bronze are paces in metres a second, and the three rivals ride exactly those paces.
+- **2026-12-29. Rival riders are see-through and cannot be touched.** Rival: real mounts that jostle. Those would have to be steered on every machine at 150 ms, and a race lost to a bump is nobody's fault. These are worked out from the clock alone, so there is nothing to send.
+- **2026-12-29. Any mount may enter any race.** Each is laid out for one of the four, and its paces are set for that one.
 - **2026-12-29. The tide has gone out in the Belltide Sea, so the story can be walked.** Sandbars join the harbour, the wreck and Tidemaw's pool. Rival: isles that need a Pondback, which would stop anyone who has not tamed one. The outer isles still ask for a swim or a mount.
 - **2026-12-29. Tidemaw is fought in a wading pool, not in deep water.** Every class, on foot or riding, then has all its moves. Scripted players of each class won all their fights both ways, in about 3 to 5 minutes.
 - **2026-12-29. The drowned see badly (11 to 13 m).** The holds of the Long Vesper lie 10 m apart. At the usual 16 m each fight woke the next room, and scripted players fell 6 to 12 times there; now it is 2 to 6.

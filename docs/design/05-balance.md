@@ -32,6 +32,19 @@ One run swings by half an hour on luck alone, and anything new on the map change
 
 The second row carries Marrow Ford's measured pace over to regions that do not exist. It is a projection, not a measurement.
 
+## After the story
+`Beyond.Play` in `Sim/Balance` plays the Far Reach: every fight is fought, every way between is charged for at a mount's pace with a person's wandering.
+
+| | Aim | Now |
+|---|---|---|
+| Level 20 to 30 | 10-14 hours | 10.5-12 hours, one run of each class |
+| Worth, in creatures an hour | | 250-285 |
+| Falls | A few | 0-4 in about 190 fights for a hero who never goes further than one level past their own |
+
+Creatures are never below your level, and at least 19 and the league, so how hard it is depends on how far out you go. Nobody is paid as if a creature were more than five levels above them. `AfterTests` holds the pace.
+
+A medal is worth 5, 10 or 16 creatures the first time and 2, 4 or 6 after that. A toll pays a quarter again of everything beaten inside, and 4 more.
+
 ## What a region must hold
 XP is counted in ordinary creatures of the hero's level. All of Marrow Ford, without its boss, is worth about 160 in 75 minutes: 95 from fights, 41 from quests, 20 from places, 5 from taming.
 

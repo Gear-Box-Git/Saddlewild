@@ -37,6 +37,8 @@ First choose who you are. The bottom of each menu always shows what the buttons 
 
 Some beasts are fraught: they have a snapped bell-cord, plum hackles and wide eyes. When one is worn down to half its health, or dazed, stand close on foot, press the use button and keep still. Calming one counts as beating it, and gives more experience.
 
+Banners by the road mark a race. Ride up, press the use button, and beat the riders you can see through. Outside a dungeon you have beaten stands a small bell: ring it to wake the place again, stronger with every toll. And when the story is told, ride the causeway east of Copperhold Keep. Your times and medals are in the journal.
+
 ## With friends
 
 Up to four can play in one world. One person opens the menu, then Friends, and chooses "Let friends join". A moment later an invite is copied, ready to paste into a message. The others go to the same page, paste it and choose "Join". The host can remove someone from there too.
