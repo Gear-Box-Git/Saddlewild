@@ -17,14 +17,14 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     public InputFrame Next()
     {
         uint t = _ctx.Tick; var f = Plan();
-        if (Vector3.Distance(_spot, hero.Feet) > 3 || hero.Talk.Going || hero.Health < hero.MaxHealth / 2) (_spot, _since) = (hero.Feet, t);
-        if (t - _since > 900 && _lost == 0) { _lost = 150; _way += 2; _path.Clear(); _since = t; }
+        if (Angles.Flat(_spot - hero.Feet).Length() > 6 || hero.Talk.Going || hero.Health < hero.MaxHealth / 2 || _ctx.Actors.Any(a => a is Enemy { Alive: true, Mood: EnemyMood.Fight } e && e.Target == hero)) (_spot, _since) = (hero.Feet, t);
+        if (t - _since > 900 && _lost == 0) { _again = Vector3.Distance(_lostAt, hero.Feet) < 15 ? Math.Min(_again + 1, 5) : 1; _lostAt = hero.Feet; _lost = 150 * _again; _way += 2; _path.Clear(); _since = t; }      // further each time it happens in the same place
         if (_lost == 0) return f;
-        _lost--; return new(t, _lost > 146 && hero.Riding is not null ? Buttons.Whistle : _lost % 50 > 40 ? Buttons.Jump : 0, new(MathF.Sin(_way), MathF.Cos(_way)), CameraYaw, 0);
+        _lost--; return new(t, _lost > 146 && _lost < 150 && hero.Riding is not null ? Buttons.Whistle : _lost % 50 > 40 ? Buttons.Jump : 0, new(MathF.Sin(_way), MathF.Cos(_way)), CameraYaw, 0);
     }
     /// <summary>Ticks spent after each creature. One that cannot be got at in 45 seconds, behind a tree perhaps, is left alone.</summary>
     readonly Dictionary<EntityId, int> _chased = [];
-    Vector3 _spot; uint _since; int _lost; float _way;
+    Vector3 _spot, _lostAt; uint _since; int _lost, _again; float _way;
 
     InputFrame Plan()
     {
