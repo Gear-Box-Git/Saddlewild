@@ -86,7 +86,7 @@ public sealed partial class ModelViewer : Node3D
                 for (int i = 0; i < 20; i++) a.Advance(1 / 60f);
             }
         }
-        foreach (var look in Sim.Core.ContentDb.Load().All<Sim.Quests.LookDef>())
+        foreach (var look in Sim.Content.ContentDb.Load().All<Sim.Quests.LookDef>())
             foreach (var (name, colour) in look.Colours ?? new Dictionary<string, string>())
                 if (!Color.HtmlIsValid(colour) || !ModelData.Load(look.Model).Palette.Any(p => p.Name == name)) bad.Add($"{look.Id}: no colour '{name}' on {look.Model}, or '{colour}' is not one");
         var hero = Hero("warden");

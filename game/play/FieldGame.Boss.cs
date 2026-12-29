@@ -24,6 +24,19 @@ public sealed partial class FieldGame
     static string Voice(Enemy e, string call) => e.Kind.Voice + "." + call;
     /// <summary>What flies off a creature is made of its own colours.</summary>
     Color[] Skin(Enemy e) => _views.TryGetValue(e.Id, out var v) ? v.Model.Chips : Earth;
+    /// <summary>A sound of the boss's own, such as tidemaw.roar, or Mother Snapper's where it has none.</summary>
+    string Boss(Enemy? e, string call) => e is not null && _sound.Has(Voice(e, call)) ? Voice(e, call) : "mother." + call;
+    /// <summary>What a splash or a lobbed shot is made of.</summary>
+    Color[] Splash => _boss is { } b && b.Kind.Voice != "mother" ? Skin(b) : Goo;
+    /// <summary>Region and boss themes go by name: the region's, and the enemy's without "enemy.".</summary>
+    string Theme(Enemy? boss)
+    {
+        if (boss is not null) { string own = boss.Def.Value["enemy.".Length..]; return _sound.HasTheme(own) ? own : "mother_snapper"; }
+        if (--_heardIn < 0) { _heardIn = 60; if (_world.Terrain.Generator is ReachGenerator g) _region = g.RegionAt(_world.Terrain.Seed, _hero.Feet.X, _hero.Feet.Z); }
+        string here = _region switch { Region.Fernreach => "fernreach", Region.Rustlands => "rustlands", Region.BelltideSea => "belltide", Region.Whitehorn => "whitehorn", Region.CopperholdKeep => "copperhold", _ => "marrow_ford" };
+        return _sound.HasTheme(here) ? here : "marrow_ford";
+    }
+    int _heardIn; Region _region;
 
     void Watch(ActorView v)
     {
@@ -32,7 +45,7 @@ public sealed partial class FieldGame
         v.Anim.Cue += cue =>
         {
             if (cue != "hit" || !e.Alive || e.Attack is not { Style: AttackStyle.Strike } a) return;
-            _sound.PlayAt(a.ArcDegrees >= 359 ? "bruiser.slam" : "mother.bite", v.Feet); _camera.Jolt(.22f * Near(v.Feet, 14));
+            _sound.PlayAt(a.ArcDegrees >= 359 ? "bruiser.slam" : Boss(e, "bite"), v.Feet); _camera.Jolt(.22f * Near(v.Feet, 14));
             if (a.ArcDegrees >= 359) _cubes.Ring(v.Feet, a.Range, 50, Earth, 0, .3f); else _cubes.Burst(v.Feet - v.Basis.Z * 2.6f + Vector3.Up * .3f, Vector3.Up, 14, 5, .2f, Earth);
         };
     }
@@ -45,10 +58,10 @@ public sealed partial class FieldGame
         {
             case RingLaid r: LayWave(r); break;
             case GroundMarked g: MarkGround(g); break;
-            case Burst b: { var at = Conv.View(b.At); _cubes.Burst(at + Vector3.Up * .2f, Vector3.Up * 3, 26, 6, .24f, Goo); _cubes.Ring(at, b.Radius, 18, Goo, .3f, .2f); _sound.PlayAt("mother.splat", at); _camera.Jolt(.16f * Near(at, 9)); break; }
-            case PhaseBegan p when _views.TryGetValue(p.Enemy, out var v): v.Anim.PlayAction("alert"); _sound.PlayAt("mother.roar", v.Feet); _camera.Jolt(.45f * Near(v.Feet, 40)); _cubes.Ring(v.Feet, 5, 50, Earth, 0, .3f); _bossBar.Pulse(); break;
+            case Burst b: { var at = Conv.View(b.At); _cubes.Burst(at + Vector3.Up * .2f, Vector3.Up * 3, 26, 6, .24f, Splash); _cubes.Ring(at, b.Radius, 18, Splash, .3f, .2f); _sound.PlayAt(Boss(_boss, "splat"), at); _camera.Jolt(.16f * Near(at, 9)); break; }
+            case PhaseBegan p when _views.TryGetValue(p.Enemy, out var v): v.Anim.PlayAction("alert"); _sound.PlayAt(Boss(v.Actor as Enemy, "roar"), v.Feet); _camera.Jolt(.45f * Near(v.Feet, 40)); _cubes.Ring(v.Feet, 5, 50, Earth, 0, .3f); _bossBar.Pulse(); break;
             case Toppled t when _views.TryGetValue(t.Enemy, out var v) && v.Actor is Enemy { Boss: false } dizzy: v.Anim.StopAction(); _sound.PlayAt(Voice(dizzy, "hurt"), v.Feet); _sound.PlayAt("hit.heavy", v.Feet); _camera.Jolt(.2f * Near(v.Feet, 14)); _cubes.Burst(v.Feet + Vector3.Up * .6f, Vector3.Up * 2, 16, 5, .22f, Earth); _hud.Pop(v.Feet + Vector3.Up * 1.9f, "Dazed!", "", Golden[0], 36); break;
-            case Toppled t when _views.TryGetValue(t.Enemy, out var v): v.Anim.StopAction(); _sound.PlayAt("mother.topple", v.Feet); _camera.Jolt(.4f * Near(v.Feet, 30)); _camera.Kick(4); _cubes.Burst(v.Feet + Vector3.Up, Vector3.Up * 2, 30, 6, .28f, Earth); _hud.Pop(v.Feet + Vector3.Up * 3.4f, "Toppled!", "strike now", Golden[0], 46); break;
+            case Toppled t when _views.TryGetValue(t.Enemy, out var v): v.Anim.StopAction(); _sound.PlayAt(Boss(v.Actor as Enemy, "topple"), v.Feet); _camera.Jolt(.4f * Near(v.Feet, 30)); _camera.Kick(4); _cubes.Burst(v.Feet + Vector3.Up, Vector3.Up * 2, 30, 6, .28f, Earth); _hud.Pop(v.Feet + Vector3.Up * 3.4f, "Toppled!", "strike now", Golden[0], 46); break;
             case CampfireLit c when c.Hero == _hero.Id: _hud.Banner(_world.Context.Content.Get<TextDef>(_world.Context.Content.Get<SpotDef>(c.Spot).Location).Text, "You will wake at this fire"); _cubes.Sparkle(Conv.View(_hero.Feet), 26, Golden); _sound.Play("ui.accept"); break;
             default: return false;
         }
@@ -60,7 +73,7 @@ public sealed partial class FieldGame
         _waveCube ??= new BoxMesh { Size = Vector3.One, Material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 1 } };
         var m = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = _waveCube, InstanceCount = WaveCubes }; for (int i = 0; i < WaveCubes; i++) m.SetInstanceColor(i, i % 3 == 0 ? new("c98a4a") : i % 3 == 1 ? new("b9cf4e") : new("e6c98a"));
         var w = new Wave_ { Drawn = new() { Multimesh = m, CustomAabb = new(new(-60, -10, -60), new(120, 20, 120)) }, At = Conv.View(r.At), Reach = r.Reach, Speed = r.Speed, Most = r.Range }; w.Drawn.Position = w.At; AddChild(w.Drawn); _waves.Add(w);
-        _sound.PlayAt("mother.ring", w.At); _camera.Jolt(.5f * Near(w.At, 26)); _camera.Kick(5 * Near(w.At, 20)); _cubes.Burst(w.At + Vector3.Up * .2f, Vector3.Up * 3, 24, 6, .3f, Earth);
+        _sound.PlayAt(Boss(_boss, "ring"), w.At); _camera.Jolt(.5f * Near(w.At, 26)); _camera.Kick(5 * Near(w.At, 20)); _cubes.Burst(w.At + Vector3.Up * .2f, Vector3.Up * 3, 24, 6, .3f, Earth);
     }
 
     void MarkGround(GroundMarked g)
@@ -88,7 +101,7 @@ public sealed partial class FieldGame
         }
         Enemy? boss = null; foreach (var a in _world.Context.Actors) if (a is Enemy { Boss: true, Alive: true, Mood: EnemyMood.Alert or EnemyMood.Fight } b && (b.Feet - _hero.Feet).Length() < 60) boss = b;
         if (boss is not null) { _boss = boss; _bossBar.Show(boss, _world.Context.Content.Get<TextDef>(new(boss.Kind.NameKey)).Text); } else { if (_boss is { Alive: false }) _bossBar.Fallen(); else _bossBar.Leave(); _boss = null; }
-        string theme = boss is null ? "marrow_ford" : "mother_snapper"; if (theme != _theme) { _theme = theme; _sound.FadeTo(theme); }
+        string theme = Theme(boss); if (theme != _theme) { _theme = theme; _sound.FadeTo(theme); }
         _bossBar.Refresh(delta);
     }
     /// <summary>In a boss fight the music's fight layer follows its phases.</summary>

@@ -8,7 +8,8 @@ FOLD = (90, -90, 0)          # a wing laid back along the body, its leading edge
 def hushwing():
     m = Model("mount.hushwing", palette=dict(
         coat="#3d55b8", coat_dark="#2a3a8c", tip="#232a6e", cream="#f4e6c6", belly="#d9cfb8", bar="#efdcae", eye="#17131c", glint="#fff6e4", iris="#ffce4a",
-        beak="#f2982c", beak_dark="#c8741c", claw="#e0a040", nail="#3a2a22", saddle="#5e2c1a", saddle_dark="#43200f", roll="#e08a2c", roll_dark="#b96a1c", buckle="#ffce4a", lid="#33489f"))
+        beak="#f2982c", beak_dark="#c8741c", claw="#e0a040", nail="#3a2a22", saddle="#5e2c1a", saddle_dark="#43200f", roll="#e08a2c", roll_dark="#b96a1c", buckle="#ffce4a", lid="#33489f",
+        barding="#8f3f4e", barding_dark="#6a2c3a", bell="#ffce4a"))
     m.bone("body", None, 0, 16, 1)
     m.bone("neck", "body", 0, 20, -7)
     m.bone("head", "neck", 0, 23, -9)
@@ -82,6 +83,19 @@ def hushwing():
     m.pair("body", 2.9, 21.8, 8.4, 1.2, 4.3, 4, "roll_dark", t)
     m.mid("body", 8.5, 3.4, 16.8, 13.4, 2, "saddle_dark", t)
     m.pair("body", 8.1, 16.2, 3.1, .7, 2, 2.6, "buckle", t)
+    # worn only when its owner has some: a coat over breast, flanks and brow, clear of the wings, and a collar with a bell
+    b = "barding"
+    m.mid("neck", 13.6, -15.4, 9.8, 5.4, 1.2, "barding", b)
+    m.mid("neck", 12.6, -15.2, 7.2, 1.1, 1, "barding_dark", b)
+    m.pair("body", 7.6, 11.6, -6.4, .9, 6, 7.6, "barding", b)
+    m.pair("body", 7.5, 10.6, -6, .8, 1.2, 6.8, "barding_dark", b)
+    m.pair("body", 7.4, 12, 5.8, .9, 5.4, 3.6, "barding", b)
+    m.mid("head", 35.1, -15.8, 5, .8, 8.6, "barding", b)
+    m.mid("head", 32.2, -19.2, 3.4, 3.4, .8, "barding_dark", b)
+    b = "bell"
+    m.mid("neck", 19.6, -14.9, 11.8, 1.3, 10, "saddle_dark", b)
+    m.mid("neck", 16.6, -17.8, 3, 2.9, 2.4, "bell", b)
+    m.mid("neck", 15.9, -18.2, 3.8, .8, 3.2, "bell", b)
     return m
 
 

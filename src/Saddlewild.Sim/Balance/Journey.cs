@@ -36,13 +36,13 @@ public sealed class Diary
 /// <param name="Quest">The quest just finished, or "".</param>
 public sealed record Mark(int At, string Quest, float ScriptMinutes, float PersonMinutes);
 
-/// <summary>Plays the real story from a new character with a scripted player and keeps time.</summary>
+/// <summary>Plays one region of the real story with a scripted player and keeps time: Marrow Ford from a new character, any other with a hero who has just come from the regions before it.</summary>
 public static class Journey
 {
-    public static (Diary Diary, List<Mark> Marks, bool Finished, int Level) Play(HeroClass kind, uint seed, Person person, float mostHours = 1.5f)
+    public static (Diary Diary, List<Mark> Marks, bool Finished, int Level) Play(HeroClass kind, uint seed, Person person, float mostHours = 1.5f, Region region = Region.MarrowFord)
     {
-        var (w, h) = Story.Create(CharacterSave.Fresh("a", kind), WorldSave.Fresh("w", FirstField.Seed)); w.Context.Random = new(seed * 7919u + 3); w.Context.Loot = new(seed * 104729u + 5);
-        var bot = new StoryBot(w, h); var d = new Diary(); var marks = new List<Mark>(); var db = w.Context.Content; var quests = db.All<QuestDef>(); bool fought = false; float calm = 9;
+        var (w, h) = Arrive(kind, region); w.Context.Random = new(seed * 7919u + 3); w.Context.Loot = new(seed * 104729u + 5);
+        var bot = new StoryBot(w, h) { Region = region }; var d = new Diary(); var marks = new List<Mark>(); var db = w.Context.Content; var quests = db.All<QuestDef>().Where(q => q.Region == region).ToArray(); bool fought = false; float calm = 9;
         for (int t = 0; t < mostHours * 3600 * SimConst.TicksPerSecond; t++)
         {
             h.Input = bot.Next(); w.Step(); bool fight = false, tame = false;
@@ -59,7 +59,7 @@ public static class Journey
                     case MountTamed: from = XpFrom.Taming; break;
                     case ActorDefeated f when f.Actor == h.Id: d.Falls++; break;
                     case ActorDefeated: from = XpFrom.Fights; d.Kills++; break;
-                    case XpGained x: d.Xp[(int)from] += x.Amount; if (x.Amount < Progression.Formulas.EnemyXp(6) * 10 || from != XpFrom.Fights) d.Units[(int)from] += x.Amount / (float)Progression.Formulas.EnemyXp(h.Level); from = XpFrom.Fights; break;
+                    case XpGained x: d.Xp[(int)from] += x.Amount; if (x.Amount < Progression.Formulas.EnemyXp(h.Level) * 10 || from != XpFrom.Fights) d.Units[(int)from] += x.Amount / (float)Progression.Formulas.EnemyXp(h.Level); from = XpFrom.Fights; break;
                     case LevelledUp l: d.Levels++; marks.Add(new(l.Level, "", d.Script, d.Minutes(person))); Lab.SpendPoints(h); break;
                     case LootGained g: var def = db.Get<ItemDef>(g.Item); if (def.Wearable) { d.Gear++; Wear(h, def); } else if (def.Kind == ItemKind.Cube) d.Cubes += g.Count; break;
                     case TalkTurned { Node: not "" } s: foreach (string line in TalkSystem.Find(db, s.Npc, s.Node)!.Lines) { d.Lines++; d.Words += Words.Of(db, line).Split(' ').Length; } break;
@@ -67,6 +67,17 @@ public static class Journey
             if (t % 60 == 0 && quests.All(q => QuestLog.StateOf(q, h.Facts) == QuestState.Done)) return (d, marks, true, h.Level);
         }
         return (d, marks, false, h.Level);
+    }
+    /// <summary>A new character at Clover Rest, or, for a later region, one of the level it begins at, in everyday gear and with an Emberjack, standing at its first campfire
+    /// with every quest done that its own quests wait for.</summary>
+    public static (SimWorld World, Hero Hero) Arrive(HeroClass kind, Region region)
+    {
+        var world = WorldSave.Fresh("w", FirstField.Seed); if (region == Region.MarrowFord) return Story.Create(CharacterSave.Fresh("a", kind), world);
+        var db = ContentDb.Load(); var mine = db.All<QuestDef>().Where(q => q.Region == region).ToArray(); int level = mine.Min(q => q.Level); var (w, h) = Story.Create(CharacterSave.Fresh("a", kind) with { Level = level }, world);
+        void Done(Core.ContentId id) { var q = db.Get<QuestDef>(id); if (q.Region == region || h.Facts.Has(Facts.Done(id))) return; h.Facts.Add(Facts.Started(id), 1); h.Facts.Add(Facts.Done(id), 1); foreach (var n in q.NeedsQuests) Done(n); }
+        foreach (var q in mine) foreach (var n in q.NeedsQuests) Done(n);
+        var fires = db.All<World.SpotDef>().Where(s => s.Kind == World.SpotKind.Campfire && db.Get<World.LocationDef>(s.Location).Region == region).ToArray(); var fire = fires.MinBy(s => db.Get<World.LocationDef>(s.Location).MinLevel) ?? throw new InvalidOperationException($"{region} has no campfire");
+        h.Place(w.OnGround(fire.Centre.X + 2.2f, fire.Centre.Y + 1.4f), 0); h.Campfire = h.LastSafe = h.Feet; Lab.SpendPoints(h); Lab.Equip(h, new(kind, null, level)); w.AddMount("mount.emberjack", h, w.OnGround(fire.Centre.X + 5, fire.Centre.Y + 3), "tuning.ride.emberjack"); h.Facts.Add("tamed.emberjack", 1); h.Facts.Add("tamed.any", 1); return (w, h);
     }
     /// <summary>Puts on whatever is better than what is worn.</summary>
     static void Wear(Hero h, ItemDef found)

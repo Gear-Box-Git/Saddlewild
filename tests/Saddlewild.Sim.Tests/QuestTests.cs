@@ -1,5 +1,5 @@
 using System.Numerics;
-using Saddlewild.Sim.Actors; using Saddlewild.Sim.Combat; using Saddlewild.Sim.Content; using Saddlewild.Sim.Core; using Saddlewild.Sim.Items; using Saddlewild.Sim.Quests; using Saddlewild.Sim.Save; using Saddlewild.Sim.World;
+using Saddlewild.Sim.Actors; using Saddlewild.Sim.Combat; using Saddlewild.Sim.Content; using Saddlewild.Sim.Core; using Saddlewild.Sim.Items; using Saddlewild.Sim.Mounts; using Saddlewild.Sim.Quests; using Saddlewild.Sim.Save; using Saddlewild.Sim.World;
 using Xunit;
 public class QuestTests
 {
@@ -113,7 +113,7 @@ public class QuestTests
     public void TheWholeOfMarrowFordCanBePlayed(HeroClass kind)
     {
         var (w, h) = Story.Create(CharacterSave.Fresh("a", kind), WorldSave.Fresh("w", FirstField.Seed)); var bot = new StoryBot(w, h); int t = 0, falls = 0;
-        for (; t < 60 * 5400 && Db.All<QuestDef>().Any(q => State(h, q.Id.Value) != QuestState.Done); t++) { h.Input = bot.Next(); w.Step(); foreach (var e in w.Events) if (e is ActorDefeated d && d.Actor == h.Id) falls++; }
+        for (; t < 60 * 5400 && Db.All<QuestDef>().Any(q => q.Region == Region.MarrowFord && State(h, q.Id.Value) != QuestState.Done); t++) { h.Input = bot.Next(); w.Step(); foreach (var e in w.Events) if (e is ActorDefeated d && d.Actor == h.Id) falls++; }
         Assert.True(t < 60 * 5400, $"level {h.Level} at {h.Feet} after {falls} falls: " + string.Join(", ", QuestLog.All(Db, h.Facts).Where(v => v.State != QuestState.Done).Select(v => $"{v.Def.Id} {v.State} step {v.Step}")));
     }
 
@@ -127,7 +127,8 @@ public class QuestTests
 
     // ---- the content itself ----
 
-    static IEnumerable<string> Facts0() => Db.All<EnemyDef>().Select(e => "killed." + e.Id.Value).Concat(Db.All<LocationDef>().Select(l => "visited." + l.Id.Value)).Concat(Db.All<PackDef>().Select(p => "cleared." + p.Id.Value)).Concat(["killed.any", "foraged.food.ember_pepper", "killed.mounted", "did.saddle_hit", "did.leap_off", "did.place_cube", "tamed.any", "tamed.emberjack", "freed.emberjack", "level"]);
+    static IEnumerable<string> Facts0() => Db.All<EnemyDef>().Select(e => "killed." + e.Id.Value).Concat(Db.All<LocationDef>().Select(l => "visited." + l.Id.Value)).Concat(Db.All<PackDef>().Select(p => "cleared." + p.Id.Value)).Concat(Db.All<EnemyDef>().Where(e => e.Calmable).Select(e => "calmed." + e.Id.Value)).Concat(Db.All<ForageDef>().Select(f => "foraged." + f.Food.Value)).Concat(Db.All<TreasureDef>().Select(t => t.Fact)).Concat(Db.All<MountDef>().Select(m => "tamed." + m.Kind.ToString().ToLowerInvariant()))
+        .Concat(["killed.any", "calmed.any", "killed.mounted", "did.saddle_hit", "did.leap_off", "did.place_cube", "tamed.any", "freed.emberjack", "level"]).Distinct();
 
     [Fact] public void EveryKeyHasWordsAndEveryNameLeadsSomewhere()
     {
@@ -155,12 +156,17 @@ public class QuestTests
     }
 
     /// <summary>Does everything in a random order, walks out of talks, dies, and reloads between any two steps. Every quest must still end.</summary>
-    [Fact] public void EveryQuestCanBeFinishedInAnyOrder()
+    [Theory, InlineData(Region.MarrowFord), InlineData(Region.Fernreach), InlineData(Region.Rustlands), InlineData(Region.BelltideSea), InlineData(Region.Whitehorn), InlineData(Region.CopperholdKeep)]
+    public void EveryQuestCanBeFinishedInAnyOrder(Region region)
     {
+        // One region at a time, with the quests of all the others already done.
+        var mine = Db.All<QuestDef>().Where(q => q.Region == region).ToList(); if (mine.Count == 0) return; var others = Db.All<QuestDef>().Except(mine).Select(q => q.Id.Value).ToArray();
+        var people = Db.All<NpcDef>().Where(n => Db.Get<LocationDef>(n.Spot is { } s ? Db.Get<SpotDef>(s).Location : n.Place!.Value).Region == region).ToList(); var talks = Db.All<TalkDef>().Where(t => people.Any(n => n.Id == t.Npc)).SelectMany(t => t.Nodes).ToList();
+        var asked = mine.SelectMany(q => q.Steps).SelectMany(s => s.Goals).Select(g => g.Fact).Concat(talks.SelectMany(n => (n.When ?? []).Concat((n.Choices ?? []).SelectMany(c => c.When ?? []))).Select(x => x.Fact)).ToHashSet(); var todo = Facts0().Where(asked.Contains).ToList();
         for (ulong seed = 1; seed <= 200; seed++)
         {
-            var r = new SimRandom(seed); var (w, h) = Start(); var todo = Facts0().ToList(); var people = Db.All<NpcDef>(); int left = 0;
-            for (int i = 0; i < 6000 && Db.All<QuestDef>().Any(q => QuestLog.StateOf(q, h.Facts) != QuestState.Done); i++, left++)
+            var r = new SimRandom(seed); var (w, h) = Start(); Skip(h, others); int left = 0;
+            for (int i = 0; i < 6000 && mine.Any(q => QuestLog.StateOf(q, h.Facts) != QuestState.Done); i++, left++)
             {
                 int what = r.Range(0, 20);
                 if (what == 0) { var s = HeroSave.Capture(h, CharacterSave.Fresh("a", HeroClass.Warden), Guid.Empty, 0); w.Context.Actors.Clear(); h = w.AddHero(HeroClass.Warden, 1, h.Feet); HeroSave.Apply(h, s, w, Guid.Empty); }
