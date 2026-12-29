@@ -5,16 +5,6 @@ using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Core;
 using Saddlewild.Sim.Items;
 
-if (args is ["difficulty"])
-{   // only the four difficulties, against Mother Snapper
-    Console.WriteLine("MOTHER SNAPPER, Warden of level 7 on foot    careless: wins, health lost    careful: wins, seconds, health lost");
-    foreach (var d in Enum.GetValues<Difficulty>())
-    {
-        (int Won, float Time, double Lost) Of(float skill) { var r = Enumerable.Range(0, 12).AsParallel().Select(s => Boss(7, skill, true, s, difficulty: d)).ToArray(); return (r.Count(x => x.Won), r.Where(x => x.Won).Select(x => x.Time).DefaultIfEmpty().Average(), r.Average(x => x.Lost)); }
-        var (a, b) = (Of(0.3f), Of(0.8f)); Console.WriteLine($"{d,-44} {a.Won / 12.0,6:0%} {a.Lost,8:0%} {b.Won / 12.0,20:0%} {b.Time,8:0} s {b.Lost,8:0%}");
-    }
-    return;
-}
 var north = new Vector2(0, -1);
 Console.WriteLine("RIDING                    0-12 m/s   90° turn (speed kept)   about-turn, room used   slalom    body sideways");
 foreach (string t in new[] { "tuning.ride.emberjack" })
@@ -111,9 +101,9 @@ static (bool Won, float Time, double Lost, int Size) Fight(int pack, float skill
     }
     return (false, t / 60f, lost, size);
 }
-static (bool Won, float Time, double Lost, int Topples, int Walls) Boss(int level, float skill, bool foot, int seed, HeroClass c = HeroClass.Warden, Difficulty difficulty = Difficulty.Normal)
+static (bool Won, float Time, double Lost, int Topples, int Walls) Boss(int level, float skill, bool foot, int seed, HeroClass c = HeroClass.Warden)
 {
-    var w = new SimWorld(FirstField.Seed); w.AddPacksFromData(); int pack = w.PackNumber("pack.snapper_hollow.boss"); var h = w.AddHero(c, level, w.OnGround(20, -340)); h.Difficulty = difficulty; if (!foot) w.AddMount("mount.emberjack", h, w.OnGround(24, -340));
+    var w = new SimWorld(FirstField.Seed); w.AddPacksFromData(); int pack = w.PackNumber("pack.snapper_hollow.boss"); var h = w.AddHero(c, level, w.OnGround(20, -340)); if (!foot) w.AddMount("mount.emberjack", h, w.OnGround(24, -340));
     for (int i = 0; i < 61; i++) { h.Place(w.OnGround(20, -340), 0); w.Step(); } w.Context.Actors.RemoveAll(a => a is Enemy e && e.Pack != pack); h.Health = h.MaxHealth; h.Place(w.OnGround(20, -372), 0);
     var her = w.Context.Actors.OfType<Enemy>().Single(); var bot = new FieldBot(w, h, skill, (uint)seed * 7 + 3) { Pack = pack, OnFootOnly = foot, AimError = 0.3f }; double lost = 0; int t = 0, topples = 0, walls = 0;
     for (; t < 60 * 600 && h.Alive && her.Alive; t++)

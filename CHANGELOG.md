@@ -10,6 +10,7 @@ This project follows [semantic versioning](https://semver.org).
 - Reading and seeing: captions stack up and point to where a sound comes from, bolder warning signs that need no sense of colour, brighter nights, and thinner rain and mist. Bars that run low show a mark as well as a colour.
 - Motion and flashes: camera shake has its own strength, and flashes can be softened.
 - Settings can be opened on the first screen, before the game begins. Large text no longer covers the mounts, the boss's health or your own.
+- Balance: ordinary creatures, elites and Mother Snapper last as long as they should for every class, and levels come more slowly: about an hour to level 5. Weapon cubes are rarer, so a weapon takes longer to fill. Snapper Hollow opens at level 5.
 - Fraught beasts can be calmed. Tire one out, stand close, hum and keep still. It counts as beaten, gives more experience, and settles the rest of its pack a little.
 - Mother Snapper opens her second and third phases with a call for help, and is quicker in the last one.
 - The console server now opens the whole Reach instead of the practice field, and comes as its own download.
