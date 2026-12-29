@@ -2,6 +2,7 @@
 knows one on sight: a snapped bell-cord with half a bell on it, plum hackles standing on end, and eyes shown white all round."""
 from boxkit import Clip, Model, cycle, wave
 
+# Everything in the group "fraught" goes once the beast is calmed; the pupils reach back to the head, so they stay as plain dark eyes.
 MARKS = dict(hackle="#7a4390", hackle_dark="#57306a", cord="#c9503f", bell="#d8a83c", bell_dark="#8c6a24", eye="#fffaf0", pupil="#1b1716")
 
 
@@ -26,9 +27,9 @@ def frame(m, body, head, jaw, ear, front, hind, tail):
 
 def half_bell(m, y, z):
     """Hangs under the throat, broken off down one side."""
-    m.mid("bell", y - 1.6, z - .5, 1, 1.8, 1, "cord")
-    m.box("bell", -1.6, y - 4.4, z - 1.6, 2.6, 2.9, 3.2, "bell")
-    m.box("bell", -2, y - 5.3, z - 2, 2.2, 1, 4, "bell_dark")
+    m.mid("bell", y - 1.6, z - .5, 1, 1.8, 1, "cord", "fraught")
+    m.box("bell", -1.6, y - 4.4, z - 1.6, 2.6, 2.9, 3.2, "bell", "fraught")
+    m.box("bell", -2, y - 5.3, z - 2, 2.2, 1, 4, "bell_dark", "fraught")
 
 
 def hare():
@@ -41,8 +42,8 @@ def hare():
     m.mid("body", 8, 10, 7, 5.4, .8, "coat_dark")
     m.mid("body", 8.2, -6.4, 5.4, 5, 1.2, "cream")
     for z, h in (-4.4, 2.4), (-1.8, 3.4), (.8, 2.9), (3.4, 2.3), (6, 1.5):
-        m.mid("body", 13.7 if z < 1 else 16, z, 1.8, h, 1.7, "hackle" if z != -1.8 else "hackle_dark")
-    m.mid("body", 11.6, -6.9, 8.8, 1.3, 3.2, "cord")
+        m.mid("body", 13.7 if z < 1 else 16, z, 1.8, h, 1.7, "hackle" if z != -1.8 else "hackle_dark", "fraught")
+    m.mid("body", 11.6, -6.9, 8.8, 1.3, 3.2, "cord", "fraught")
     half_bell(m, 11.6, -7.7)
     # head: long, with big white-ringed eyes at the sides of the brow
     m.mid("head", 13, -10, 8.4, 7.4, 8, "coat")
@@ -51,10 +52,10 @@ def hare():
     m.mid("head", 16.2, -13, 2, 1.4, 1, "nose")
     m.mid("jaw", 12.3, -11.8, 4.4, 1.4, 4.4, "cream")
     m.mid("head", 12.2, -12.3, 1.9, 1.7, .6, "tooth")
-    m.pair("head", 1.9, 16.6, -10.5, 2.9, 3.6, .8, "eye")
-    m.pair("head", 2.8, 17.7, -10.8, 1.2, 1.6, .5, "pupil")
+    m.pair("head", 1.9, 16.6, -10.5, 2.9, 3.6, .8, "eye", "fraught")
+    m.pair("head", 2.8, 17.7, -10.8, 1.2, 1.6, .9, "pupil")
     m.pair("head", 4, 13.6, -8.6, .8, 2.4, 4, "cream")
-    m.mid("head", 21, -7.4, 1.6, 2.2, 2, "hackle")
+    m.mid("head", 21, -7.4, 1.6, 2.2, 2, "hackle", "fraught")
     # ears as long as the body is high; the left one is torn short
     m.box("ear_r", 1, 20.6, -6.4, 2.8, 10.4, 1.8, "coat")
     m.box("ear_r", 1.4, 21.8, -6.8, 2, 7.8, .6, "ear")
@@ -83,8 +84,8 @@ def boar():
     for i in range(8):                                   # a ragged comb from brow to rump
         z = -8.6 + 2.5 * i
         h = (3.2, 4.2, 4.8, 4.4, 3.8, 3, 2.4, 1.8)[i]
-        m.mid("body", (18.9 if z < 3 else 16.6), z, 2.6, h, 1.9, "hackle" if i % 3 else "hackle_dark")
-    m.mid("body", 8.1, -10.2, 11.2, 7, 1.7, "cord")
+        m.mid("body", (18.9 if z < 3 else 16.6), z, 2.6, h, 1.9, "hackle" if i % 3 else "hackle_dark", "fraught")
+    m.mid("body", 8.1, -10.2, 11.2, 7, 1.7, "cord", "fraught")
     half_bell(m, 8.8, -10.4)
     m.mid("head", 8.4, -16, 10.6, 9.4, 8.2, "coat")
     m.mid("head", 17.4, -14.8, 8, 1.2, 6.8, "coat_dark")
@@ -94,15 +95,15 @@ def boar():
     m.mid("jaw", 6.9, -19.4, 6.2, 2.1, 7.4, "cream")
     m.pair("jaw", 3, 7.6, -19, 1.5, 3, 1.7, "tusk")
     m.pair("jaw", 3.7, 10, -20, 1.4, 3.6, 1.5, "tusk")
-    m.pair("head", 2, 13.7, -16.5, 2.6, 2.6, .8, "eye")
-    m.pair("head", 2.6, 14.3, -16.8, 1.2, 1.3, .5, "pupil")
+    m.pair("head", 2, 13.7, -16.5, 2.6, 2.6, .8, "eye", "fraught")
+    m.pair("head", 2.6, 14.3, -16.8, 1.2, 1.3, .9, "pupil")
     m.pair("ear_{}", 3.6, 16.6, -11.4, 2.8, 3.8, 1.8, "ear")
     for p, z in ("f", -6), ("h", 9):
         m.pair(p + "leg_{}", 2.3, 3.8, z - 2.2, 4, 5.8, 4.6, "coat")
         m.pair(p + "shin_{}", 2.6, 1.3, z - 1.7, 3.3, 3.6, 3.4, "coat_dark")
         m.pair(p + "foot_{}", 2.4, 0, z - 2.2, 3.7, 1.8, 4, "hoof")
     m.mid("tail1", 13.4, 12.9, 1.3, 1.3, 4.4, "coat_dark")
-    m.mid("tail1", 12.6, 16.8, 2.2, 2.4, 1.8, "hackle")
+    m.mid("tail1", 12.6, 16.8, 2.2, 2.4, 1.8, "hackle", "fraught")
     return m
 
 

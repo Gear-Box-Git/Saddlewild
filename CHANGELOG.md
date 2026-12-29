@@ -6,6 +6,8 @@ This project follows [semantic versioning](https://semver.org).
 
 - Skill points now improve every class skill, up to five ranks each, and the skills menu says what the next rank brings. At level 10 each hero chooses one of two paths, free, and can change it by a campfire: Bulwark or Rockbreaker, Longshot or Harrier, Thunderhead or Rainkeeper, Shade or Dancer.
 - Rally now reaches friends near you, as its card always said.
+- Fraught beasts can be calmed. Tire one out, stand close, hum and keep still. It counts as beaten, gives more experience, and settles the rest of its pack a little.
+- Mother Snapper opens her second and third phases with a call for help, and is quicker in the last one.
 - The console server now opens the whole Reach instead of the practice field, and comes as its own download.
 - A guest who leaves and comes back stands where they were.
 - Invites: letting friends in makes a line of text to send them, which finds your world and lets them in. The game asks your router to open the way.

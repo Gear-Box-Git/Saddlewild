@@ -13,7 +13,7 @@ public sealed class CombatResolver : ICombatResolver
     {
         var r = asked;
         var target = ctx.Find(r.Target); var attacker = ctx.Find(r.Attacker);
-        if (target is null || !target.Alive || target.SafeLeft > 0) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
+        if (target is null || !target.Alive || target.SafeLeft > 0 || target is Enemy { Buried: true }) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
         if (target is Mount { Rider: { } rider }) return Resolve(ctx, r with { Target = rider.Id });
         if (attacker is Enemy foeOf && (target as Hero ?? (target as Mount)?.Owner) is { PartyHigh: > 0 } mixed)
             r = r with { Power = (float)(r.Power * Formulas.PlayerHealth(mixed.Level) / Formulas.PlayerHealth(mixed.LevelAgainst(foeOf.Level))) };
@@ -34,7 +34,12 @@ public sealed class CombatResolver : ICombatResolver
             if (hero.Skills?.Gain("path.bulwark").Power is > 0 and var answer && attacker is Enemy { Alive: true } near && Vector3.Distance(near.Feet, hero.Feet) < 5 + near.HalfWidth)
                 Resolve(ctx, new(hero.Id, near.Id, ctx.NewHit(), ctx.Tick, hero.HitPower(DamageSource.ClassSkill) * answer, DamageSource.ClassSkill, Angles.FlatUnit(near.Feet - hero.Feet, hero.Forward), 2, 0, 0.5f));
         }
-        int dealt = blocked ? 0 : Math.Max(1, (int)Math.Round(damage));
+        if (target is Enemy { Guarding: true, Kind.Guard: { } guard } wall && Covers(guard, wall, r, attacker))
+        {
+            blocked = true; damage *= guard.Leak; wall.GuardLeft -= MathF.Max(0.12f, stagger) * (r.Source is DamageSource.SaddleSkill or DamageSource.LeapOff ? 3 : 1); knock *= 0.25f; launch = stagger = 0;
+            if (wall.GuardLeft <= 0 && !ctx.Guessing) { wall.Guarding = false; wall.GuardDown = guard.Down; Interrupt(wall, wall.Boss ? 2.4f : 1.8f); ctx.Events.Add(new GuardBroken(ctx.Tick, wall.Id)); }
+        }
+        int dealt = blocked && target is Hero ? 0 : Math.Max(1, (int)Math.Round(damage));
         target.Health = Math.Max(0, target.Health - dealt);
         bool killed = target.Health == 0;
         if (target is Hero hurt) { hurt.SinceHurt = 0; if (hurt.Riding is not null) knock = launch = stagger = 0; if (hurt.Leaping) stagger = 0; stagger = MathF.Min(stagger, 0.35f); }
@@ -45,6 +50,7 @@ public sealed class CombatResolver : ICombatResolver
             if (elite && !killed) { knock *= 0.25f; launch = 0; stagger = stagger >= 0.9f ? stagger * 0.5f : 0; }
             // A creature that has committed to an attack finishes it unless the hit is a heavy one.
             if (stagger >= (foe.Attack is not null ? 0.5f : 0.01f) || killed) Interrupt(foe, stagger); else stagger = 0;
+            if (!killed) Wear(ctx, foe, dealt, r, attacker);
             if (killed && !foe.Boss) { launch = MathF.Max(launch, 5); knock = MathF.Max(knock, 6); }
             foe.Tumbling |= launch >= 6 || killed && !foe.Boss;
         }
@@ -59,6 +65,25 @@ public sealed class CombatResolver : ICombatResolver
         ctx.Events.Add(new DamageDealt(ctx.Tick, result, r.Source, target.Centre));
         if (killed) ctx.Events.Add(new ActorDefeated(ctx.Tick, r.Target, r.Attacker));
         return result;
+    }
+
+    /// <summary>The way a hit came from, as an angle off the way the creature faces.</summary>
+    static float Whence(Enemy e, in HitRequest r, Actor? attacker) => Angles.Wrap(Angles.Of(attacker is not null && Angles.Flat(attacker.Feet - e.Feet).LengthSquared() > 0.04f ? attacker.Feet - e.Feet : -r.Direction) - e.Yaw);
+    static bool Covers(Content.GuardDef g, Enemy e, in HitRequest r, Actor? attacker) => g.Arc >= 359 || MathF.Abs(Whence(e, r, attacker)) <= g.Arc * MathF.PI / 360;
+
+    static void Wear(SimContext ctx, Enemy e, int dealt, in HitRequest r, Actor? attacker)
+    {
+        if (ctx.Guessing || e.Kind.Parts is not { Count: > 0 } parts) return;
+        float from = Whence(e, r, attacker), near = float.MaxValue; int at = -1;
+        for (int i = 0; i < parts.Count; i++) if ((e.Broken & 1 << i) == 0 && MathF.Abs(Angles.Wrap(from - parts[i].Side * MathF.PI / 180)) is var off && off < near) { near = off; at = i; }
+        if (at < 0) return;
+        e.Wear ??= new int[parts.Count]; if ((e.Wear[at] += dealt) >= e.MaxHealth * parts[at].Share) Break(ctx, e, at);
+    }
+    /// <summary>A part comes off: the creature reels, and has lost every attack that needed it.</summary>
+    public static void Break(SimContext ctx, Enemy e, int part, bool reel = true)
+    {
+        if ((e.Broken & 1 << part) != 0) return;
+        e.Broken |= (byte)(1 << part); ctx.Events.Add(new PartBroken(ctx.Tick, e.Id, part)); if (reel && e.Kind.Parts![part].Stun > 0) Topple(ctx, e, e.Kind.Parts[part].Stun);
     }
 
     /// <summary>Hard blows add up until a boss loses its footing.</summary>

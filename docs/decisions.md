@@ -4,6 +4,11 @@ Newest first. Each entry says what was decided and why.
 
 - **2026-12-29. Ranks and a path together add about 30% damage by level 20.** Rival: bigger ranks, up to 60% in a first try. Creature health grows with level to match, so points should help without being the only thing that counts. Measured with `tools/Trials`, SKILL POINTS, four foes, with the damage path of each class: 23% to 36%. Scripted players barely use skills on a single foe, so that side is not well measured.
 - **2026-12-29. A path costs no points.** Rival: pay for it. A free choice at level 10 is a gift, and nobody arrives there having spent too much.
+- **2026-12-29. Calming is standing still in the middle of a fight.** Rivals: a skill, or an item to throw. It uses what every class already has, it costs safety and not a resource, and it is done with the same button and patience as taming. It gives a quarter more experience, because the hero gives up attacking for it, and it always counts wherever beating would, so nobody is punished for being kind.
+- **2026-12-29. Tired fraught beasts wait closer.** They circled at 6 m, just out of earshot, so a player had to chase them to calm them.
+- **2026-12-29. Creatures take turns against each hero, not in the whole world.** Before, two players fighting in different places slowed each other's enemies down.
+- **2026-12-29. Red rings and strips are warnings; plum cubes are ground that already hurts.** The shapes differ too, so it does not rest on colour.
+- **2026-12-29. A shield always has an answer: go round, hit hard, or ride.** A blow from the saddle counts three times against it, which gives every class a way through.
 - **2026-12-29. The console server keeps nothing.** Players own their characters and carry them in and out, as in a friend's game. So a lost server loses nobody's progress.
 - **2026-12-29. All fraught beasts share three marks: a snapped bell-cord with half a bell, plum hackles, and white all round the eyes.** Players can then tell a beast that may one day be calmed from a foe that cannot, whatever its shape.
 - **2026-12-29. Each new foe asks for a different answer.** Hares pounce from outside your reach, boars run in a line and daze themselves on walls, bandits hit from further away than a mace. More creatures that only bite would add nothing.
