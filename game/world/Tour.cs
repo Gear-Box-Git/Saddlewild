@@ -6,7 +6,7 @@ using Saddlewild.Sim.World;
 
 namespace Saddlewild.Game.World;
 
-/// <summary>Pictures of the land without play. "-- --view folder [seed] name:x,z,up,yaw,pitch ..." saves one picture for each view; positions in metres, up is above the ground, angles in degrees.
+/// <summary>Pictures of the land without play. "-- --view folder [seed] name:x,z,up,yaw,pitch ..." saves one picture for each view; positions in metres, up is above the ground or the water, angles in degrees; one more number at the end measures up from the sea bed.
 /// "-- --ride [seed]" flies 2 km in a straight line at 52 m/s, four times an Emberjack's pace, and reports how long the main thread took for land each frame.</summary>
 public sealed partial class Tour : Node3D
 {
@@ -25,6 +25,7 @@ public sealed partial class Tour : Node3D
         if (++_view >= _views.Length) { GetTree().Quit(); return; }
         var p = Array.ConvertAll(_views[_view].Split(':')[1].Split(','), v => float.Parse(v, CultureInfo.InvariantCulture)); float ground = (_reach.SurfaceCube(_seed, Mathf.FloorToInt(p[0] * 2), Mathf.FloorToInt(p[1] * 2)) + 1) * .5f;
         _camera.Position = new(p[0], Mathf.Max(ground, 10.4f) + p[2], p[1]); _camera.RotationDegrees = new(p[4], p[3], 0); _wait = 0;
+        float water = ReachGenerator.WaterCube * SimConst.CubeSize + .35f; if (p.Length > 5) _camera.Position = _camera.Position with { Y = ground + p[2] }; bool under = _camera.Position.Y < water; _sky.SetUnder(under); _land.UnderWater(under ? water : -1000);
         for (int i = 0; i < 80; i++) _sky.Follow(_camera.Position, 0);
     }
 

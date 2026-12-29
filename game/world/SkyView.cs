@@ -11,17 +11,21 @@ public sealed partial class SkyView : Node3D
     const float CloudCube = 7.5f, CloudSpan = 1700;
     MultiMeshInstance3D[] _clouds = []; MeshInstance3D _water = null!; float _drift; float _waterLevel;
 
+    /// <summary>The light and haze over everything. SeaView changes it while the camera is under water.</summary>
+    public Godot.Environment Air { get; private set; } = null!;
+    public ShaderMaterial Water => (ShaderMaterial)_water.MaterialOverride;
+
     public void Start(uint seed, float waterLevel)
     {
         _waterLevel = waterLevel;
-        AddChild(new DirectionalLight3D
+        AddChild(_sun = new DirectionalLight3D
         {
             RotationDegrees = new(-36, -52, 0), LightColor = new(1f, .93f, .78f), LightEnergy = 1.42f, ShadowEnabled = true, ShadowBlur = 1.2f, ShadowBias = .04f, ShadowNormalBias = 1.2f,
             DirectionalShadowMaxDistance = 130, DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel4Splits, DirectionalShadowSplit1 = .08f, DirectionalShadowSplit2 = .2f, DirectionalShadowSplit3 = .45f, DirectionalShadowBlendSplits = true, LightAngularDistance = .6f,
         });
         AddChild(new WorldEnvironment
         {
-            Environment = new Godot.Environment
+            Environment = Air = new Godot.Environment
             {
                 BackgroundMode = Godot.Environment.BGMode.Sky, Sky = new Sky { SkyMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://world/sky.gdshader") }, RadianceSize = Sky.RadianceSizeEnum.Size64 },
                 AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new("a9c4e6"), AmbientLightEnergy = .52f, ReflectedLightSource = Godot.Environment.ReflectionSource.Disabled,
@@ -35,6 +39,16 @@ public sealed partial class SkyView : Node3D
         AddChild(_water);
         MakeClouds(seed);
     }
+
+    /// <summary>Whether the lens is below the surface. The haze closes in and turns teal, and the sun's light goes cool.</summary>
+    public bool Under { get; private set; }
+    public void SetUnder(bool on)
+    {
+        if (on == Under) return; Under = on;
+        Air.FogLightColor = on ? new("2a8f9e") : new("dbe3d2"); Air.FogDepthBegin = on ? 1 : 90; Air.FogDepthEnd = on ? 62 : 2300; Air.FogDepthCurve = on ? .8f : .85f; Air.FogSkyAffect = on ? 1 : 0; Air.FogSunScatter = on ? 0 : .08f;
+        Air.AmbientLightColor = on ? new("7fd6dc") : new("a9c4e6"); Air.AmbientLightEnergy = on ? .62f : .52f; _sun.LightColor = on ? new(.62f, .95f, .92f) : new(1f, .93f, .78f); _sun.LightEnergy = on ? 1 : 1.42f;
+    }
+    DirectionalLight3D _sun = null!;
 
     void MakeClouds(uint seed)
     {
