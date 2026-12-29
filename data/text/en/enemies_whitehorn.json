@@ -1,0 +1,7 @@
+{ "kind": "text", "items": [
+  {"id": "enemy.ice_shard", "text": "Ice Shard"},
+  {"id": "enemy.fraught_wolf", "text": "Fraught Wolf"},
+  {"id": "enemy.frost_archer", "text": "Frost Archer"},
+  {"id": "enemy.snow_ogre", "text": "Snow Ogre"},
+  {"id": "enemy.pale_antler", "text": "The Pale Antler"}
+] }

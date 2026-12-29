@@ -52,7 +52,8 @@ public sealed class ReachGenerator(ReachPlan? plan = null) : IWorldGenerator
         if (c.Rust + loose * 0.5f > 0.5f) return (Noise.At(x, z, 40, seed + 63) + loose * 0.3f > 0.72f && h < 40 ? Cube.Meadow : Cube.Rust, under);
         if (c.White > 0.05f)
         {
-            float cold = (h - 50) / 40f + c.White * 0.55f - 0.5f + (Noise.At(x, z, 26, seed + 64) - 0.5f) * 1.1f + loose * 0.2f;
+            // Snow lies thinner the lower you are, and even high up the grass shows through in places.
+            float cold = Math.Min((h - 50) / 40f, 0.40f) + c.White * 0.55f - 0.5f + (Noise.At(x, z, 26, seed + 64) - 0.5f) * 1.1f + loose * 0.2f;
             if (cold > 0.1f) return (Cube.Snow, under);
         }
         if (c.Fern + loose * 0.4f > 0.5f) return (Noise.At(x, z, 46, seed + 65) + loose * 0.25f > 0.60f ? Cube.Meadow : Cube.Autumn, under);

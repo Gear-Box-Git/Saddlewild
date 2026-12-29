@@ -17,9 +17,11 @@ The OGG files are committed, so the game and CI need none of this. Run `build.py
 | `instruments.py` | bell, pluck, flute, strings, horn, drum, wooden cube, splash, animal throat |
 | `sfx.py`, `voices.py`, `pondback.py` | one function per sound, with its bus, loudness, pitch spread, range and caption |
 | `hushwing.py` | the owl's voice, wings and Talon Drop |
+| `whitehorn.py`, `antler.py` | the wolf, ice shard, archer and ogre of the snow cliffs; The Pale Antler |
 | `calm.py` | humming to a fraught beast, and moves any creature may borrow |
 | `tide.py` | the creatures of the Belltide Sea, and Tidemaw |
 | `music.py`, `boss.py` | the score, as chords and notes: the town, and Mother Snapper |
+| `whitehorn_theme.py`, `antler_theme.py` | the snow cliffs, and the hunt on the Pale Crown. Choose a tempo that makes the loop a round number of samples, or it renders and checks many times slower |
 | `belltide.py`, `tidemaw.py` | the score of the Belltide Sea and its boss |
 | `check.py` | clipping, clicks, late hits, loop seams, levels, small speakers, friend against foe |
 
@@ -52,6 +54,8 @@ Add `game/audio/SoundBank.cs` as an autoload. It makes the Music, Sfx, Ui and Am
 | snappers | `snapper.idle`, `.alert`, `.windup`, `.bite`, `.hurt`, `.defeat`; `spitter.windup`, `.spit`, `.splat`; `bruiser.windup`, `.slam` |
 | hare, boar, bandit | `.idle`, `.alert`, `.windup`, `.hurt`, `.defeat`; before the big attack `hare.drum`, `boar.scrape`, `bandit.vault` |
 | Mother Snapper | `mother.idle`, `.alert`, `.roar` on a new phase, `.windup`, `.rear`, `.gurgle`, `.call`, `.bite`, `.ring`, `.splat`, `.hurt`, `.topple`, `.defeat`; theme `mother_snapper`, its fight layer up with each phase |
+| wolf, ice shard, archer, ogre | `.idle`, `.alert`, `.windup`, `.hurt`, `.defeat`; before the big attack `wolf.howl`, `archer.draw` (then `.shoot`), `ogre.heave` |
+| The Pale Antler | as Mother Snapper, with `.snort`, `.scrape` and `.bell` for `.gurgle` and `.call`; theme `pale_antler` |
 | calming | `calm.hum` every 2.4 s while it lasts, `calm.done` |
 | any creature | `foe.dig` as it goes under, `foe.erupt` as marked ground is struck, `foe.guard_break` |
 | interface | `ui.move`, `.accept`, `.back`, `.xp`, `.level_up`, `.meter_low`, `.skill_ready`, `.loot`, `.quest` |
