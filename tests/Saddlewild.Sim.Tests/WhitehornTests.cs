@@ -23,6 +23,16 @@ public class WhitehornTests
         foreach (var t in w.Treasure.All) if (t.Place == here.Id) Can(here.Centre + t.Offset, 2, t.Id.Value);
         Assert.True(bad.Count == 0, string.Join(", ", bad));
     }
+
+    /// <summary>An archer knocked off the edge of Snowblind Camp cannot climb back to a fight, and the hero above cannot reach it. It must turn up at home again, or the camp is never cleared.</summary>
+    [Theory, InlineData(false), InlineData(true)] public void WhatFallsOffACliffGoesHomeUnlessItIsFollowed(bool followed)
+    {
+        var w = new SimWorld(FirstField.Seed); var home = w.OnGround(1112, -911); var h = w.AddHero(HeroClass.Warden, 14, home + new Vector3(1, 0, 0)); var e = w.AddEnemy("enemy.frost_archer", 14, home, 1);
+        var below = w.OnGround(1136, -911); Assert.True(home.Y - below.Y > 12); if (followed) h.Place(below + new Vector3(3, 0, 0), 0);
+        e.Place(below, 0); e.Target = h; e.Mood = EnemyMood.Fight; for (int i = 0; i < 30; i++) w.Step();
+        if (followed) { Assert.Equal(EnemyMood.Fight, e.Mood); return; }
+        for (int i = 0; i < 720 && Vector3.Distance(e.Feet, home) > 4; i++) w.Step(); Assert.True(Vector3.Distance(e.Feet, home) < 12, $"it is at {e.Feet}");
+    }
 }
 
 /// <summary>What the four creatures of the cliffs ask of the player.</summary>
