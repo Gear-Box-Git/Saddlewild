@@ -1,0 +1,182 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace Saddlewild.Game.Models.Viewer;
+
+/// <summary>Draws models and clips to a picture, for checking art without playing. See tools/models/README.md.
+/// Each row after "--" is subject:clip:frames[:turn]. A subject is a class (warden, fletcher, stormhand, slipknife),
+/// emberjack, wild, snapper, spitter, bruiser, a weapon id, or a class riding: warden@emberjack.
+/// With only "test" after "--" it checks every model and clip instead.</summary>
+public sealed partial class ModelViewer : Node3D
+{
+    int _frame;
+    string _out = "user://models.png";
+
+    public override void _Ready()
+    {
+        var args = OS.GetCmdlineUserArgs();
+        if (args is ["test"]) 
+        {
+            SetProcess(false);
+            try { SelfTest(); }
+            catch (Exception e) { GD.PrintErr(e); GD.Print("MODELS FAILED"); GetTree().Quit(1); }
+            return;
+        }
+        _out = args.Length > 0 ? args[0] : _out;
+        var rows = args.Skip(1).DefaultIfEmpty("warden:idle:4").Select(a => a.Split(':')).ToArray();
+        var size = GetViewport().GetVisibleRect().Size;
+        int most = rows.Max(r => int.Parse(r[2]));
+        bool big = rows.Any(r => r[0].Contains("ember") || r[0].Contains("wild"));
+        float cell = big ? 4.2f : 2.7f, high = big ? 3.4f : 2.6f;
+        var tilt = Basis.FromEuler(new Vector3(-.3f, 0, 0));
+        for (int r = 0; r < rows.Length; r++)
+        {
+            int n = int.Parse(rows[r][2]);
+            float turn = rows[r].Length > 3 ? float.Parse(rows[r][3]) : 215;
+            for (int i = 0; i < n; i++)
+            {
+                var spot = new Node3D { Position = tilt * new Vector3((i - (n - 1) / 2f) * cell, (rows.Length - 1) / 2f * high - r * high - high * .36f, 0) };
+                AddChild(spot);
+                var stand = new Node3D { RotationDegrees = new(0, turn, 0) };
+                spot.AddChild(stand);
+                stand.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = cell * .38f, BottomRadius = cell * .38f, Height = .04f, Material = new StandardMaterial3D { AlbedoColor = new("93a94a"), Roughness = 1 } }, Position = new(0, -.02f, 0) });
+                Subject(stand, rows[r][0], rows[r][1], n == 1 ? 0 : i / (float)(n - 1));
+            }
+        }
+        AddChild(new DirectionalLight3D { RotationDegrees = new(-42, -35, 0), LightEnergy = 1.35f, LightColor = new(1f, .94f, .82f) });
+        AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new("9fc6dc"), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new("bcd2e8"), AmbientLightEnergy = .75f } });
+        float tall = Math.Max(rows.Length * high, most * cell * size.Y / size.X);
+        var cam = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = tall, Transform = new(tilt, tilt * new Vector3(0, 0, 30)), Far = 80 };
+        AddChild(cam);
+        cam.MakeCurrent();
+    }
+
+    /// <summary>Loads every model, plays every clip, and checks the promises the game relies on. Works without graphics.</summary>
+    void SelfTest()
+    {
+        var bad = new List<string>();
+        int clips = 0;
+        foreach (var file in DirAccess.GetFilesAt("res://models").Where(f => f.EndsWith(".json", StringComparison.Ordinal) && !f.EndsWith(".anim.json", StringComparison.Ordinal)))
+        {
+            var m = BoxModel.Create(file[..^5]);
+            m.AutoAdvance = false;
+            AddChild(m);
+            if (m.Animator is not { } a) continue;
+            foreach (var name in a.Clips)
+            {
+                clips++;
+                var (windup, active, _) = a.Timing(name);
+                float clock = 0, hit = -1, lowest = 9, highest = -9;
+                void Heard(string cue) { if (cue == "hit" && hit < 0) hit = clock; }
+                void Stepped(Vector3 at) { lowest = Math.Min(lowest, at.Y); highest = Math.Max(highest, at.Y); }
+                a.Cue += Heard;
+                a.Footfall += Stepped;
+                bool phased = windup > 0 && active > 0;
+                if (phased) a.PlayAction(name, .8f, .2f, .5f); else a.SetLocomotion(name, 5);
+                for (int i = 0; i < 120; i++) { clock += 1 / 60f; a.Advance(1 / 60f); }
+                a.Cue -= Heard;
+                a.Footfall -= Stepped;
+                if (phased && hit >= 0 && hit is < .75f or > 1.05f) bad.Add($"{file} {name}: hit at {hit:0.00}s, wanted 0.80 to 1.00");
+                if (phased && a.Action is not null) bad.Add($"{file} {name}: still playing after its time");
+                if (highest > -9 && (lowest < -.1f || highest > .15f)) bad.Add($"{file} {name}: footfall at {lowest:0.00} to {highest:0.00} m");
+                a.StopAction();
+                a.SetLocomotion("idle", 0, 0);
+                for (int i = 0; i < 20; i++) a.Advance(1 / 60f);
+            }
+        }
+        var hero = Hero("warden");
+        AddChild(hero);
+        hero.AutoAdvance = false;
+        hero.Animator!.SetLocomotion("run", 6);
+        hero.Animator.Advance(.1f);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 600; i++) hero.Animator.Advance(1 / 60f);
+        long made = GC.GetAllocatedBytesForCurrentThread() - before;
+        if (made > 0) bad.Add($"animation made {made} bytes of garbage in 600 frames");
+        foreach (var b in bad) GD.PrintErr(b);
+        GD.Print(bad.Count == 0 ? $"MODELS OK: {clips} clips" : $"MODELS FAILED: {bad.Count}");
+        GetTree().Quit(bad.Count == 0 ? 0 : 1);
+    }
+
+    static void Subject(Node3D stand, string what, string clip, float at)
+    {
+        if (what.StartsWith("weapon.", StringComparison.Ordinal))
+        {
+            var w = BoxModel.Create(what);
+            w.Position = new(0, .85f, 0);
+            stand.AddChild(w);
+            if (w.Animator is { } bow && bow.Has(clip)) Show(w, clip, at);
+            return;
+        }
+        var parts = what.Split('@');
+        if (parts.Length == 2)
+        {
+            var mount = Beast(parts[1]);
+            stand.AddChild(mount);
+            // Riding pairs a mount gait with a rider clip: "run+ride_run", or "run+ride_run+mace_1".
+            var c = clip.Split('+');
+            Show(mount, c[0], at);
+            var rider = Hero(parts[0]);
+            mount.Socket("saddle").AddChild(rider);
+            rider.Animator!.Mounted = true;
+            Show(rider, c[1], c.Length > 2 ? 0 : at);
+            if (c.Length > 2) Act(rider, c[2], at);
+            return;
+        }
+        var m = what is "emberjack" or "wild" or "snapper" or "spitter" or "bruiser" ? Beast(what) : Hero(what);
+        stand.AddChild(m);
+        var both = clip.Split('+');
+        Show(m, both[0], at);
+        if (both.Length > 1) Act(m, both[1], at);
+    }
+
+    static BoxModel Beast(string what) => what switch
+    {
+        "snapper" => BoxModel.Create("enemy.snapper"),
+        "spitter" or "bruiser" => BoxModel.Create("enemy.snapper_" + what),
+        "wild" => BoxModel.Create("mount.emberjack", null, "tack"),
+        _ => BoxModel.Create("mount.emberjack"),
+    };
+
+    static BoxModel Hero(string cls)
+    {
+        var h = BoxModel.Create("hero." + cls);
+        void Give(string id, string socket) => h.Attach(BoxModel.Create("weapon." + id), socket);
+        if (cls == "warden") { Give("mace", "hand_r"); Give("shield", "shield"); }
+        if (cls == "fletcher") Give("bow", "hand_l");
+        if (cls == "stormhand") Give("staff", "hand_r");
+        if (cls == "slipknife") { Give("twinblade", "hand_r"); Give("twinblade", "hand_l"); }
+        return h;
+    }
+
+    static void Show(BoxModel m, string clip, float at)
+    {
+        m.AutoAdvance = false;
+        var a = m.Animator!;
+        if (clip.StartsWith("ride", StringComparison.Ordinal) || clip is "idle" or "walk" or "trot" or "run" or "charge" or "back" or "strafe_l" or "strafe_r" or "fall" or "sit" or "rest" or "eat")
+        {
+            a.SetLocomotion(clip, 0, 0);
+            a.Seek(at);
+        }
+        else Act(m, clip, at);
+    }
+
+    static void Act(BoxModel m, string clip, float at)
+    {
+        m.AutoAdvance = false;
+        foreach (var p in m.Props) p.AutoAdvance = false;
+        var a = m.Animator!;
+        a.PlayAction(clip, fade: 0);
+        a.SeekAction(at);
+        foreach (var p in m.Props) if (p.Animator is { } pa && pa.Has(clip)) pa.SeekAction(at);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (++_frame < 4) return;
+        GetViewport().GetTexture().GetImage().SavePng(_out);
+        GetTree().Quit();
+    }
+}

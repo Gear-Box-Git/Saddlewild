@@ -6,6 +6,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 
 ## Works
 - Shared contracts compile and are tested (`src/Saddlewild.Sim`).
+- Models and animations load in Godot (`game/models`, guide in `tools/models/README.md`). Nothing in the game uses them yet.
 - Every pull request is tested, exported for Windows and started on a Windows machine without graphics.
 
 ## Next
