@@ -64,13 +64,13 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         else if (goal is not null) to = prey?.Feet ?? Where(goal);
         if (to is not null && foe is null && Fire() is { } fire && Vector2.Distance(fire, new(hero.Feet.X, hero.Feet.Z)) < 40) { to = world.OnGround(fire.X + 2.2f, fire.Y + 1.4f); near = .5f; }      // wake up nearer next time
         // A galloping mount circles whoever is waiting, so rein in and step off a little way short.
-        if (hero.Riding is not null && goal is not null && to is { } person && Vector3.Distance(person, hero.Feet) < 9 && QuestLog.Teller(_ctx.Content, goal.Fact, hero.Facts) is not null) { to = null; if (t % 60 < 3) held |= Buttons.Whistle; }
+        if (hero.Riding is not null && goal is not null && to is { } person && Vector3.Distance(person, hero.Feet) < 9 && (goal.Fact.StartsWith("quest.started.", StringComparison.Ordinal) || QuestLog.Teller(_ctx.Content, goal.Fact, hero.Facts) is not null)) { to = null; if (t % 60 < 3) held |= Buttons.Whistle; }
         // Hemmed in on a mount, between tables perhaps: step off and walk a while. Otherwise ride when it is a long way.
         if (hero.Riding is not null && _path.Count is > 0 and < 4 && to is { } far && Vector3.Distance(far, _path[^1]) > (_path.Count == 1 ? 6 : 12)) { _walk = t + 1200; if (t % 60 < 3) held |= Buttons.Whistle; }
         if (t > _walk && hero is { Riding: null, Companion: not null, WantsMount: <= 0 } && foe is null && to is { } off_ && Vector3.Distance(off_, hero.Feet) > 80 && t % 120 < 3) held |= Buttons.Whistle;
         if (Chest(goal) is { } chest && Vector3.Distance(chest, hero.Feet) < Items.TreasureSystem.Reach && t % 30 == 0) held |= Buttons.Interact;
         if (goal?.Fact.StartsWith("foraged.", StringComparison.Ordinal) == true && foe is null && t % 30 == 0) held |= Buttons.Interact;
-        if ((foe is null || hero.Riding is not null) && goal is not null && world.Quests.Talk.Near(_ctx, hero) is { } n && Tells(n, goal.Fact) && t % 30 == 0) held |= Buttons.Interact;
+        if (foe is null && hero.Riding is null && goal is not null && world.Quests.Talk.Near(_ctx, hero) is { } n && Tells(n, goal.Fact) && t % 30 == 0) held |= Buttons.Interact;
         if (to is { } at)
         {
             if ((foe is null || at != foe.Feet) && Vector3.Distance(at, hero.Feet) > 6) at = Along(ByRoad(at));
@@ -86,6 +86,13 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     }
 
     int _hounded; uint _barred; Vector3 _shut; bool _detour, _walks; World.RoadMap? _map; List<Vector2> _road = []; int _mile; float _far; Vector3 _bound; Vector3 _step; int _wall; uint _tired, _across, _aimed;
+    /// <summary>Whether this is close to a place far above the hero's level, other than where they are going or already are.</summary>
+    bool TooStrong(Vector2 p, Vector3 goal)
+    {
+        foreach (var l in _places ??= [.. _ctx.Content.All<World.LocationDef>()]) if (l.MinLevel > hero.Level + 3 && Vector2.Distance(l.Centre, p) < l.FlatRadius + 45 && Vector2.Distance(l.Centre, new(goal.X, goal.Z)) > 150 && Vector2.Distance(l.Centre, new(hero.Feet.X, hero.Feet.Z)) > l.FlatRadius + 60) return true;
+        return false;
+    }
+    World.LocationDef[]? _places;
     /// <summary>To somewhere far, the road is the way: a stretch of it at a time. Otherwise the goal itself.</summary>
     Vector3 ByRoad(Vector3 goal)
     {
@@ -93,7 +100,9 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         if (_road.Count == 0 || Vector3.Distance(goal, _bound) > 20 || Vector2.Distance(_road[_mile], at) > _far + 40)
         {
             if (world.Terrain.Generator is not World.ReachGenerator land) return goal;
-            _bound = goal; _mile = 0; _road = (_map ??= new(land, world.Terrain.Seed, World.ReachPlan.Default)).Route(at, new(goal.X, goal.Z), _detour); if (_road.Count == 0) return goal; Aim(0);
+            _bound = goal; _mile = 0; _road = (_map ??= new(land, world.Terrain.Seed, World.ReachPlan.Default)).Route(at, new(goal.X, goal.Z), _detour);
+            if (_road.Exists(p => TooStrong(p, goal))) { _across = _ctx.Tick + 3600; _detour = false; _road.Clear(); }       // not past a castle full of guards: across country, and wide of it
+            if (_road.Count == 0) return goal; Aim(0);
         }
         if (Vector2.Distance(_road[_mile], at) < 12) { if (_mile == _road.Count - 1) { _detour = false; return goal; } Aim(Math.Min(_road.Count - 1, _mile + 5)); }
         if (_ctx.Tick - _aimed > 1500) { _across = _ctx.Tick + 3600; _detour = false; _road.Clear(); return goal; }      // cannot get to the road either
@@ -110,7 +119,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         {
             bool barred = _ctx.Tick < _barred && Vector3.Distance(_shut, goal) < 12; int look = barred ? 2000 : Vector3.Distance(goal, hero.Feet) > 250 ? 150000 : 80000;
             float wide = hero.Riding?.HalfWidth ?? .3f, tall = hero.Riding is { } m ? m.Height + 1.2f : 1.8f; bool ShutIn() => _path.Count < 4 && Vector3.Distance(_path[^1], goal) > 12;
-            List<Vector3> Find(float spare, Vector3 from, float climb = 0) => World.Footpath.Find(_ctx.World, from, goal, wide + spare, tall, look, climb);
+            List<Vector3> Find(float spare, Vector3 from, float climb = 0) => World.Footpath.Find(_ctx.World, from, goal, wide + spare, tall, look, climb, look > 80000 ? p => TooStrong(new(p.X, p.Z), goal) : null);
             _path = Find(.15f, hero.Feet); if (_path.Count == 1) _path = Find(0, hero.Feet);       // with a shoulder against a wall there is nothing to spare
             // The search goes in steps of two metres, which can miss a doorway. From half a step to one side it may not.
             for (int k = 0; k < 8 && !barred && ShutIn(); k++) { var (x, z) = MathF.SinCos(k * MathF.PI / 4); _path = Find(0, _ctx.World.Move(hero.Feet, wide, tall, new(x * .8f, 0, z * .8f), 0).Feet); }
