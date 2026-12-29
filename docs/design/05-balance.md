@@ -71,6 +71,8 @@ Fernreach, measured the same way with one run of each class: worth 350 to 375 (f
 
 The length and the last level fit the brief, but about 2 of every 7 scripted hours go on beating packs only to gain levels. That time should become things to do, in longer quests, places and dungeons, not more XP for each. Wanted, in creatures' worth: Marrow Ford 190 after level 5, Fernreach 80 before its level 10 gate, Belltide 130, Whitehorn 100, Copperhold 90. Belltide and Whitehorn should also start lower for a hero who comes there first.
 
+**Whitehorn**, one run of each class: from level 10, worth 455 to 500 creatures in 60 to 81 minutes of scripted play, ending at level 13 with no time spent only waiting for a level; from level 15, worth 395 to 405 in 53 to 65 minutes, ending at 17. That is about 2 to 2.8 hours for the person described above. The Pale Antler, at a hero's level of 11, takes 4.0 to 5.7 minutes and is won at least 6 times in 8; at 12, 3.4 to 4.8 minutes, won every time.
+
 **The Rustlands**, played whole by `region Rustlands` from level 10: about 480 to 510 creatures' worth without the boss, 74 to 97 minutes of scripted play, or 2.7 to 3.6 hours for the person described above, ending at level 13. Measured before the last small easing of the Tally House. The level steps in its main quests are 11 and 13, because a hero of 10 runs out of new packs outside the dungeons soon after.
 
 ## Knobs

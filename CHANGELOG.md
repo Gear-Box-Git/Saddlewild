@@ -5,6 +5,13 @@ This project follows [semantic versioning](https://semver.org).
 ## Unreleased
 
 - Fernreach has more to do before the Thornworks: longer quests, four more packs, and four side quests that can be started sooner. Nobody has to wait outside the gate to reach level 10.
+- Your stable is now the inside of a barn.
+- The Pondback is a broad domed turtle with room for two, and the Hushwing has a wider span. How they swim, fly and fight has not changed.
+- Signs over places step back while big words are on the screen, and the reminder of the buttons that change mounts can be read over water and snow.
+- When several blows land at once, their numbers spread out instead of lying on top of each other.
+- The level of an elite creature can be read against any ground, and grows with the text size.
+- The start of a race is clear to read: the names of your rivals appear once you are off, and wild animals by the road wait until you are done.
+- The Belltide Sea is longer, and suits a hero who goes there first: its creatures start at level 11, the main quests lead along every sandbar, and the side quests take in Crab Flats, the wreck of the Magpie and Turtle Strand. Nobody has to wait for a level there.
 - If the line to a friend's world drops, what you did there is already at home: quests, levels, places and good finds are sent within about two seconds, no longer up to fifteen. Very large collections of gear travel too.
 - Opening the game twice with the same character can no longer mix up its saves. The second window says that it is not saving.
 - A lost or damaged world file is made again from its own seed, and you still wake where you were.
@@ -30,7 +37,7 @@ This project follows [semantic versioning](https://semver.org).
 - The quarryfolk, whose foremen carry shields and whose slingers throw stones that burst, dust skitters that dig under you, and fraught lizards that can be calmed.
 - Three main quests and six side quests in the Rustlands, with new people to meet and things to read.
 - The Rustlands and Old Quarry have music of their own, on iron and stone.
-- Whitehorn, the snow cliffs, for levels 14 to 20: twelve places from the lit tower of Last Lantern to a crown of ice, two dungeons, 59 packs, three main quests, six side quests and seven people to meet.
+- Whitehorn, the snow cliffs, for levels 11 to 20: twelve places from the lit tower of Last Lantern to a crown of ice, two dungeons, 65 packs, three main quests, six side quests and seven people to meet.
 - Four creatures of the cold: ice shards that burst where they fall, wolves that howl for each other and can be calmed, frost archers, and snow ogres that throw the ground at you.
 - The Pale Antler, the boss of Whitehorn: three phases, a stolen bell, and two antlers to lose.
 - Two new pieces of music, for the snow and for the hunt, and voices for everything that lives there.

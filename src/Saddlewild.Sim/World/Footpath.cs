@@ -1,14 +1,14 @@
 using System.Numerics;
 namespace Saddlewild.Sim.World;
 
-/// <summary>Finds a way on foot, or swimming where there is no bridge, round walls, trees and cliffs, by trying real steps and, if asked, up walls no higher than <c>climb</c>. For scripted players; too slow to ask for every tick.</summary>
+/// <summary>Finds a way on foot, or swimming where there is no bridge, round walls, trees and cliffs, by trying real steps and, if asked, up walls no higher than <c>climb</c>. It goes a long way round whatever it is told to <c>shun</c>. For scripted players; too slow to ask for every tick.</summary>
 public static class Footpath
 {
     const float Pace = 2, Hop = 1.05f;
     static readonly (int X, int Z)[] Ways = [(1, 0), (-1, 0), (0, 1), (0, -1)];
 
     /// <summary>Points two metres apart, ending near the goal or, if it cannot be reached, as near as was found. One place can be passed on two floors: a landing, and the ground under it.</summary>
-    public static List<Vector3> Find(IVoxelWorld w, Vector3 from, Vector3 to, float halfWidth = .45f, float height = 1.8f, int most = 20000, float climb = 0)
+    public static List<Vector3> Find(IVoxelWorld w, Vector3 from, Vector3 to, float halfWidth = .45f, float height = 1.8f, int most = 20000, float climb = 0, Func<Vector3, bool>? shun = null)
     {
         static int Floor(float y) => (int)MathF.Floor(y / 4); var start = (0, 0, Floor(from.Y));
         var came = new Dictionary<(int, int, int), (int, int, int)>(); var feet = new Dictionary<(int, int, int), Vector3> { [start] = from }; var cost = new Dictionary<(int, int, int), float> { [start] = 0 };
@@ -25,7 +25,7 @@ public static class Footpath
                 if (m.HitWall) continue;
                 var q = w.Move(m.Feet, halfWidth, height, new(0, -4, 0), 0).Feet; bool swim = q.Y < afloat; if (swim) q.Y = afloat; else if (m.Feet.Y - q.Y > 3.9f) continue;
                 var next = (at.X + x, at.Z + z, Floor(q.Y)); if (done.Contains(next)) continue;
-                float c = cost[at] + Pace + MathF.Abs(q.Y - p.Y) + (swim ? 4 : 0) + up * 6; if (cost.TryGetValue(next, out float was) && was <= c) continue;
+                float c = cost[at] + Pace + MathF.Abs(q.Y - p.Y) + (swim ? 4 : 0) + up * 6 + (shun?.Invoke(q) == true ? 12 : 0); if (cost.TryGetValue(next, out float was) && was <= c) continue;
                 cost[next] = c; came[next] = at; feet[next] = q; open.Enqueue(next, c + Left(q) * 1.4f);
             }
         }

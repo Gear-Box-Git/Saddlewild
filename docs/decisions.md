@@ -3,6 +3,10 @@
 Newest first. Each entry says what was decided and why.
 
 - **2026-12-29. Fernreach's level 10 gate stays, and the quests before it are longer.** Runs of the whole story spent an hour beating packs only to pass it. Rival: lower the gate, which sends heroes into the Thornworks too weak.
+- **2026-12-29. Whitehorn starts at level 11 to 14, not 14 to 16**, so that it can be the first shard region. Its main quests now take in the roads, Ram Stair and all of both dungeons instead of paying more for each creature.
+- **2026-12-29. A creature knocked more than 6 metres down goes home** unless the hero follows it down. One archer under a cliff could keep Snowblind Camp from ever being cleared.
+- **2026-12-29. The Belltide Sea starts at level 11 and holds about 490 creatures' worth.** It can be the first shard region. Scripted heroes who came first spent 45 minutes beating packs only for a level; now the quests ask for those packs, and add 157 creatures' worth, so there is no wait and they leave at level 14 after about 2.6 hours. Rival: more XP for each creature, which would unbalance every other region.
+- **2026-12-29. Scripted players keep clear of places more than three levels above them.** The only road from Saltwind Point to Turtle Strand runs past Copperhold Keep, and they rode in and stayed there.
 - **2026-12-29. Copperhold keeps eleven side quests, so there are 41, not 30.** The brief's thirty are there, six in each open region. The other eleven come after or around the end of the story and none is needed for it.
 - **2026-12-29. The *Long Vesper* was lost sixty years ago, not last month.** Her crew saved the harbour when nobody rang the great bell. With the later date Odile would have drowned forty people by silencing it, and nobody in the story said so.
 - **2026-12-29. One calendar for the story**, in [design/06-main-story.md](design/06-main-story.md). Regions can be played in any order, so each dates things from the day the player wakes.
@@ -19,7 +23,7 @@ Newest first. Each entry says what was decided and why.
 - **2026-12-29. Places you have not found are question marks with a level; towns and dungeons are always named.** There is something to discover, and nobody rides into a level 18 place unwarned.
 - **2026-12-29. A breed is looks and a home, nothing else.** A breed that ran faster would make three of four wrong. You see which it is before you tame it, and each lives in the region its coat suits, so collecting them means travelling. Breed 0 is the look from before, so mounts in old saves stay as they were.
 - **2026-12-29. Tack is built once and fitted to each mount by its measurements** (`tools/models/tack.py`), so a new piece appears on all four.
-- **2026-12-29. Whitehorn's packs are level 13 to 15 and follow the hero up to 18 or 19**, so the region can come second, third or fourth. An ordinary place there is not easier than its dungeons, only shorter.
+- **2026-12-29. Whitehorn's packs are level 12 or 13 and follow the hero up to 18 or 19**, so the region can come second, third or fourth. An ordinary place there is not easier than its dungeons, only shorter.
 - **2026-12-29. Snow leaves grass showing.** A slope of plain white has no scale; patches of green show which way it runs.
 - **2026-12-29. The tide has gone out in the Belltide Sea, so the story can be walked.** Sandbars join the harbour, the wreck and Tidemaw's pool. Rival: isles that need a Pondback, which would stop anyone who has not tamed one. The outer isles still ask for a swim or a mount.
 - **2026-12-29. Tidemaw is fought in a wading pool, not in deep water.** Every class, on foot or riding, then has all its moves. Scripted players of each class won all their fights both ways, in about 3 to 5 minutes.
