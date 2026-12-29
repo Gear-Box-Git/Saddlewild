@@ -163,7 +163,7 @@ public sealed partial class ModelViewer : Node3D
     static void Show(BoxModel m, string clip, float at)
     {
         m.AutoAdvance = false;
-        var a = m.Animator!;
+        if (m.Animator is not { } a) return;      // a thing that stands still
         if (clip.StartsWith("ride", StringComparison.Ordinal) || clip is "idle" or "walk" or "trot" or "run" or "charge" or "back" or "strafe_l" or "strafe_r" or "fall" or "sit" or "rest" or "eat" or "glide" or "dive")
         {
             a.SetLocomotion(clip, 0, 0);

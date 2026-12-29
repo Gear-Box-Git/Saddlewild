@@ -6,7 +6,7 @@
   {"id": "look.prospector", "model": "hero.fletcher", "size": 0.92, "colours": {"cloth": "8c7b52", "cloth_dark": "6a5c3c", "hair": "cfc7b8", "skin": "c98d62", "skin_shade": "b07850", "trim": "4fa58c"}},
   {"id": "look.lizard_keeper", "model": "hero.slipknife", "size": 1.03, "colours": {"cloth": "b8a24a", "cloth_dark": "8c7a34", "hair": "5a2f1e", "hair_light": "7a4229", "skin": "6e4630", "skin_shade": "5c3926", "trim": "4f8f7a"}},
   {"id": "look.steward", "model": "hero.fletcher", "size": 1.06, "colours": {"cloth": "b83e34", "cloth_dark": "8a2c26", "hair": "e0a03c", "trim": "ffffff"}},
-  {"id": "look.red_note", "model": "prop.red_note", "still": true},
-  {"id": "look.tied_rope", "model": "prop.tied_rope", "still": true},
-  {"id": "look.shift_ledger", "model": "prop.shift_ledger", "still": true}
+  {"id": "look.red_note", "model": "prop.red_note", "size": 1.5, "still": true},
+  {"id": "look.tied_rope", "model": "prop.tied_rope", "size": 1.35, "still": true},
+  {"id": "look.shift_ledger", "model": "prop.shift_ledger", "size": 1.3, "still": true}
 ] }

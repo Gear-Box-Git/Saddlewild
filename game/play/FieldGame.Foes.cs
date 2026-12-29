@@ -60,7 +60,7 @@ public sealed partial class FieldGame
             case FoesRoused r when _views.TryGetValue(r.Enemy, out var v): _cubes.Ring(v.Feet, 3, 36, Angry, .8f, .2f); break;
             case PartBroken p when _views.TryGetValue(p.Enemy, out var v) && v.Actor is Enemy big:
                 if (p.Part < 0) break;
-                _cubes.Burst(v.Feet + Vector3.Up * (big.Height * .6f), Vector3.Up * 4, 60, 8, .36f, Skin(big)); _sound.PlayAt("foe.guard_break", v.Feet); _sound.PlayAt(Voice(big, "hurt"), v.Feet); _camera.Jolt(.5f * Near(v.Feet, 24)); _camera.Kick(5 * Near(v.Feet, 20));
+                _cubes.Burst(v.Feet + Vector3.Up * (big.Height * .6f), Vector3.Up * 4, 60, 8, .36f, Skin(big)); if (_sound.Has(Voice(big, "limb"))) _sound.PlayAt(Voice(big, "limb"), v.Feet); else { _sound.PlayAt("foe.guard_break", v.Feet); _sound.PlayAt(Voice(big, "hurt"), v.Feet); } _camera.Jolt(.5f * Near(v.Feet, 24)); _camera.Kick(5 * Near(v.Feet, 20));
                 _hud.Pop(v.Feet + Vector3.Up * (big.Height + .5f), "Broken off!", "", Golden[0], 46); break;
             case CalmingBegan c when _views.TryGetValue(c.Beast, out var v): _sound.PlayAt("calm.hum", v.Feet); v.Anim.StopAction(); break;
             case CalmingBroke c: if (Mine(c.Hero)) { _hud.Refuse(c.Why); _sound.Play("ui.back", .7f); } if (_views.TryGetValue(c.Beast, out var b2)) b2.Anim.PlayAction("alert"); break;

@@ -38,6 +38,7 @@ public sealed partial class ClassEffects : Node3D
         switch (kind)
         {
             case "spit": n.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = .26f, Height = .52f, RadialSegments = 6, Rings = 3 }, MaterialOverride = Painted("9ad13c", .6f) }); break;
+            case "stone": Box(.34f, "b5603a", 0, Vector3.Zero, .5f); Box(.24f, "e3b780", 0, new(.09f, .1f, .04f), 1.1f); Box(.22f, "86422a", 0, new(-.1f, -.08f, .1f), .2f); break;
             case "bolt": Box(.26f, "e8f6ff", 2.2f, Vector3.Zero, .6f); Box(.16f, "8f9be8", 1.8f, new(0, 0, .26f), .2f); Box(.1f, "7fd4ff", 1.8f, new(0, 0, .46f), .9f); break;
             case "bolt.great": Box(.46f, "e8f6ff", 2.4f, Vector3.Zero, .6f); Box(.3f, "8f9be8", 2, new(.1f, .1f, .42f), .2f); Box(.2f, "7fd4ff", 2, new(-.1f, 0, .74f), .9f); break;
             case "knife": { var k = BoxModel.Create("weapon.twinblade"); k.Rotation = new(-Mathf.Pi / 2, 0, 0); k.Scale = Vector3.One * .8f; n.AddChild(k); break; }
@@ -52,7 +53,7 @@ public sealed partial class ClassEffects : Node3D
     {
         foreach (var p in World.Context.Projectiles)
         {
-            if (!_shots.TryGetValue(p.Id, out var s)) continue; var at = Conv.View(p.Previous).Lerp(Conv.View(p.At), alpha); s.Node.Position = at; if (p.Kind == "spit") continue;
+            if (!_shots.TryGetValue(p.Id, out var s)) continue; var at = Conv.View(p.Previous).Lerp(Conv.View(p.At), alpha); s.Node.Position = at; if (p.Kind == "stone") s.Node.Rotation = new(World.Context.Tick * .21f, World.Context.Tick * .13f, 0); if (p.Kind is "spit" or "stone") continue;
             var way = Conv.View(p.Velocity); if (way.LengthSquared() > 1 && MathF.Abs(way.Normalized().Y) < .99f) s.Node.LookAt(at + way); if (p.Kind.StartsWith("bolt", StringComparison.Ordinal)) s.Node.RotateObjectLocal(Vector3.Forward, World.Context.Tick * .3f + alpha * .3f);
             if (_beat || p.Kind is "bolt.great" or "arrow.pin") Cubes.Trail(at, p.Kind switch { "bolt" or "bolt.great" => Spark, "arrow.pin" => Leaf, "arrow.heavy" => Gold, "knife" => Steel, _ => Gold }, p.Kind is "bolt.great" ? .2f : p.Kind == "arrow" ? .06f : .1f);
         }

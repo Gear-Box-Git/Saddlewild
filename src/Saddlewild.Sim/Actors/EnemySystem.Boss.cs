@@ -103,7 +103,7 @@ public sealed partial class EnemySystem
         var out_ = Angles.Flat(spot - e.Home); if (out_.Length() > e.Kind.Leash - 8) spot = e.Home + Vector3.Normalize(out_) * (e.Kind.Leash - 8);   // never into the walls
         spot.Y = e.Boss ? e.Home.Y : e.Feet.Y; if (ctx.World.Raycast(spot + new Vector3(0, 3.5f, 0), -Vector3.UnitY, 8, out var floor)) spot = floor.Point;
         var from = e.Feet + new Vector3(0, e.Height * 0.85f, 0) + e.Forward * e.HalfWidth; var to = spot - from;
-        var p = new Projectile { Id = ctx.NewId(), From = e.Id, At = from, Previous = from, Velocity = new(to.X / time, to.Y / time + Pull * time / 2, to.Z / time), Power = Damage(e, a), Knock = a.Knock, Radius = 0.5f, Blast = a.Radius, Linger = a.Linger, LingerPower = Damage(e, a) / MathF.Max(0.001f, a.Power) * a.LingerPower, Attack = a.Name };
+        var p = new Projectile { Id = ctx.NewId(), From = e.Id, At = from, Previous = from, Velocity = new(to.X / time, to.Y / time + Pull * time / 2, to.Z / time), Power = Damage(e, a), Knock = a.Knock, Radius = 0.5f, Blast = a.Radius, Linger = a.Linger, LingerPower = Damage(e, a) / MathF.Max(0.001f, a.Power) * a.LingerPower, Attack = a.Name, Kind = a.Shot };
         ctx.Projectiles.Add(p); ctx.Events.Add(new Spat(ctx.Tick, e.Id, p.Id)); ctx.Events.Add(new GroundMarked(ctx.Tick, spot, a.Radius, time));
     }
 

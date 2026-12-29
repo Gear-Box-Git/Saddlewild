@@ -21,6 +21,8 @@ public static class Story
         if (snare) { var glade = w.Context.Content.Get<World.LocationDef>(new("location.ember_glade")).Centre; RescueField.Place(w, glade.X, glade.Y, 2); }
         else { w.AddForage("forage.ember_pepper", 199, 63); w.AddForage("forage.ember_pepper", 182, 66); w.AddForage("forage.ember_pepper", 193, 50); }     // peppers grow there whether or not anyone is in a snare
         w.AddForage("forage.ember_pepper", 206, 74); w.AddForage("forage.ember_pepper", 176, 44); FlightField.Place(w);
+        // Canyon Run is run by whoever turns up: a pair of wild Emberjacks and the peppers that keep them there.
+        w.AddWild("mount.emberjack", -341, -628, 11); w.AddWild("mount.emberjack", -346, -622, 10); foreach (var (x, z) in new[] { (-344f, -633f), (-337f, -634f), (-350f, -627f) }) w.AddForage("forage.ember_pepper", x, z);
     }
 
     /// <summary>The character of that class played last and their world, or a new pair. With no class, whoever was played last. Damaged or newer saves are left alone and reported in <paramref name="note"/>.</summary>

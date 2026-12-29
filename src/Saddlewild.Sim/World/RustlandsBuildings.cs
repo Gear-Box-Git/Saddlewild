@@ -191,7 +191,7 @@ sealed partial class Structure
     void CopperSeam()
     {
         // A cliff face with the seam through it, and a scaffold up to where they stopped.
-        Rock(-24, -30, 24, -16, 14); Rock(-18, -30, 14, -18, 22); for (int k = 0; k < 9; k++) Box(k % 3 == 1 ? Cube.Moss : Cube.Copper, -22 + k * 5, 2 + k, -16, -17 + k * 5, 5 + k, -15); for (int k = 0; k < 9; k++) Box(Cube.Copper, -22 + k * 5, 2 + k, -18, -17 + k * 5, 5 + k, -16);
+        Rock(-24, -30, 24, -16, 14); Rock(-18, -30, 14, -18, 22); for (int k = 0; k < 9; k++) Box(k % 3 == 1 ? Cube.Copper : Cube.RoofTeal, -22 + k * 5, 2 + k, -16, -17 + k * 5, 5 + k, -15); for (int k = 0; k < 9; k++) Box(Cube.Copper, -22 + k * 5, 2 + k, -18, -17 + k * 5, 5 + k, -16);
         foreach (int x in new[] { -8, 0, 8 }) Box(Cube.Wood, x, 0, -11, x + 1, 9, -10); Box(Cube.Plank, -9, 8, -15, 10, 9, -10); for (int k = 0; k < 8; k++) Box(Cube.Plank, 10 + k * 2, 0, -14, 12 + k * 2, 8 - k, -11);
         BlockPile(-14, 2); Crates(14, 6); Lantern(-12, -9); Crane(-6, 40, 12); BlockPile(16, 62); BlockPile(-24, 84); Obelisk(28, 88, 3, 10);
     }
