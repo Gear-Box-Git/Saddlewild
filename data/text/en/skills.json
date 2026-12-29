@@ -48,7 +48,7 @@
   {"id": "skill.finish.about", "text": "One heavy strike, best on an enemy who is nearly down."},
   {"id": "skill.finish.rank", "text": "Each rank: {power}% more damage, and it recovers {cooldown}% faster."},
   {"id": "adventure.climbing", "text": "Climbing"},
-  {"id": "adventure.climbing.about", "text": "Jump at a wall and hold on. Your arms tire, and rest again on the ground."},
+  {"id": "adventure.climbing.about", "text": "Jump at a wall and keep the button held to catch it. Your arms tire, and rest again on the ground."},
   {"id": "adventure.climbing.rank", "text": "Each rank: you can climb {time}% longer."},
   {"id": "adventure.gliding", "text": "Gliding"},
   {"id": "adventure.gliding.about", "text": "Jump again when high in the air to open your glider."},

@@ -48,7 +48,7 @@ public sealed partial class FieldGame
     InputFrame Travelling()
     {
         int t = _frame; _hero.Health = _hero.MaxHealth; if (t == 400) { _hero.Place(_hero.Feet + new System.Numerics.Vector3(0, 30, 0), 0); _hero.Grounded = false; }
-        Buttons b = t is > 45 and < 55 or > 415 and < 419 ? Buttons.Jump : 0; return new(_world.Context.Tick, b, t < 400 ? new(0, -1) : new(t > 520 ? .7f : 0, -.7f), _camera.Yaw, 0);
+        Buttons b = t is > 45 and < 90 or > 415 and < 419 ? Buttons.Jump : 0; return new(_world.Context.Tick, b, t < 400 ? new(0, -1) : new(t > 520 ? .7f : 0, -.7f), _camera.Yaw, 0);
     }
     InputFrame Showing()
     {

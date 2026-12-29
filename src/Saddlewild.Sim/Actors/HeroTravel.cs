@@ -4,7 +4,7 @@ using Saddlewild.Sim.Progression;
 namespace Saddlewild.Sim.Actors;
 
 /// <summary>Getting about on foot: climbing walls until the arms tire, and the glider that comes at level 5.
-/// Jump at a wall to take hold. Jump again high in the air to open the glider.</summary>
+/// Jump at a wall and keep the button down to take hold, so nobody catches a wall by accident in a fight. Jump again high in the air to open the glider.</summary>
 public sealed partial class HeroSystem
 {
     public const int GliderLevel = 5;
@@ -37,9 +37,10 @@ public sealed partial class HeroSystem
         bool on = h.Grounded && h.ClimbOn > 0;          // still climbing: up from a ledge to the next one, however low, without another jump
         if (h.Arms < ArmsNeeded || wish.LengthSquared() < 0.25f || !h.InWater && !on && (h.Grounded || h.Velocity.Y > 2)) return false;
         var into = Square(wish); if (Vector3.Dot(Vector3.Normalize(wish), into) < 0.75f) return false;
+        if (!on && !h.Gliding && (h.Input.Held & Buttons.Jump) == 0) return false;
         // It has to stand in the way at the chest as well as the feet, or a step would do.
         if (!ctx.World.Move(h.Feet, h.HalfWidth, h.Height, into * 0.2f, StepUp).HitWall || !on && !ctx.World.Move(h.Feet + new Vector3(0, 0.9f, 0), h.HalfWidth, 0.5f, into * 0.2f, 0).HitWall) return false;
-        h.Feet = ctx.World.Move(h.Feet, h.HalfWidth, h.Height, into * 0.2f, 0).Feet; h.Climbing = true; h.JumpHeld = false; h.Yaw = Angles.Of(into); h.Velocity = Vector3.Zero; h.Grounded = h.InWater = false;
+        h.Feet = ctx.World.Move(h.Feet, h.HalfWidth, h.Height, into * 0.2f, 0).Feet; h.Climbing = true; h.JumpHeld = false; h.Buffered = 0; h.Yaw = Angles.Of(into); h.Velocity = Vector3.Zero; h.Grounded = h.InWater = false;
         ctx.Events.Add(new TookHold(ctx.Tick, h.Id)); return true;
     }
 

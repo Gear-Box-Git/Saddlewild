@@ -20,7 +20,7 @@ public class TravelTests
     }
     static List<ISimEvent> Go(SimWorld w, Hero h, float seconds, Vector2 move = default, Buttons held = 0, Func<bool>? until = null)
     { var seen = new List<ISimEvent>(); for (int i = 0; i < seconds * 60 && until?.Invoke() != true; i++) { h.Input = new(w.Context.Tick, held, move, 0, 0); w.Step(); seen.AddRange(w.Events); } return seen; }
-    static void Jump(SimWorld w, Hero h) { Go(w, h, 0.7f, North); Go(w, h, 0.4f, North, Buttons.Jump); }
+    static void Jump(SimWorld w, Hero h) { Go(w, h, 0.7f, North); Go(w, h, 1, North, Buttons.Jump, () => h.Climbing); Go(w, h, 0.02f, North); }
 
     [Fact] public void ClimbsAWallAndStandsOnTop()
     {
