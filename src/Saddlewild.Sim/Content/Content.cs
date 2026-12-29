@@ -106,7 +106,11 @@ public sealed record AttackDef(string Name, float Windup, float Active, float Re
 
 /// <summary>Creatures that live together at one spot, and come back some time after they are beaten.</summary>
 /// <param name="Again">Seconds until they return, once nobody is near.</param>
-public sealed record PackDef(ContentId Id, ContentId Location, System.Numerics.Vector2 Centre, int Level, IReadOnlyList<string> Members, float Again = 180) : IContentDef;
+public sealed record PackDef(ContentId Id, ContentId Location, System.Numerics.Vector2 Centre, int Level, IReadOnlyList<string> Members, float Again = 180, int UpTo = 0) : IContentDef
+{
+    /// <summary>The level it wakes at for a hero of this level: their own, but never below Level or above UpTo. Without UpTo it is always Level.</summary>
+    public int LevelFor(int hero) => Math.Clamp(hero, Level, Math.Max(Level, UpTo));
+}
 
 /// <summary>One hero or mount action. Times in seconds, Power as a multiple of the attacker's weapon power.</summary>
 /// <param name="Move">Share of normal running speed kept while the action plays.</param>

@@ -24,6 +24,10 @@ public sealed partial class TrustCard : Control
     string Words(string key) => Words(World, key);
     public static string FoodName(SimContext c, Mount m) { foreach (var f in c.Content.All<ForageDef>()) if (f.Food == m.Kind.Food) return Words(c, f.Id.Value); return m.Kind.Food.Value; }
 
+    /// <summary>More than one of it: "ember peppers", but "frost moss", which has a text of its own ending in ".many".</summary>
+    public static string Many(SimContext c, string key) { string own = Words(c, key + ".many"); return own == key + ".many" ? Words(c, key) + "s" : own; }
+    static string ManyFood(SimContext c, Mount m) { foreach (var f in c.Content.All<ForageDef>()) if (f.Food == m.Kind.Food) return Many(c, f.Id.Value); return FoodName(c, m); }
+
     public static bool FeedsFrom(Mount m, Hero h) => m.Wild is { } w && w.Suitor == h && w.Mood is WildMood.Testing or WildMood.Coming or WildMood.Eating;
     public static bool Guarded(SimContext c, Mount m) { foreach (var a in c.Actors) if (a is Enemy { Alive: true } && (a.Feet - m.Feet).Length() < 16) return true; return false; }
 
@@ -48,7 +52,7 @@ public sealed partial class TrustCard : Control
         {
             WildMood.Startled => "Startled. Let it settle.", WildMood.Eating => "Eating. Keep still.", WildMood.Coming => "Here it comes. Keep still.",
             WildMood.Testing => w.Parts switch { 0 => "It is curious. Keep still.", 1 => "It wants a look at you. Keep still.", 2 => "It is testing you. Do not flinch.", _ => "Nearly there. Keep still." },
-            _ => has ? $"Walk up slowly. Offer {Article(food)}." : $"It is hungry. Find {food}s.",
+            _ => has ? $"Walk up slowly. Offer {(ManyFood(World, m) == food ? food : Article(food))}." : $"It is hungry. Find {ManyFood(World, m)}.",
         };
     }
     bool _beside;

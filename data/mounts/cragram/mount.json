@@ -1,0 +1,3 @@
+{ "kind": "mount", "items": [
+  { "id": "mount.cragram", "kind": "Cragram", "nameKey": "mount.cragram", "runSpeed": 9.5, "swimSpeed": 3, "meterSeconds": 12, "wingbeats": 0, "seats": 1, "saddleSkill": "skill.headbutt", "food": "food.frost_moss" }
+] }

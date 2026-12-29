@@ -1,0 +1,20 @@
+{ "kind": "patch", "items": [
+  {"id": "patch.marrow.clover_barley", "forage": "forage.wild_barley", "centre": [26, -18]},
+  {"id": "patch.marrow.clover_berries", "forage": "forage.duskberry", "centre": [-28, -22]},
+  {"id": "patch.marrow.tower_caps", "forage": "forage.bell_cap", "centre": [-72, 118]},
+  {"id": "patch.marrow.ford_barley", "forage": "forage.wild_barley", "centre": [-82, -34]},
+  {"id": "patch.marrow.orchard_berries", "forage": "forage.duskberry", "centre": [-120, -190]},
+  {"id": "patch.marrow.orchard_caps", "forage": "forage.bell_cap", "centre": [-162, -232]},
+  {"id": "patch.marrow.mill_barley", "forage": "forage.wild_barley", "centre": [-276, 88]},
+  {"id": "patch.marrow.mill_redleaf", "forage": "forage.redleaf", "centre": [-322, 38]},
+  {"id": "patch.marrow.rise_redleaf", "forage": "forage.redleaf", "centre": [-336, -128]},
+  {"id": "patch.marrow.reed_redleaf", "forage": "forage.redleaf", "centre": [-46, 196]},
+  {"id": "patch.marrow.reed_berries", "forage": "forage.duskberry", "centre": [12, 236]},
+  {"id": "patch.marrow.den_caps", "forage": "forage.bell_cap", "centre": [178, -92]},
+  {"id": "patch.marrow.glade_caps", "forage": "forage.bell_cap", "centre": [214, 40]},
+  {"id": "patch.marrow.weir_redleaf", "forage": "forage.redleaf", "centre": [226, 160]},
+  {"id": "patch.marrow.haywain_barley", "forage": "forage.wild_barley", "centre": [-378, -50]},
+  {"id": "patch.marrow.warren_berries", "forage": "forage.duskberry", "centre": [-366, 220]},
+  {"id": "patch.marrow.hollow_caps", "forage": "forage.bell_cap", "centre": [52, -258]},
+  {"id": "patch.marrow.south_redleaf", "forage": "forage.redleaf", "centre": [92, 404]}
+] }

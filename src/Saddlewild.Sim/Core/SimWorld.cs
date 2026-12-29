@@ -68,11 +68,25 @@ public sealed class SimWorld
     }
 
     /// <summary>A wild mount that roams around a place and can be tamed.</summary>
+    /// <summary>Every place in data/mounts where wild mounts live.</summary>
+    public void AddWildFromData() => _taming.AddFromData(OnGround);
     public Mount AddWild(string mount, float x, float z, int level) => _taming.AddHome(Context, mount, OnGround(x, z), level);
     /// <summary>A mount caught in a snare. Its guards must be beaten before it can be freed.</summary>
     public Mount AddRescue(string mount, float x, float z, int level, params string[] guards) => _taming.AddHome(Context, mount, OnGround(x, z), level, true, guards.Length == 0 ? 0 : AddPack(x, z, level, guards));
     /// <summary>A bush that gives mount food, by its forage id.</summary>
     public Forage AddForage(string kind, float x, float z) => _taming.AddBush(Context, kind, OnGround(x, z));
+
+    /// <summary>Everything in data/forage: what can be gathered across the land.</summary>
+    public void AddPatchesFromData()
+    {
+        foreach (var p in Context.Content.All<PatchDef>())
+            for (int i = 0, tries = 0; i < p.Count && tries < 40; tries++)
+            {
+                // Sunflower steps: evenly spread, never on one another, and the same every time.
+                var at = p.Centre + p.Radius * MathF.Sqrt((tries + 0.5f) / (p.Count * 1.6f)) * new Vector2(MathF.Cos(tries * 2.4f), MathF.Sin(tries * 2.4f)); var ground = OnGround(at.X, at.Y);
+                if (ground.Y > Terrain.WaterLevel + 0.3f && !Terrain.Overlaps(ground + new Vector3(0, 0.05f, 0), 0.5f, 1.5f)) { AddForage(p.Forage.Value, at.X, at.Y); i++; }
+            }
+    }
 
     public Enemy AddEnemy(string def, int level, Vector3 at, int pack = 0)
     {
@@ -143,10 +157,10 @@ public sealed class SimWorld
         if (Context.Tick % 60 != 0) return;
         foreach (var p in _packs)
         {
-            bool alive = false, busy = false; float near = float.MaxValue;
-            foreach (var a in Context.Actors) { if (a is Enemy e && e.Pack == p.Id) { alive = true; busy |= e.Mood != EnemyMood.Idle; } if (a is Hero h) near = MathF.Min(near, Vector3.Distance(h.Feet, p.At)); }
+            bool alive = false, busy = false; float near = float.MaxValue; int level = 0;
+            foreach (var a in Context.Actors) { if (a is Enemy e && e.Pack == p.Id) { alive = true; busy |= e.Mood != EnemyMood.Idle; } if (a is Hero h && Vector3.Distance(h.Feet, p.At) is var d && d < near) (near, level) = (d, h.Level); }
             if (alive) { p.Empty = 0; if (p.Def is not null && near > 190 && !busy) { Context.Actors.RemoveAll(a => a is Enemy e && e.Pack == p.Id); p.Asleep = true; } continue; }
-            if (p.Asleep) { if (near < 115) Fill(p); }
+            if (p.Asleep) { if (near < 115) { if (p.Def is { } def) p.Level = def.LevelFor(level); Fill(p); } }
             else if ((p.Empty += 1) > p.Again && near > 45) { if (p.Def is null) Fill(p); else p.Asleep = true; }
         }
     }

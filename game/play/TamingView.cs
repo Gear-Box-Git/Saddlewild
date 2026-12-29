@@ -14,6 +14,7 @@ namespace Saddlewild.Game.Play;
 /// <summary>Everything seen and heard of taming: bushes, snares, food held out, the trust card, and how mounts say they need a rest.</summary>
 public sealed partial class TamingView : Node3D
 {
+    const float Seen = 130;
     static readonly Color[] Leaf = [new("4f9a3c"), new("38762f"), new("ff6a2b")], Wood = [new("7a4a28"), new("e3cf9a"), new("c79a63")], Trusting = [new("8fe39a"), new("d8ffd0"), new("ffce4a")];
     public SimContext World = null!; public Hero Hero = null!; public Hud Hud = null!; public TrustCard Card = null!; public SoundBank Sound = null!; public CubeEffects Cubes = null!; public Dictionary<EntityId, ActorView> Views = null!;
     readonly Dictionary<EntityId, BoxModel> _bushes = [], _snares = [], _food = []; readonly Dictionary<EntityId, float> _trust = []; readonly List<EntityId> _gone = []; readonly HashSet<EntityId> _feeding = [];
@@ -23,13 +24,13 @@ public sealed partial class TamingView : Node3D
         _feeding.Clear();
         foreach (var a in World.Actors)
         {
-            if (a is Forage f && !_bushes.ContainsKey(f.Id)) _bushes[f.Id] = Put(f.Def.Value, f);
+            if (a is Forage f && (f.Feet - Hero.Feet).Length() < Seen && !_bushes.ContainsKey(f.Id)) _bushes[f.Id] = Put(f.Def.Value, f);
             if (a is not Mount { Wild: { } w } m || !Views.TryGetValue(m.Id, out var v)) continue;
             if (m.State == MountState.Trapped && !_snares.ContainsKey(m.Id)) _snares[m.Id] = Put("prop.snare", m);
             if (w.Suitor is { } s && TrustCard.FeedsFrom(m, s)) { _feeding.Add(s.Id); Hold(s, m); }
             float before = _trust.GetValueOrDefault(m.Id); _trust[m.Id] = w.Trust; if (before < 2.55f && w.Trust is >= 2.55f and < 2.9f) { Sound.PlayAt(ActorView.Call(v.Actor, "charge"), v.Feet, .5f); Cubes.Puff(v.Feet, Vector3.Zero, 8); }     // the rush that tests them
         }
-        Clear(_bushes, id => World.Find(id) is null); Clear(_snares, id => World.Find(id) is not Mount { State: MountState.Trapped }); Clear(_food, id => !_feeding.Contains(id));
+        Clear(_bushes, id => World.Find(id) is not { } b || (b.Feet - Hero.Feet).Length() > Seen + 10); Clear(_snares, id => World.Find(id) is not Mount { State: MountState.Trapped }); Clear(_food, id => !_feeding.Contains(id));
         Card.Refresh(delta);
     }
     BoxModel Put(string model, Actor at) { var b = BoxModel.Create(model); AddChild(b); b.Position = Conv.View(at.Feet); b.Rotation = new(0, at.Yaw, 0); return b; }
@@ -56,7 +57,7 @@ public sealed partial class TamingView : Node3D
     /// <summary>The one thing Interact would do here, if anything.</summary>
     public string? Prompt()
     {
-        foreach (var a in World.Actors) if (a is Forage f && (f.Feet - Hero.Feet).Length() < TamingSystem.Reach) return $"Pick {TrustCard.Words(World, f.Def.Value)}s";
+        foreach (var a in World.Actors) if (a is Forage f && (f.Feet - Hero.Feet).Length() < TamingSystem.Reach) return TrustCard.Words(World, f.Def.Value + ".pick");
         if (Card.About is not { Wild: { } w } m || Hero.Riding is not null) return null; float gap = (m.Feet - Hero.Feet).Length();
         if (m.State == MountState.Trapped) return gap < TamingSystem.Reach + .5f && !TrustCard.Guarded(World, m) ? "Open the snare" : null;
         return gap < TamingSystem.OfferRange && MountFood.Any(Hero, m) && w.Mood is WildMood.Grazing or WildMood.Watching && gap < TamingSystem.OfferRange ? $"Offer {TrustCard.FoodName(World, m)}" : null;

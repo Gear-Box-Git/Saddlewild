@@ -10,6 +10,7 @@ This project follows [semantic versioning](https://semver.org).
 - Reading and seeing: captions stack up and point to where a sound comes from, bolder warning signs that need no sense of colour, brighter nights, and thinner rain and mist. Bars that run low show a mark as well as a colour.
 - Motion and flashes: camera shake has its own strength, and flashes can be softened.
 - Settings can be opened on the first screen, before the game begins. Large text no longer covers the mounts, the boss's health, your own, or the cards for wingbeats and wild animals.
+- Creatures in later regions will match your level within limits, so the three shards can be won in any order. Juniper and the reeve now say which bells fell silent and which way Odile went.
 - Every region and boss can have music and sounds of its own.
 - Balance: ordinary creatures, elites and Mother Snapper last as long as they should for every class, and levels come more slowly: about an hour to level 5. Weapon cubes are rarer, so a weapon takes longer to fill. Snapper Hollow opens at level 5.
 - Fraught beasts can be calmed. Tire one out, stand close, hum and keep still. It counts as beaten, gives more experience, and settles the rest of its pack a little.
@@ -46,8 +47,10 @@ This project follows [semantic versioning](https://semver.org).
 - Gear for five slots, a bag of 40 places, and a chest that catches whatever does not fit.
 - Treasure chests at old places in the valley and in Snapper Hollow. Everyone opens each one once, for loot of their own. One waits behind Mother Snapper.
 - Weapon cubes: up to 32 placed by hand on any weapon. They show on it and change speed, damage, handling and mounted power.
+- Cooking and crafting: gather mushrooms, berries, barley and herbs around Marrow Ford, cook five meals and brew potions at a campfire, and have a smith make gear, tack and weapon cubes from scrap. Meals help for a while with health, armour, potions or your mount..
 - Taming: find the food a wild mount likes, hold it out and keep still while it makes up its mind, in four parts. An Emberjack caught in a snare can be rescued, and wild ones graze at Ember Glade.
 - Mounts can be driven off by a beating and come back rested, and wait near by when they cannot follow.
+- The Cragram, a woolly ram. It runs up sheer cliffs for 12 seconds, gets its grip back on any ledge, and slides rather than falls when grip runs out. Headbutt throws whatever is in front of it. Wild ones live at Frostmoss Ledge and Ram Stair in the Whitehorn, and eat frost moss.
 - Change between the mounts in your stable at any time, even at a gallop. A tired or beaten one rests while it is away.
 - The Hushwing, a blue owl you can ride. Five wingbeats gain height, then it glides and never drops. Its Talon Drop dives on a foe and hits harder from higher up. Wild ones roost in Fernreach and eat moonmoths. It wears saddles, barding and bells like any mount.
 - An owl from your stable can catch you in mid-air, or lift you out of deep water.
