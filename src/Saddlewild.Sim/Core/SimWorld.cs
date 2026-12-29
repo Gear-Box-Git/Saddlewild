@@ -182,8 +182,8 @@ public sealed class SimWorld
         if (Context.Tick % 60 != 0) return;
         foreach (var p in _packs)
         {
-            bool alive = false, busy = false; float near = float.MaxValue; int level = 0; bool ready = p.Def is not { } d0 || d0.Needs is null && d0.Unless is null;
-            foreach (var a in Context.Actors) { if (a is Enemy e && e.Pack == p.Id) { alive = true; busy |= e.Mood != EnemyMood.Idle; } if (a is not Hero h) continue; float d = Vector3.Distance(h.Feet, p.At); if (d < near) (near, level) = (d, h.Level); if (!ready && d < 115) ready = (p.Def!.Needs is not { } need || h.Facts.Has(need)) && !(p.Def.Unless is { } gone && h.Facts.Has(gone)); }
+            bool alive = false, busy = false; float near = float.MaxValue; int level = 0; bool ready = p.Def is not { } d0 || d0.Needs is null && d0.Unless is null && d0.From == 0;
+            foreach (var a in Context.Actors) { if (a is Enemy e && e.Pack == p.Id) { alive = true; busy |= e.Mood != EnemyMood.Idle; } if (a is not Hero h) continue; float d = Vector3.Distance(h.Feet, p.At); if (d < near) (near, level) = (d, h.Level); if (!ready && d < 115) ready = h.Level >= p.Def!.From && (p.Def.Needs is not { } need || h.Facts.Has(need)) && !(p.Def.Unless is { } gone && h.Facts.Has(gone)); }
             if (alive) { p.Empty = 0; if (p.Def is not null && near > 190 && !busy) { Context.Actors.RemoveAll(a => a is Enemy e && e.Pack == p.Id); p.Asleep = true; } continue; }
             if (p.Asleep) { if (near < 115 && (ready || p.Rung > 0)) { if (p.Def is { } def) p.Level = p.Rung > 0 ? p.Rung : def.LevelFor(level); Fill(p); } }
             else if (p.Rung > 0) { }

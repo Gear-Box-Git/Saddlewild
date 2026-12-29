@@ -2,6 +2,9 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Mother Snapper is awake because of the silence, and angry because of the eggs.** Marrow Ford needed about as much again after level 5, and the brief fixes the number of main quests, so the fourth grew a middle. Reed bandits carrying her eggs out through the Warren gives every late place a reason to be visited.
+- **2026-12-29. A pack can wait for a level (`from`).** The new packs stand near places a newcomer visits, and beating them early brought level 5 eight minutes sooner. Rival: put them all far off, which makes the valley's middle empty again. A test keeps quests from asking for one too soon.
+- **2026-12-29. Most steps of the fourth quest are also met by beating Mother Snapper.** Anyone who goes down early is not sent back to look for eggs.
 - **2026-12-29. Copperhold keeps eleven side quests, so there are 41, not 30.** The brief's thirty are there, six in each open region. The other eleven come after or around the end of the story and none is needed for it.
 - **2026-12-29. The *Long Vesper* was lost sixty years ago, not last month.** Her crew saved the harbour when nobody rang the great bell. With the later date Odile would have drowned forty people by silencing it, and nobody in the story said so.
 - **2026-12-29. One calendar for the story**, in [design/06-main-story.md](design/06-main-story.md). Regions can be played in any order, so each dates things from the day the player wakes.

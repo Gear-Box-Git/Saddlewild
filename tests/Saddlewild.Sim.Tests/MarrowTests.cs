@@ -59,6 +59,18 @@ public class MarrowTests
         Assert.Equal(w.Context.Content.All<PackDef>().Sum(p => p.Members.Count), seen);
     }
 
+    /// <summary>A pack that waits for a stronger hero must never be asked for before the quest has seen to it that there is one.</summary>
+    [Fact] public void NoQuestSendsAnyoneToAPackThatIsNotOutYet()
+    {
+        var db = ContentDb.Load(); var bad = new List<string>();
+        foreach (var q in db.All<Saddlewild.Sim.Quests.QuestDef>())
+        {
+            int sure = 0;
+            foreach (var g in q.Steps.SelectMany(s => s.Goals)) if (g.Fact == "level") sure = Math.Max(sure, g.Count); else if (g.Fact.StartsWith("cleared.") && db.Get<PackDef>(new(g.Fact[8..])) is var p && p.From > sure) bad.Add($"{q.Id} asks for {p.Id}");
+        }
+        Assert.True(bad.Count == 0, string.Join('\n', bad));
+    }
+
     [Fact] public void PacksAndSpotsStandOnGoodGround()
     {
         var w = new SimWorld(7); var db = w.Context.Content;
