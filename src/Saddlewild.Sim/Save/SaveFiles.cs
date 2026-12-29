@@ -115,7 +115,7 @@ public sealed class SaveStore : IDisposable
     public void Put(WorldSave save) => Put(save.Id, () => Worlds.Write(save));
     void Put(Guid id, Action write)
     {
-        lock (_gate) { _waiting[id] = write; if (_busy) return; _busy = true; _worker = Task.Run(Work); }
+        lock (_gate) { _waiting[id] = write; if (_busy) return; _busy = true; _worker = Task.Factory.StartNew(Work, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default); }     // a thread of its own: a save must never queue behind other work
     }
     void Work()
     {

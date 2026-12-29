@@ -103,7 +103,7 @@ public static class MountCare
     public static void Refresh(Hero h, Mount m)
     {
         if (IndexOf(h, m.Record) is var i && i < 0) return;
-        var r = h.Stable[i]; m.Level = r.Level; (m.Gear, m.Armour) = GearOf(h, r); var look = LookOf(h, r); if (look != m.Look) m.Look = look;
+        var r = h.Stable[i]; m.Level = r.Level; m.Breed = r.Breed; (m.Gear, m.Armour) = GearOf(h, r); var look = LookOf(h, r); if (look != m.Look) m.Look = look;
     }
     static TackLook LookOf(Hero h, MountRecord r) { string Of(string slot) => Worn(h, r, slot)?.Def.Value ?? ""; var l = new TackLook(Of(TackSlots.Saddle), Of(TackSlots.Barding), Of(TackSlots.Bell)); return l == TackLook.Plain ? TackLook.Plain : l; }
 
@@ -124,7 +124,7 @@ public static class MountCare
     }
 
     /// <summary>What a new hero's friend starts as: level with the hero, so nobody has to begin again for a new mount.</summary>
-    public static MountRecord Fresh(Hero h, MountKind kind, Guid id) => new(id, kind, 0, "", Math.Max(1, h.Level), h.Xp, FirstBond, []);
+    public static MountRecord Fresh(Hero h, MountKind kind, Guid id, byte breed = 0) => new(id, kind, breed, "", Math.Max(1, h.Level), h.Xp, FirstBond, []);
 
     /// <summary>Why this cannot be done, as far as anyone but the host can tell, or null.</summary>
     public static string? WhyNot(Hero h, MountOrder order)

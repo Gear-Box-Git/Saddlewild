@@ -1,6 +1,7 @@
 """The Cragram: a heavy woolly ram with a dark face, small hooves and great curled horns. It walks up cliffs."""
 import math
 
+from tack import EXTRA, Fit, dress
 from boxkit import Clip, Model, cycle, wave
 
 X, FZ, HZ = 4.3, -8, 8.5
@@ -17,7 +18,8 @@ def cragram():
         wool="#e9dfc6", wool_dark="#cbbfa4", wool_deep="#aaa08c", leg="#d8c39c", hoof="#33262f", face="#66545f", face_dark="#54434e", muzzle="#dcc191",
         horn="#f0d28e", horn_dark="#cfa964", eye="#1c1512", glint="#fff6e4", nose="#2a1a1c", ear="#7d6873",
         saddle="#6e3420", saddle_dark="#43200f", roll="#e08a2c", roll_dark="#b96a1c", buckle="#ffce4a", lid="#4a3a45",
-        barding="#4b63b8", barding_dark="#36498c", bell="#ffce4a"))
+        barding="#4b63b8", barding_dark="#36498c", bell="#ffce4a", **EXTRA))
+    m.glow = ["shine"]
     m.bone("body", None, 0, 15, 0)
     m.bone("rear", "body", 0, 16, 2)
     m.bone("neck", "body", 0, 19, -9)
@@ -84,6 +86,7 @@ def cragram():
     m.pair("body", 9.2, 14.2, -1.2, .8, 2.4, 2.6, "saddle_dark", t)
     m.pair("body", 9.3, 18, -1.6, .8, 1.9, 3, "buckle", t)
     m.mid("body", 8.7, -1.3, 14, 1.2, 2.2, "saddle_dark", t)
+    t = "saddle.plain+trail"
     m.mid("rear", 24, 6.8, 14.4, 4.3, 4.5, "roll", t)
     m.pair("rear", 6.9, 24.4, 7.2, .7, 3.5, 3.7, "roll_dark", t)
     m.pair("rear", 3.2, 23.8, 6.6, 1.2, 4.8, 4.9, "saddle_dark", t)
@@ -100,9 +103,30 @@ def cragram():
     m.mid("head", 28.5, -20.7, 4.2, 3.2, 1.3, "barding", b)
     b = "bell"
     m.mid("neck", 17.1, -16.8, 14.1, 1.4, 10.6, "saddle_dark", b)
-    m.mid("neck", 14.1, -18.7, 3, 2.9, 2.4, "bell", b)
-    m.mid("neck", 13.4, -19.1, 3.8, .8, 3.2, "bell", b)
+    dress(m, Fit(panels=[("body", 8.7, 11.7, -12.7, 1.1, 8.6, 8.2), ("rear", 8.2, 12.7, 11.3, 1.1, 7.2, 2.7)], chest=("body", 10.6, -14.9, 11, 5), brow=("head", 31.7, -20.2, 5),
+                 flap=("body", 9.4, 14.8, 24.4, -3.8, 3.8), cantle=("body", 25.3, 7, 9.4), collar=("neck", 13.4, -17.5), pack=("rear", 24, 7.2)))
+    breeds(m)
     return m
+
+
+def breeds(m):
+    # Slatehorn: a second pair of horns, straight and tall
+    g = "breed.1"
+    for i, (y, s) in enumerate(((30.4, 3), (33, 2.6), (35.4, 2.1), (37.4, 1.5))):
+        m.pair("head", 1.5 + i * .55, y, -13.6 + i * .5, s, 2.8, s, "horn_dark" if i % 2 else "horn", g)
+    # Rustfleece: a long beard and a mane down the chest
+    g = "breed.2"
+    m.mid("jaw", 14.6, -22.6, 4.8, 4.3, 3.4, "wool_dark", g)
+    m.mid("jaw", 12.4, -22, 3, 2.4, 2.2, "wool_deep", g)
+    m.mid("neck", 12.2, -16.6, 8.6, 5, 2.4, "wool_dark", g)
+    m.mid("neck", 10, -16.1, 5.6, 2.4, 1.8, "wool_deep", g)
+    # Snowcrown: a heavy fringe, and a skirt of wool that hides its knees
+    g = "breed.3"
+    m.mid("head", 29.2, -21.1, 9.2, 2.6, 3.4, "wool", g)
+    m.pair("head", 1.2, 27.7, -20.9, 1.6, 1.8, 1, "wool_dark", g)
+    m.pair("body", 7.6, 7.6, -11, 1.7, 5.4, 6.4, "wool_dark", g)
+    m.pair("body", 7.5, 8.8, -4.2, 1.6, 4.6, 6, "wool", g)
+    m.pair("rear", 7.4, 7.8, 4.6, 1.6, 5.4, 7.4, "wool_dark", g)
 
 
 def clips(m):

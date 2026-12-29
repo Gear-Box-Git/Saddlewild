@@ -72,8 +72,8 @@ public sealed class Hero : Actor
     public int PartyLow, PartyHigh;
     /// <summary>The level this hero fights a creature at. Alone it is their own. In mixed company it moves towards the creature's, no further than the company's levels reach.</summary>
     public int LevelAgainst(int foe) => PartyHigh == 0 ? Level : Math.Clamp(foe, Math.Min(PartyLow, Level), Math.Max(PartyHigh, Level));
-    /// <summary>What a reward from a creature or place of some level is worth to this hero: in mixed company, never far above their own.</summary>
-    public int RewardLevel(int from) => PartyHigh == 0 ? from : Math.Min(from, Level + 3);
+    /// <summary>What a reward from a creature or place of some level is worth to this hero: in mixed company, and in the Far Reach where anyone may ride out as far as they dare, never far above their own.</summary>
+    public int RewardLevel(int from) => PartyHigh != 0 ? Math.Min(from, Level + 3) : World.FarLand.Holds(Feet.X) ? Math.Min(from, Level + 5) : from;
     /// <summary>What is left of a lunge towards a target, or negative without one.</summary>
     public float LungeGap = -1;
     /// <summary>Chosen by this player. See DifficultyDef.</summary>
@@ -123,6 +123,8 @@ public sealed class Mount : Actor
     public float RetreatLeft, SinceHurt = 99;
     /// <summary>Which record in the owner's stable this is.</summary>
     public Guid Record;
+    /// <summary>0 to 3; see BreedDef.</summary>
+    public byte Breed;
     /// <summary>Null once somebody owns it.</summary>
     public WildState? Wild;
     public bool Charging => ChargeLeft > 0;

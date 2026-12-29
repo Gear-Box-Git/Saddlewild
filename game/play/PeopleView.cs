@@ -13,6 +13,8 @@ namespace Saddlewild.Game.Play;
 public sealed partial class PeopleView : Node3D
 {
     const float Seen = 140;
+    /// <summary>No names over anybody's head, while there is something else to read.</summary>
+    public bool Hushed;
     public SimWorld World = null!; public Hero Hero = null!;
     sealed class Person { public required NpcDef Def; public BoxModel? Model; public Label3D? Name, Mark; public float Yaw; public bool Still; }
     readonly List<Person> _people = []; float _time, _look;
@@ -43,7 +45,7 @@ public sealed partial class PeopleView : Node3D
                 if (here && p.Model is null) Make(p); if (p.Model is null) continue;
                 p.Model.Visible = p.Name!.Visible = p.Mark!.Visible = here; p.Model.Position = at; p.Name.Position = at + Vector3.Up * 2.15f; p.Name.Visible &= at.DistanceTo(me) < 14; p.Mark.Visible &= HasNews(p.Def);
             }
-            if (p.Model is not { Visible: true } m) continue;
+            if (p.Model is not { Visible: true } m) continue; if (Hushed) p.Name!.Visible = p.Mark!.Visible = false;
             var to = me - m.Position; float want = to.Length() < 6 && !p.Still ? Mathf.Atan2(-to.X, -to.Z) : p.Def.Facing(World.Context.Content); p.Yaw = Mathf.LerpAngle(p.Yaw, want, 1 - Mathf.Exp(-6 * delta)); m.Rotation = new(0, p.Yaw, 0);
             p.Mark!.Position = m.Position + Vector3.Up * (2.75f + .1f * Mathf.Sin(_time * 3));
         }

@@ -1,0 +1,9 @@
+{ "kind": "wild", "items": [
+  { "id": "wild.emberjack.rustle_gate", "mount": "mount.emberjack", "level": 9, "homes": [[-505, 458]], "breeds": [1], "forage": "forage.ember_pepper", "bushes": [[-498, 464], [-510, 466], [-501, 450]] },
+  { "id": "wild.emberjack.last_lantern", "mount": "mount.emberjack", "level": 14, "homes": [[566, -520]], "breeds": [3], "forage": "forage.ember_pepper", "bushes": [[572, -514], [560, -512], [574, -526]] },
+  { "id": "wild.cragram.copper_seam", "mount": "mount.cragram", "level": 12, "homes": [[-782, -422]], "breeds": [2], "forage": "forage.frost_moss", "bushes": [[-776, -416], [-788, -414], [-774, -428]] },
+  { "id": "wild.hushwing.archers_notch", "mount": "mount.hushwing", "level": 15, "homes": [[250, -752]], "breeds": [2], "forage": "forage.moonmoth", "bushes": [[256, -746], [244, -760], [258, -758]] },
+  { "id": "wild.hushwing.siege_line", "mount": "mount.hushwing", "level": 17, "homes": [[655, 300]], "breeds": [1], "forage": "forage.moonmoth", "bushes": [[661, 306], [649, 307], [662, 294]] },
+  { "id": "wild.emberjack.cart_road", "mount": "mount.emberjack", "level": 11, "homes": [[-408, -768]], "breeds": [2], "forage": "forage.ember_pepper", "bushes": [[-402, -762], [-414, -760], [-400, -774]] },
+  { "id": "wild.hushwing.owl_stair", "mount": "mount.hushwing", "level": 11, "homes": [[-738, 1036]], "breeds": [3], "forage": "forage.moonmoth", "bushes": [[-732, 1042], [-744, 1030], [-730, 1030]] }
+] }

@@ -75,7 +75,7 @@ public sealed partial class TamingView : Node3D
             case TrustGained t when Views.TryGetValue(t.Mount, out var v): Sound.PlayAt(ActorView.Call(v.Actor, "happy"), v.Feet); Cubes.Sparkle(v.Feet, 18 + t.Parts * 8, Trusting); break;
             case MountTamed t when Views.TryGetValue(t.Player, out var v):
                 Cubes.Ring(v.Feet, 3, 40, Trusting, .9f); if (t.Player != Hero.Id) break;
-                bool now = Hero.Companion?.Record == t.Mount.Id || Hero.Stable.Count <= 1; Sound.Play("ui.quest"); Hud.Banner($"{t.Mount.Kind} tamed", now ? "It trusts you. Whistle, and climb on" : "It has joined your stable"); break;
+                bool now = Hero.Companion?.Record == t.Mount.Id || Hero.Stable.Count <= 1; Sound.Play("ui.quest"); Hud.Banner($"{TrustCard.Words(World, MountRules.BreedOf(World.Content, t.Mount.Kind, t.Mount.Breed).NameKey)} {t.Mount.Kind} tamed", now ? "It trusts you. Whistle, and climb on" : "It has joined your stable"); break;
             case MountRetreated r when Views.TryGetValue(r.Mount, out var v): Sound.PlayAt(ActorView.Call(v.Actor, "retreat"), v.Feet); if (r.Mount == Hero.Companion?.Id) Hud.Refuse("your mount needs a rest"); break;
             case MountRecovered r when Views.TryGetValue(r.Mount, out var v): Sound.PlayAt(ActorView.Call(v.Actor, "answer"), v.Feet); v.Anim.PlayAction("happy"); break;
             case MountSwapped s when Views.TryGetValue(s.To, out var v):

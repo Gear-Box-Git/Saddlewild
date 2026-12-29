@@ -19,7 +19,7 @@ It needs 64-bit Windows 10 or later and a graphics card that supports Vulkan or 
 | Pick, open, offer food, calm | Tap D-pad down | G |
 | Potion | Hold D-pad down | 1 |
 | Bag | View | I |
-| Skills, journal | LB and RB in any menu | K, J |
+| Map, skills, journal | LB and RB in any menu | M, K, J |
 | Menu | Start | Esc |
 
 On a Pondback, press jump to dive and look up or down to steer. Hold jump to rise; come up fast to leap. One breath lasts twenty seconds, and the turtle floats up by itself when it runs out. A friend standing beside your Pondback can press the use button to climb on behind you.
@@ -36,6 +36,8 @@ Press Settings on the first screen (R, or Y on a pad) to set these before you st
 First choose who you are. The bottom of each menu always shows what the buttons do there. You gain a skill point with each level; take points back for free beside a campfire. Cook at a campfire and have a smith make things on the Craft page, which Interact opens there; eat a meal from the bag. In the bag you can wear what you find, break it down for scrap, and use scrap to bring old gear up to your level. In the smithy, put cubes on your weapon one at a time.
 
 Some beasts are fraught: they have a snapped bell-cord, plum hackles and wide eyes. When one is worn down to half its health, or dazed, stand close on foot, press the use button and keep still. Calming one counts as beating it, and gives more experience.
+
+Banners by the road mark a race. Ride up, press the use button, and beat the riders you can see through. Outside a dungeon you have beaten stands a small bell: ring it to wake the place again, stronger with every toll. And when the story is told, ride the causeway east of Copperhold Keep. Your times and medals are in the journal.
 
 ## With friends
 

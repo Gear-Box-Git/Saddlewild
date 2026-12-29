@@ -31,8 +31,10 @@ public abstract partial class Screen : Control
 /// <summary>Opens the menus, moves between them, and turns pad, keys and mouse into the same few actions.</summary>
 public sealed partial class ScreenHost : Control
 {
-    static readonly (string Id, string Name)[] Tabs = [("Bag", "Bag"), ("Smithy", "Smithy"), ("Craft", "Craft"), ("Stable", "Stable"), ("Skills", "Skills"), ("Journal", "Journal"), ("Friends", "Friends"), ("Settings", "Settings"), ("Menu", "Menu")];
+    static readonly (string Id, string Name)[] Tabs = [("Map", "Map"), ("Bag", "Bag"), ("Smithy", "Smithy"), ("Craft", "Craft"), ("Stable", "Stable"), ("Skills", "Skills"), ("Journal", "Journal"), ("Friends", "Friends"), ("Settings", "Settings"), ("Menu", "Menu")];
     public PlayerInput Input { get; init; } = null!; public IBook Book { get; init; } = null!; public Options Options { get; init; } = null!; public Friends Friends { get; init; } = new();
+    /// <summary>What the bell on the page called Toll can do.</summary>
+    public TollOffer? Toll { get; set; }
     /// <summary>True while a menu is up. Whole says it covers the world, so the world need not be drawn.</summary>
     public event Action<bool, bool>? Shown; public event Action? Unstick, Quit;
     /// <summary>Set to one menu before the game has begun, when there is nothing else to show.</summary>
@@ -52,7 +54,7 @@ public sealed partial class ScreenHost : Control
         foreach (var (name, key) in new[] { ("ui_up", Key.W), ("ui_down", Key.S), ("ui_left", Key.A), ("ui_right", Key.D) }) { bool has = false; foreach (var e in InputMap.ActionGetEvents(name)) if (e is InputEventKey k && k.PhysicalKeycode == key) has = true; if (!has) InputMap.ActionAddEvent(name, new InputEventKey { PhysicalKeycode = key }); }
     }
 
-    Screen Make(string id) => id switch { "Bag" => new BagScreen(), "Smithy" => new SmithyScreen(), "Stable" => new StableScreen(), "Skills" => new SkillScreen(), "Craft" => new CraftScreen(), "Journal" => new JournalScreen(), "Settings" => new SettingsScreen(), "Friends" => new FriendScreen(), "Trade" => new TradeScreen(), _ => new MenuScreen() };
+    Screen Make(string id) => id switch { "Bag" => new BagScreen(), "Smithy" => new SmithyScreen(), "Stable" => new StableScreen(), "Skills" => new SkillScreen(), "Craft" => new CraftScreen(), "Journal" => new JournalScreen(), "Map" => new MapScreen(), "Settings" => new SettingsScreen(), "Friends" => new FriendScreen(), "Trade" => new TradeScreen(), "Toll" => new TollScreen(), _ => new MenuScreen() };
     public void Open(string id)
     {
         bool fresh = !Visible; Drop(); Name0 = id; Visible = true; Current = Make(id); Current.Host = this; Show(Current); UiKit.Sound?.Invoke(fresh ? "ui.accept" : "ui.move"); Shown?.Invoke(true, Current.Covers);
@@ -72,7 +74,7 @@ public sealed partial class ScreenHost : Control
 
     void BuildTabs()
     {
-        _tabs?.QueueFree(); _tabs = null; if (Only is not null || Name0 == "Trade") return; _tabs = UiKit.Row(8); int size = UiKit.Scale > 1.15f ? 18 : 21;
+        _tabs?.QueueFree(); _tabs = null; if (Only is not null || Name0 is "Trade" or "Toll") return; _tabs = UiKit.Row(8); int size = UiKit.Scale > 1.15f ? 18 : 21;
         _tabs.AddChild(PromptBar.Key(PromptBar.Face(Act.Prev, Input.UsingPad), 18));
         foreach (var (id, name) in Tabs)
         {

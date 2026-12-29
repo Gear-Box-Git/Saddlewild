@@ -101,7 +101,7 @@ public static class Journey
         h.Place(w.OnGround(fire.Centre.X + 2.2f, fire.Centre.Y + 1.4f), 0); h.Campfire = h.LastSafe = h.Feet; Lab.SpendPoints(h); Lab.Equip(h, new(kind, null, level)); w.AddMount("mount.emberjack", h, w.OnGround(fire.Centre.X + 5, fire.Centre.Y + 3), "tuning.ride.emberjack"); h.Facts.Add("tamed.emberjack", 1); h.Facts.Add("tamed.any", 1); return (w, h);
     }
     /// <summary>Puts on whatever is better than what is worn.</summary>
-    static void Wear(Hero h, ItemDef found)
+    internal static void Wear(Hero h, ItemDef found)
     {
         if (h.Items is not { } bag) return; float Worth(ItemInstance i) => HeroStats.Quality(i.Level, h.Level) * (found.Slot == Slots.Weapon ? HeroStats.WeaponRarity(i.Rarity) : HeroStats.ArmourRarity(i.Rarity));
         var best = bag.Bag.Where(i => bag.Def(i) is { } d && d.Slot == found.Slot && d.Suits(h.Class)).MaxBy(Worth);

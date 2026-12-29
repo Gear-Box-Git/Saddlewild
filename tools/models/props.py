@@ -179,4 +179,76 @@ def chest():
     return m
 
 
-ALL = [ember_pepper, pepper_bush, lantern_lily, lily_clump, frost_moss, moss_rock, moonmoth, moonbell, snare, chest]
+def race_flag():
+    """One side of a race gate: a pole as tall as a mounted rider, with a pennant on a bone of its own so that it can fly. The cloth points to +X."""
+    m = Model("prop.race_flag", palette=dict(wood="#8a5a30", wood_dark="#62391f", band="#d9a441", cloth="#ffce4a", cloth_dark="#e8a23c", tip="#fff1b8", stone="#8f9a86"))
+    m.glow = ["tip", "cloth", "cloth_dark"]
+    m.bone("root", None, 0, 0, 0)
+    m.bone("flag", "root", 1.5, 66, 0)
+    m.bone("flag2", "flag", 17, 62, 0)
+    b = lambda *a: m.box("root", *a)
+    b(-5, -6, -5, 10, 9, 10, "stone")
+    b(-3.5, 3, -3.5, 7, 3, 7, "wood_dark")
+    b(-1.5, 6, -1.5, 3, 72, 3, "wood")
+    for y in (24, 43, 76.4):
+        b(-2.2, y, -2.2, 4.4, 2, 4.4, "band")
+    b(-2, 78, -2, 4, 4, 4, "tip")
+    f = lambda *a: m.box("flag", *a)
+    f(1.5, 48, -.6, 16, 28, 1.2, "cloth")
+    f(1.5, 59, -.8, 16, 6, 1.6, "cloth_dark")
+    g = lambda *a: m.box("flag2", *a)
+    g(17.5, 51, -.6, 9, 22, 1.2, "cloth")
+    g(26.5, 55, -.6, 8, 14, 1.2, "cloth")
+    g(34.5, 59, -.6, 5, 6, 1.2, "cloth")
+    g(17.5, 59, -.8, 17, 6, 1.6, "cloth_dark")
+    return m
+
+
+def race_buoy():
+    """The same at sea: a barrel that floats, and a short pennant."""
+    m = Model("prop.race_buoy", palette=dict(wood="#8a5a30", band="#d9a441", cloth="#ffce4a", cloth_dark="#e8a23c", tip="#fff1b8", float="#f47a54", white="#f7f0dc"))
+    m.glow = ["tip", "cloth", "cloth_dark"]
+    m.bone("root", None, 0, 0, 0)
+    m.bone("flag", "root", 1.5, 40, 0)
+    m.bone("flag2", "flag", 13, 40, 0)
+    b = lambda *a: m.box("root", *a)
+    for y, r, h, c in ((-10, 9, 5, "float"), (-5, 12, 6, "float"), (1, 12, 4, "white"), (5, 10, 4, "float"), (9, 6, 3, "band")):
+        b(-r, y, -r * .72, r * 2, h, r * 1.44, c)
+        b(-r * .72, y, -r, r * 1.44, h, r * 2, c)
+    b(-1.5, 12, -1.5, 3, 36, 3, "wood")
+    b(-2.2, 48, -2.2, 4.4, 4.4, 4.4, "tip")
+    f = lambda *a: m.box("flag", *a)
+    f(1.5, 32, -.6, 12, 15, 1.2, "cloth")
+    f(1.5, 37.5, -.8, 12, 4, 1.6, "cloth_dark")
+    g = lambda *a: m.box("flag2", *a)
+    g(13.5, 34, -.6, 7, 11, 1.2, "cloth")
+    g(20.5, 37, -.6, 5, 5, 1.2, "cloth")
+    return m
+
+
+def toll_bell():
+    """A bell at shoulder height in a frame of its own, with a rope. It hangs from a bone, so that it can swing about X."""
+    m = Model("prop.toll_bell", unit=.0625, palette=dict(wood="#6d4526", wood_dark="#4a2c18", roof="#2f9c95", roof_dark="#247a78", copper="#c8743c", copper_light="#e79a58", copper_dark="#99512a", rope="#e3cf9a", tongue="#ffce4a", stone="#8f9a86"))
+    m.glow = ["tongue"]
+    m.bone("root", None, 0, 0, 0)
+    m.bone("bell", "root", 0, 34, 0)
+    b = lambda *a: m.box("root", *a)
+    b(-17, -6, -9, 34, 9, 18, "stone")
+    for x in (-14, 11):
+        b(x, 3, -1.5, 3, 34, 3, "wood")
+        b(x - .6, 3, -6, 4.2, 3, 12, "wood_dark")
+    b(-18, 35, -2, 36, 3.5, 4, "wood_dark")
+    for y, w, c in ((38.5, 9, "roof"), (41, 6.4, "roof_dark"), (43.5, 3.8, "roof"), (46, 1.4, "roof_dark")):
+        b(-19, y, -w, 38, 2.5, w * 2, c)
+    k = lambda *a: m.box("bell", *a)
+    k(-1.2, 31, -1.2, 2.4, 4, 2.4, "wood_dark")
+    for y, r, h, c in ((28, 3, 3, "copper_light"), (22, 5, 6, "copper"), (17, 6, 5, "copper_light"), (13, 7.4, 4, "copper"), (11, 8.6, 2, "copper_dark")):
+        k(-r, y, -r * .7, r * 2, h, r * 1.4, c)
+        k(-r * .7, y, -r, r * 1.4, h, r * 2, c)
+    k(-1.4, 8, -1.4, 2.8, 4, 2.8, "tongue")
+    k(-.5, 3, -.5, 1, 6, 1, "rope")
+    k(-1, 1.6, -1, 2, 2, 2, "rope")
+    return m
+
+
+ALL = [ember_pepper, pepper_bush, lantern_lily, lily_clump, frost_moss, moss_rock, moonmoth, moonbell, snare, chest, race_flag, race_buoy, toll_bell]

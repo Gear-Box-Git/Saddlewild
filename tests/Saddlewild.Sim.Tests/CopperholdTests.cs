@@ -98,6 +98,20 @@ public class CopperholdTests(ITestOutputHelper say)
         Assert.True(h.Facts.Has("quest.done.quest.main.20"), $"after {t / 3600} minutes at {h.Feet}: " + string.Join(", ", Saddlewild.Sim.Quests.QuestLog.All(w.Context.Content, h.Facts).Where(v => v.Def.Main && v.State == Saddlewild.Sim.Quests.QuestState.Active).Select(v => $"{v.Def.Id} step {v.Step}")));
     }
 
+    /// <summary>The three shards can be won in any order. Whichever comes last opens the last chapter, and nothing before it does.</summary>
+    [Fact] public void TheShardsCanBeWonInAnyOrder()
+    {
+        var db = ContentDb.Load(); var quests = db.All<Saddlewild.Sim.Quests.QuestDef>().Where(q => q.Main).ToDictionary(q => q.Id.Value); string Id(int n) => $"quest.main.{n:00}"; int[][] regions = [[8, 9, 10], [11, 12, 13], [14, 15, 16]];
+        foreach (var order in new[] { "012", "021", "102", "120", "201", "210" })
+        {
+            var f = new Saddlewild.Sim.Quests.FactBook(); void Finish(int n) { f.Add("quest.started." + Id(n), 1); f.Add("quest.done." + Id(n), 1); }
+            bool Open(int n) => Saddlewild.Sim.Quests.QuestLog.StateOf(quests[Id(n)], f) != Saddlewild.Sim.Quests.QuestState.Locked;
+            for (int n = 1; n <= 7; n++) { Assert.True(Open(n), $"{Id(n)} is shut"); Finish(n); }
+            foreach (char r in order) foreach (int n in regions[r - '0']) { Assert.False(Open(17), $"the last chapter opens before {Id(n)} in order {order}"); Assert.True(Open(n), $"{Id(n)} is shut in order {order}"); Finish(n); }
+            for (int n = 17; n <= 20; n++) { Assert.True(Open(n), $"{Id(n)} is shut in order {order}"); Finish(n); }
+        }
+    }
+
     [Fact] public void TheLastChapterWaitsForEveryRegionThatIsWritten()
     {
         var quests = ContentDb.Load().All<Saddlewild.Sim.Quests.QuestDef>().ToDictionary(q => q.Id.Value); var waits = quests["quest.main.17"].NeedsQuests.Select(q => q.Value).ToArray();

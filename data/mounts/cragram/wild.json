@@ -1,4 +1,4 @@
 { "kind": "wild", "items": [
-  { "id": "wild.cragram.frostmoss_ledge", "mount": "mount.cragram", "level": 14, "homes": [[874, -768], [888, -752]], "forage": "forage.frost_moss", "bushes": [[880, -760], [891, -765], [868, -757], [879, -748]] },
-  { "id": "wild.cragram.ram_stair", "mount": "mount.cragram", "level": 16, "homes": [[340, -1068]], "forage": "forage.frost_moss", "bushes": [[335, -1054], [349, -1058]] }
+  { "id": "wild.cragram.frostmoss_ledge", "mount": "mount.cragram", "level": 14, "homes": [[874, -768], [888, -752]], "breeds": [0, 1], "forage": "forage.frost_moss", "bushes": [[880, -760], [891, -765], [868, -757], [879, -748]] },
+  { "id": "wild.cragram.ram_stair", "mount": "mount.cragram", "level": 16, "homes": [[340, -1068]], "breeds": [3], "forage": "forage.frost_moss", "bushes": [[335, -1054], [349, -1058]] }
 ] }

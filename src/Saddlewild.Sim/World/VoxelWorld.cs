@@ -6,7 +6,7 @@ namespace Saddlewild.Sim.World;
 public sealed class VoxelWorld(IWorldGenerator generator, uint seed, float waterLevel, int maxChunks = 768) : IVoxelWorld
 {
     const int N = SimConst.ChunkCubes, P = N + 2;
-    const float Cs = SimConst.CubeSize, Skin = 0.001f, MaxStep = 0.4f;
+    const float Cs = SimConst.CubeSize, MaxStep = 0.4f;
 
     sealed class Chunk { public ChunkPos Pos; public long Used; public readonly byte[] Cubes = new byte[P * P * P]; }
     readonly Dictionary<ChunkPos, Chunk> _chunks = [];
@@ -44,13 +44,15 @@ public sealed class VoxelWorld(IWorldGenerator generator, uint seed, float water
         return c;
     }
 
+    /// <summary>The gap kept from walls. Far from the middle of the world numbers are coarser, so the gap has to grow with them.</summary>
+    static float SkinAt(in Vector3 p) => MathF.Max(0.001f, MathF.Max(MathF.Abs(p.X), MathF.Abs(p.Z)) * (1f / (1 << 21)));
     static int Cell(float v) => (int)MathF.Floor(v / Cs);
 
     public bool Overlaps(in Vector3 feet, float halfWidth, float height)
     {
-        int x0 = Cell(feet.X - halfWidth + Skin), x1 = Cell(feet.X + halfWidth - Skin);
-        int y0 = Cell(feet.Y + Skin), y1 = Cell(feet.Y + height - Skin);
-        int z0 = Cell(feet.Z - halfWidth + Skin), z1 = Cell(feet.Z + halfWidth - Skin);
+        float skin = SkinAt(feet); int x0 = Cell(feet.X - halfWidth + skin), x1 = Cell(feet.X + halfWidth - skin);
+        int y0 = Cell(feet.Y + skin), y1 = Cell(feet.Y + height - skin);
+        int z0 = Cell(feet.Z - halfWidth + skin), z1 = Cell(feet.Z + halfWidth - skin);
         for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++)
             if (Cubes.IsSolid(Raw(x, y, z))) return true;
         return false;
@@ -58,7 +60,7 @@ public sealed class VoxelWorld(IWorldGenerator generator, uint seed, float water
 
     public MoveResult Move(in Vector3 feet, float halfWidth, float height, in Vector3 delta, float stepUp)
     {
-        var p = feet; bool grounded = false, wall = false, ceiling = false; var normal = Vector3.Zero;
+        float skin = SkinAt(feet); var p = feet; bool grounded = false, wall = false, ceiling = false; var normal = Vector3.Zero;
         float longest = MathF.Max(MathF.Abs(delta.X), MathF.Max(MathF.Abs(delta.Y), MathF.Abs(delta.Z)));
         int steps = Math.Max(1, (int)MathF.Ceiling(longest / MaxStep));
         var d = delta / steps;
@@ -70,8 +72,8 @@ public sealed class VoxelWorld(IWorldGenerator generator, uint seed, float water
             {
                 var q = p with { Y = p.Y + d.Y };
                 if (!Overlaps(q, halfWidth, height)) p = q;
-                else if (d.Y < 0) { p.Y = MathF.Min(p.Y, (Cell(q.Y + Skin) + 1) * Cs); grounded = true; }
-                else { p.Y = MathF.Max(p.Y, Cell(q.Y + height - Skin) * Cs - height); ceiling = true; }
+                else if (d.Y < 0) { p.Y = MathF.Min(p.Y, (Cell(q.Y + skin) + 1) * Cs); grounded = true; }
+                else { p.Y = MathF.Max(p.Y, Cell(q.Y + height - skin) * Cs - height); ceiling = true; }
             }
         }
         return new(p, grounded, wall, ceiling, normal);
@@ -79,21 +81,21 @@ public sealed class VoxelWorld(IWorldGenerator generator, uint seed, float water
 
     void Slide(ref Vector3 p, in Vector3 d, float hw, float height, float stepUp, ref bool wall, ref Vector3 normal)
     {
-        var q = p + d;
+        float skin = SkinAt(p); var q = p + d;
         if (!Overlaps(q, hw, height)) { p = q; return; }
-        int baseCell = Cell(p.Y + Skin);
-        for (int up = 1; up * Cs <= stepUp + Skin; up++)
+        int baseCell = Cell(p.Y + skin);
+        for (int up = 1; up * Cs <= stepUp + skin; up++)
         {
             float y = (baseCell + up) * Cs;
-            if (y - p.Y > stepUp + Skin) break;
+            if (y - p.Y > stepUp + skin) break;
             if (Overlaps(p with { Y = y }, hw, height)) break;              // no headroom
             if (!Overlaps(q with { Y = y }, hw, height)) { p = q with { Y = y }; return; }
         }
         wall = true;
-        if (d.X > 0) { p.X = MathF.Max(p.X, Cell(q.X + hw - Skin) * Cs - hw); normal = -Vector3.UnitX; }
-        else if (d.X < 0) { p.X = MathF.Min(p.X, (Cell(q.X - hw + Skin) + 1) * Cs + hw); normal = Vector3.UnitX; }
-        else if (d.Z > 0) { p.Z = MathF.Max(p.Z, Cell(q.Z + hw - Skin) * Cs - hw); normal = -Vector3.UnitZ; }
-        else { p.Z = MathF.Min(p.Z, (Cell(q.Z - hw + Skin) + 1) * Cs + hw); normal = Vector3.UnitZ; }
+        if (d.X > 0) { p.X = MathF.Max(p.X, Cell(q.X + hw - skin) * Cs - hw); normal = -Vector3.UnitX; }
+        else if (d.X < 0) { p.X = MathF.Min(p.X, (Cell(q.X - hw + skin) + 1) * Cs + hw); normal = Vector3.UnitX; }
+        else if (d.Z > 0) { p.Z = MathF.Max(p.Z, Cell(q.Z + hw - skin) * Cs - hw); normal = -Vector3.UnitZ; }
+        else { p.Z = MathF.Min(p.Z, (Cell(q.Z - hw + skin) + 1) * Cs + hw); normal = Vector3.UnitZ; }
     }
 
     public bool Raycast(in Vector3 from, in Vector3 dir, float maxDistance, out VoxelHit hit) => Raycast(from, dir, maxDistance, false, out hit);

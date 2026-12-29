@@ -90,9 +90,9 @@ public sealed partial class Card : Button
     bool _marked;
 
     public Card() : this(new(0, 0)) { }
-    public Card(Vector2 size, Color? colour = null, int margin = 14, int radius = 16)
+    public Card(Vector2 size, Color? colour = null, int margin = 14, int radius = 16, Color? edge = null)
     {
-        CustomMinimumSize = size; var c = colour ?? UiKit.Raised; (_calm, _lit) = (UiKit.Box(c, radius), UiKit.Box(c.Lightened(.06f), radius, 0, UiKit.Gold)); Restyle();
+        CustomMinimumSize = size; var c = colour ?? UiKit.Raised; (_calm, _lit) = (UiKit.Box(c, radius), UiKit.Box(c.Lightened(.06f), radius, 0, edge ?? UiKit.Gold)); Restyle();
         foreach (string side in (ReadOnlySpan<string>)["left", "right", "top", "bottom"]) Body.AddThemeConstantOverride("margin_" + side, margin);
         AddChild(Body); Body.SetAnchorsPreset(LayoutPreset.FullRect); AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
         FocusEntered += () => { Restyle(); if (!Quiet) UiKit.Sound?.Invoke("ui.move"); Chosen?.Invoke(); }; FocusExited += Restyle; MouseEntered += () => { if (!HasFocus()) GrabFocus(); };

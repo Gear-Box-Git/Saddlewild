@@ -32,9 +32,16 @@ public sealed class ReachGenerator(ReachPlan? plan = null) : IWorldGenerator
 
     public int SurfaceCube(uint seed, int x, int z) => Noise.Floor(Layout(seed).At(x, z).Height);
 
+    /// <summary>Height and top cube of one column, for the map. Positions in cubes.</summary>
+    internal static (int Height, Cube Top) Look(ReachLayout l, int x, int z) { var c = l.At(x, z); int h = Noise.Floor(c.Height); return (h, Ground(l.Seed, x, z, h, c).Top); }
+    /// <summary>The kind of tree in one square of the planting grid, or null. Rocks do not count.</summary>
+    internal static Cube? TreeIn(ReachLayout l, int cellX, int cellZ) => Grow(l, cellX, cellZ, out var t) ? t.Kind switch { Growth.Autumn => Cube.LeafAutumn, Growth.Pine => Cube.Pine, Growth.SnowPine => Cube.Snow, Growth.Palm => Cube.PalmLeaf, Growth.Round => Cube.LeafGreen, _ => null } : null;
+    internal const int PlantingGrid = TreeCell;
+
     /// <summary>The region a place in the world belongs to, in metres.</summary>
     public Region RegionAt(uint seed, float x, float z)
     {
+        if (FarLand.Holds(x)) return Region.FarReach;
         var keep = new System.Numerics.Vector2(x - 750, z - 50); if (keep.LengthSquared() < 330 * 330) return Region.CopperholdKeep;
         var c = Layout(seed).At(Noise.Floor(x * 2), Noise.Floor(z * 2));
         if (c.White > 0.5f) return Region.Whitehorn; if (c.Rust > 0.5f) return Region.Rustlands; if (c.Fern > 0.5f) return Region.Fernreach;
@@ -79,9 +86,11 @@ public sealed class ReachGenerator(ReachPlan? plan = null) : IWorldGenerator
                     if (s.Count == s.Trees.Length) Array.Resize(ref s.Trees, s.Count * 2);
                     s.Trees[s.Count++] = t; s.High = Math.Max(s.High, (t.Ground + TreeTall) / size);
                 }
-        foreach (var b in l.Structures) if (b.Touches(x0, z0, x0 + span, z0 + span)) { s.High = Math.Max(s.High, b.Top / size + 1); s.Low = Math.Min(s.Low, b.Bottom / size - 1); }
+        foreach (var b in Buildings(l, x0, z0, span)) if (b.Touches(x0, z0, x0 + span, z0 + span)) { s.High = Math.Max(s.High, b.Top / size + 1); s.Low = Math.Min(s.Low, b.Bottom / size - 1); }
         return s;
     }
+
+    static Structure[] Buildings(ReachLayout l, int x, int z, int span) => x + span >= FarLand.FirstX && l.Far is { } far ? far.BuildingsNear(x, z, x + span, z + span) : l.Structures;
 
     /// <summary>The tree rooted in one square of the planting grid, if it has one.</summary>
     static bool Grow(ReachLayout l, int cellX, int cellZ, out Tree t)
@@ -134,7 +143,7 @@ public sealed class ReachGenerator(ReachPlan? plan = null) : IWorldGenerator
             { uint f = Noise.Hash(ox + x, oz + z, seed + 31); if (above >= 0 && above < P && f % 420 == 0) cubes[i + above * P * P] = (byte)((byte)Cube.FlowerWhite + (f >> 12) % 3); }
         }
         for (int i = 0; i < s.Count; i++) Plant(cubes, seed, s.Trees[i], ox, oy, oz, detail);
-        foreach (var b in l.Structures) if (b.Touches(ox, oz, ox + P * size, oz + P * size)) b.Fill(cubes, ox, oy * size, oz, detail);
+        foreach (var b in Buildings(l, ox, oz, P * size)) if (b.Touches(ox, oz, ox + P * size, oz + P * size)) b.Fill(cubes, ox, oy * size, oz, detail);
         return true;
     }
 

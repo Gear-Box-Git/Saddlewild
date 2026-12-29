@@ -30,12 +30,16 @@ public sealed partial class BoxModel : Node3D
     /// <summary>The colours this model shows most of, for bits that fly off it. Each comes as often as it is seen.</summary>
     public Color[] Chips => Data.Chips;
 
+    static ModelData Of(string id) { if (!Loaded.TryGetValue(id, out var data)) Loaded[id] = data = ModelData.Load(id); return data; }
+    /// <summary>The box groups a model has, any of which can be left out.</summary>
+    public static IReadOnlyList<string> GroupsOf(string id) => Of(id).Groups;
+
     /// <param name="id">File name without .json, such as "hero.warden" or "mount.emberjack".</param>
     /// <param name="colours">Replaces palette colours by name: a breed's coat, a hero's skin.</param>
     /// <param name="hide">Box groups to leave out, such as "tack" on a wild mount.</param>
     public static BoxModel Create(string id, IReadOnlyDictionary<string, Color>? colours = null, params string[] hide)
     {
-        if (!Loaded.TryGetValue(id, out var data)) Loaded[id] = data = ModelData.Load(id);
+        var data = Of(id);
         var model = new BoxModel { Data = data, Name = id.Replace('.', '_'), _colours = colours };
         var mesh = MeshOf(data, colours, hide);
         model._mesh = new MeshInstance3D { Mesh = mesh, MaterialOverride = Material };

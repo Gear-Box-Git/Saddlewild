@@ -20,6 +20,8 @@ public sealed class ReachLayout
     /// <summary>One for each place, in the plan's order, then the yards.</summary>
     internal readonly Pad[] Pads; internal readonly Segment[] Rivers, Roads, Sands; internal readonly Structure[] Structures;
     readonly int[][] _pads, _rivers, _roads, _sands;
+    /// <summary>The land beyond the sea, or null where the plan has no landing.</summary>
+    public FarLand? Far { get; }
 
     public ReachLayout(ReachPlan plan, uint seed)
     {
@@ -56,6 +58,11 @@ public sealed class ReachLayout
         for (int i = 0; i < Pads.Length; i++)
             if (plan.Locations[i].Yard is { } y) { float flat = y.Radius * 2, reach = flat * 1.25f + 30; yards.Add(Pads[i] with { Basin = 0, X = Pads[i].X + y.Offset.X * 2, Z = Pads[i].Z + y.Offset.Y * 2, Flat2 = flat * flat, Reach2 = reach * reach }); }
         Pads = [.. Pads, .. yards];
+        if (plan.Landing is { } shore)
+        {
+            float flat = shore.FlatRadius * 2, reach = flat * 1.5f + 34; var pad = new Pad { X = shore.Centre.X * 2, Z = shore.Centre.Y * 2, Height = ReachGenerator.WaterCube + 5, Flat2 = flat * flat, Reach2 = reach * reach };
+            Far = new(this, shore, pad); Pads = [.. Pads, pad];
+        }
         for (int i = 0; i < Pads.Length; i++) { float r = ReachOf(Pads[i]); Put(_pads, i, Pads[i].X - r, Pads[i].Z - r, Pads[i].X + r, Pads[i].Z + r); }
 
         foreach (var course in plan.Rivers)
@@ -69,6 +76,11 @@ public sealed class ReachLayout
             }
         Rivers = [.. made]; Index(_rivers, Rivers, RiverReach);
         made.Clear(); for (int i = 0; i < plan.Roads.Count; i++) Road(made, i, Door(plan.Roads[i].From, plan.Roads[i].To), Door(plan.Roads[i].To, plan.Roads[i].From));
+        if (Far is not null)
+        {
+            // A dry, straight causeway from the last place on the coast. The land beyond only has to know where it comes ashore.
+            int start = made.Count; Road(made, plan.Roads.Count, Pads[plan.CausewayFrom], Pads[^1], ReachGenerator.WaterCube + 3); Far = new(Far, [.. made.Skip(start)]);
+        }
         Roads = [.. made]; Index(_roads, Roads, RoadReach);
         for (int i = 0; i < plan.Locations.Count; i++) if (Structure.FloorOf(plan.Locations[i].Id) is { } floor) _floors.Add((Pads[i], floor));
         Structures = Structure.Build(this);
@@ -112,20 +124,21 @@ public sealed class ReachLayout
     { float dx = b.X - a.X, dz = b.Z - a.Z; return new() { Ax = a.X, Az = a.Z, Dx = dx, Dz = dz, Ha = ha, Dh = hb - ha, Inverse = 1 / Math.Max(0.001f, dx * dx + dz * dz) }; }
     (float, float) Wander(float x, float z) => (x + (Noise.At(x, z, 210, Seed + 41) - 0.5f) * 84, z + (Noise.At(x, z, 210, Seed + 42) - 0.5f) * 84);
 
-    void Road(List<Segment> into, int road, in Pad a, in Pad b)
+    /// <param name="dry">For a causeway: the lowest it may lie. It also runs straight.</param>
+    internal void Road(List<Segment> into, int road, in Pad a, in Pad b, float dry = 0)
     {
-        float dx = b.X - a.X, dz = b.Z - a.Z, length = Length(dx, dz); int n = Math.Max(4, (int)(length / 14));
+        float floor = dry > 0 ? dry : ReachGenerator.WaterCube - 1, dx = b.X - a.X, dz = b.Z - a.Z, length = Length(dx, dz); int n = Math.Max(4, (int)(length / 14));
         var at = new (float X, float Z)[n + 1]; var h = new float[n + 1];
         // Straight inside both places, so that streets and buildings can be planned; winding only outside.
         float leaveA = RootOf(a.Flat2), leaveB = RootOf(b.Flat2);
         for (int i = 0; i <= n; i++)
         {
-            float t = i / (float)n, sway = 4 * t * (1 - t) * Math.Min(90, length * 0.3f) * Noise.Smooth((t * length - leaveA) / 60) * Noise.Smooth(((1 - t) * length - leaveB) / 60), x = a.X + dx * t, z = a.Z + dz * t;
+            float t = i / (float)n, sway = dry > 0 ? 0 : 4 * t * (1 - t) * Math.Min(90, length * 0.3f) * Noise.Smooth((t * length - leaveA) / 60) * Noise.Smooth(((1 - t) * length - leaveB) / 60), x = a.X + dx * t, z = a.Z + dz * t;
             float off = (Noise.At(x, z, 130, Seed + 45) - 0.5f) * 2 * sway; at[i] = (x - dz / length * off, z + dx / length * off);
-            h[i] = Math.Max(Natural(at[i].X, at[i].Z).Height, ReachGenerator.WaterCube - 1);
+            h[i] = Math.Max(Natural(at[i].X, at[i].Z).Height, floor);
         }
         h[0] = a.Height; h[n] = b.Height;
-        for (int round = 0; round < 3; round++) for (int i = 1; i < n; i++) h[i] = Math.Max((h[i - 1] + h[i] * 2 + h[i + 1]) * 0.25f, ReachGenerator.WaterCube - 1);
+        for (int round = 0; round < 3; round++) for (int i = 1; i < n; i++) h[i] = Math.Max((h[i - 1] + h[i] * 2 + h[i + 1]) * 0.25f, floor);
         // Level inside both places, so that roads meet there without a step.
         float flatA = RootOf(a.Flat2) + 14, flatB = RootOf(b.Flat2) + 14; flatA *= flatA; flatB *= flatB; var (from, to) = ((a.X, a.Z), (b.X, b.Z));
         bool Level(int i) { float ax = at[i].X - from.X, az = at[i].Z - from.Z, bx = at[i].X - to.X, bz = at[i].Z - to.Z; return ax * ax + az * az < flatA || bx * bx + bz * bz < flatB; }
@@ -143,7 +156,7 @@ public sealed class ReachLayout
     }
 
     static float Inside(float x, float z, float cx, float cz, float rx, float rz) { float a = (x - cx) / rx, b = (z - cz) / rz; return a * a + b * b; }
-    static float Terrace(float h, float step, float sharp, float riser)
+    internal static float Terrace(float h, float step, float sharp, float riser)
     {
         float q = h / step; int f = Noise.Floor(q); return Noise.Mix(h, (f + Noise.Smooth((q - f - 0.4f) / riser)) * step, sharp);
     }
@@ -151,6 +164,7 @@ public sealed class ReachLayout
     /// <summary>The land with places and rivers, before roads.</summary>
     Column Natural(float x, float z)
     {
+        if (x >= FarLand.West && Far is not null) return Far.Natural(x, z);
         uint s = Seed; float warp = (Noise.At(x, z, 420, s + 51) - 0.5f) * 0.58f + (Noise.At(x, z, 150, s + 52) - 0.5f) * 0.24f + (Noise.At(x, z, 44, s + 53) - 0.5f) * 0.06f;
         float rustQ = Inside(x, z, -1420, -1640, 1300, 1120) + warp, whiteQ = Inside(x, z, 1300, -1740, 1330, 1120) + warp, seaQ = Inside(x, z, 1080, 2180, 1330, 1170) + warp;
         float rust = 1 - Noise.Smooth((rustQ - 0.80f) / 0.24f), white = 1 - Noise.Smooth((whiteQ - 0.86f) / 0.28f), sea = 1 - Noise.Smooth((seaQ - 0.86f) / 0.20f);
@@ -219,20 +233,29 @@ public sealed class ReachLayout
         float x = cubeX + 0.5f, z = cubeZ + 0.5f; var c = Natural(x, z);
         // The nearest point of each road counts; where roads meet, their levels blend so that no step is left between them.
         const float Edge2 = RoadReach * RoadReach, Core2 = RoadHalf * RoadHalf * 1.3f;
-        float near = Edge2, sum = 0, share = 0, best = Edge2, level = 0; int road = -1; var nearby = _roads[Square(x, z)];
-        for (int k = 0; k <= nearby.Length; k++)
+        float near = Edge2, sum = 0, share = 0, best = Edge2, level = 0; int road = -1; var far = x >= FarLand.West && Far is not null ? Far.Near(x, z) : null; var nearby = far is null ? _roads[Square(x, z)] : []; int count = far?.Length ?? nearby.Length;
+        for (int k = 0; k <= count; k++)
         {
-            int now = k < nearby.Length ? Roads[nearby[k]].Road : -2;
+            int now = k == count ? -2 : far is null ? Roads[nearby[k]].Road : far[k].Road;
             if (now != road)
             {
                 if (best < Edge2) { float v = 1 - Noise.Smooth((best - Core2) / (Edge2 - Core2)); v /= (best + 6) * (best + 6); sum += level * v; share += v; near = Math.Min(near, best); }
                 (road, best) = (now, Edge2); if (now < 0) break;
             }
-            ref readonly var s = ref Roads[nearby[k]]; float d = Near(s, x, z, out float t); if (d < best) { best = d; level = s.Ha + s.Dh * t; }
+            ref readonly var s = ref far is null ? ref Roads[nearby[k]] : ref far[k]; float d = Near(s, x, z, out float t); if (d < best) { best = d; level = s.Ha + s.Dh * t; }
         }
         if (share <= 0) return c;
         level = sum / share; float w = 1 - Noise.Smooth((near - Core2) / (Edge2 - Core2));
         return new(Noise.Mix(c.Height, level, w), c.Fern, c.Rust, c.White, near < RoadHalf * RoadHalf ? 1 : w * 0.99f, c.Pad, c.Sand);
+    }
+
+    /// <summary>The road from one place to a neighbour, as points in metres, about seven apart.</summary>
+    public IReadOnlyList<System.Numerics.Vector2> Way(ContentId from, ContentId to)
+    {
+        var at = Plan.Locations; int road = -1; bool back = false; for (int i = 0; i < Plan.Roads.Count; i++) { var (a, b) = Plan.Roads[i]; if (at[a].Id == from && at[b].Id == to) (road, back) = (i, false); if (at[b].Id == from && at[a].Id == to) (road, back) = (i, true); }
+        if (road < 0) throw new ArgumentException($"no road joins {from} and {to}");
+        var way = new List<System.Numerics.Vector2>(); foreach (var s in Roads) if (s.Road == road) { if (way.Count == 0) way.Add(new(s.Ax / 2, s.Az / 2)); way.Add(new((s.Ax + s.Dx) / 2, (s.Az + s.Dz) / 2)); }
+        if (back) way.Reverse(); return way;
     }
 
     internal bool ClearOfRoads(float x, float z, float gap)
@@ -241,11 +264,12 @@ public sealed class ReachLayout
     public int PlaceCube(int location) => Noise.Floor(At((int)Pads[location].X, (int)Pads[location].Z).Height);
 
     /// <summary>Points along every road, a cube apart or closer, for checking that all of them can be walked.</summary>
-    public IEnumerable<(int Road, int X, int Z)> RoadCubes()
+    public IEnumerable<(int Road, int X, int Z)> RoadCubes() => CubesOf(Roads);
+    internal static IEnumerable<(int Road, int X, int Z)> CubesOf(Segment[] all)
     {
-        for (int i = 0; i < Roads.Length; i++)
+        for (int i = 0; i < all.Length; i++)
         {
-            var s = Roads[i]; int n = (int)(Length(s.Dx, s.Dz) * 1.5f) + 1;
+            var s = all[i]; int n = (int)(Length(s.Dx, s.Dz) * 1.5f) + 1;
             for (int k = 0; k <= n; k++) yield return (i, Noise.Floor(s.Ax + s.Dx * k / n), Noise.Floor(s.Az + s.Dz * k / n));
         }
     }

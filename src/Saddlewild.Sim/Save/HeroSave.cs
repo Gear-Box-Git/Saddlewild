@@ -27,7 +27,7 @@ public static class HeroSave
         h.MaxHealth = Formulas.PlayerHealth(s.Level); Inventory.Restore(world.Context.Content, h, s.Bag, s.Equipped, s.OverflowChest);
         if (h.Items!.Def(new ContentId(s.Meal)) is { Meal: { } m0 } meal) { h.Meal = meal; h.MealLeft = Math.Clamp(s.MealLeft, 1, m0.Minutes * 60); }
         HeroStats.Refresh(h); h.Health = h.MaxHealth;
-        h.Stable.Clear(); h.Stable.AddRange(s.Stable.Take(Mounts.MountRules.StableSize).Select(m => m with { Level = Math.Clamp(m.Level, 1, h.Level), Xp = Math.Max(0, m.Xp), Bond = Math.Max(0, m.Bond), Name = Mounts.MountCare.Clean(m.Name), Tack = [.. m.Tack.Where(t => h.Items!.Find(t) is { } i && h.Items.Def(i)?.Tack is not null)] })); if (h.Stable.Count > 0) world.BringOut(h, h.Stable[0]);
+        h.Stable.Clear(); h.Stable.AddRange(s.Stable.Take(Mounts.MountRules.StableSize).Select(m => m with { Level = Math.Clamp(m.Level, 1, h.Level), Breed = m.Breed < Mounts.MountRules.BreedsPerKind ? m.Breed : (byte)0, Xp = Math.Max(0, m.Xp), Bond = Math.Max(0, m.Bond), Name = Mounts.MountCare.Clean(m.Name), Tack = [.. m.Tack.Where(t => h.Items!.Find(t) is { } i && h.Items.Def(i)?.Tack is not null)] })); if (h.Stable.Count > 0) world.BringOut(h, h.Stable[0]);
         if (s.Place is not { } p || p.World != worldId) return;
         if (Free(world, h, p.Campfire) is { } fire) h.Campfire = fire;
         h.Place(Free(world, h, p.Feet) ?? h.Campfire, float.IsFinite(p.Yaw) ? p.Yaw : 0); h.AimYaw = h.Yaw; h.LastSafe = h.Feet;
@@ -40,8 +40,8 @@ public static class HeroSave
     /// <summary>The land may have changed since the save. The same spot if it is free, the ground there if that is close, or nothing.</summary>
     static Vector3? Free(SimWorld world, Hero h, Vector3 at)
     {
-        const float edge = SimConst.WorldMetres / 2f;
-        if (!(MathF.Abs(at.X) < edge && MathF.Abs(at.Z) < edge && MathF.Abs(at.Y) < 1000)) return null;
+        const float edge = SimConst.WorldMetres / 2f, far = World.FarLand.End / 2f; bool beyond = World.FarLand.Holds(at.X);
+        if (!(MathF.Abs(at.X) < (beyond ? far : edge) && MathF.Abs(at.Z) < (beyond ? far : edge) && MathF.Abs(at.Y) < 1000)) return null;
         bool Room(Vector3 p) => !world.Terrain.Overlaps(p, h.HalfWidth, h.Height);
         if (Room(at) && !Room(at - new Vector3(0, 0.6f, 0))) return at;
         var ground = world.OnGround(at.X, at.Z); return Room(ground) && ground.Y > world.Terrain.WaterLevel ? ground : null;
