@@ -40,9 +40,10 @@ public sealed partial class CraftScreen : Screen
     {
         foreach (var c in _page.GetChildren()) { _page.RemoveChild(c); c.QueueFree(); } if (_at is not { } r) return; var d = Def(r); Dress(d); void Line(string text, Color? ink = null, int size = 21, bool bold = true) => _page.AddChild(UiKit.Say(text, size, ink, bold, true));
         Line(r.Count > 1 ? $"{r.Count} {Called(r.Makes)}" : Called(r.Makes), null, 32);
-        if (d.Wearable)
+        if (d.Made)
         {
-            Line($"{Book.Text("rarity." + r.Rarity.ToString().ToLowerInvariant())}. Level {Book.Level} {Book.Text("slot." + d.Slot).ToLowerInvariant()}", Play.ItemLooks.Of(r.Rarity)); float better = HeroStats.ArmourRarity(r.Rarity);
+            Line($"{Book.Text("rarity." + r.Rarity.ToString().ToLowerInvariant())}. Level {Book.Level} {Book.Text(d.Tack is { } worn ? "tack." + worn : "slot." + d.Slot).ToLowerInvariant()}", Play.ItemLooks.Of(r.Rarity)); float better = HeroStats.ArmourRarity(r.Rarity);
+            if (d.Tack is not null) { foreach (var (name, _, said) in TackWords.Of(Book, new(default, d.Id, Book.Level, r.Rarity, 1, []))) { var row = UiKit.Row(8); row.AddChild(UiKit.Say(name, 22).Wide()); row.AddChild(UiKit.Say(said, 22)); _page.AddChild(row); } Line(ItemFace.Tell(Book, d), UiKit.Soft, 20); }
             if (d.Kind == ItemKind.Weapon) Line("Room for 32 cubes. You can move the cubes from another weapon to it.", null, 22, false); if (d.Armour > 0) Line($"Armour {d.Armour * better:0.#}"); if (d.Health > 0) Line($"Health {d.Health * better * 100:0.#}%");
             foreach (var t in r.Gifts ?? []) { string key = "trait." + t.ToString().ToLowerInvariant(); Line($"{Book.Text(key)}. {Book.Text(key + ".about")}", UiKit.Teal); }
         }

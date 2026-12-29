@@ -1,0 +1,11 @@
+{ "kind": "recipe", "items": [
+  {"id": "recipe.tack.saddle.trail", "at": "Smith", "makes": "tack.saddle.trail", "needs": [{"item": "material.scrap", "count": 12}]},
+  {"id": "recipe.tack.saddle.racing", "at": "Smith", "makes": "tack.saddle.racing", "needs": [{"item": "material.scrap", "count": 12}], "minLevel": 4},
+  {"id": "recipe.tack.saddle.war", "at": "Smith", "makes": "tack.saddle.war", "needs": [{"item": "material.scrap", "count": 12}], "minLevel": 6},
+  {"id": "recipe.tack.barding.quilt", "at": "Smith", "makes": "tack.barding.quilt", "needs": [{"item": "material.scrap", "count": 12}]},
+  {"id": "recipe.tack.barding.copper", "at": "Smith", "makes": "tack.barding.copper", "needs": [{"item": "material.scrap", "count": 12}], "minLevel": 5},
+  {"id": "recipe.tack.barding.spiked", "at": "Smith", "makes": "tack.barding.spiked", "needs": [{"item": "material.scrap", "count": 24}, {"item": "cube.saddle_gold", "count": 2}], "minLevel": 8, "rarity": "Rare"},
+  {"id": "recipe.tack.bell.brass", "at": "Smith", "makes": "tack.bell.brass", "needs": [{"item": "material.scrap", "count": 12}]},
+  {"id": "recipe.tack.bell.hunting", "at": "Smith", "makes": "tack.bell.hunting", "needs": [{"item": "material.scrap", "count": 12}], "minLevel": 3},
+  {"id": "recipe.tack.bell.silver", "at": "Smith", "makes": "tack.bell.silver", "needs": [{"item": "material.scrap", "count": 24}, {"item": "cube.saddle_gold", "count": 2}], "minLevel": 9, "rarity": "Rare"}
+] }

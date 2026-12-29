@@ -54,7 +54,7 @@ public sealed class SimWorld
     public Mount AddMount(string def, Hero owner, Vector3 at, string? tuning = null)
     {
         var m = MountRules.Create(Context, new(def), owner.Level, at, owner.Yaw, tuning); m.Owner = owner; owner.Companion = m; Context.Actors.Add(m);
-        var record = new MountRecord(MountRules.NewGuid(ref Context.Random), m.Kind.Kind, 0, "", owner.Level, 0, 0, []); m.Record = record.Id; owner.Stable.Add(record); return m;
+        var record = MountCare.Fresh(owner, m.Kind.Kind, MountRules.NewGuid(ref Context.Random)); m.Record = record.Id; owner.Stable.Add(record); MountCare.Refresh(owner, m); m.Health = m.MaxHealth = MountRules.HealthOf(m); return m;
     }
 
     /// <summary>Puts a mount from the hero's stable beside them, in place of any they have out.</summary>
@@ -62,7 +62,7 @@ public sealed class SimWorld
     {
         if (MountRules.DefOf(Context.Content, record.Kind) is not { } kind) return null;
         if (h.Companion is { } old) { if (old.Rider is not null) return null; Context.Actors.Remove(old); }
-        var m = MountRules.Create(Context, kind.Id, h.Level, h.Feet, h.Yaw); m.Owner = h; m.Record = record.Id; h.Companion = m; Context.Actors.Add(m); MountSystem.BringClose(Context, m, h, 4); return m;
+        var m = MountRules.Create(Context, kind.Id, record.Level, h.Feet, h.Yaw); m.Owner = h; m.Record = record.Id; MountCare.Refresh(h, m); m.Health = m.MaxHealth = MountRules.HealthOf(m); h.Companion = m; Context.Actors.Add(m); MountSystem.BringClose(Context, m, h, 4); return m;
     }
 
     /// <summary>A wild mount that roams around a place and can be tamed.</summary>
@@ -177,14 +177,14 @@ public sealed class RewardSystem : ISimSystem
     }
     public static void Grant(SimContext ctx, Hero h, int xp, Vector3 at)
     {
-        if (h.Level >= Formulas.LevelCap) return;
+        if (h.Level >= Formulas.LevelCap) { MountCare.Learn(ctx, h, xp); return; }
         h.Xp += xp; ctx.Events.Add(new XpGained(ctx.Tick, h.Id, xp, at));
         while (h.Level < Formulas.LevelCap && h.Xp >= Formulas.XpToNext(h.Level))
         {
             h.Xp -= Formulas.XpToNext(h.Level); h.Level++; HeroStats.Refresh(h); h.Health = h.MaxHealth;
-            if (h.Companion is { } m) m.Level = h.Level;
             ctx.Events.Add(new LevelledUp(ctx.Tick, h.Id, h.Level));
         }
         if (h.Level >= Formulas.LevelCap) h.Xp = 0;
+        MountCare.Learn(ctx, h, xp);
     }
 }

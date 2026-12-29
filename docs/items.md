@@ -46,5 +46,10 @@ A recipe is a row in `data/recipes`: where it is made (`Campfire` or `Smith`), w
 - **Ingredients** grow in patches: `data/forage` says what, where and how many. `SimWorld.AddPatchesFromData` finds each plant open, dry ground. They grow back after 90 seconds. A new plant needs a row in `data/mounts/forage.json`, a model `forage.<name>`, an icon, and the texts `forage.<name>` and `forage.<name>.pick`.
 - **Foraging**, in the skills menu, gives a 20% chance per rank of one more each time.
 
-## Not here yet
-Tack for mounts.
+## Tack
+
+Tack is gear for mounts: a saddle, a barding (coat) and a bell. It lies in the hero's bag like other gear, has a level and a rarity, and can be tempered or broken down. `MountRecord.Tack` holds the ids of the pieces a mount wears, and `Inventory.IsWorn` counts them. One piece of gear in seven is tack for a hero with a mount.
+
+`data/items/tack.json` says what each piece does (`perks`: fractions, but armour in points) for a common piece of the hero's level, and which palette colours it changes. `MountCare.GearOf` adds up tack, bond and the Riding skills into `Mount.Gear`, which is sent to the rider so that both sides move the mount alike.
+
+A mount's model needs three box groups for tack to show: `tack` (the saddle), `barding` and `bell`, with the palette names `saddle`, `saddle_dark`, `roll`, `roll_dark`, `buckle`, `barding`, `barding_dark` and `bell`. See `tools/models/emberjack.py`.

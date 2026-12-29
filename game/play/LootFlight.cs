@@ -6,6 +6,7 @@ using Saddlewild.Game.Models;
 using Saddlewild.Sim.Content;
 using Saddlewild.Sim.Core;
 using Saddlewild.Sim.Items;
+using Saddlewild.Sim.Mounts;
 
 namespace Saddlewild.Game.Play;
 
@@ -26,6 +27,21 @@ public static class ItemLooks
     }
 }
 
+/// <summary>How a mount is drawn with its tack. A model has the box groups "tack" (the saddle), "barding" and "bell", and tack replaces the palette colours it names.</summary>
+public static class TackLooks
+{
+    static readonly Dictionary<string, ItemDef> Tack = ContentDb.Load().All<ItemDef>().Where(d => d.Tack is not null).ToDictionary(d => d.Id.Value);
+    /// <param name="look">Null for a wild one, which wears nothing.</param>
+    public static BoxModel Build(string model, TackLook? look) { var (colours, hide) = Of(look); return BoxModel.Create(model, colours, hide); }
+    public static void Put(BoxModel on, TackLook? look) { var (colours, hide) = Of(look); on.Redress(colours, hide); }
+    static (Dictionary<string, Color>?, string[]) Of(TackLook? look)
+    {
+        if (look is null) return (null, ["tack", "barding", "bell"]); var hide = new List<string>(); if (look.Barding == "") hide.Add("barding"); if (look.Bell == "") hide.Add("bell");
+        var ink = new Dictionary<string, Color>(); foreach (string id in new[] { look.Saddle, look.Barding, look.Bell }) if (Tack.TryGetValue(id, out var d) && d.Colours is { } own) foreach (var (k, c) in own) ink[k] = new(c);
+        return (ink.Count > 0 ? ink : null, [.. hide]);
+    }
+}
+
 /// <summary>Loot leaps out of a fallen creature, hangs for a moment, then flies to the hero it belongs to.</summary>
 public sealed partial class LootFlight : Node3D
 {
@@ -35,12 +51,12 @@ public sealed partial class LootFlight : Node3D
 
     public void Toss(ItemDef def, Rarity rarity, int count, Vector3 at, Action landed)
     {
-        var colour = ItemLooks.Of(def, rarity); int show = def.Wearable ? 1 : Math.Clamp(count, 1, 6);
+        var colour = ItemLooks.Of(def, rarity); int show = def.Made ? 1 : Math.Clamp(count, 1, 6);
         for (int i = 0; i < show; i++)
         {
             Node3D node;
             if (def.Model is not null) { var m = ItemLooks.Build(def, []); m.Position = new(0, -.4f, 0); node = new Node3D(); node.AddChild(m); }
-            else { float s = def.Wearable ? .42f : .24f; if (!Meshes.TryGetValue(colour, out var mesh)) Meshes[colour] = mesh = new() { Size = Vector3.One, Material = new StandardMaterial3D { AlbedoColor = colour, EmissionEnabled = true, Emission = colour, EmissionEnergyMultiplier = .35f, Roughness = 1 } }; node = new MeshInstance3D { Mesh = mesh, Scale = Vector3.One * s }; }
+            else { float s = def.Made ? .42f : .24f; if (!Meshes.TryGetValue(colour, out var mesh)) Meshes[colour] = mesh = new() { Size = Vector3.One, Material = new StandardMaterial3D { AlbedoColor = colour, EmissionEnabled = true, Emission = colour, EmissionEnergyMultiplier = .35f, Roughness = 1 } }; node = new MeshInstance3D { Mesh = mesh, Scale = Vector3.One * s }; }
             AddChild(node); node.Position = at; float a = _r.NextFloat() * Mathf.Tau, out_ = .7f + _r.NextFloat() * .9f;
             _bits.Add(new() { Node = node, From = at, Up = new(MathF.Cos(a) * out_, 1.1f + _r.NextFloat() * .6f, MathF.Sin(a) * out_), Wait = i * .06f, Landed = i == show - 1 ? landed : null });
         }

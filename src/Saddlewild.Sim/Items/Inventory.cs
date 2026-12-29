@@ -28,7 +28,7 @@ public sealed class Inventory(IContentDb content, Hero owner)
     internal float Dry;
     internal WeaponLook? Told;
 
-    public int Used => _bag.Count - _equipped.Count;
+    public int Used => _bag.Count - _equipped.Count - OnMounts;
     public bool Full => Used >= BagSize;
     /// <summary>The chest stands by the hero's campfire.</summary>
     public bool AtChest => Vector3.Distance(owner.Feet, owner.Campfire) < ChestReach;
@@ -40,7 +40,10 @@ public sealed class Inventory(IContentDb content, Hero owner)
     public ItemDef? Def(ItemInstance i) => _defs.GetValueOrDefault(i.Def);
     public ItemInstance? Find(Guid uid) => _bag.Find(i => i.Uid == uid);
     public ItemInstance? Worn(string slot) => _equipped.TryGetValue(slot, out var uid) ? Find(uid) : null;
-    public bool IsWorn(Guid uid) => _equipped.ContainsValue(uid);
+    public bool IsWorn(Guid uid) => _equipped.ContainsValue(uid) || WearerOf(uid) is not null;
+    /// <summary>Which of the hero's mounts wears this tack.</summary>
+    public Mounts.MountRecord? WearerOf(Guid uid) { foreach (var m in owner.Stable) if (m.Tack.Contains(uid)) return m; return null; }
+    int OnMounts { get { int n = 0; foreach (var m in owner.Stable) foreach (var t in m.Tack) if (Find(t) is not null) n++; return n; } }
     public int Count(ContentId id) { int n = 0; foreach (var i in _bag) if (i.Def == id) n += i.Count; return n; }
     public WeaponShape? ShapeOf(ItemInstance i) => Def(i) is { Kind: ItemKind.Weapon, Model: { } m } ? WeaponShape.Of(m, content) : null;
 
@@ -111,8 +114,8 @@ public sealed class Inventory(IContentDb content, Hero owner)
             case MoveCubes o: return o.From == o.To || Mine(o.From) is not { } a || Mine(o.To) is not { } b ? gone : ShapeOf(b) is null ? "only weapons take cubes" : a.Cubes.Count == 0 ? "it has no cubes" : null;
             case TakeFromChest o: return _chest.Find(i => i.Uid == o.Item) is not { } c ? gone : !AtChest ? "your chest is by the campfire" : Def(c) is not { } cd ? "made by a newer version of the game" : Full && !Fits(c, cd) ? "your bag is full" : null;
             case PutInChest o: return Mine(o.Item) is null ? gone : IsWorn(o.Item) ? "take it off first" : !AtChest ? "your chest is by the campfire" : null;
-            case BreakDown o: return Mine(o.Item) is not { } j ? gone : Def(j) is not { Slot: not null } ? "only gear can be broken down" : IsWorn(o.Item) ? "take it off first" : null;
-            case Temper o: return Mine(o.Item) is not { } t ? gone : Def(t) is not { Slot: not null } ? "only gear can be tempered" : t.Level >= owner.Level ? "already as strong as you are" : Count(ItemIds.Scrap) < TemperCost(t) ? $"needs {TemperCost(t)} scrap" : null;
+            case BreakDown o: return Mine(o.Item) is not { } j ? gone : Def(j) is not { Made: true } ? "only gear can be broken down" : IsWorn(o.Item) ? "take it off first" : null;
+            case Temper o: return Mine(o.Item) is not { } t ? gone : Def(t) is not { Made: true } ? "only gear can be tempered" : t.Level >= owner.Level ? "already as strong as you are" : Count(ItemIds.Scrap) < TemperCost(t) ? $"needs {TemperCost(t)} scrap" : null;
             case Make o: return !content.Has<RecipeDef>(o.Recipe) ? "not possible" : WhyNot(content.Get<RecipeDef>(o.Recipe));
             case Eat o: return Def(o.Meal) is not { Meal: not null } ? "that is not a meal" : Count(o.Meal) < 1 ? gone : owner.SinceHurt < Calm ? "not in the middle of a fight" : null;
             default: return "not possible";
@@ -164,7 +167,7 @@ public sealed class Inventory(IContentDb content, Hero owner)
             case Make o:
                 {
                     var r = content.Get<RecipeDef>(o.Recipe); var d = Def(r.Makes)!; foreach (var n in r.Needs) Take(n.Item, n.Count);
-                    if (d.Kind == ItemKind.Potion) owner.Potions += r.Count; else if (d.Wearable) Add(new(Guid.NewGuid(), d.Id, owner.Level, r.Rarity, 1, [], r.Gifts)); else Add(d.Id, r.Count); break;
+                    if (d.Kind == ItemKind.Potion) owner.Potions += r.Count; else if (d.Made) Add(new(Guid.NewGuid(), d.Id, owner.Level, r.Rarity, 1, [], r.Gifts)); else Add(d.Id, r.Count); break;
                 }
         }
         return null;

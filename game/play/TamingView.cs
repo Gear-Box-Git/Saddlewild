@@ -80,6 +80,11 @@ public sealed partial class TamingView : Node3D
             case MountRecovered r when Views.TryGetValue(r.Mount, out var v): Sound.PlayAt(ActorView.Call(v.Actor, "answer"), v.Feet); v.Anim.PlayAction("happy"); break;
             case MountSwapped s when Views.TryGetValue(s.To, out var v):
                 Cubes.Ring(v.Feet, 1.4f, 26, Trusting, .9f); Cubes.Puff(v.Feet, Vector3.Zero, 14, .18f); Sound.PlayAt("mount.up", v.Feet, .8f); Sound.PlayAt(ActorView.Call(v.Actor, "answer"), v.Feet, .8f); if (s.Ridden && v.Actor is Mount { Rider: { } up } && Views.TryGetValue(up.Id, out var rider)) rider.SitOn(v); break;
+            case MountFed f when Views.TryGetValue(f.Mount, out var v): v.Anim.PlayAction("happy"); Sound.PlayAt(ActorView.Call(v.Actor, "happy"), v.Feet); Cubes.Sparkle(v.Feet, 26, Trusting); break;
+            case MountGrew g when g.Hero == Hero.Id && g.Level < Hero.Level && Views.TryGetValue(g.Mount, out var v): Cubes.Sparkle(v.Feet, 20, Trusting); break;
+            case BondGrew b when b.Hero == Hero.Id && Views.TryGetValue(b.Mount, out var v):
+                int own = MountCare.IndexOf(Hero, ((Mount)v.Actor).Record); if (own < 0) break;
+                v.Anim.PlayAction("happy"); Sound.PlayAt(ActorView.Call(v.Actor, "happy"), v.Feet); Cubes.Ring(v.Feet, 2, 30, Trusting, .9f); Hud.Banner($"{MountCare.NameOf(Hero.Stable[own])} trusts you more", $"Heart {b.Hearts} of {MountCare.MostHearts}"); break;
             case MountWaits r when r.Mount == Hero.Companion?.Id: Hud.Refuse("your mount cannot reach you, and waits"); break;
             case DamageDealt d when Views.TryGetValue(d.Hit.Target, out var v) && v.Actor is Mount: v.Flash(); Sound.PlayAt(ActorView.Call(v.Actor, "hurt"), v.Feet); Cubes.Burst(Conv.View(d.At), Vector3.Zero, 6, 4, .13f, [new("ff6b6b"), new("ffffff")]); if (!v.Anim.Has("hurt")) break; v.Anim.PlayAction("hurt"); break;
         }

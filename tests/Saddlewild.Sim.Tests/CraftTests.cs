@@ -15,13 +15,14 @@ public class CraftTests
         foreach (var r in Db.All<RecipeDef>())
         {
             Assert.True(r.Count > 0 && r.Needs.Count > 0, r.Id.Value); var d = Db.Get<ItemDef>(r.Makes); Assert.True(r.MinLevel >= d.MinLevel, r.Id.Value); Assert.Equal(r.Needs.Count, r.Needs.Select(n => n.Item).Distinct().Count());
-            foreach (var n in r.Needs) { Assert.True(n.Count > 0); Assert.False(Db.Get<ItemDef>(n.Item).Wearable); }
+            foreach (var n in r.Needs) { Assert.True(n.Count > 0); Assert.False(Db.Get<ItemDef>(n.Item).Made); }
             // Nothing can be made and broken down again for more than it took.
-            if (d.Wearable) Assert.True(r.Needs.Where(n => n.Item == ItemIds.Scrap).Sum(n => n.Count) > Inventory.ScrapFrom(new(default, d.Id, 1, r.Rarity, 1, [])), r.Id.Value);
+            if (d.Made) Assert.True(r.Needs.Where(n => n.Item == ItemIds.Scrap).Sum(n => n.Count) > Inventory.ScrapFrom(new(default, d.Id, 1, r.Rarity, 1, [])), r.Id.Value);
         }
-        foreach (var d in Db.All<ItemDef>()) { Assert.Equal(d.Kind == ItemKind.Meal, d.Meal is not null); if (d.Meal is not null || d.Id.Value.StartsWith("food.") && Db.All<ForageDef>().Any(f => f.Food == d.Id)) Assert.NotEqual(d.NameKey + ".about", Db.Text(d.NameKey + ".about")); }
+        foreach (var d in Db.All<ItemDef>()) { Assert.Equal(d.Kind == ItemKind.Meal, d.Meal is not null); if (d.Meal is not null || Db.All<PatchDef>().Any(p => Db.Get<ForageDef>(p.Forage).Food == d.Id)) Assert.NotEqual(d.NameKey + ".about", Db.Text(d.NameKey + ".about")); }
         foreach (var f in Db.All<ForageDef>()) foreach (string key in new[] { f.Id.Value, f.Id.Value + ".pick" }) Assert.NotEqual(key, Db.Text(key));
         foreach (var c in Enum.GetValues<HeroClass>()) foreach (var slot in Slots.All) Assert.Contains(Db.All<RecipeDef>(), r => Db.Get<ItemDef>(r.Makes) is { } d && d.Slot == slot && d.Suits(c));
+        foreach (string slot in TackSlots.All) Assert.Contains(Db.All<RecipeDef>(), r => Db.Get<ItemDef>(r.Makes).Tack == slot);
     }
 
     [Fact] public void EveryRecipeCanBeMadeAndTakesWhatItSays()
@@ -32,7 +33,7 @@ public class CraftTests
             Assert.StartsWith("needs ", h.Items!.WhyNot(new Make(r.Id))); Stock(h, r); int had = h.Items.Count(r.Makes); w.Context.Commands.Add((h, new Make(r.Id))); w.Step();
             Assert.DoesNotContain(w.Events, e => e is Refused); foreach (var n in r.Needs) Assert.Equal(0, h.Items.Count(n.Item));
             if (d.Kind == ItemKind.Potion) Assert.Equal(r.Count, h.Potions); else Assert.Equal(had + r.Count, h.Items.Count(r.Makes));
-            if (d.Wearable) { var made = h.Items.Bag.Last(i => i.Def == r.Makes); Assert.Equal((h.Level, r.Rarity), (made.Level, made.Rarity)); Assert.Null(h.Items.WhyNot(new Equip(made.Uid))); }
+            if (d.Made) { var made = h.Items.Bag.Last(i => i.Def == r.Makes); Assert.Equal((h.Level, r.Rarity), (made.Level, made.Rarity)); if (d.Wearable) Assert.Null(h.Items.WhyNot(new Equip(made.Uid))); }
         }
     }
 

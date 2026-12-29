@@ -11,6 +11,11 @@ This project follows [semantic versioning](https://semver.org).
 - A guest who leaves and comes back stands where they were.
 - Invites: letting friends in makes a line of text to send them, which finds your world and lets them in. The game asks your router to open the way.
 - Trading between players, and a page that shows who is riding with you. A host can remove a player there.
+- The stable: a page with your mounts in their stalls, where you choose who comes along, name them, feed them, dress them and let them go.
+- Mounts have levels of their own and learn as you do; one that has fallen behind catches up at double speed. Riding, fighting side by side and feeding win their trust, up to five hearts, and each heart makes them stronger.
+- Tack for mounts: four saddles, four coats and four bells, found as loot. It shows on the mount, and can be tempered or broken down like other gear.
+- The whole Riding column of the skill tree works: Bond, Saddle Strike, Leap Off, Whistle and Tack.
+- A mount beside you fights whoever you are striking at, and stands by you when you are down.
 - Friends of different levels fight side by side as equals.
 - Three more classes, each with its own weapon, four skills on foot and riding, sounds and effects: Fletcher (bow), Stormhand (staff) and Slipknife (twin blades). Choose one on the class screen.
 - Menus for skills, the smithy, the bag, the journal, friends and settings, and a screen to choose who you are. They work with a pad, the keyboard or the mouse.
@@ -30,7 +35,7 @@ This project follows [semantic versioning](https://semver.org).
 - Gear for five slots, a bag of 40 places, and a chest that catches whatever does not fit.
 - Treasure chests at old places in the valley and in Snapper Hollow. Everyone opens each one once, for loot of their own. One waits behind Mother Snapper.
 - Weapon cubes: up to 32 placed by hand on any weapon. They show on it and change speed, damage, handling and mounted power.
-- Cooking and crafting: gather mushrooms, berries, barley and herbs around Marrow Ford, cook five meals and brew potions at a campfire, and have a smith make gear and weapon cubes from scrap. Meals help for a while with health, armour, potions or your mount. The Foraging skill now works.
+- Cooking and crafting: gather mushrooms, berries, barley and herbs around Marrow Ford, cook five meals and brew potions at a campfire, and have a smith make gear, tack and weapon cubes from scrap. Meals help for a while with health, armour, potions or your mount. The Foraging skill now works.
 - Taming: find the food a wild mount likes, hold it out and keep still while it makes up its mind, in four parts. An Emberjack caught in a snare can be rescued, and wild ones graze at Ember Glade.
 - Mounts can be driven off by a beating and come back rested, and wait near by when they cannot follow.
 - Change between the mounts in your stable at any time, even at a gallop. A tired or beaten one rests while it is away.
