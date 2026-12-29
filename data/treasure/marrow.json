@@ -1,5 +1,11 @@
 { "kind": "treasure", "items": [
   {"id": "treasure.old_mill", "place": "location.old_mill", "offset": [-9, -8], "yaw": 3.9, "loot": "loot.treasure"},
   {"id": "treasure.millers_rise", "place": "location.millers_rise", "offset": [4, 2], "yaw": 2.4, "loot": "loot.treasure"},
-  {"id": "treasure.hare_warren", "place": "location.hare_warren", "offset": [0, 0], "yaw": 1.1, "loot": "loot.treasure"}
+  {"id": "treasure.hare_warren", "place": "location.hare_warren", "offset": [0, 0], "yaw": 1.1, "loot": "loot.treasure"},
+  {"id": "treasure.orchard_ruin", "spot": "spot.orchard_ruin.chest", "loot": "loot.treasure"},
+  {"id": "treasure.pinkstripe_den", "spot": "spot.pinkstripe_den.chest", "loot": "loot.treasure"},
+  {"id": "treasure.bandit_weir", "spot": "spot.bandit_weir.chest", "loot": "loot.treasure"},
+  {"id": "treasure.snapper_hollow.eggs", "spot": "spot.snapper_hollow.eggs", "loot": "loot.treasure"},
+  {"id": "treasure.snapper_hollow.ledge", "spot": "spot.snapper_hollow.ledge", "loot": "loot.treasure"},
+  {"id": "treasure.snapper_hollow.boss", "spot": "spot.snapper_hollow.boss", "loot": "loot.treasure_boss", "needs": "killed.enemy.mother_snapper"}
 ] }
