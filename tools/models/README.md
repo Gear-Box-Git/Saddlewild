@@ -39,7 +39,7 @@ hero.Attach(BoxModel.Create("weapon.shield"), "shield");
 hero.Animator.SetLocomotion("run", speed);
 hero.Animator.PlayAction("mace_1", windup, active, recovery);
 
-var mount = BoxModel.Create("mount.emberjack");       // add null, "tack" for a wild one without a saddle
+var mount = TackLooks.Build("mount.emberjack", TackLook.Plain); // null for a wild one without a saddle
 mount.Socket("saddle").AddChild(hero);
 hero.Animator.Mounted = true;
 hero.Animator.SetLocomotion("ride_run");

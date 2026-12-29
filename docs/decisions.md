@@ -2,6 +2,7 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Mounts have their own level and catch up at double speed; a new one starts at its hero's level.** So a new mount is never a step back, and one left in the stable is soon useful again. A mount never passes its hero. Bond comes from riding, fighting together and feeding, never from paying or waiting, and never falls.
 - **2026-12-29. The console server keeps nothing.** Players own their characters and carry them in and out, as in a friend's game. So a lost server loses nobody's progress.
 - **2026-12-29. All fraught beasts share three marks: a snapped bell-cord with half a bell, plum hackles, and white all round the eyes.** Players can then tell a beast that may one day be calmed from a foe that cannot, whatever its shape.
 - **2026-12-29. Each new foe asks for a different answer.** Hares pounce from outside your reach, boars run in a line and daze themselves on walls, bandits hit from further away than a mace. More creatures that only bite would add nothing.

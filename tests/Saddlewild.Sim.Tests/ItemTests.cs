@@ -25,10 +25,11 @@ public class ItemTests
         var text = Db.All<TextDef>().Select(t => t.Id.Value).ToHashSet(); var items = Db.All<ItemDef>();
         Assert.All(items, d =>
         {
-            Assert.Contains(d.NameKey, text); if (d.Slot is not null) Assert.Contains(d.Slot, Slots.All); Assert.Equal(d.Kind == ItemKind.Weapon, d.Slot == Slots.Weapon); Assert.Equal(d.Slot is null, d.Stack > 1);
+            Assert.Contains(d.NameKey, text); if (d.Slot is not null) Assert.Contains(d.Slot, Slots.All); Assert.Equal(d.Kind == ItemKind.Weapon, d.Slot == Slots.Weapon); Assert.Equal(!d.Made, d.Stack > 1); Assert.Equal(d.Kind == ItemKind.Tack, d.Tack is not null); Assert.Equal(d.Tack is null, d.Perks is null); if (d.Tack is not null) { Assert.Contains(d.Tack, Saddlewild.Sim.Mounts.TackSlots.All); Assert.Null(d.Slot); }
             if (d.Kind == ItemKind.Weapon) { Assert.Single(d.Classes!); Assert.NotEmpty(WeaponShape.Of(d.Model!, Db).Cells); }
         });
         foreach (var c in Enum.GetValues<HeroClass>()) foreach (var s in Slots.All) Assert.Contains(items, d => d.Slot == s && d.Weight > 0 && d.MinLevel == 1 && d.Suits(c));
+        foreach (var s in Saddlewild.Sim.Mounts.TackSlots.All) Assert.Contains(items, d => d.Tack == s && d.Weight > 0 && d.MinLevel == 1);
         foreach (var t in Enum.GetValues<ItemTrait>()) { Assert.Contains("trait." + t.ToString().ToLowerInvariant(), text); Assert.Contains("trait." + t.ToString().ToLowerInvariant() + ".about", text); }
         foreach (var t in Db.All<LootTableDef>()) { Assert.Equal(5, t.Rarity.Length); Assert.All(t.Drops, d => { Assert.True(d.Item == ItemIds.AnyCube || items.Any(i => i.Id == d.Item), $"{t.Id} drops {d.Item}"); Assert.InRange(d.Min, 1, d.Max); }); }
         foreach (var e in Db.All<EnemyDef>()) Db.Get<LootTableDef>(e.LootTable);
@@ -104,7 +105,7 @@ public class ItemTests
                 int before = i.Version; var broken = o is BreakDown b2 ? i.Find(b2.Item) : null; int cost = o is Temper t2 && i.Find(t2.Item) is { } ti ? i.TemperCost(ti) : 0; string? no = i.Do(o);
                 if (no is not null) Assert.Equal(before, i.Version); else { Assert.True(i.Version > before); if (broken is not null) { gear--; scrap += Inventory.ScrapFrom(broken); } scrap -= cost; }
                 var all = i.Bag.Concat(i.Chest).ToList(); Assert.Equal(all.Count, all.Select(x => x.Uid).Distinct().Count()); Assert.All(all, x => Assert.True(x.Count > 0));
-                Assert.Equal(cubes, Cubes(i)); Assert.Equal(gear, all.Count(x => i.Def(x)!.Wearable)); Assert.Equal(scrap, all.Where(x => x.Def == ItemIds.Scrap).Sum(x => x.Count));
+                Assert.Equal(cubes, Cubes(i)); Assert.Equal(gear, all.Count(x => i.Def(x)!.Made)); Assert.Equal(scrap, all.Where(x => x.Def == ItemIds.Scrap).Sum(x => x.Count));
                 Assert.True(i.Used <= Inventory.BagSize, $"{i.Used} in the bag after {o}"); Assert.All(i.Equipped, e => Assert.Equal(e.Key, i.Def(i.Find(e.Value)!)!.Slot)); Assert.NotNull(i.Worn(Slots.Weapon));
                 foreach (var x in all) if (x.Cubes.Count > 0) { Assert.InRange(x.Cubes.Count, 1, 32); Assert.Empty(i.ShapeOf(x)!.Settle(x.Cubes).Loose); }
             }
@@ -137,7 +138,7 @@ public class LootTests
             for (int k = 0; k < 85; k++)
             {
                 var got = LootSystem.Roll(Db, Db.Get<LootTableDef>(new(k % 17 == 16 ? "loot.snapper_elite" : "loot.snapper")), 3, (HeroClass)(n % 4), ref r, ref dry); gap++;
-                foreach (var i in got) { var d = Db.Get<ItemDef>(i.Def); if (d.Kind == ItemKind.Cube) mine += i.Count; if (d.Wearable) { gear++; driest = Math.Max(driest, gap); gap = 0; Assert.True(d.Suits((HeroClass)(n % 4))); Assert.Equal(Math.Max(0, (int)i.Rarity - 1), i.Traits!.Count); } }
+                foreach (var i in got) { var d = Db.Get<ItemDef>(i.Def); if (d.Kind == ItemKind.Cube) mine += i.Count; if (d.Made) { gear++; driest = Math.Max(driest, gap); gap = 0; Assert.True(d.Suits((HeroClass)(n % 4))); Assert.Equal(Math.Max(0, (int)i.Rarity - 1), i.Traits!.Count); } }
             }
             cubes += mine; least = Math.Min(least, mine);
         }

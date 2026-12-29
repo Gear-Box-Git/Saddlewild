@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Saddlewild.Game.Play;
 using Saddlewild.Sim.Items;
+using Saddlewild.Sim.Mounts;
 using Saddlewild.Sim.Progression;
 
 namespace Saddlewild.Game.Ui;
@@ -20,7 +21,7 @@ public sealed partial class BagScreen : Screen
         void Shelf(string title, IReadOnlyList<ItemInstance> what, bool chest)
         {
             list.AddChild(UiKit.Say(title, 24, UiKit.Gold)); var grid = new GridContainer { Columns = Across }; grid.AddThemeConstantOverride("h_separation", 8); grid.AddThemeConstantOverride("v_separation", 8); list.AddChild(grid);
-            foreach (var i in what.OrderBy(i => Worn(i) ? 0 : 1).ThenBy(i => Items.Def(i) is { Slot: not null } ? 0 : 1).ThenByDescending(i => i.Rarity).ThenByDescending(i => i.Level).ThenBy(i => i.Def.Value, StringComparer.Ordinal)) { var c = Tile(i, chest); if (!chest) _order.Add(i.Uid); grid.AddChild(c); first ??= c; if (i.Uid == _last) wanted = c; }
+            foreach (var i in what.OrderBy(i => Worn(i) ? 0 : 1).ThenBy(i => Items.Def(i) is { Made: true } ? 0 : 1).ThenByDescending(i => i.Rarity).ThenByDescending(i => i.Level).ThenBy(i => i.Def.Value, StringComparer.Ordinal)) { var c = Tile(i, chest); if (!chest) _order.Add(i.Uid); grid.AddChild(c); first ??= c; if (i.Uid == _last) wanted = c; }
         }
         Shelf($"Carrying {Items.Used} of {Inventory.BagSize}", Items.Bag, false);
         if (Items.Chest.Count > 0) Shelf(Items.AtChest ? "In your chest" : "In your chest, by the campfire", Items.Chest, true);
@@ -38,16 +39,17 @@ public sealed partial class BagScreen : Screen
     {
         var all = new Control { MouseFilter = MouseFilterEnum.Ignore }; c.Body.AddChild(all); all.AddChild(UiKit.Icon(face.Icon, 52).At(8, 2));
         // Rarity is told by the number of marks as well as the colour.
-        if (face.Slot != "") for (int n = 0; n <= (int)i.Rarity; n++) all.AddChild(new ColorRect { Color = ItemLooks.Of(i.Rarity), MouseFilter = MouseFilterEnum.Ignore }.At(2 + n * 11, 60, 8, 8));
+        if (face.Def is { Made: true }) for (int n = 0; n <= (int)i.Rarity; n++) all.AddChild(new ColorRect { Color = ItemLooks.Of(i.Rarity), MouseFilter = MouseFilterEnum.Ignore }.At(2 + n * 11, 60, 8, 8));
         if (i.Count > 1) { var l = UiKit.Say(i.Count.ToString(), 18); l.HorizontalAlignment = HorizontalAlignment.Right; l.AddThemeConstantOverride("outline_size", 8); l.AddThemeColorOverride("font_outline_color", UiKit.Indigo); all.AddChild(l.At(18, 44, 50, 26)); }
         return all;
     }
     void Turn()
     {
         foreach (var c in _page.GetChildren()) { _page.RemoveChild(c); c.QueueFree(); } if (_at is not { } i) return; var face = Face(i); void Line(string text, Color? ink = null, int size = 21) => _page.AddChild(UiKit.Say(text, size, ink, true, true));
-        Line(face.Name, null, 32); if (face.Slot == "") { if (face.About != "") _page.AddChild(UiKit.Say(face.About, 22, null, false, true)); return; }
-        Line($"{Book.Text("rarity." + i.Rarity.ToString().ToLowerInvariant())}. Level {i.Level} {face.Kind}", ItemLooks.Of(i.Rarity)); if (Worn(i)) Line("In use", UiKit.Gold, 20);
-        if (face.Weapon) { _page.AddChild(UiKit.Gap(0, 4)); Bars(_page, i, Book.Level); Line($"{i.Cubes.Count} of {Formulas.MaxWeaponCubes} cubes", UiKit.Soft, 20); }
+        Line(face.Name, null, 32); if (face.Def is not { Made: true }) { if (face.About != "") _page.AddChild(UiKit.Say(face.About, 22, null, false, true)); return; }
+        Line($"{Book.Text("rarity." + i.Rarity.ToString().ToLowerInvariant())}. Level {i.Level} {face.Kind}", ItemLooks.Of(i.Rarity)); if (Worn(i)) Line(Items.WearerOf(i.Uid) is { } on ? $"Worn by {MountCare.NameOf(on)}" : "In use", UiKit.Gold, 20);
+        if (face.Def.Tack is not null) { foreach (var (name, _, said) in TackWords.Of(Book, i)) { var row = UiKit.Row(8); row.AddChild(UiKit.Say(name, 22).Wide()); row.AddChild(UiKit.Say(said, 22)); _page.AddChild(row); } Line(face.About, UiKit.Soft, 20); }
+        else if (face.Weapon) { _page.AddChild(UiKit.Gap(0, 4)); Bars(_page, i, Book.Level); Line($"{i.Cubes.Count} of {Formulas.MaxWeaponCubes} cubes", UiKit.Soft, 20); }
         else
         {
             var (armour, health) = Guard(i); var (was, had) = !Worn(i) && Items.Worn(face.Slot) is { } now ? Guard(now) : (0, 0); bool other = !Worn(i) && Items.Worn(face.Slot) is not null;
@@ -75,7 +77,7 @@ public sealed partial class BagScreen : Screen
     /// <summary>What the third button does with the thing chosen.</summary>
     Extra ExtraNow()
     {
-        if (_at is not { } i || _inChest || Face(i) is not { Slot: not "" } face) return Extra.None; if (face.Weapon && !Worn(i) && Items.Worn(Slots.Weapon) is { Cubes.Count: > 0 } && Items.WhyNot(new Equip(i.Uid)) is null) return Extra.Carry;
+        if (_at is not { } i || _inChest || Face(i) is not { Def.Made: true } face) return Extra.None; if (face.Weapon && !Worn(i) && Items.Worn(Slots.Weapon) is { Cubes.Count: > 0 } && Items.WhyNot(new Equip(i.Uid)) is null) return Extra.Carry;
         return i.Level < Book.Level ? Extra.Temper : face.Weapon && Worn(i) ? Extra.Cubes : Extra.None;
     }
     bool CanBreak => _at is { } i && !_inChest && Items.WhyNot(new BreakDown(i.Uid)) is null;
@@ -84,6 +86,7 @@ public sealed partial class BagScreen : Screen
     void Use()
     {
         if (_at is not { } i) return; var face = Face(i); if (_inChest) { Try(new TakeFromChest(i.Uid), "ui.loot"); return; }
+        if (face.Def?.Tack is not null) { Host.Open("Stable"); return; }
         if (face.Slot == "" || face.Weapon && Worn(i)) return; Try(Worn(i) ? new Unequip(face.Slot) : new Equip(i.Uid));
     }
     public override bool Do(Act act)
@@ -107,7 +110,7 @@ public sealed partial class BagScreen : Screen
     }
     public override (Act, string)[] Prompts()
     {
-        var all = new List<(Act, string)>(); var face = _at is { } i ? Face(i) : null; if (_inChest) all.Add((Act.Accept, "Take")); else if (face is { Slot: not "" } && !(face.Weapon && Worn(_at!))) all.Add((Act.Accept, Worn(_at!) ? "Take off" : "Use this"));
+        var all = new List<(Act, string)>(); var face = _at is { } i ? Face(i) : null; if (_inChest) all.Add((Act.Accept, "Take")); else if (face is { Def.Tack: not null }) all.Add((Act.Accept, "To the stable")); else if (face is { Slot: not "" } && !(face.Weapon && Worn(_at!))) all.Add((Act.Accept, Worn(_at!) ? "Take off" : "Use this"));
         if (ExtraNow() is var x and not Extra.None) all.Add((Act.Extra, x switch { Extra.Cubes => "Weapon cubes", Extra.Temper => "Bring up to my level", _ => "Use with my cubes" })); if (CanBreak) all.Add((Act.Other, _sure ? "Yes, break it down" : "Break down")); else if (CanStore) all.Add((Act.Other, "Put in chest")); all.Add((Act.Back, "Close")); return [.. all];
     }
     /// <summary>Things can still arrive while friends play on.</summary>

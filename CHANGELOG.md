@@ -4,6 +4,11 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The stable: a page with your mounts in their stalls, where you choose who comes along, name them, feed them, dress them and let them go.
+- Mounts have levels of their own and learn as you do; one that has fallen behind catches up at double speed. Riding, fighting side by side and feeding win their trust, up to five hearts, and each heart makes them stronger.
+- Tack for mounts: four saddles, four coats and four bells, found as loot. It shows on the mount, and can be tempered or broken down like other gear.
+- The whole Riding column of the skill tree works: Bond, Saddle Strike, Leap Off, Whistle and Tack.
+- A mount beside you fights whoever you are striking at, and stands by you when you are down.
 - The console server now opens the whole Reach instead of the practice field, and comes as its own download.
 - A guest who leaves and comes back stands where they were.
 - Invites: letting friends in makes a line of text to send them, which finds your world and lets them in. The game asks your router to open the way.

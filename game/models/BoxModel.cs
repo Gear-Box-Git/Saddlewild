@@ -34,9 +34,7 @@ public sealed partial class BoxModel : Node3D
     {
         if (!Loaded.TryGetValue(id, out var data)) Loaded[id] = data = ModelData.Load(id);
         var model = new BoxModel { Data = data, Name = id.Replace('.', '_') };
-        var key = id + "|" + string.Join(",", hide.Order()) + "|" +
-            (colours is null ? "" : string.Join(",", colours.OrderBy(c => c.Key).Select(c => c.Key + c.Value.ToHtml())));
-        if (!Meshes.TryGetValue(key, out var mesh)) Meshes[key] = mesh = BuildMesh(data, colours, hide);
+        var mesh = MeshOf(data, colours, hide);
         model._mesh = new MeshInstance3D { Mesh = mesh, MaterialOverride = Material };
         if (data.Bones.Length == 1) { model.AddChild(model._mesh); return model; }
 
@@ -63,6 +61,17 @@ public sealed partial class BoxModel : Node3D
         if (AnimData.Load(data.Rig) is { } anim) model.Animator = new BoxAnimator(model, anim);
         return model;
     }
+
+    static ArrayMesh MeshOf(ModelData data, IReadOnlyDictionary<string, Color>? colours, string[] hide)
+    {
+        var key = data.Id + "|" + string.Join(",", hide.Order()) + "|" +
+            (colours is null ? "" : string.Join(",", colours.OrderBy(c => c.Key).Select(c => c.Key + c.Value.ToHtml())));
+        if (!Meshes.TryGetValue(key, out var mesh)) Meshes[key] = mesh = BuildMesh(data, colours, hide);
+        return mesh;
+    }
+
+    /// <summary>Changes the colours and hidden groups of a model that is already in use. Its pose, and whoever rides it, stay as they are.</summary>
+    public void Redress(IReadOnlyDictionary<string, Color>? colours, params string[] hide) => _mesh.Mesh = MeshOf(Data, colours, hide);
 
     /// <summary>A node that follows a named point: hand_r, hand_l, shield, back, crown; saddle, mouth; tip, trail_a, trail_b.</summary>
     public Node3D Socket(string name)
