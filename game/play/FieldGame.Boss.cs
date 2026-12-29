@@ -18,7 +18,7 @@ public sealed partial class FieldGame
     sealed class Wave_ { public MultiMeshInstance3D Drawn = null!; public Vector3 At; public float Reach, Speed, Most; }
     sealed class Mark { public Decal Drawn = null!; public float Age, Whole, Radius; }
     readonly List<Wave_> _waves = []; readonly List<Mark> _marks = []; readonly List<Vector3> _campfires = []; BoxMesh? _waveCube; BossBar _bossBar = null!; Enemy? _boss; string _theme = "marrow_ford";
-    static readonly Color[] Earth = [new("9c6f3f"), new("7f5630"), new("b9cf4e"), new("8b7560")];
+    static readonly Color[] Rubble = [new("b5603a"), new("cf8354"), new("e3b780"), new("86422a")], Earth = [new("9c6f3f"), new("7f5630"), new("b9cf4e"), new("8b7560")];
 
     /// <summary>Every kind of creature has its own voice: snapper.hurt, mother.hurt.</summary>
     static string Voice(Enemy e, string call) => e.Kind.Voice + "." + call;

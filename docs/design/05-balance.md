@@ -58,6 +58,8 @@ Fernreach, measured the same way with one run of each class: worth 340 to 440 (f
 
 If each later region holds as much as Marrow Ford, the story ends after about 6 hours at level 13, not near 20. It needs about **three times** as much to do per region: longer quests, bigger dungeons and more packs, not more XP for each.
 
+**The Rustlands**, played whole by `region Rustlands` from level 10: about 480 to 510 creatures' worth without the boss, 74 to 97 minutes of scripted play, or 2.7 to 3.6 hours for the person described above, ending at level 13. Measured before the last small easing of the Tally House. The level steps in its main quests are 11 and 13, because a hero of 10 runs out of new packs outside the dungeons soon after.
+
 ## Knobs
 | Where | What |
 |---|---|

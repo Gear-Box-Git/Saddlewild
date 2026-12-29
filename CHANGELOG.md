@@ -8,6 +8,11 @@ This project follows [semantic versioning](https://semver.org).
 - Mount races: five courses, one or more for each kind of mount, over downs, canyons, ledges, sea and through rings in the air. Three rivals to beat, medals, best times, and friends beside you at the start are taken along.
 - Dungeons can be rung awake again by the small bell outside, once you have beaten them: ten tolls, each stronger and richer, with a second prize for being quick.
 - The journal keeps your records: medals and best times, tolls, bells and leagues.
+- The Rustlands, levels 10 to 15: red canyons with Deepcut Quarry and the Dry Cistern to go down into, Foreman's Rest to rest at, fifty packs, and a field smithy, plants and wild Emberjacks along the way.
+- Old Quarry, the second boss: a stone foreman who loses both arms and the load of stone on his back, and has to fight without them. Uncut stones stop him when he rolls.
+- The quarryfolk, whose foremen carry shields and whose slingers throw stones that burst, dust skitters that dig under you, and fraught lizards that can be calmed.
+- Three main quests and six side quests in the Rustlands, with new people to meet and things to read.
+- The Rustlands and Old Quarry have music of their own, on iron and stone.
 - Whitehorn, the snow cliffs, for levels 14 to 20: twelve places from the lit tower of Last Lantern to a crown of ice, two dungeons, 59 packs, three main quests, six side quests and seven people to meet.
 - Four creatures of the cold: ice shards that burst where they fall, wolves that howl for each other and can be calmed, frost archers, and snow ogres that throw the ground at you.
 - The Pale Antler, the boss of Whitehorn: three phases, a stolen bell, and two antlers to lose.
