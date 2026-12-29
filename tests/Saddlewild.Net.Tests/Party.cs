@@ -10,7 +10,7 @@ sealed class Party : IDisposable
         Net = new(seed) { PingMs = ping, JitterMs = jitter, Loss = loss, Duplicate = loss / 2 }; (World, _, _) = FirstField.Create(packs: packs); World.Context.Actors.RemoveAll(a => a is Hero or Mount);
         Host = new(World, null, Net.Host); for (int i = 0; i < clients; i++) Join("Rider " + i, build);
     }
-    public NetClient Join(string name, Func<uint, SimWorld>? build = null) { var c = new NetClient(Net.Connect(), new(name, default), build); Clients.Add(c); _play.Add((0, null)); return c; }
+    public NetClient Join(string name, Func<uint, SimWorld>? build = null, Saddlewild.Sim.Save.CharacterSave? character = null) { var c = new NetClient(Net.Connect(), new(name, default, character), build); Clients.Add(c); _play.Add((0, null)); return c; }
     public void Run(float seconds)
     {
         for (int t = 0; t < seconds * 60; t++)

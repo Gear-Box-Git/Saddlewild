@@ -2,6 +2,7 @@ using System;
 using Godot;
 using Saddlewild.Game.Ui;
 using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Net;
 using Saddlewild.Sim.Quests;
 using Saddlewild.Sim.Save;
 
@@ -17,8 +18,8 @@ public sealed partial class FieldGame
         // A recording or a check must not touch, or depend on, anyone's saves.
         CharacterSave character; WorldSave world;
         if (_folder != "" || Array.IndexOf(OS.GetCmdlineUserArgs(), "--screens") >= 0) (character, world) = (CharacterSave.Fresh("Rider", Online.Kind ?? default) with { Level = _folder == "" ? FirstField.HeroLevel : 1 }, WorldSave.Fresh("The Reach", FirstField.Seed));
-        else { _store = new(ProjectSettings.GlobalizePath("user://saves")); (character, world) = Story.Continue(_store, out _note, Online.Kind); _autosave = new(_store, character, world); }
-        return Story.Create(character, world);
+        else { _store = Saves(); (character, world) = Story.Continue(_store, out _note, Online.Kind); _autosave = new(_store, character, world); }
+        (Online.Character, Online.Home) = (character, world.Id); return Story.Create(character, world);
     }
 
     void OpenStory(CanvasLayer layer)
@@ -76,6 +77,12 @@ public sealed partial class FieldGame
     }
 
     string? Ask() => _talk.Open ? null : _world.Quests.Talk.Near(_world.Context, _hero) is { } n ? $"Talk to {Words.Of(_world.Context.Content, n.NameKey)}" : null;
+
+    static SaveStore Saves() => new(ProjectSettings.GlobalizePath("user://saves"));
+    /// <summary>Before joining a friend: takes your own character along, and opens the store they will come back to.</summary>
+    void PackForJourney() { if (!_story || Online.Join is null) return; _store = Saves(); Online.Character ??= Story.Continue(_store, out _, Online.Kind).Item1; }
+    /// <summary>After a visit: writes down what the friend's host sent back.</summary>
+    void KeepGuest() { if (_session is NetClient && _store is not null && Online.Character is { } c) { _store.Put(c); _store.Flush(); } }
 
     void LeaveStory() { if (_autosave is null) return; _autosave.Now(_hero); _store!.Flush(); }
 }

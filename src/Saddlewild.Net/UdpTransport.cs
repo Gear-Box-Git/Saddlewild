@@ -60,8 +60,14 @@ public sealed class UdpTransport : ITransport
         if (_box.Count == 0) { (peer, channel, data) = (0, 0, default); return false; }
         (peer, channel, _open) = _box.Dequeue(); data = _open.GetRemainingBytesMemory(); return true;
     }
-    /// <summary>Waits half a second first, so the last words arrive.</summary>
-    public void Drop(int peer) { if (_peers.ContainsKey(peer)) _leaving.Add((peer, Environment.TickCount64 + 500)); }
+    /// <summary>Waits a second first, so the last words arrive.</summary>
+    public void Drop(int peer) { if (_peers.ContainsKey(peer)) _leaving.Add((peer, Environment.TickCount64 + 1000)); }
     public int PingMs(int peer) => _peers.TryGetValue(peer, out var p) ? p.RoundTripTime : 0;
-    public void Dispose() { _open?.Recycle(); _open = null; if (_leaving.Count > 0) { _net.TriggerUpdate(); Thread.Sleep(150); } _net.Stop(true); }
+    /// <summary>Waits up to a second for those being dropped to hang up themselves, which they do on hearing the last words. A lost packet is sent again meanwhile.</summary>
+    public void Dispose()
+    {
+        _open?.Recycle(); _open = null; long until = Environment.TickCount64 + 1000;
+        while (Environment.TickCount64 < until && _leaving.Any(l => _peers.ContainsKey(l.Peer))) { _net.PollEvents(); while (_box.TryDequeue(out var late)) late.Data.Recycle(); Thread.Sleep(5); }
+        _net.Stop(true);
+    }
 }
