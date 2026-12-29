@@ -9,7 +9,7 @@ Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays th
 |---|---|---|---|---|
 | Ordinary creature, alone | 3-6 s | 3.6-5.9 s | 2.2-4.0 s | 3.5-4.2 s |
 | Elite, alone | 20-30 s | 21-30 s | 20-25 s | 20-25 s |
-| Mother Snapper, hero of her level | 3-6 min | 3.4-5.4 min | 3.1-4.8 min | 3.1-5.1 min |
+| Mother Snapper, hero of her level | 3-6 min | 3.4-5.4 min | 3.0-4.5 min | 3.0-4.6 min |
 
 - A charge is meant to nearly finish a lone creature, so riders fall below 3 seconds there. The meter pays for it.
 - With the best gear an ordinary creature lasts 2.6-3.9 s on foot and an elite 14-25 s.
@@ -21,8 +21,8 @@ A scripted player finishes all of Marrow Ford in 25 to 33 minutes. A person read
 
 | | Aim | Now |
 |---|---|---|
-| Level 5 | 1 hour | 50-62 minutes, 12 runs |
-| Level 20 | 15-20 hours | 16-18 hours, projected |
+| Level 5 | 1 hour | 49-59 minutes, 12 runs |
+| Level 20 | 15-20 hours | 16-17 hours, projected |
 
 One run swings by half an hour on luck alone, and anything new on the map changes the luck, so judge by a dozen runs, not one.
 

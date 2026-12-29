@@ -125,7 +125,7 @@ public sealed partial class ModelViewer : Node3D
             if (c.Length > 2) Act(rider, c[2], at);
             return;
         }
-        var m = what is "emberjack" or "hushwing" or "wild" or "snapper" or "spitter" or "bruiser" or "mother" or "hare" or "boar" or "bandit" ? Beast(what) : Hero(what);
+        var m = what is "emberjack" or "hushwing" or "wild" or "clad" or "snapper" or "spitter" or "bruiser" or "mother" or "hare" or "boar" or "bandit" ? Beast(what) : Hero(what);
         stand.AddChild(m);
         var both = clip.Split('+');
         Show(m, both[0], at);
@@ -140,8 +140,9 @@ public sealed partial class ModelViewer : Node3D
         "hushwing" => BoxModel.Create("mount.hushwing"),
         "hare" or "boar" => BoxModel.Create("enemy.fraught_" + what),
         "bandit" => BoxModel.Create("enemy.reed_bandit"),
-        "wild" => BoxModel.Create("mount.emberjack", null, "tack"),
-        _ => BoxModel.Create("mount.emberjack"),
+        "wild" => BoxModel.Create("mount.emberjack", null, "tack", "barding", "bell"),
+        "clad" => BoxModel.Create("mount.emberjack"),
+        _ => BoxModel.Create("mount.emberjack", null, "barding", "bell"),
     };
 
     static BoxModel Hero(string cls)

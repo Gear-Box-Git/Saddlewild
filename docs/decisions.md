@@ -14,6 +14,7 @@ Newest first. Each entry says what was decided and why.
 - **2026-12-29. Red rings and strips are warnings; plum cubes are ground that already hurts.** The shapes differ too, so it does not rest on colour.
 - **2026-12-29. A shield always has an answer: go round, hit hard, or ride.** A blow from the saddle counts three times against it, which gives every class a way through.
 - **2026-12-29. The console server keeps nothing.** Players own their characters and carry them in and out, as in a friend's game. So a lost server loses nobody's progress.
+- **2026-12-29. Mounts have their own level and catch up at double speed; a new one starts at its hero's level.** So a new mount is never a step back, and one left in the stable is soon useful again. A mount never passes its hero. Bond comes from riding, fighting together and feeding, never from paying or waiting, and never falls.
 - **2026-12-29. All fraught beasts share three marks: a snapped bell-cord with half a bell, plum hackles, and white all round the eyes.** Players can then tell a beast that may one day be calmed from a foe that cannot, whatever its shape.
 - **2026-12-29. Each new foe asks for a different answer.** Hares pounce from outside your reach, boars run in a line and daze themselves on walls, bandits hit from further away than a mace. More creatures that only bite would add nothing.
 - **2026-12-29. In a trade, each side agrees to a numbered table, and any change takes both agreements back.** Nobody can swap something out at the last moment. Everything but worn gear can be traded.
