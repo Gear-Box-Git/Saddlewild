@@ -43,7 +43,7 @@ def moth(m, x, y, z, s=1.0, up=1.0):
 
 def moonmoth():
     """In the hand."""
-    m = Model("food.moonmoth", palette=dict(body="#6a5fa8", wing="#dff4ff", edge="#9fd6ff"))
+    m = Model("food.moonmoth", palette=dict(body="#6a5fa8", wing="#b9c2fb", edge="#8f9be8"))
     m.glow = ["wing"]
     m.bone("root", None, 0, 0, 0)
     moth(m, 0, 0, 0, 1.25)
@@ -52,7 +52,7 @@ def moonmoth():
 
 def moonbell():
     """A pale flower that moonmoths gather on."""
-    m = Model("forage.moonmoth", unit=.075, palette=dict(stem="#3f7a55", leaf="#2f6a4c", bell="#a99be8", bell_dark="#7c6cc4", body="#6a5fa8", wing="#dff4ff", edge="#9fd6ff"))
+    m = Model("forage.moonmoth", unit=.075, palette=dict(stem="#3f7a55", leaf="#2f6a4c", bell="#a99be8", bell_dark="#7c6cc4", body="#6a5fa8", wing="#b9c2fb", edge="#8f9be8"))
     m.glow = ["wing"]
     m.bone("root", None, 0, 0, 0)
     b = lambda *a: m.box("root", *a)

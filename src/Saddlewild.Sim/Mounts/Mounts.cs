@@ -35,7 +35,7 @@ public static class MountRules
     public static Actors.Mount Create(SimContext ctx, ContentId def, int level, Vector3 at, float yaw, string? tuning = null)
     {
         var kind = ctx.Content.Get<MountDef>(def); int health = Health(level);
-        var m = new Actors.Mount { Id = ctx.NewId(), Def = def, Kind = kind, Tuning = ctx.Content.Get<Content.RideTuning>(new(tuning ?? "tuning.ride." + def.Value["mount.".Length..])), Level = level, HalfWidth = 0.55f, Height = 2.3f, Health = health, MaxHealth = health };
+        var m = new Actors.Mount { Id = ctx.NewId(), Def = def, Kind = kind, Tuning = ctx.Content.Get<Content.RideTuning>(new(tuning ?? "tuning.ride." + def.Value["mount.".Length..])), Level = level, HalfWidth = 0.55f, Height = 2.3f, Health = health, MaxHealth = health, Wingbeats = kind.Wingbeats };
         m.Place(at, yaw); m.Grounded = true; return m;
     }
 

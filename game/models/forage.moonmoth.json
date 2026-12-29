@@ -11,8 +11,8 @@
   {"name":"bell","colour":"#a99be8","glow":false},
   {"name":"bell_dark","colour":"#7c6cc4","glow":false},
   {"name":"body","colour":"#6a5fa8","glow":false},
-  {"name":"wing","colour":"#dff4ff","glow":true},
-  {"name":"edge","colour":"#9fd6ff","glow":false}
+  {"name":"wing","colour":"#b9c2fb","glow":true},
+  {"name":"edge","colour":"#8f9be8","glow":false}
  ],
  "groups":["base"],
  "blink":null,
