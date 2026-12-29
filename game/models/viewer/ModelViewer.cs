@@ -6,8 +6,8 @@ using Godot;
 namespace Saddlewild.Game.Models.Viewer;
 
 /// <summary>Draws models and clips to a picture, for checking art without playing. See tools/models/README.md.
-/// Each row after "--" is subject:clip:frames[:turn]. A subject is a class (warden, fletcher, stormhand, slipknife),
-/// emberjack, hushwing, wild, snapper, spitter, bruiser, mother, hare, boar, bandit, a weapon id, or a class riding: warden@emberjack.
+/// Each row after "--" is subject:clip:frames[:turn[:room]], where room above 1 stands bigger models further apart. A subject is a class (warden, fletcher, stormhand, slipknife),
+/// any model id such as enemy.old_quarry, emberjack, hushwing, wild, snapper, spitter, bruiser, mother, hare, boar, bandit, a weapon id, or a class riding: warden@emberjack.
 /// With only "test" after "--" it checks every model and clip instead.</summary>
 public sealed partial class ModelViewer : Node3D
 {
@@ -30,6 +30,7 @@ public sealed partial class ModelViewer : Node3D
         int most = rows.Max(r => int.Parse(r[2]));
         bool big = rows.Any(r => r[0].Contains("ember") || r[0].Contains("hush") || r[0].Contains("wild"));
         float cell = big ? 4.2f : 2.7f, high = big ? 3.4f : 2.6f; if (rows.Any(r => r[0] == "mother")) (cell, high) = (6.6f, 4.6f);
+        if (rows.Where(r => r.Length > 4).Select(r => float.Parse(r[4])).DefaultIfEmpty().Max() is > 0 and var grown) (cell, high) = (cell * grown, high * grown);
         var tilt = Basis.FromEuler(new Vector3(-.3f, 0, 0));
         for (int r = 0; r < rows.Length; r++)
         {
@@ -125,7 +126,7 @@ public sealed partial class ModelViewer : Node3D
             if (c.Length > 2) Act(rider, c[2], at);
             return;
         }
-        var m = what is "emberjack" or "hushwing" or "wild" or "snapper" or "spitter" or "bruiser" or "mother" or "hare" or "boar" or "bandit" ? Beast(what) : Hero(what);
+        var m = what.Contains('.') ? BoxModel.Create(what) : what is "emberjack" or "hushwing" or "wild" or "snapper" or "spitter" or "bruiser" or "mother" or "hare" or "boar" or "bandit" ? Beast(what) : Hero(what);
         stand.AddChild(m);
         var both = clip.Split('+');
         Show(m, both[0], at);
