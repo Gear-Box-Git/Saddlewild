@@ -113,8 +113,10 @@ public sealed class EmberjackKit(IContentDb content, CombatResolver combat) : Ru
 public sealed class MountKits(IContentDb content, CombatResolver combat)
 {
     readonly EmberjackKit _emberjack = new(content, combat);
+    readonly PondbackKit _pondback = new(content, combat);
     public MountKit Of(MountKind kind) => kind switch
     {
+        MountKind.Pondback => _pondback,
         _ => _emberjack,
     };
     public MountKit Of(Mount m) => Of(m.Kind.Kind);

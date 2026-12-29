@@ -12,7 +12,7 @@ public static class Story
         w.AddPacksFromData();                                // the clover by the camp holds the first fight
         if (h.Stable.Count == 0) { var glade = w.Context.Content.Get<World.LocationDef>(new("location.ember_glade")).Centre; RescueField.Place(w, glade.X, glade.Y, 2); }
         else { w.AddForage("forage.ember_pepper", 199, 63); w.AddForage("forage.ember_pepper", 182, 66); w.AddForage("forage.ember_pepper", 193, 50); }     // peppers grow there whether or not anyone is in a snare
-        w.AddForage("forage.ember_pepper", 206, 74); w.AddForage("forage.ember_pepper", 176, 44);
+        w.AddForage("forage.ember_pepper", 206, 74); w.AddForage("forage.ember_pepper", 176, 44); ShoreField.Wild(w);
         return (w, h);
     }
 

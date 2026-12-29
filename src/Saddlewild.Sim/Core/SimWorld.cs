@@ -31,8 +31,8 @@ public sealed class SimWorld
         Terrain = new VoxelWorld(generator ?? new ReachGenerator(), seed, ReachGenerator.WaterCube * SimConst.CubeSize + 0.35f);
         Context = new() { World = Terrain, Content = content, Random = new(seed), Loot = new(seed ^ 0x100715) };
         var combat = new CombatResolver(); Kits = new(content, combat); _heroes = new(content, combat, Kits, heroTuning);
-        // Order is part of the contract: input and skills, mounts, enemies, friends, taming, stable, treasure, items, trades, loot, rewards, then quests.
-        _systems = [_heroes, new MountSystem(Kits, combat), new EnemySystem(combat), new FriendSystem(), _taming = new(content), Stable = new(Kits), Treasure = new(content), new ItemSystem(), new TradeSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
+        // Order is part of the contract: input and skills, mounts, enemies, friends, taming, the second seat, stable, treasure, items, trades, loot, rewards, then quests.
+        _systems = [_heroes, new MountSystem(Kits, combat), new EnemySystem(combat), new FriendSystem(), _taming = new(content), new SecondSeat(), Stable = new(Kits), Treasure = new(content), new ItemSystem(), new TradeSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
     }
 
     public void Step()
@@ -61,7 +61,7 @@ public sealed class SimWorld
     public Mount? BringOut(Hero h, MountRecord record)
     {
         if (MountRules.DefOf(Context.Content, record.Kind) is not { } kind) return null;
-        if (h.Companion is { } old) { if (old.Rider is not null) return null; Context.Actors.Remove(old); }
+        if (h.Companion is { } old) { if (old.Rider is not null) return null; if (old.Passenger is { } friend) SecondSeat.SetDown(Context, friend); Context.Actors.Remove(old); }
         var m = MountRules.Create(Context, kind.Id, h.Level, h.Feet, h.Yaw); m.Owner = h; m.Record = record.Id; h.Companion = m; Context.Actors.Add(m); MountSystem.BringClose(Context, m, h, 4); return m;
     }
 

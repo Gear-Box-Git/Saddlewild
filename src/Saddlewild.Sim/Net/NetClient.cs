@@ -158,7 +158,7 @@ public sealed class NetClient : ISession
     void Forget(EntityId id)
     {
         var ctx = _world!.Context; if (id == Me?.Id || id == _mount?.Id) return;
-        if (ctx.Find(id) is { } a) { ctx.Actors.Remove(a); _mind.Actors.Remove(a); foreach (var o in ctx.Actors) { if (o is Enemy e && e.Target == a) e.Target = null; if (o is Mount m && m.Rider == a) m.Rider = null; } }
+        if (ctx.Find(id) is { } a) { ctx.Actors.Remove(a); _mind.Actors.Remove(a); foreach (var o in ctx.Actors) { if (o is Enemy e && e.Target == a) e.Target = null; if (o is Mount m && m.Rider == a) m.Rider = null; if (o is Mount { Passenger: var p } on && p == a) on.Passenger = null; if (o is Hero h && h.Riding == a) { h.Riding = null; h.Seat = 0; } } }
         _tracks.Remove(id); _ghosts.Remove(id); _wounds.RemoveAll(w => w.On == id);
     }
 
@@ -184,12 +184,12 @@ public sealed class NetClient : ISession
     {
         uint tick = r.U32(); if (tick <= _ownerTick) return;
         var ahead = r; ahead.U32(); ahead.I8(); _scratchMount ??= new() { Kind = _codec.AnyMount, Tuning = _codec.AnyRide };
-        if (_codec.ReadOwner(ref ahead, _scratchHero, _scratchMount) is var about && about != EntityId.None && about != _mount?.Id) return;       // about a mount not met yet; word of it is on the way
+        if (_codec.ReadOwner(ref ahead, _scratchHero, _scratchMount, out _) is var about && about != EntityId.None && about != _mount?.Id) return;       // about a mount not met yet; word of it is on the way
         uint heard = r.U32(); int margin = r.I8(); Stats.Snapshots++;
         if (margin != 127 && _running && heard + Ring > _tick && heard <= _tick) Sample(_margins, margin - _leads[heard % Ring], 120);
         Sample(_arrivals, (float)(tick - _clock), 90);
         // The start is this player's own state, kept until the next step replays from it.
-        _ownerTick = _newest = tick; _owner = data[1..].ToArray(); _codec.ReadOwner(ref r, _scratchHero, _scratchMount);
+        _ownerTick = _newest = tick; _owner = data[1..].ToArray(); _codec.ReadOwner(ref r, _scratchHero, _scratchMount, out _);
         while (r.Left > 0)
         {
             var s = ActorCodec.Read(ref r, tick); if (!_tracks.TryGetValue(s.Id, out var t)) continue;
@@ -231,13 +231,16 @@ public sealed class NetClient : ISession
 
     void Load()
     {
-        var r = new WireReader(_owner); r.U32(); r.U32(); r.I8(); _codec.ReadOwner(ref r, Me!, _mount); _usedTick = _ownerTick;
+        var r = new WireReader(_owner); r.U32(); r.U32(); r.I8(); if (Me!.Riding is { } was && was.Passenger == Me) was.Passenger = null;
+        _codec.ReadOwner(ref r, Me!, _mount, out var behind); _usedTick = _ownerTick;
+        // A friend's mount is not yours to guess at. You sit on it where it is drawn.
+        if (Me!.Seat == 1) { if (_world!.Context.Find(behind) is Mount on) { Me.Riding = on; on.Passenger = Me; Me.Feet = on.Feet; } else Me.Seat = 0; }
     }
 
     void Unshift() { Me!.Feet -= _shift; if (_mount is not null) _mount.Feet -= _mountShift; }
     void Shift()
     {
-        float keep = MathF.Exp(-9 * Dt); _shift *= keep; _mountShift *= keep; if (Me!.Riding is not null) _shift = _mountShift;
+        float keep = MathF.Exp(-9 * Dt); _shift *= keep; _mountShift *= keep; if (Me!.Riding is not null) _shift = Me.Seat == 1 ? default : _mountShift;
         Me.Feet += _shift; if (_mount is not null) _mount.Feet += _mountShift;
     }
 
@@ -260,7 +263,7 @@ public sealed class NetClient : ISession
     {
         _mind.Tick = tick; _mind.Events.Clear(); Me!.Input = _inputs[tick % Ring].Frame;
         foreach (var a in _mind.Actors) if (a is Enemy e) e.SafeLeft = live ? 0 : 9;
-        if (!live) _seen.Rewind(_mind.Actors, tick);
+        if (!live) { _seen.Rewind(_mind.Actors, tick); if (Me is { Seat: 1, Riding: { } under }) _seen.Rewind(under, tick); }
         if (!live) { _flying.AddRange(_mind.Projectiles); _mind.Projectiles.Clear(); }          // shots already loosed are not flown, or loosed, a second time
         foreach (var g in _ghosts.Values) if (g.Doomed && tick > g.At) { g.Health = g.Body.Health; g.Body.Health = 0; }
         _heroes.Step(_mind); _mounts.Step(_mind);
@@ -277,7 +280,7 @@ public sealed class NetClient : ISession
         _w.Clear(); _w.U8((byte)Msg.Inputs); _w.U32(_tick); int n = (int)Math.Min(Protocol.InputRedundancy, _tick); _w.U8((byte)n); for (uint i = 0; i < n; i++) _inputs[(_tick - i) % Ring].Write(_w);
         _net.Send(0, Channel.Input, _w.Written);
 
-        _seen.Record(_tick, _mind.Actors); Think(_tick, true); var ctx = _world!.Context; ctx.Tick = _tick;
+        _seen.Record(_tick, _mind.Actors); if (Me is { Seat: 1, Riding: { } on }) _seen.Record(_tick, on); Think(_tick, true); var ctx = _world!.Context; ctx.Tick = _tick;
         ctx.Hazards.AddRange(_mind.Hazards); _mind.Hazards.Clear(); ctx.Projectiles.RemoveAll(static p => p.Id.Value >= MyIds); ctx.Projectiles.AddRange(_mind.Projectiles);
         foreach (var e in _mind.Events)
         {
@@ -393,7 +396,8 @@ public sealed class NetClient : ISession
             case Hero h:
                 (h.DownLeft, h.Help) = now.Mood == 0 ? (0, 0) : (1, (now.Mood - 1) / 200f);          // the time left is only told to the one waiting
                 h.Health = s.Health; h.MaxHealth = s.MaxHealth; h.Level = s.Level; Act(ref h.Action, now, acting); h.Leaping = (now.Flags & ActorFlags.Leaping) != 0; h.DodgeLeft = (now.Flags & ActorFlags.Dodging) != 0 ? 0.1f : 0; h.RallyLeft = (now.Flags & ActorFlags.Rallied) != 0 ? 0.1f : 0; h.HiddenLeft = (now.Flags & ActorFlags.Hidden) != 0 ? 0.1f : 0; h.HawkLeft = (now.Flags & ActorFlags.Hawk) != 0 ? 0.1f : 0; h.RainLeft = (now.Flags & ActorFlags.Raining) != 0 ? 0.1f : 0;
-                var on = ctx.Find(now.RidingOn) as Mount; if (h.Riding is { } old && old != on && old.Rider == h) old.Rider = null; h.Riding = on; if (on is not null) on.Rider = h; break;
+                var on = ctx.Find(now.RidingOn) as Mount; if (h.Riding is { } old) { if (old.Rider == h) old.Rider = null; if (old.Passenger == h) old.Passenger = null; }
+                h.Riding = on; h.Seat = (byte)(on is not null && (now.Flags & ActorFlags.SecondSeat) != 0 ? 1 : 0); if (on is null) break; if (h.Seat == 1) on.Passenger = h; else on.Rider = h; break;
             case Mount m:
                 m.Owner ??= ctx.Find(t.Owner) as Hero; if (m.Owner is { } o) o.Companion ??= m; Act(ref m.Action, now, acting); m.State = (Mounts.MountState)(now.Mood & 15); m.Doing = (Mounts.MountDoing)(now.Mood >> 4); m.Speed = Angles.Flat(speed).Length(); m.YawRate = Angles.Wrap(m.Yaw - m.PrevYaw) / Dt;
                 m.ChargeLeft = (now.Flags & ActorFlags.Charging) != 0 ? 0.1f : 0; m.ChargeWindup = (now.Flags & ActorFlags.ChargeWindup) != 0 ? 0.1f : 0; m.Skidding = (now.Flags & ActorFlags.Skidding) != 0;

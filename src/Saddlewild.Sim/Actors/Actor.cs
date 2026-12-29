@@ -49,7 +49,10 @@ public sealed class Hero : Actor
     /// <summary>Seconds left out of sight, with a hawk's eye, and under their own healing rain.</summary>
     public float HiddenLeft, HawkLeft, RainLeft;
     public int Combo; public float ComboLeft; public bool Leaping, JumpHeld; public int Potions = 3;
-    public Mount? Riding; public Mount? Companion; public float WantsMount;
+    public Mount? Riding;
+    /// <summary>1 while riding behind a friend, on their mount. 0 on foot or in your own saddle.</summary>
+    public byte Seat;
+    public Mount? Companion; public float WantsMount;
     public Vector3 Campfire, LastSafe;
     /// <summary>True for the one tick the Interact button is pressed. Whichever system uses the press sets it back to false.</summary>
     public bool Interact;
@@ -90,9 +93,13 @@ public sealed class Mount : Actor
 {
     public required MountDef Kind; public required RideTuning Tuning;
     public MountState State = MountState.Following; public Hero? Owner; public Hero? Rider;
+    /// <summary>A friend in the second seat. Rider is always whoever steers.</summary>
+    public Hero? Passenger;
     public float Meter = 1, YawRate, Speed, ChargeWindup, ChargeLeft, FireTimer, RunOn, StuckFor, BiteWait; public bool Skidding, WarnedLow;
     public readonly List<EntityId> ChargeHits = [];
     public MountDoing Doing;
+    /// <summary>Seconds a Shell Wall has been up.</summary>
+    public float ShellFor;
     /// <summary>A rush moved it this tick.</summary>
     public bool Rushed;
     public float RetreatLeft, SinceHurt = 99;

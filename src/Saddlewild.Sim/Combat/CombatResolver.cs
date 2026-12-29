@@ -14,7 +14,8 @@ public sealed class CombatResolver : ICombatResolver
         var r = asked;
         var target = ctx.Find(r.Target); var attacker = ctx.Find(r.Attacker);
         if (target is null || !target.Alive || target.SafeLeft > 0) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
-        if (target is Mount { Rider: { } rider }) return Resolve(ctx, r with { Target = rider.Id });
+        if (target is Mount beast && (beast.Rider ?? beast.Passenger) is { } rider) return Resolve(ctx, r with { Target = rider.Id });
+        if (target is Hero safe && attacker is not Hero && Mounts.PondbackKit.Behind(ctx, safe, r.Direction) is { } shell) return Stopped(ctx, r, shell, safe, attacker as Enemy);
         if (attacker is Enemy foeOf && (target as Hero ?? (target as Mount)?.Owner) is { PartyHigh: > 0 } mixed)
             r = r with { Power = (float)(r.Power * Formulas.PlayerHealth(mixed.Level) / Formulas.PlayerHealth(mixed.LevelAgainst(foeOf.Level))) };
         if (target is Mount pet) return MountSystem.Hurt(ctx, pet, r);
@@ -57,6 +58,19 @@ public sealed class CombatResolver : ICombatResolver
         ctx.Events.Add(new DamageDealt(ctx.Tick, result, r.Source, target.Centre));
         if (killed) ctx.Events.Add(new ActorDefeated(ctx.Tick, r.Target, r.Attacker));
         return result;
+    }
+
+    /// <summary>A blow that ends at a Shell Wall. It costs nothing but the turtle's breath, and one raised just in time throws the attacker.</summary>
+    static HitResult Stopped(SimContext ctx, in HitRequest r, Mount shell, Hero hero, Enemy? from)
+    {
+        bool perfect = shell.ShellFor <= Mounts.PondbackKit.Perfect;
+        if (from is { Alive: true } && r.Ground is null && Vector3.Distance(from.Feet, shell.Feet) < 5 + from.HalfWidth)
+        {
+            if (from.Boss) { if (perfect) Shake(ctx, from, BracePoise); }
+            else { from.Velocity += Angles.FlatUnit(from.Feet - shell.Feet, shell.Forward) * (perfect ? 6 : 3); if (perfect) Interrupt(from, 1.6f); }
+        }
+        var result = new HitResult(r.Attacker, hero.Id, r.HitId, 0, true, false, false); ctx.Events.Add(new DamageDealt(ctx.Tick, result, r.Source, hero.Centre));
+        ctx.Events.Add(new Mounts.ShellStruck(ctx.Tick, shell.Id, shell.Centre + shell.Forward * 1.6f, perfect)); return result;
     }
 
     /// <summary>Hard blows add up until a boss loses its footing.</summary>

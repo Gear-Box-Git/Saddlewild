@@ -12,7 +12,11 @@ public enum Medium : byte { Ground, Air, DeepWater }
 
 /// <param name="Draught">How deep it sits in the water when afloat, in metres. 0 is a little over half its height.</param>
 public sealed record MountDef(ContentId Id, MountKind Kind, string NameKey, float RunSpeed, float SwimSpeed, float MeterSeconds,
-    int Wingbeats, int Seats, ContentId SaddleSkill, ContentId Food, float BodyHalfWidth = 0.55f, float BodyHeight = 2.3f, float Draught = 0) : Content.IContentDef;
+    int Wingbeats, int Seats, ContentId SaddleSkill, ContentId Food, float BodyHalfWidth = 0.55f, float BodyHeight = 2.3f, float Draught = 0) : Content.IContentDef
+{
+    /// <summary>At home in the water: it follows its hero there and can be called there.</summary>
+    public bool Swims => SwimSpeed > RunSpeed;
+}
 
 /// <summary>Saved with the character.</summary>
 public sealed record MountRecord(Guid Id, MountKind Kind, byte Breed, string Name, int Level, long Xp, int Bond, IReadOnlyList<Guid> Tack);

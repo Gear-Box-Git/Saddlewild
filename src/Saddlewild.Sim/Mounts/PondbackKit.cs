@@ -26,8 +26,8 @@ public sealed class PondbackKit(IContentDb content, CombatResolver combat) : Mou
     readonly ActionDef _wall = content.Get<ActionDef>(new("skill.shell_wall"));
 
     static float Afloat(SimContext ctx, Mount m) => ctx.World.WaterLevel - m.Kind.Draught;
-    /// <summary>Below the surface, not just wading or swimming on it.</summary>
-    public static bool Under(SimContext ctx, Mount m) => m.Doing == MountDoing.Diving || m.InWater && m.Feet.Y < Afloat(ctx, m) - 0.3f;
+    /// <summary>Below the surface on purpose. One that merely finds itself there floats up.</summary>
+    public static bool Under(SimContext ctx, Mount m) => m.Doing == MountDoing.Diving || m is { Doing: MountDoing.Shelled, InWater: true } && m.Feet.Y < Afloat(ctx, m) - 0.3f;
 
     // ---- the wall ----
 

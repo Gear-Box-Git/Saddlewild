@@ -39,7 +39,7 @@ public class WireTests
                 else if (f.FieldType == typeof(int)) f.SetValue(o, f.Name == "Combo" ? 2 : ++n);
                 else f.SetValue(o, Sample(f.FieldType, ref n));
             }
-        a.Riding = m; m.Rider = a; var w = new WireWriter(); codec.WriteOwner(w, a, m); var r = new WireReader(w.Written); codec.ReadOwner(ref r, b, k); Assert.Equal(0, r.Left); Assert.Same(k, b.Riding); Assert.Same(b, k.Rider);
+        a.Riding = m; m.Rider = a; var w = new WireWriter(); codec.WriteOwner(w, a, m); var r = new WireReader(w.Written); codec.ReadOwner(ref r, b, k, out _); Assert.Equal(0, r.Left); Assert.Same(k, b.Riding); Assert.Same(b, k.Rider);
         foreach (var (x, y) in new (Actor, Actor)[] { (a, b), (m, k) }) foreach (var f in Fields(x.GetType())) Assert.True(Same(f.GetValue(x), f.GetValue(y)), $"{x.GetType().Name}.{f.Name} is not sent to its owner");
         Assert.True(w.Length < 420, $"{w.Length} bytes");
         static bool Same(object? x, object? y) => x is Saddlewild.Sim.Progression.SkillBook s && y is Saddlewild.Sim.Progression.SkillBook t ? s.Spent == 6 && s.Ranks.Count == t.Ranks.Count && !s.Ranks.Except(t.Ranks).Any() : x is float[] p && y is float[] q ? p.SequenceEqual(q) : Equals(x, y);

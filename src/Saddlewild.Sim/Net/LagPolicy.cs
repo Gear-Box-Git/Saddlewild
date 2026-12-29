@@ -15,13 +15,17 @@ public sealed class PoseHistory
     {
         foreach (var a in actors)
         {
-            if (a is not Enemy) continue;
-            if (!_tracks.TryGetValue(a.Id, out var t)) _tracks[a.Id] = t = new();
-            t.Feet[tick % Size] = a.Feet; t.Tick[tick % Size] = t.Last = tick;
+            if (a is Enemy or Mount { Passenger: not null }) Record(tick, a);
         }
         if (tick % 120 != 0) return;
         _old.Clear(); foreach (var (id, t) in _tracks) if (t.Last + Size < tick) _old.Add(id);
         foreach (var id in _old) _tracks.Remove(id);
+    }
+
+    public void Record(uint tick, Actor a)
+    {
+        if (!_tracks.TryGetValue(a.Id, out var t)) _tracks[a.Id] = t = new();
+        t.Feet[tick % Size] = a.Feet; t.Tick[tick % Size] = t.Last = tick;
     }
 
     public bool Find(EntityId id, float tick, out Vector3 feet)
@@ -39,6 +43,7 @@ public sealed class PoseHistory
     {
         foreach (var a in actors) if (a is Enemy { Alive: true } && except?.Contains(a.Id) != true && Find(a.Id, tick, out var then)) { _moved.Add((a, a.Feet)); a.Feet = then; }
     }
+    public void Rewind(Actor a, float tick) { if (Find(a.Id, tick, out var then)) { _moved.Add((a, a.Feet)); a.Feet = then; } }
     public void Restore() { foreach (var (a, feet) in _moved) a.Feet = feet; _moved.Clear(); }
 }
 
@@ -84,7 +89,7 @@ public sealed class LagPolicy : ILagPolicy
     {
         _mark = ctx.Events.Count; if (!_behind.TryGetValue(hero.Id, out float ticks)) return;
         _here.Clear(); foreach (var t in _thrown) if (t.By == hero.Id) _here.Add(t.Foe.Id);
-        _poses.Rewind(ctx.Actors, ctx.Tick - ticks, _here);
+        _poses.Rewind(ctx.Actors, ctx.Tick - ticks, _here); if (hero is { Seat: 1, Riding: { } under }) _poses.Rewind(under, ctx.Tick - ticks);        // a passenger acts from where they saw themselves
     }
 
     public void Leave(SimContext ctx, Hero hero)
