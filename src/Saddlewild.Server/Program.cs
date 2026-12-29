@@ -51,11 +51,11 @@ void Run(Func<float> rate, Action tick, Func<bool> done)
 
 int Host(int port)
 {
-    uint seed = (uint)Number("--seed", FirstField.Seed, 0, 16777216); var (world, _, _) = FirstField.Create(seed); world.Context.Loot = new((ulong)DateTime.UtcNow.Ticks); world.Context.Actors.RemoveAll(a => a is Hero or Mount);
+    uint seed = (uint)Number("--seed", FirstField.Seed, 0, 16777216); var world = Story.Open(seed); world.Context.Loot = new((ulong)DateTime.UtcNow.Ticks);
     var places = new List<System.Net.IPEndPoint>();
     if (Option("--address") is { } told) places.Add(new(System.Net.IPAddress.TryParse(told, out var ip) && ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork ? ip : throw new FormatException("--address must look like 203.0.113.5."), port));
     if (HomeAddress.Local() is { } near && places.All(p => !p.Address.Equals(near))) places.Add(new(near, port));
-    using var host = new NetHost(world, null, UdpTransport.Listen(port)) { Key = Option("--key") is { } kept ? Invite.ReadKey(kept) is not 0 and var k ? k : throw new FormatException("--key must be one the server made up, such as 4EA5-EFG.") : Invite.NewKey() }; host.Log += Say;
+    using var host = new NetHost(world, null, UdpTransport.Listen(port)) { Key = Option("--key") is { } same ? Invite.ReadKey(same) is not 0 and var k ? k : throw new FormatException("--key must be one the server made up, such as 4EA5-EFG.") : Invite.NewKey() }; host.Log += Say;
     Say($"World {seed} is open on port {port}. Type \"players\", \"remove name\" or \"stop\".");
     if (places.Count > 0) Say($"Invite: {new Invite(places, host.Key)}"); Say($"Or by address, with this key after it: {Invite.KeyText(host.Key)}");
     var typed = new System.Collections.Concurrent.ConcurrentQueue<string>();
