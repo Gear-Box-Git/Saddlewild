@@ -74,6 +74,25 @@ public static class QuestLog
         return away;
     }
 
+    /// <summary>Whether a quest under way now asks for this pack to be beaten, or for one of the creatures in it.</summary>
+    public static bool AsksFor(IContentDb content, PackDef p, IFactStore f)
+    {
+        foreach (var q in content.All<QuestDef>())
+        {
+            if (StateOf(q, f) != QuestState.Active || StepOf(q, f) is var i && i >= q.Steps.Count) continue;
+            foreach (var g in q.Steps[i].Goals)
+                if (f.Get(g.Fact) < g.Count && (g.Fact == "cleared." + p.Id.Value || g.Fact.StartsWith("killed.", StringComparison.Ordinal) && p.Members.Contains(g.Fact[7..]) || g.Fact.StartsWith("calmed.", StringComparison.Ordinal) && p.Members.Contains(g.Fact[7..]))) return true;
+        }
+        return false;
+    }
+    /// <summary>Who gives a quest now: its giver or, once they have moved on, the same person where they stand today.</summary>
+    public static NpcDef? Giver(IContentDb content, QuestDef q, IFactStore known)
+    {
+        if (q.Giver is not { } id || content.Get<NpcDef>(id) is not { } usual) return null; if (When.All(usual.When, known)) return usual;
+        foreach (var t in content.All<TalkDef>()) if (t.Nodes.Any(n => n.Starts == q.Id) && content.Get<NpcDef>(t.Npc) is var now && When.All(now.When, known)) return now;
+        return usual;
+    }
+
     /// <summary>The quest to show on screen: the one the player pinned while it is active, otherwise the first active one.</summary>
     public static QuestView? Tracked(IContentDb content, IFactStore f, string pinned)
     {

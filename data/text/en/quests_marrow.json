@@ -13,7 +13,7 @@
   {"id": "quest.main.02.5", "text": "Ride back to Juniper at Clover Rest"},
   {"id": "quest.marrow.rope", "text": "A Length of Rope"},
   {"id": "quest.marrow.rope.1", "text": "Look for bell rope at the Old Mill and the Orchard Ruin"},
-  {"id": "quest.marrow.rope.2", "text": "Take the news to Wick at Odile's Tower"},
+  {"id": "quest.marrow.rope.2", "text": "Take the news to Wick"},
   {"id": "talk.bye", "text": "I'll be on my way."},
   {"id": "talk.juniper.hello.1", "text": "You're upright. Good. You slept through the worst morning this meadow has had in forty years."},
   {"id": "talk.juniper.hello.2", "text": "Hear that? No. Neither do I. That's the trouble."},

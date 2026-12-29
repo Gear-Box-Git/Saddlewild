@@ -4,6 +4,8 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Playing together: a friend who reaches a camp after the others have beaten it no longer waits at an empty place. If their quest still asks for it, its creatures come back for them after about half a minute.
+- Wick no longer takes an unfinished quest away with him when he leaves Odile's Tower. He can be asked about the rope wherever he is, and the journal says where that is.
 - A creature's health bar no longer shows through rock and walls.
 - Several blows that land on one creature at once count up in one number.
 - Your own mount thins out when it stands in front of Castellan Vane.
