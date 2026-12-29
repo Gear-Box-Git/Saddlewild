@@ -1,0 +1,34 @@
+using System.Numerics;
+using Saddlewild.Sim.Core;
+namespace Saddlewild.Sim.World;
+
+/// <summary>Terrain cube. The value picks a colour ramp in the terrain shader; per-cube tint is a hash of position, not stored.</summary>
+public enum Cube : byte { Air = 0, Meadow = 1, Soil = 2, Sand = 3, Stone = 4, Autumn = 5, Rust = 6, Snow = 7, Path = 8, Wood = 9, Plank = 10, Thatch = 11, Masonry = 12, Copper = 13, LeafGreen = 14, LeafAutumn = 15, Pine = 16, Moss = 17, Ice = 18, Water = 255 }
+
+public readonly record struct ChunkPos(int X, int Y, int Z);
+
+/// <summary>Terrain is a pure function of (seed, position) and is never edited during play, so it is generated on every machine and never sent.
+/// Destructible props are entities. Generation must use only + - * / and integer hashing, so results match on every CPU.</summary>
+public interface IWorldGenerator
+{
+    /// <summary>Fills 34*34*34 cubes: the chunk plus a one-cube border. Index = x + z*34 + y*34*34. Thread-safe, allocation-free.</summary>
+    void FillChunk(uint seed, ChunkPos pos, Span<byte> cubes);
+    /// <summary>Top solid cube, for far terrain and spawn checks.</summary>
+    int SurfaceCube(uint seed, int cubeX, int cubeZ);
+}
+
+/// <summary>All movement and hit tests go through this. Godot physics is not used for gameplay.</summary>
+public interface IVoxelWorld
+{
+    Cube At(int cubeX, int cubeY, int cubeZ);
+    float WaterLevel { get; }
+    MoveResult Move(in Vector3 feet, float halfWidth, float height, in Vector3 delta, float stepUp);
+    bool Raycast(in Vector3 from, in Vector3 dir, float maxDistance, out VoxelHit hit);
+}
+public readonly record struct MoveResult(Vector3 Feet, bool Grounded, bool HitWall, bool HitCeiling, Vector3 WallNormal);
+public readonly record struct VoxelHit(Vector3 Point, Vector3 Normal, float Distance, Cube Cube);
+
+/// <summary>A named place. Positions of landmarks are fixed; the seed only shapes the terrain between them.</summary>
+public sealed record LocationDef(ContentId Id, string NameKey, Content.Region Region, LocationKind Kind, Vector2 Centre, float FlatRadius,
+    int MinLevel, int MaxLevel, Mounts.MountKind? MountHint) : Content.IContentDef;
+public enum LocationKind : byte { Town, Camp, Dungeon, Landmark, Den, Shrine, Wreck, Ruin, RaceStart }

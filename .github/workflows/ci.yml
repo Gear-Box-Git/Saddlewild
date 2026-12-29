@@ -1,0 +1,50 @@
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: Test and export
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GODOT_HOME: ${{ github.workspace }}/.tools/godot
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: 10.0.x }
+      - uses: actions/cache@v6
+        with:
+          path: |
+            .tools/godot
+            ~/.local/share/godot/export_templates
+          key: godot-4.8-stable-mono-1
+      - run: tools/setup-linux.sh --export
+      - run: dotnet test Saddlewild.sln -c Release --nologo
+      - run: GODOT="$GODOT_HOME/godot" tools/export-windows.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: saddlewild-windows
+          path: out/windows
+          retention-days: 7
+  windows:
+    name: Start on Windows
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: saddlewild-windows, path: game }
+      - name: Run the exported game without graphics
+        shell: pwsh
+        run: |
+          $p = Start-Process game\Saddlewild.exe -ArgumentList '--headless','--','--smoke' -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); Get-Content out.txt, err.txt; throw 'The game did not finish its start-up check' }
+          Get-Content out.txt, err.txt
+          if (-not (Select-String -Path out.txt -Pattern 'SMOKE OK' -Quiet)) { throw 'The start-up check did not pass' }
