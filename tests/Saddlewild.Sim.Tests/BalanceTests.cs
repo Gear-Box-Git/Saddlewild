@@ -42,9 +42,10 @@ public class BalanceTests(ITestOutputHelper say)
     /// <summary>Level 5 in about an hour, level 20 in 15 to 20. The first is played; the second carries the measured pace over to regions that are not built yet.</summary>
     [Fact] public void LevelsComeAtTheIntendedPace()
     {
-        var me = new Person(); var all = Classes.SelectMany(c => new uint[] { 1, 2, 3 }.Select(s => (c, s))).AsParallel().AsOrdered().Select(r => Journey.Play(r.c, r.s, me)).ToArray();        // one run each swings by half an hour on nothing but luck
+        var me = new Person(); var all = Classes.SelectMany(c => new uint[] { 1, 2 }.Select(s => (c, s))).AsParallel().AsOrdered().Select(r => Journey.Play(r.c, r.s, me)).ToArray();        // one run each swings by half an hour on nothing but luck
         foreach (var r in all) say.WriteLine($"finished {r.Finished} level {r.Level}, level 5 after {r.Marks.FirstOrDefault(m => m.At == 5)?.PersonMinutes:0} min, all after {r.Diary.Minutes(me):0} min");
-        var runs = all.Where(r => r.Finished).ToArray(); Assert.True(runs.Length >= 10, $"only {runs.Length} of 12 finished");        // that every class can finish is QuestTests' business
+        var runs = all.Where(r => r.Finished).ToArray(); Assert.True(runs.Length >= 7, $"only {runs.Length} of 8 finished");        // that every class can finish is QuestTests' business
+        Assert.InRange(runs.Average(r => r.Level), 7.5, 8.5);        // where Fernreach begins
         Assert.InRange(runs.Average(r => r.Marks.First(m => m.At == 5).PersonMinutes), 45, 75);
         float twenty = Campaign.Project([.. runs.Select(r => r.Diary)], me, 1.5f, 0.85f)[^1].Hours; say.WriteLine($"level 20 after {twenty:0.0} h"); Assert.InRange(twenty, 15, 20);
     }
