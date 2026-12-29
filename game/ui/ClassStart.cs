@@ -45,7 +45,7 @@ public sealed partial class ClassStart : Node3D
         layer.AddChild(_veil = new() { Color = UiKit.Indigo, MouseFilter = Control.MouseFilterEnum.Ignore }); _veil.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect); Input.MouseMode = Input.MouseModeEnum.Visible;
         Options.Changed += Option; Options.Announce();
     }
-    public override void _ExitTree() => Options.Changed -= Option;
+    public override void _ExitTree() { Options.Changed -= Option; UiKit.Sound = null; }
     void Option(string key, float v)
     {
         switch (key) { case "volume": Sounds.Level("Master", v); break; case "music": Sounds.Level("Music", v); break; case "effects": Sounds.Level("Sfx", v); Sounds.Level("Ambience", v); break; case "text": UiKit.Scale = v; break; case "calm": UiKit.Calm = v > .5f; break; case "full": Sounds.Window(v > .5f); break; }

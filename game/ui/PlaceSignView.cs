@@ -30,7 +30,7 @@ public sealed partial class PlaceSignView : Control
     {
         Visible = Hud.Visible && On; if (!Visible) return;
         if ((_look -= delta) <= 0) { _look = .25f; Choose(); }
-        bool away = Hushed || _fight || !Hero.Alive; for (int i = _signs.Count - 1; i >= 0; i--) { var s = _signs[i]; s.Shown = Mathf.MoveToward(s.Shown, s.Wanted && !away ? 1 : 0, delta * 3); if (!s.Wanted && s.Shown <= 0) _signs.RemoveAt(i); }
+        bool away = Hushed || Hud.Announcing || _fight || !Hero.Alive; for (int i = _signs.Count - 1; i >= 0; i--) { var s = _signs[i]; s.Shown = Mathf.MoveToward(s.Shown, s.Wanted && !away ? 1 : 0, delta * 3); if (!s.Wanted && s.Shown <= 0) _signs.RemoveAt(i); }
         QueueRedraw();
     }
 

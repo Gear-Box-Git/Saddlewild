@@ -40,7 +40,7 @@ public sealed partial class TrustCard : Control
             if (now != _last) { _last = now; _shown = w.Trust; }
             if (w.Trust < _shown - .02f && w.Trust == MathF.Floor(w.Trust)) _lost = .6f; if (MathF.Floor(w.Trust) > MathF.Floor(_shown + .01f)) _gained = .7f; _shown = w.Trust;
         }
-        _alpha = Mathf.MoveToward(_alpha, About is null ? 0 : 1, delta * 5); _lost -= delta; _gained -= delta; QueueRedraw();
+        _alpha = Mathf.MoveToward(_alpha, About is null || Hushed ? 0 : 1, delta * 5); _lost -= delta; _gained -= delta; QueueRedraw();
     }
 
     string Status(Mount m, WildState w)
@@ -56,6 +56,8 @@ public sealed partial class TrustCard : Control
         };
     }
     bool _beside;
+    /// <summary>Set during a race, when a wild animal by the road is not what matters.</summary>
+    public bool Hushed;
     /// <summary>How much of the top right corner the facts take up, for whatever else is drawn there.</summary>
     public float Covers => Visible && _beside ? 194 * Hud.TextScale * _alpha : 0;
     static string Article(string s) => ("aeiou".Contains(s[0]) ? "an " : "a ") + s;
