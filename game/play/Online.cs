@@ -20,13 +20,15 @@ public static class Online
     public static bool Bot { get; private set; }
     public static float For { get; private set; }
     public static string? Picture { get; private set; }
+    /// <summary>Start without a mount, beside a snared Emberjack: "--rescue", or a recording called "rescue".</summary>
+    public static bool Rescue { get; private set; }
     static bool _read;
 
     public static void ReadArguments()
     {
         if (_read) return;
         _read = true; var a = OS.GetCmdlineUserArgs(); string? After(string key, int skip = 1) { int i = Array.IndexOf(a, key); return i >= 0 && i + skip < a.Length && !a[i + skip].StartsWith("--", StringComparison.Ordinal) ? a[i + skip] : null; }
-        Join = After("--join"); var kept = new ConfigFile(); kept.Load("user://options.cfg"); Name = After("--name") ?? (kept.GetValue("online", "name", "").AsString().Trim() is { Length: > 0 } n ? n : Name); Bot = Array.IndexOf(a, "--bot") >= 0;
+        Join = After("--join"); var kept = new ConfigFile(); kept.Load("user://options.cfg"); Name = After("--name") ?? (kept.GetValue("online", "name", "").AsString().Trim() is { Length: > 0 } n ? n : Name); Bot = Array.IndexOf(a, "--bot") >= 0; Rescue = Array.IndexOf(a, "--rescue") >= 0 || Array.IndexOf(a, "rescue") >= 0;
         if (Array.IndexOf(a, "--host") >= 0) HostPort = int.TryParse(After("--host"), out int p) ? p : Protocol.DefaultPort;
         if (float.TryParse(After("--for"), CultureInfo.InvariantCulture, out float s)) { For = s; Picture = After("--for", 2); }
     }
@@ -39,7 +41,7 @@ public static class Online
             Join = null;
             try { return new NetClient(UdpTransport.Join(address), new(Name, default)); } catch (System.IO.IOException e) { Notice = e.Message; }
         }
-        var (world, hero, _) = FirstField.Create(); hero.Name = Name; var host = new NetHost(world, hero); if (HostPort is not null) Open(host); return host;
+        var (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create(); hero.Name = Name; var host = new NetHost(world, hero); if (HostPort is not null) Open(host); return host;
     }
 
     /// <summary>Lets friends into the world being played. False with a notice if the port is taken.</summary>

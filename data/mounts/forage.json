@@ -1,0 +1,3 @@
+{ "kind": "forage", "items": [
+  { "id": "forage.ember_pepper", "food": "food.ember_pepper", "count": 2 }
+] }

@@ -22,11 +22,18 @@ public class PartyTests(ITestOutputHelper say)
         foreach (var c in p.Clients)
         {
             Assert.Equal(SessionState.Playing, c.State); Assert.Equal(2, c.World!.Context.Actors.Count(a => a is Hero)); Assert.Equal(2, c.World.Context.Actors.Count(a => a is Mount)); var s = c.Stats; shown += s.HitsShown; confirmed += s.HitsConfirmed;
-            say.WriteLine($"{ping}/{jitter}/{loss}: {s.HitsConfirmed} of {s.HitsShown} hits confirmed, corrections 99% {At(s.CorrectionSizes, .99f):0.000} m, largest {s.LargestCorrection:0.0} m, others {s.BehindTicks:0.0} ticks behind");
-            Assert.True(At(s.CorrectionSizes, 0.95f) < 0.02f && At(s.CorrectionSizes, 0.99f) < 0.6f, "the player's own hero jerks about");
+            say.WriteLine($"{ping}/{jitter}/{loss}: {s.HitsConfirmed} of {s.HitsShown} hits confirmed, corrections 95% {At(s.CorrectionSizes, .95f):0.000} m, 99% {At(s.CorrectionSizes, .99f):0.000} m, largest {s.LargestCorrection:0.0} m, others {s.BehindTicks:0.0} ticks behind");
+            Assert.True(At(s.CorrectionSizes, 0.99f) < 0.6f, "the player's own hero jerks about");
         }
         say.WriteLine($"others drawn within {At(apart, .5f):0.000} m, 99% {At(apart, .99f):0.000} m; {defeated} beaten; largest message {p.Net.LargestUnreliable}, {p.Net.BytesToClients / 1024f / 60 / 2:0.0} KB/s each");
         Assert.True(defeated > 5); Assert.True(shown > 60 && confirmed > shown * 0.75f, $"only {confirmed} of {shown} hits stood"); Assert.True(At(apart, 0.95f) < 0.1f, "the other player is not where they were"); Assert.InRange(p.Net.LargestUnreliable, 1, Protocol.MaxDatagram); Assert.True(p.Net.BytesToClients / 60 / 2 < 32 * 1024);
+    }
+
+    /// <summary>One rider in one fight can be unlucky, so this judges twelve of them together: 19 corrections in 20 must be too small to see.</summary>
+    [Fact] public void CorrectionsAreRarelySeen()
+    {
+        var all = new List<float>(); Parallel.For(1, 7, seed => { using var p = new Party(2, 150, 20, 0.02f, (ulong)seed); p.Run(60); lock (all) foreach (var c in p.Clients) all.AddRange(c.Stats.CorrectionSizes); });
+        say.WriteLine($"95% {At(all, .95f):0.000} m, 99% {At(all, .99f):0.000} m"); Assert.True(At(all, 0.95f) < 0.02f && At(all, 0.99f) < 0.4f, $"{At(all, .95f)} {At(all, .99f)}");
     }
 
     [Fact] public void FourPlayersOnAPoorLineKeepPlaying()

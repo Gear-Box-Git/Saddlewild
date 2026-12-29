@@ -16,6 +16,7 @@ It needs 64-bit Windows 10 or later and a graphics card that supports Vulkan or 
 | Dodge (charge while riding) | LB | Shift |
 | Whirl while riding | LT | F |
 | Whistle, or step off when slow | D-pad up | V |
+| Pick, open, offer food | Tap D-pad down | G |
 | Potion | Hold D-pad down | 1 |
 | Pause, options | Start | Esc |
 
