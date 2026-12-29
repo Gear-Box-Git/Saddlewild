@@ -43,7 +43,6 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
         for (int i = 0; i < ctx.Actors.Count; i++)
             if (ctx.Actors[i] is Mount { Owner: null, Wild: { } w } m) { if (m.State == MountState.Trapped) Stand(ctx, m); else Live(ctx, m, w, content.Get<TamingDef>(m.Def)); }
         foreach (var m in _won) Win(ctx, m); _won.Clear();
-        foreach (var a in ctx.Actors) if (a is Hero h) h.Interact = false;             // a press nobody could use is spent
         if (ctx.Tick % 60 == 0) GrowBack(ctx);
     }
 

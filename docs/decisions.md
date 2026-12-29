@@ -2,6 +2,9 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Quest state is worked out from facts, not stored.** Only that a quest was started and finished is remembered. So early kills count, order does not matter, and a changed quest cannot leave an old save stuck half-way through a step that no longer exists.
+- **2026-12-29. People are content, not actors.** Each player sees them where their own story puts them, nobody can hurt or block them, and nothing about them is sent.
+- **2026-12-29. Finding a place is worth about three fights.** Riding out to look should help a character grow, not only fighting.
 - **2026-12-29. Taming is a test of keeping still, not of luck.** Each of the four trust parts asks something different: let it come closer, let it circle you, do not flinch when it rushes up, let it walk up openly. Moving loses only the part being won. Looking around is free, so nobody is punished for using the camera.
 - **2026-12-29. Freeing a snared mount wins the first trust part.** The rescue then needs three peppers, and six grow within sight.
 - **2026-12-29. A snared mount returns only for a player who has none.** In a party everyone gets their first mount, and nobody can farm them.

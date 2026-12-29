@@ -92,12 +92,13 @@ public class PartyTests(ITestOutputHelper say)
     [Theory, InlineData(false), InlineData(true)] public void YouBringYourCharacterAndTakeThemHome(bool hostCloses)
     {
         using var p = new Party(0, 150, 30, 0.05f, packs: false) { Script = _ => new(0, 0, North, 0, 0) }; var was = Traveller(); int kept = 0; var c = p.Join("Ada", character: was); c.Kept += _ => kept++; p.Run(4);
-        var h = p.OnHost(c); Assert.Equal((4, 70L, 2, was.Id, 1), (h.Level, h.Xp, h.Potions, h.Character, h.Facts.All["met.miller"])); Assert.Equal((4, 1), (c.Me!.Level, c.Me.Facts.All["met.miller"]));
+        var h = p.OnHost(c); Assert.Equal((4, 2, was.Id, 1), (h.Level, h.Potions, h.Character, h.Facts.All["met.miller"])); Assert.True(h.Xp > 70, "finding a new place is worth something"); Assert.Equal(h.Xp, c.Me!.Xp); Assert.Equal((4, 1), (c.Me!.Level, c.Me.Facts.All["met.miller"]));
         Assert.Equal(was.Stable[0].Id, h.Companion!.Record); Assert.Equal(h.Companion.Id, c.Me.Companion!.Id); Assert.Single(c.World!.Context.Actors, a => a is Mount);      // their own mount, and only that one
+        Assert.Contains(h.Facts.All, f => f.Key.StartsWith("visited.", StringComparison.Ordinal)); Assert.Equal(h.Facts.All.OrderBy(f => f.Key), c.Me.Facts.All.OrderBy(f => f.Key));      // what was learned here is known on both sides
         var twin = p.Join("Ada again", character: was); p.Run(2); Assert.Contains("already here", twin.Ended);
-        h.Xp = 90; p.Run(14); Assert.Equal(1, kept); Assert.Equal(90, c.Character!.Xp);                          // every 15 seconds
-        h.Xp = 95; h.Potions = 1; if (hostCloses) p.Host.Close(); else c.Leave(); p.Run(2); Assert.Equal(SessionState.Ended, c.State);
-        var now = c.Character; Assert.Equal((was.Id, "Ada", 4, 95L, 1, 400, was.Place), (now.Id, now.Name, now.Level, now.Xp, now.Potions, now.Bag.Count, now.Place)); Assert.InRange(now.PlayedSeconds, 116, 123); Assert.Equal("Cinder", Assert.Single(now.Stable).Name);
+        h.Xp = 190; p.Run(14); Assert.Equal(1, kept); Assert.Equal(190, c.Character!.Xp);                          // every 15 seconds
+        h.Xp = 195; h.Potions = 1; if (hostCloses) p.Host.Close(); else c.Leave(); p.Run(2); Assert.Equal(SessionState.Ended, c.State);
+        var now = c.Character; Assert.Equal((was.Id, "Ada", 4, 195L, 1, 400, was.Place), (now.Id, now.Name, now.Level, now.Xp, now.Potions, now.Bag.Count, now.Place)); Assert.InRange(now.PlayedSeconds, 116, 123); Assert.Equal("Cinder", Assert.Single(now.Stable).Name);
         if (!hostCloses) Assert.DoesNotContain(p.World.Context.Actors, a => a is Hero or Mount);
     }
     /// <summary>The host's program ends straight after closing, over real sockets and a poor line. The player and the line run on their own thread, as on another machine.</summary>

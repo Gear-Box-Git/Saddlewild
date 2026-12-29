@@ -21,10 +21,10 @@ public static class Online
     public static bool Bot { get; private set; }
     public static float For { get; private set; }
     public static string? Picture { get; private set; }
-    /// <summary>Who is being played, as last captured. Travels to a friend's world and back. Null until the first journey, unless something loads one.</summary>
+    /// <summary>Who is being played, as last loaded or captured. Travels to a friend's world and back.</summary>
     public static CharacterSave? Character { get; set; }
-    /// <summary>Kept for as long as the game runs, so that you come home to where you stood.</summary>
-    static readonly Guid _home = Guid.NewGuid();
+    /// <summary>Which world is your own, so that you come home to where you stood.</summary>
+    public static Guid Home { get; set; } = Guid.NewGuid();
     /// <summary>Start without a mount, beside a snared Emberjack: "--rescue", or a recording called "rescue".</summary>
     public static bool Rescue { get; private set; }
     static bool _read;
@@ -39,14 +39,17 @@ public static class Online
     }
 
     /// <summary>The session to play, or null with a notice if someone else's world could not be reached.</summary>
-    public static ISession Start()
+    /// <param name="own">Makes the player's own world. The practice field if left out.</param>
+    public static ISession Start(Func<(SimWorld, Sim.Actors.Hero)>? own = null)
     {
         if (Join is { } address)
         {
             Join = null;
             try { return new NetClient(UdpTransport.Join(address), new(Name, Character?.Class ?? default, Character)); } catch (System.IO.IOException e) { Notice = e.Message; }
         }
-        var (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create(); if (Character is { } c) HeroSave.Apply(hero, c, world, _home); hero.Name = Name; var host = new NetHost(world, hero) { WorldId = _home }; if (HostPort is not null) Open(host); return host;
+        SimWorld world; Sim.Actors.Hero hero;
+        if (own is not null) (world, hero) = own(); else { (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create(); if (Character is { } c) HeroSave.Apply(hero, c, world, Home); }
+        hero.Name = Name; var host = new NetHost(world, hero) { WorldId = Home }; if (HostPort is not null) Open(host); return host;
     }
 
     /// <summary>Ends a session and keeps the character. Takes up to a second, while a friend's host sends the last of it.</summary>

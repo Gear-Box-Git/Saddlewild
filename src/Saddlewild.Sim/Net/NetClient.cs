@@ -107,7 +107,7 @@ public sealed class NetClient : ISession
                 {
                     // Only what was played for comes back. Which character it is, and where they stand at home, are not the host's to change.
                     int size = r.Count(Protocol.MaxCharacterBytes); if (SaveFormats.Character.Read(r.Raw(size), out var now) != SaveTrouble.None || now!.Id != had.Id || now.PlayedSeconds < had.PlayedSeconds) break;
-                    Character = now with { Name = had.Name, Class = had.Class, Place = had.Place }; Kept?.Invoke(Character); break;
+                    Character = now with { Name = had.Name, Class = had.Class, Place = had.Place, SavedAt = DateTime.UtcNow }; Kept?.Invoke(Character); break;
                 }
             case Msg.Refused or Msg.Closing: End(r.Text()); break;
             case Msg.Appear when _world is not null: Appear(ref r); break;
@@ -153,6 +153,7 @@ public sealed class NetClient : ISession
             if (e is DamageDealt { Hit: var hit } d && hit.Attacker == Me?.Id) Wounded(d, tick);
             if (e is ActorDefeated f && f.By == Me?.Id) Killed(f, tick);
             if (e is Mounts.MountTamed { Player: var by } won && by == Me?.Id) Me.Stable.Add(won.Mount);
+            if (e is Quests.FactRaised { Hero: var who } fact && who == Me?.Id) Me.Facts.Hear(fact.Fact, fact.Value);
             if (mine) { if (!Expected(e)) _now.Add((e, true)); } else _later.Enqueue((tick, e));
         }
     }

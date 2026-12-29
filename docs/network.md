@@ -37,7 +37,7 @@ Players own their characters. A `JoinRequest` may bring a `CharacterSave`; the h
 
 The host sends it back every 15 seconds, when the player asks to leave (`NetClient.Leave`, then keep stepping until the session ends) and when the world closes. `NetClient.Kept` says when, and `NetClient.Character` is the newest. If the connection drops, at most 15 seconds are lost. A host cannot change which character it is, their name, class, or where they stand at home.
 
-In the game, `Online.Character` is who is being played. `Online.Finish` updates it whenever a world is left. Nothing writes it to disk yet.
+In the game, `Online.Character` is who is being played. `Online.Finish` updates it whenever a world is left. With `--story`, a guest brings the character from the save files, and each one the host sends back is written there. Quests do not show for guests yet, but the facts behind them are kept.
 
 ## Joining
 Hello (version, build stamp, name, class), Welcome (seed, terrain hash), Ready (the client's own terrain hash), then the hero appears. A mismatch, or a full world, is refused in plain words.
