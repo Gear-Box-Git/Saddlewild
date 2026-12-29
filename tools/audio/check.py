@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import numpy as np
-import sfx, voices, pondback
+import sfx, voices, pondback, calm
 from build import OUT, THEMES, manifest
 from catalog import SOUNDS
 from dsp import SR, filt, loudness, n

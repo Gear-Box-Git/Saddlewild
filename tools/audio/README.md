@@ -16,6 +16,7 @@ The OGG files are committed, so the game and CI need none of this. Run `build.py
 | `dsp.py` | noise, filters, envelopes, reverb, loudness |
 | `instruments.py` | bell, pluck, flute, strings, horn, drum, wooden cube, splash, animal throat |
 | `sfx.py`, `voices.py`, `pondback.py` | one function per sound, with its bus, loudness, pitch spread, range and caption |
+| `calm.py` | humming to a fraught beast, and moves any creature may borrow |
 | `music.py`, `boss.py` | the score, as chords and notes: the town, and Mother Snapper |
 | `check.py` | clipping, clicks, late hits, loop seams, levels, small speakers, friend against foe |
 
@@ -44,6 +45,8 @@ Add `game/audio/SoundBank.cs` as an autoload. It makes the Music, Sfx, Ui and Am
 | snappers | `snapper.idle`, `.alert`, `.windup`, `.bite`, `.hurt`, `.defeat`; `spitter.windup`, `.spit`, `.splat`; `bruiser.windup`, `.slam` |
 | hare, boar, bandit | `.idle`, `.alert`, `.windup`, `.hurt`, `.defeat`; before the big attack `hare.drum`, `boar.scrape`, `bandit.vault` |
 | Mother Snapper | `mother.idle`, `.alert`, `.roar` on a new phase, `.windup`, `.rear`, `.gurgle`, `.call`, `.bite`, `.ring`, `.splat`, `.hurt`, `.topple`, `.defeat`; theme `mother_snapper`, its fight layer up with each phase |
+| calming | `calm.hum` every 2.4 s while it lasts, `calm.done` |
+| any creature | `foe.dig` as it goes under, `foe.erupt` as marked ground is struck, `foe.guard_break` |
 | interface | `ui.move`, `.accept`, `.back`, `.xp`, `.level_up`, `.meter_low`, `.skill_ready`, `.loot`, `.quest` |
 | loops | `wind.ride`, `amb.meadow`, `amb.river` |
 

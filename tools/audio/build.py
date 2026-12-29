@@ -11,7 +11,7 @@ for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 sys.path.insert(0, str(Path(__file__).parent))
 import numpy as np
-import sfx, voices, pondback, music, boss
+import sfx, voices, pondback, calm, music, boss
 from catalog import SOUNDS
 from dsp import SR, level
 

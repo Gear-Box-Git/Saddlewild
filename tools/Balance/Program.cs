@@ -1,0 +1,38 @@
+// Measures kill times for every class and mount, and the pace of levelling. Run: dotnet run -c Release --project tools/Balance [fights] [pace]
+using Saddlewild.Sim.Balance;
+using Saddlewild.Sim.Combat;
+
+bool all = args.Length == 0;
+if (all || args.Contains("fights")) Fights();
+if (all || args.Contains("first")) FirstHour();
+
+static void FirstHour()
+{
+    var me = new Person(); var runs = Enum.GetValues<HeroClass>().SelectMany(c => new uint[] { 1, 2, 3 }.Select(s => (c, s))).AsParallel().AsOrdered().Select(x => (x.c, R: Journey.Play(x.c, x.s, me))).ToArray();
+    Console.WriteLine("\nMARROW FORD from a new character: minutes, script / person");
+    foreach (var (c, (d, marks, done, level)) in runs)
+    {
+        Console.WriteLine($"{c,-10} {(done ? "all quests" : "NOT FINISHED")} at level {level}: {d.Script:0} / {d.Minutes(me):0} min. Fight {d.Fighting / 60:0} travel {d.Travelling / 60:0} rest {d.Resting / 60:0} tame {d.Taming / 60:0} min, {d.Words:0} words in {d.Lines} lines, {d.Fights} fights, {d.Kills} kills, {d.Falls} falls, {d.Gear} gear, {d.Cubes} cubes. XP: " + string.Join(", ", Enum.GetValues<XpFrom>().Select(f => $"{f} {d.Xp[(int)f]}")));
+        Console.WriteLine("           " + string.Join("  ", marks.Select(m => $"{(m.At > 0 ? "L" + m.At : m.Quest.Replace("quest.", ""))} {m.ScriptMinutes:0}/{m.PersonMinutes:0}")));
+    }
+    var whole = runs.Where(r => r.R.Finished && r.R.Diary.Script < 45).Select(r => r.R.Diary).ToArray();
+    Console.WriteLine($"\nTHE WHOLE STORY, projected from {whole.Length} runs through Marrow Ford (target: level 5 in 1 hour, level 20 in 15-20)\nAverage units: " + string.Join(", ", Enum.GetValues<XpFrom>().Select(f => $"{f} {whole.Average(d => d.Units[(int)f]):0}")));
+    foreach (float size in new[] { 1f, 2f, 3f }) foreach (float share in new[] { 0.6f, 0.85f })
+        Console.WriteLine($"later regions {size:0.0} x Marrow Ford, player does {share:0%}: " + string.Join("  ", Campaign.Project(whole, me, size, share).Select(l => $"{l.Region} {l.Hours:0.0} h" + (l.Region == "level 20" ? "" : $" lv {l.Level}"))));
+}
+
+static void Fights()
+{
+    var classes = Enum.GetValues<HeroClass>();
+    foreach (var (what, foe, target, times) in new[] { ("NORMAL", Lab.Snapper, "3-6 s", 24), ("ELITE", Lab.Bruiser, "20-30 s", 12) })
+        foreach (var gear in Enum.GetValues<Kitted>())
+        {
+            Console.WriteLine($"\n{what}, one on one, {gear} gear, seconds to kill (target {target})\n{"",-22}{string.Concat(Levels.Select(l => $"{"lv " + l,8}"))}");
+            foreach (var c in classes) foreach (var m in Lab.Mounts)
+                Console.WriteLine($"{c + (m is null ? " on foot" : " " + m),-22}{string.Concat(Levels.Select(l => { var s = Lab.Many(times, i => Lab.Fight(new(c, m, l, gear), i, [foe])); return $"{s.Seconds,7:0.0}{(s.Won < 0.9f ? "!" : " ")}"; }))}");
+        }
+    Console.WriteLine($"\nBOSS, usual gear, minutes to beat (target 3-6), wins, health bars lost\n{"",-22}{string.Concat(new[] { 7, 14, 20 }.Select(l => $"{"lv " + l,20}"))}");
+    foreach (var c in classes) foreach (var m in Lab.Mounts)
+        Console.WriteLine($"{c + (m is null ? " on foot" : " " + m),-22}{string.Concat(new[] { 7, 14, 20 }.Select(l => { var s = Lab.Many(12, i => Lab.Boss(new(c, m, l, Kitted.Usual, 0.8f), i)); return $"{s.Seconds / 60,8:0.0} {s.Won,5:0%} {s.Lost,5:0.0}"; }))}");
+}
+partial class Program { static readonly int[] Levels = [1, 3, 6, 9, 14, 20, 30]; }

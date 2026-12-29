@@ -71,20 +71,32 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
             else if (_shoots)
             {
                 var side = new Vector3(-to.Z, 0, to.X); move = gap > 15 ? to : gap < 6 ? Vector3.Normalize(side - to) : side * 0.4f;
-                if (_think <= 0 && gap < 19) { _think = 0.1f + (1 - skill) * 0.3f; b |= Cast(h, foe, gap); }
+                                if (_think <= 0 && gap < 19) { _think = 0.1f + (1 - skill) * 0.3f; b |= Cast(h, foe, gap); }
             }
-            else if (h.Class == HeroClass.Slipknife && gap is > 2.3f and < 6 && h.Cooldowns[1] <= 0 && !h.Action.Running) { b |= Buttons.Skill2; move = to; }
+            else if (h.Class == HeroClass.Slipknife && gap is > 2.3f and < 6 && Ready(h, 1) && !h.Action.Running) { b |= Buttons.Skill2; move = to; }
             else if (gap > 2.3f) move = to;
             else if (_think <= 0)
             {
                 _think = 0.12f + (1 - skill) * (h.Class == HeroClass.Slipknife ? 0.25f : 0.35f); if (h.Class == HeroClass.Slipknife) { b |= Cast(h, foe, gap); return Frame(b, to * 0.3f); }
                 int close = world.Context.Actors.Count(a => a is Enemy { Alive: true } && Vector3.Distance(a.Feet, h.Feet) < 4.5f);
-                b |= close >= 2 && h.Cooldowns[1] <= 0 ? Buttons.Skill2 : close >= 2 && h.Cooldowns[2] <= 0 ? Buttons.Skill3 : h.Cooldowns[3] <= 0 && h.Health < h.MaxHealth * 0.7f ? Buttons.Skill4 : Buttons.Attack; move = to * 0.3f;
+                bool worth = close >= 2 || foe.Health > foe.MaxHealth * 0.5f || foe.Kind.Rank != Content.EnemyRank.Normal; b |= worth && Ready(h, 1) ? Buttons.Skill2 : worth && Ready(h, 2) ? Buttons.Skill3 : Ready(h, 3) && h.Health < h.MaxHealth * 0.7f ? Buttons.Skill4 : Buttons.Attack; move = to * 0.3f;
             }
             else move = to * 0.3f;
         }
+        if (h.Riding is null && Round(h, foe) is { } way) { move = way; if (_shoots) b &= ~(Buttons.Attack | Buttons.Skill2 | Buttons.Skill3); }
+        else if (foe.Boss && _shoots && Angles.Flat(h.Feet - foe.Home).Length() > foe.Kind.Leash - 8) move = Vector3.Normalize(Angles.FlatUnit(foe.Home - h.Feet, h.Forward) + move * 0.5f);      // do not back out of the arena
         if (Avoid(out var away, out var act)) { if (away != Vector3.Zero) move = away; if (act != 0) b = act; else if (h.Riding is null) b &= Buttons.Attack | Buttons.Potion | Buttons.Whistle; }
         return Frame(b, move);
+    }
+    List<Vector3> _path = []; int _on; float _hidden;
+    /// <summary>The way to a foe that has been out of sight for a second, round whatever hides it. Null while it can be seen.</summary>
+    Vector3? Round(Hero h, Enemy foe)
+    {
+        if (!world.Terrain.Raycast(h.Centre, foe.Centre - h.Centre, MathF.Max(0.1f, Vector3.Distance(foe.Centre, h.Centre) - foe.HalfWidth - 0.3f), out _)) { _hidden = 0; _path.Clear(); return null; }
+        if ((_hidden += SimConst.Dt) < 1) return null;
+        if (_on >= _path.Count || _hidden > 6) { _path = World.Footpath.Find(world.Context.World, h.Feet, foe.Feet, most: 4000); _on = 0; _hidden = 1; }
+        while (_on < _path.Count - 1 && Angles.Flat(_path[_on] - h.Feet).Length() < 1.2f) _on++;
+        return _on < _path.Count - 1 ? Angles.FlatUnit(_path[_on] - h.Feet, h.Forward) : null;
     }
     bool Ready(Hero h, int skill) => h.Cooldowns[skill] <= 0 && h.Level >= world.SkillsOf(h.Class)[skill].UnlockLevel;
     /// <summary>The best skill for the moment, or a plain attack.</summary>
@@ -119,6 +131,19 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
             float fall = (p.Velocity.Y + MathF.Sqrt(MathF.Max(0, p.Velocity.Y * p.Velocity.Y + 24 * (p.At.Y - h.Feet.Y)))) / 12; var spot = p.At + p.Velocity * fall; var off = Angles.Flat(h.Feet - spot);
             if (off.Length() > p.Blast + 0.9f || fall > 0.95f) continue;
             move = Angles.FlatUnit(off, h.Forward); if (h.Riding is null && fall < 0.22f) act = Buttons.Dodge; return true;
+        }
+        foreach (var p in world.Context.Pools)
+        {
+            var off = Angles.Flat(h.Feet - p.At); if (off.Length() > p.Radius + 0.5f || !Notices(p)) continue;
+            move = Angles.FlatUnit(off, h.Forward); return true;
+        }
+        foreach (var a in world.Context.Actors)
+        {
+            if (a is not Enemy { Alive: true, Aimed: true, Struck: false, Attack: { } mark } e || mark.Style is not (Content.AttackStyle.Line or Content.AttackStyle.Leap or Content.AttackStyle.Burrow) || !Notices((e.Id, mark.Name, (uint)(world.Context.Tick - e.AttackTime * 60 + 2) / 8))) continue;
+            var off = Angles.Flat(h.Feet - e.Spot);
+            if (mark.Style != Content.AttackStyle.Line) { if (off.Length() > mark.Radius + 0.9f) continue; move = Angles.FlatUnit(off, h.Forward); return true; }
+            float along = Vector3.Dot(off, e.Forward); var beside = off - e.Forward * along; if (along < -1 || along > mark.Range + 1.5f || beside.Length() > mark.Width / 2 + 0.9f) continue;
+            move = Angles.FlatUnit(beside, new(-e.Forward.Z, 0, e.Forward.X)); return true;
         }
         foreach (var a in world.Context.Actors)
         {

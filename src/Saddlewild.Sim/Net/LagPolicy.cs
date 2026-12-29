@@ -107,7 +107,7 @@ public sealed class LagPolicy : ILagPolicy
 
     static bool StillThere(in Held h, Hero hero)
     {
-        if (h.Hit.Ground is { } g) return !(g.Jumped && !(hero.Riding?.Grounded ?? hero.Grounded)) && Angles.Flat(hero.Feet - g.At).Length() - hero.HalfWidth <= g.Reach + 0.3f;
+        if (h.Hit.Ground is { } g) return !(g.Jumped && !(hero.Riding?.Grounded ?? hero.Grounded)) && g.From(hero.Feet) - hero.HalfWidth <= g.Reach + 0.3f;
         if (h.Attack is { } a) return CombatResolver.InArc(h.From, h.Yaw, h.Height, hero, h.Reach + 0.3f, a.ArcDegrees);
         return Angles.Flat(hero.Feet - h.Stood).Length() < 1;
     }

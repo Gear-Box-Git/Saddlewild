@@ -8,6 +8,9 @@ This project follows [semantic versioning](https://semver.org).
 - Shell Wall, the Pondback's saddle skill: hold it to block everything from the front for both riders. Raised at the last moment it turns a blow back on whoever struck it.
 - A second seat: a friend can climb on behind you, fight from there and hop off whenever they like. The turtle carries them even if you leave the saddle.
 - The sea from below, with bubbles, moving light and muffled sound, and rings round whatever swims at the top.
+- Balance: ordinary creatures, elites and Mother Snapper last as long as they should for every class, and levels come more slowly: about an hour to level 5. Weapon cubes are rarer, so a weapon takes longer to fill. Snapper Hollow opens at level 5.
+- Fraught beasts can be calmed. Tire one out, stand close, hum and keep still. It counts as beaten, gives more experience, and settles the rest of its pack a little.
+- Mother Snapper opens her second and third phases with a call for help, and is quicker in the last one.
 - The console server now opens the whole Reach instead of the practice field, and comes as its own download.
 - A guest who leaves and comes back stands where they were.
 - Invites: letting friends in makes a line of text to send them, which finds your world and lets them in. The game asks your router to open the way.
