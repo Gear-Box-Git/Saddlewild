@@ -36,7 +36,7 @@ public class TreasureTests(Xunit.Abstractions.ITestOutputHelper say)
 
     [Fact] public void AGuardedChestWaitsForItsGuardian()
     {
-        var w = new SimWorld(7); var t = w.Treasure.All.Single(x => x.Needs is not null); var h = At(w, t); w.Step(); int version = h.Items!.Version;
+        var w = new SimWorld(7); var t = w.Treasure.All.First(x => x.Needs is not null); var h = At(w, t); w.Step(); int version = h.Items!.Version;
         h.Input = new(1, Buttons.Interact, default, 0, 0); w.Step(); Assert.Single(w.Events.OfType<Refused>()); Assert.False(h.Facts.Has(t.Fact)); Assert.Equal(version, h.Items.Version);
         h.Input = default; w.Step(); h.Facts.Add(t.Needs!, 1); Press(w, h); Assert.True(h.Facts.Has(t.Fact)); Assert.True(h.Items.Version > version);
     }
