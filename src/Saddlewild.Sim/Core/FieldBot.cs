@@ -115,6 +115,19 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
             if (off.Length() > p.Blast + 0.9f || fall > 0.95f) continue;
             move = Angles.FlatUnit(off, h.Forward); if (h.Riding is null && fall < 0.22f) act = Buttons.Dodge; return true;
         }
+        foreach (var p in world.Context.Pools)
+        {
+            var off = Angles.Flat(h.Feet - p.At); if (off.Length() > p.Radius + 0.5f || !Notices(p)) continue;
+            move = Angles.FlatUnit(off, h.Forward); return true;
+        }
+        foreach (var a in world.Context.Actors)
+        {
+            if (a is not Enemy { Alive: true, Aimed: true, Struck: false, Attack: { } mark } e || mark.Style is not (Content.AttackStyle.Line or Content.AttackStyle.Leap or Content.AttackStyle.Burrow) || !Notices((e.Id, mark.Name, (uint)(world.Context.Tick - e.AttackTime * 60 + 2) / 8))) continue;
+            var off = Angles.Flat(h.Feet - e.Spot);
+            if (mark.Style != Content.AttackStyle.Line) { if (off.Length() > mark.Radius + 0.9f) continue; move = Angles.FlatUnit(off, h.Forward); return true; }
+            float along = Vector3.Dot(off, e.Forward); var beside = off - e.Forward * along; if (along < -1 || along > mark.Range + 1.5f || beside.Length() > mark.Width / 2 + 0.9f) continue;
+            move = Angles.FlatUnit(beside, new(-e.Forward.Z, 0, e.Forward.X)); return true;
+        }
         foreach (var a in world.Context.Actors)
         {
             if (a is not Enemy { Alive: true, Attack: { Style: Content.AttackStyle.Rush } rush } e || e.AttackTime < rush.Windup * 0.6f || e.AttackTime > rush.Windup + rush.Active || e.Struck || !Notices((e.Id, e.AttackTime < 0 ? 0u : (uint)(world.Context.Tick - e.AttackTime * 60 + 2) / 8))) continue;

@@ -211,7 +211,7 @@ public sealed partial class HeroSystem
         Enemy? best = null; float score = float.MaxValue; var eye = h.Feet + new Vector3(0, h.Riding is null ? 1.3f : 2.4f, 0);
         foreach (var a in ctx.Actors)
         {
-            if (a is not Enemy { Alive: true } e || MathF.Abs(e.Feet.Y - h.Feet.Y) > 14) continue;
+            if (a is not Enemy { Alive: true, Buried: false } e || MathF.Abs(e.Feet.Y - h.Feet.Y) > 14) continue;
             var to = Angles.Flat(e.Feet - h.Feet); float gap = to.Length() - e.HalfWidth; if (gap > range) continue;
             float off = MathF.Abs(Angles.Wrap(Angles.Of(to) - h.AimYaw)); if (off > (gap < 5 ? 2.2f : 0.75f)) continue;
             float s = gap * 0.5f + off * 12; if (s >= score) continue;

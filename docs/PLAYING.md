@@ -16,7 +16,7 @@ It needs 64-bit Windows 10 or later and a graphics card that supports Vulkan or 
 | Dodge (your mount's own skill while riding) | LB | Shift |
 | Whirl while riding | LT | F |
 | Whistle, or step off when slow | D-pad up | V |
-| Pick, open, offer food | Tap D-pad down | G |
+| Pick, open, offer food, calm | Tap D-pad down | G |
 | Potion | Hold D-pad down | 1 |
 | Bag | View | I |
 | Skills, journal | LB and RB in any menu | K, J |
@@ -27,6 +27,8 @@ A Hushwing has five wingbeats, shown under your level. Each gains height; after 
 Every key and pad button can be changed under Menu, Settings, Controls. If the new one is already in use, the two swap. Text size, calmer motion, captions and loudness are there too.
 
 First choose who you are. The bottom of each menu always shows what the buttons do there. You gain a skill point with each level; take points back for free beside a campfire. In the bag you can wear what you find, break it down for scrap, and use scrap to bring old gear up to your level. In the smithy, put cubes on your weapon one at a time.
+
+Some beasts are fraught: they have a snapped bell-cord, plum hackles and wide eyes. When one is worn down to half its health, or dazed, stand close on foot, press the use button and keep still. Calming one counts as beating it, and gives more experience.
 
 ## With friends
 

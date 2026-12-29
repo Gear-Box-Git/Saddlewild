@@ -4,6 +4,8 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Fraught beasts can be calmed. Tire one out, stand close, hum and keep still. It counts as beaten, gives more experience, and settles the rest of its pack a little.
+- Mother Snapper opens her second and third phases with a call for help, and is quicker in the last one.
 - The console server now opens the whole Reach instead of the practice field, and comes as its own download.
 - A guest who leaves and comes back stands where they were.
 - Invites: letting friends in makes a line of text to send them, which finds your world and lets them in. The game asks your router to open the way.
