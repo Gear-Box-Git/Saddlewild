@@ -50,7 +50,7 @@ public sealed partial class ScreenHost : Control
         foreach (var (name, key) in new[] { ("ui_up", Key.W), ("ui_down", Key.S), ("ui_left", Key.A), ("ui_right", Key.D) }) { bool has = false; foreach (var e in InputMap.ActionGetEvents(name)) if (e is InputEventKey k && k.PhysicalKeycode == key) has = true; if (!has) InputMap.ActionAddEvent(name, new InputEventKey { PhysicalKeycode = key }); }
     }
 
-    Screen Make(string id) => id switch { "Bag" => new BagScreen(), "Smithy" => new SmithyScreen(), "Skills" => new SkillScreen(), "Journal" => new JournalScreen(), "Settings" => new SettingsScreen(), "Friends" => new FriendScreen(), _ => new MenuScreen() };
+    Screen Make(string id) => id switch { "Bag" => new BagScreen(), "Smithy" => new SmithyScreen(), "Skills" => new SkillScreen(), "Journal" => new JournalScreen(), "Settings" => new SettingsScreen(), "Friends" => new FriendScreen(), "Trade" => new TradeScreen(), _ => new MenuScreen() };
     public void Open(string id)
     {
         bool fresh = !Visible; Drop(); Name0 = id; Visible = true; Current = Make(id); Current.Host = this; Show(Current); UiKit.Sound?.Invoke(fresh ? "ui.accept" : "ui.move"); Shown?.Invoke(true, Current.Covers);
@@ -70,7 +70,7 @@ public sealed partial class ScreenHost : Control
 
     void BuildTabs()
     {
-        _tabs?.QueueFree(); _tabs = UiKit.Row(8); int size = UiKit.Scale > 1.15f ? 18 : 21;
+        _tabs?.QueueFree(); _tabs = null; if (Name0 == "Trade") return; _tabs = UiKit.Row(8); int size = UiKit.Scale > 1.15f ? 18 : 21;
         _tabs.AddChild(PromptBar.Key(PromptBar.Face(Act.Prev, Input.UsingPad), 18));
         foreach (var (id, name) in Tabs)
         {
