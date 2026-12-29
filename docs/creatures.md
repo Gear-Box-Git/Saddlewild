@@ -50,3 +50,6 @@ Put the snapped cord, hackles and wide eyes in the model group `fraught`: it is 
 
 ## See it
 Record with `calm` or `foes` as the last word (see [STATUS.md](../STATUS.md)). `foes` lends the newer moves to creatures that already have models.
+
+## Packs
+`data/world/<region>/packs.json` says who stands where. `level` is the level they wake at. With `upTo` as well, they wake at the level of the hero who comes near, never below `level` or above `upTo`. Use it in the regions that can be played in any order.
