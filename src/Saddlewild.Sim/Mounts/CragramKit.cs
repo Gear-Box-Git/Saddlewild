@@ -39,7 +39,7 @@ public sealed class CragramKit(IContentDb content, CombatResolver combat) : Rush
         bool touched = false;
         foreach (var a in ctx.Actors) if (a is Enemy { Alive: true } e && CombatResolver.InArc(m.Feet, m.Yaw, m.Height, e, Rush.Range * 0.7f, Rush.ArcDegrees)) { touched = true; break; }
         if (!touched) return false;
-        float power = r.HitPower(DamageSource.SaddleSkill) * Rush.Power;
+        float power = r.HitPower(DamageSource.SaddleSkill) * Rush.Power * (1 + m.Gear.Rush);
         for (int i = 0; i < ctx.Actors.Count; i++)
         {
             if (ctx.Actors[i] is not Enemy { Alive: true } e || m.ChargeHits.Contains(e.Id) || !CombatResolver.InArc(m.Feet, m.Yaw, m.Height, e, Rush.Range, Rush.ArcDegrees)) continue;

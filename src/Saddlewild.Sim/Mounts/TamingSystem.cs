@@ -207,10 +207,10 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
     {
         var h = wild.Wild!.Suitor!; ctx.Actors.Remove(wild);
         foreach (var home in _homes) if (home.Now == wild.Id) home.Now = EntityId.None;
-        var record = new MountRecord(MountRules.NewGuid(ref ctx.Random), wild.Kind.Kind, 0, "", Math.Max(1, h.Level), 0, 0, []); h.Stable.Add(record);
+        var record = MountCare.Fresh(h, wild.Kind.Kind, MountRules.NewGuid(ref ctx.Random)); h.Stable.Add(record);
         if (h.Companion is null)
         {
-            var m = MountRules.Create(ctx, wild.Def, h.Level, wild.Feet, wild.Yaw); m.Owner = h; m.Record = record.Id; h.Companion = m; ctx.Actors.Add(m);
+            var m = MountRules.Create(ctx, wild.Def, h.Level, wild.Feet, wild.Yaw); m.Owner = h; m.Record = record.Id; MountCare.Refresh(h, m); h.Companion = m; ctx.Actors.Add(m);
         }
         ctx.Events.Add(new OfferEnded(ctx.Tick, h.Id, wild.Id, "")); ctx.Events.Add(new MountTamed(ctx.Tick, h.Id, record));
         RewardSystem.Grant(ctx, h, Formulas.EnemyXp(wild.Level) * 5, h.Centre);

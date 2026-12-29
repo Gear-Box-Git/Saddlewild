@@ -83,7 +83,7 @@ public abstract class RushKit(IContentDb content, CombatResolver combat, MountKi
 
     void Trample(SimContext ctx, Mount m, Hero r)
     {
-        float power = r.HitPower(DamageSource.SaddleSkill) * Rush.Power;
+        float power = r.HitPower(DamageSource.SaddleSkill) * Rush.Power * (1 + m.Gear.Rush);
         for (int i = 0; i < ctx.Actors.Count; i++)
         {
             if (ctx.Actors[i] is not Enemy { Alive: true } e || m.ChargeHits.Contains(e.Id)) continue;
