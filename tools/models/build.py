@@ -11,7 +11,7 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import bruiser, emberjack, hero, mother, props, snapper, weapons  # noqa: E402
+import bruiser, cragram, emberjack, hero, mother, props, snapper, weapons  # noqa: E402
 from boxkit import dump  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "game" / "models"
@@ -22,7 +22,7 @@ def everything():
     out = []
     heroes = [hero.hero(c) for c in hero.OUTFITS]
     hc = hero.clips(heroes[0])
-    sets = [(h, None) for h in heroes] + [(snapper.snapper(), snapper.clips), (snapper.snapper(spitter=True), None), (bruiser.bruiser(), bruiser.clips), (mother.mother(), mother.clips), (emberjack.emberjack(), emberjack.clips)]
+    sets = [(h, None) for h in heroes] + [(snapper.snapper(), snapper.clips), (snapper.snapper(spitter=True), None), (bruiser.bruiser(), bruiser.clips), (mother.mother(), mother.clips), (emberjack.emberjack(), emberjack.clips), (cragram.cragram(), cragram.clips)]
     for m, make in sets:
         out.append((m.id, m.to_json(), m, None))
         if make:
@@ -73,7 +73,7 @@ def covered(m, ax, side, at, a, b, o):
     return False
 
 
-OFF_GROUND = {"ride_idle", "ride_walk", "ride_run", "ride_charge", "ride_air", "mount_up", "leap_off", "swim", "tread", "glide", "climb", "fall", "defeated", "knocked", "get_up", "dodge", "spawn", "lie_down", "rest"}
+OFF_GROUND = {"ride_idle", "ride_walk", "ride_run", "ride_charge", "ride_air", "mount_up", "leap_off", "swim", "tread", "glide", "climb", "cling", "slide", "fall", "defeated", "knocked", "get_up", "dodge", "spawn", "lie_down", "rest"}
 
 
 def check_clip(m, c):
@@ -105,7 +105,7 @@ def check_clip(m, c):
         low = min(m.place(w, b, p)[1] for b, p in strikes)
         if not -4 < low < 3:
             bad.append(f"{tag}: the blow should land on the ground, but its lowest point is {low:.1f} cubes up at {t}s")
-    if c.stride and m.feet and c.name in ("walk", "trot", "run", "charge", "back"):
+    if c.stride and m.feet and c.name in ("walk", "trot", "run", "charge", "back", "climb"):
         bad += slips(m, c, tag)
     if m.rig.startswith("enemy.") and c.active is not None and c.active < .35:
         bad.append(f"{tag}: wind-up {c.active}s is under the 0.35s players need")
