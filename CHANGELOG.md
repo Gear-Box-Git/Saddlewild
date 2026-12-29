@@ -4,7 +4,6 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
-- Cooking and crafting: gather mushrooms, berries, barley and herbs around Marrow Ford, cook five meals and brew potions at a campfire, and have a smith make gear and weapon cubes from scrap. Meals help for a while with health, armour, potions or your mount. The Foraging skill now works.
 - The console server now opens the whole Reach instead of the practice field, and comes as its own download.
 - A guest who leaves and comes back stands where they were.
 - Invites: letting friends in makes a line of text to send them, which finds your world and lets them in. The game asks your router to open the way.
@@ -28,6 +27,7 @@ This project follows [semantic versioning](https://semver.org).
 - Gear for five slots, a bag of 40 places, and a chest that catches whatever does not fit.
 - Treasure chests at old places in the valley and in Snapper Hollow. Everyone opens each one once, for loot of their own. One waits behind Mother Snapper.
 - Weapon cubes: up to 32 placed by hand on any weapon. They show on it and change speed, damage, handling and mounted power.
+- Cooking and crafting: gather mushrooms, berries, barley and herbs around Marrow Ford, cook five meals and brew potions at a campfire, and have a smith make gear and weapon cubes from scrap. Meals help for a while with health, armour, potions or your mount. The Foraging skill now works.
 - Taming: find the food a wild mount likes, hold it out and keep still while it makes up its mind, in four parts. An Emberjack caught in a snare can be rescued, and wild ones graze at Ember Glade.
 - Mounts can be driven off by a beating and come back rested, and wait near by when they cannot follow.
 - Change between the mounts in your stable at any time, even at a gallop. A tired or beaten one rests while it is away.
