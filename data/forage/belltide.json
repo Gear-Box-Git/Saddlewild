@@ -1,0 +1,10 @@
+{ "kind": "patch", "items": [
+  {"id": "patch.belltide.harbour_barley", "forage": "forage.wild_barley", "centre": [592, 440]},
+  {"id": "patch.belltide.harbour_redleaf", "forage": "forage.redleaf", "centre": [530, 440]},
+  {"id": "patch.belltide.shoals_berries", "forage": "forage.duskberry", "centre": [622, 812]},
+  {"id": "patch.belltide.sunkbell_caps", "forage": "forage.bell_cap", "centre": [456, 930]},
+  {"id": "patch.belltide.stair_redleaf", "forage": "forage.redleaf", "centre": [566, 1066]},
+  {"id": "patch.belltide.strand_berries", "forage": "forage.duskberry", "centre": [1250, 800]},
+  {"id": "patch.belltide.saltwind_barley", "forage": "forage.wild_barley", "centre": [-80, 730]},
+  {"id": "patch.belltide.gull_caps", "forage": "forage.bell_cap", "centre": [262, 1098]}
+] }

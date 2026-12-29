@@ -1,0 +1,63 @@
+{ "kind": "enemy", "items": [
+  { "id": "enemy.wreck_crab", "nameKey": "enemy.wreck_crab", "region": "BelltideSea", "rank": "Normal", "healthScale": 0.9, "damageScale": 1.0, "moveSpeed": 4.8, "calmable": false, "lootTable": "loot.belltide",
+    "voice": "crab", "halfWidth": 0.6, "height": 0.95, "sight": 12, "standoff": 4.6, "circling": 0.8, "guard": { "arc": 130, "strength": 1.1, "down": 6, "leak": 0.25 },
+    "attacks": [
+      { "name": "pinch", "windup": 0.55, "active": 0.16, "recovery": 0.9, "range": 2.3, "arcDegrees": 80, "power": 0.1, "poseKey": "pinch", "soundKey": "crab.windup", "blockable": true, "lunge": 1.6, "cooldown": 2.0, "knock": 5 },
+      { "name": "scuttle", "windup": 0.85, "active": 0.8, "recovery": 1.0, "range": 11, "arcDegrees": 130, "power": 0.13, "poseKey": "brace", "soundKey": "crab.drum", "blockable": true, "cooldown": 3.0, "minRange": 3.5, "knock": 8, "launch": 3, "style": "Rush", "speed": 13, "wallStun": 2.4 } ] },
+  { "id": "enemy.hull_crab", "nameKey": "enemy.hull_crab", "region": "BelltideSea", "rank": "Elite", "healthScale": 1.0, "damageScale": 1.0, "moveSpeed": 3.8, "calmable": false, "lootTable": "loot.belltide_elite",
+    "voice": "hull", "halfWidth": 1.0, "height": 2.0, "sight": 12, "standoff": 5, "circling": 0.6, "guard": { "arc": 150, "strength": 2.6, "down": 7, "leak": 0.2 },
+    "attacks": [
+      { "name": "sweep", "windup": 0.75, "active": 0.2, "recovery": 0.9, "range": 3.8, "arcDegrees": 160, "power": 0.15, "poseKey": "sweep", "soundKey": "hull.windup", "blockable": true, "lunge": 1.5, "cooldown": 2.0, "knock": 8 },
+      { "name": "slam", "windup": 0.95, "active": 0.12, "recovery": 1.2, "range": 12, "arcDegrees": 360, "power": 0.18, "poseKey": "slam", "soundKey": "hull.windup", "blockable": false, "cooldown": 2.6, "knock": 8, "style": "Rings", "count": 1, "speed": 10, "every": 7 },
+      { "name": "trample", "windup": 0.95, "active": 1.0, "recovery": 1.0, "range": 15, "arcDegrees": 130, "power": 0.2, "poseKey": "brace", "soundKey": "hull.drum", "blockable": false, "cooldown": 2.6, "minRange": 5, "knock": 11, "launch": 4, "style": "Rush", "speed": 13, "wallStun": 3 } ] },
+  { "id": "enemy.drowned_deckhand", "nameKey": "enemy.drowned_deckhand", "region": "BelltideSea", "rank": "Normal", "healthScale": 1.1, "damageScale": 1.0, "moveSpeed": 4.8, "calmable": false, "lootTable": "loot.belltide",
+    "voice": "drowned", "halfWidth": 0.42, "height": 1.75, "sight": 11, "standoff": 4.6, "circling": 0.45,
+    "attacks": [
+      { "name": "prod", "windup": 0.6, "active": 0.14, "recovery": 0.7, "range": 2.7, "arcDegrees": 36, "power": 0.1, "poseKey": "thrust", "soundKey": "drowned.windup", "blockable": true, "cooldown": 1.9, "knock": 4 },
+      { "name": "swing", "windup": 0.7, "active": 0.18, "recovery": 0.75, "range": 2.5, "arcDegrees": 180, "power": 0.12, "poseKey": "sweep", "soundKey": "drowned.windup", "blockable": true, "cooldown": 2.2, "knock": 7 },
+      { "name": "heave", "windup": 0.95, "active": 0.15, "recovery": 1.0, "range": 6.5, "arcDegrees": 60, "power": 0.17, "poseKey": "heave", "soundKey": "drowned.heave", "blockable": false, "cooldown": 2.6, "knock": 7, "launch": 3, "style": "Line", "width": 1.8, "every": 6 } ] },
+  { "id": "enemy.drowned_lampman", "nameKey": "enemy.drowned_lampman", "region": "BelltideSea", "rank": "Normal", "healthScale": 0.75, "damageScale": 1.0, "moveSpeed": 4.6, "calmable": false, "lootTable": "loot.belltide",
+    "voice": "drowned", "halfWidth": 0.42, "height": 1.75, "sight": 12, "standoff": 8, "tactic": "Skirmish",
+    "attacks": [
+      { "name": "lob", "windup": 0.85, "active": 0.15, "recovery": 0.9, "range": 16, "arcDegrees": 40, "power": 0.1, "poseKey": "lob", "soundKey": "drowned.windup", "blockable": false, "cooldown": 3.2, "minRange": 4, "knock": 4, "style": "Volley", "count": 1, "radius": 1.7, "linger": 3, "lingerPower": 0.025 },
+      { "name": "swat", "windup": 0.7, "active": 0.18, "recovery": 0.9, "range": 2.3, "arcDegrees": 160, "power": 0.08, "poseKey": "sweep", "soundKey": "drowned.windup", "blockable": true, "cooldown": 2.4, "knock": 6 } ] },
+  { "id": "enemy.drowned_mate", "nameKey": "enemy.drowned_mate", "region": "BelltideSea", "rank": "Elite", "healthScale": 1.1, "damageScale": 1.0, "moveSpeed": 4.6, "calmable": false, "lootTable": "loot.belltide_elite",
+    "voice": "mate", "halfWidth": 0.55, "height": 2.4, "sight": 11, "standoff": 5, "circling": 0.4,
+    "attacks": [
+      { "name": "swing", "windup": 0.75, "active": 0.18, "recovery": 0.7, "range": 3.5, "arcDegrees": 190, "power": 0.14, "poseKey": "sweep", "soundKey": "mate.windup", "blockable": true, "cooldown": 1.8, "knock": 8, "then": "prod" },
+      { "name": "prod", "windup": 0.6, "active": 0.14, "recovery": 0.8, "range": 3.6, "arcDegrees": 36, "power": 0.12, "poseKey": "thrust", "soundKey": "mate.windup", "blockable": true, "cooldown": 1.8, "knock": 6, "weight": 0 },
+      { "name": "heave", "windup": 1.0, "active": 0.15, "recovery": 1.1, "range": 9, "arcDegrees": 60, "power": 0.19, "poseKey": "heave", "soundKey": "mate.heave", "blockable": false, "cooldown": 2.2, "knock": 8, "launch": 4, "style": "Line", "width": 2.4, "every": 6 },
+      { "name": "vault", "windup": 0.85, "active": 0.6, "recovery": 1.0, "range": 9, "arcDegrees": 110, "power": 0.18, "poseKey": "vault", "soundKey": "mate.heave", "blockable": false, "cooldown": 2.4, "minRange": 4, "knock": 8, "launch": 3, "style": "Leap", "radius": 2.6, "every": 8 },
+      { "name": "watch", "windup": 1.1, "active": 0.4, "recovery": 0.5, "range": 14, "arcDegrees": 360, "power": 0, "poseKey": "alert", "soundKey": "mate.call", "blockable": false, "cooldown": 1.6, "style": "Rouse", "boost": 0.25, "mend": 0.1, "seconds": 8, "every": 16 } ] },
+  { "id": "enemy.fraught_seal", "nameKey": "enemy.fraught_seal", "region": "BelltideSea", "rank": "Normal", "healthScale": 1.35, "damageScale": 1.0, "moveSpeed": 4.6, "calmable": true, "lootTable": "loot.belltide",
+    "voice": "seal", "halfWidth": 0.55, "height": 1.1, "sight": 14, "standoff": 6,
+    "attacks": [
+      { "name": "slap", "windup": 0.55, "active": 0.16, "recovery": 0.8, "range": 2.7, "arcDegrees": 110, "power": 0.1, "poseKey": "slap", "soundKey": "seal.windup", "blockable": true, "cooldown": 2.0, "knock": 5 },
+      { "name": "slide", "windup": 0.85, "active": 1.0, "recovery": 0.9, "range": 14, "arcDegrees": 130, "power": 0.14, "poseKey": "rock", "soundKey": "seal.drum", "blockable": true, "cooldown": 3.0, "minRange": 4, "knock": 9, "launch": 3, "style": "Rush", "speed": 14, "wallStun": 2.6 },
+      { "name": "bark", "windup": 0.7, "active": 0.12, "recovery": 0.7, "range": 6, "arcDegrees": 360, "power": 0.08, "poseKey": "bark", "soundKey": "seal.windup", "blockable": false, "cooldown": 2.6, "knock": 5, "style": "Rings", "count": 1, "speed": 9, "every": 8 } ] },
+  { "id": "enemy.finback", "nameKey": "enemy.finback", "region": "BelltideSea", "rank": "Normal", "healthScale": 0.9, "damageScale": 1.0, "moveSpeed": 5.4, "calmable": false, "lootTable": "loot.belltide",
+    "voice": "finback", "halfWidth": 0.5, "height": 1.2, "sight": 18, "standoff": 6, "circling": 0.9, "swims": true,
+    "attacks": [
+      { "name": "bite", "windup": 0.5, "active": 0.18, "recovery": 0.9, "range": 2.2, "arcDegrees": 80, "power": 0.1, "poseKey": "bite", "soundKey": "finback.windup", "blockable": true, "lunge": 2.6, "cooldown": 2.2, "knock": 4 },
+      { "name": "ram", "windup": 0.95, "active": 0.8, "recovery": 1.0, "range": 13, "arcDegrees": 130, "power": 0.14, "poseKey": "ram", "soundKey": "finback.windup", "blockable": true, "cooldown": 3.4, "minRange": 4, "knock": 8, "style": "Rush", "speed": 12, "wallStun": 2 } ] },
+  { "id": "enemy.tide_caller", "nameKey": "enemy.tide_caller", "region": "BelltideSea", "rank": "Elite", "healthScale": 0.8, "damageScale": 1.0, "moveSpeed": 4.2, "calmable": false, "lootTable": "loot.belltide_elite",
+    "voice": "caller", "halfWidth": 0.6, "height": 2.4, "sight": 13, "standoff": 8, "tactic": "Support",
+    "attacks": [
+      { "name": "jet", "windup": 0.7, "active": 0.2, "recovery": 0.9, "range": 17, "arcDegrees": 40, "power": 0.09, "poseKey": "jet", "soundKey": "caller.fill", "blockable": true, "cooldown": 2.4, "minRange": 3, "projectile": true, "count": 3, "spread": 28, "speed": 15, "knock": 4, "shot": "bolt" },
+      { "name": "ebb", "windup": 1.0, "active": 0.15, "recovery": 1.0, "range": 13, "arcDegrees": 60, "power": 0.14, "poseKey": "ebb", "soundKey": "caller.windup", "blockable": false, "cooldown": 2.6, "knock": 6, "style": "Line", "width": 2.4, "linger": 3.5, "lingerPower": 0.025, "every": 7 },
+      { "name": "mend", "windup": 1.2, "active": 0.4, "recovery": 0.6, "range": 14, "arcDegrees": 360, "power": 0, "poseKey": "mend", "soundKey": "caller.horn", "blockable": false, "cooldown": 2.0, "style": "Rouse", "boost": 0.2, "mend": 0.2, "seconds": 8, "every": 13 } ] },
+  { "id": "enemy.tidemaw", "nameKey": "enemy.tidemaw", "region": "BelltideSea", "rank": "Boss", "healthScale": 1.0, "damageScale": 0.72, "moveSpeed": 4.6, "calmable": false, "lootTable": "loot.tidemaw",
+    "voice": "tidemaw", "halfWidth": 1.6, "halfLength": 1.4, "height": 3.4, "sight": 20, "leash": 29, "poise": 15, "phases": [0.67, 0.34], "stages": [{}, { "opens": "jet" }, { "opens": "breach", "pace": 1.2, "haste": 0.72 }],
+    "attacks": [
+      { "name": "chomp", "windup": 0.75, "active": 0.17, "recovery": 1.0, "range": 3.4, "arcDegrees": 100, "power": 0.14, "poseKey": "chomp", "soundKey": "tidemaw.windup", "blockable": true, "lunge": 3.8, "cooldown": 1.5, "knock": 8, "weight": 1.5 },
+      { "name": "fluke", "windup": 0.85, "active": 0.27, "recovery": 0.9, "range": 5.2, "arcDegrees": 360, "power": 0.12, "poseKey": "fluke", "soundKey": "tidemaw.windup", "blockable": true, "cooldown": 1.5, "knock": 11, "launch": 3 },
+      { "name": "slam", "windup": 1.0, "active": 0.1, "recovery": 1.2, "range": 18, "arcDegrees": 360, "power": 0.13, "poseKey": "slam", "soundKey": "tidemaw.rear", "blockable": false, "cooldown": 1.5, "knock": 6, "style": "Rings", "count": 1, "speed": 11, "toPhase": 2 },
+      { "name": "dive", "windup": 1.1, "active": 2.4, "recovery": 1.2, "range": 30, "arcDegrees": 130, "power": 0.18, "poseKey": "dive", "soundKey": "tidemaw.rear", "blockable": false, "cooldown": 1.5, "minRange": 4, "knock": 10, "launch": 6, "style": "Burrow", "speed": 8, "radius": 3.4, "every": 14 },
+      { "name": "spout", "windup": 0.95, "active": 1.0, "recovery": 0.85, "range": 32, "arcDegrees": 90, "power": 0.11, "poseKey": "spout", "soundKey": "tidemaw.gurgle", "blockable": false, "cooldown": 1.4, "minRange": 6, "knock": 4, "style": "Volley", "count": 4, "radius": 1.9, "toPhase": 2 },
+      { "name": "jet", "windup": 1.05, "active": 0.3, "recovery": 1.05, "range": 26, "arcDegrees": 60, "power": 0.17, "poseKey": "jet", "soundKey": "tidemaw.gurgle", "blockable": false, "cooldown": 1.5, "minRange": 3, "knock": 9, "style": "Line", "width": 3.6, "linger": 4, "lingerPower": 0.025, "fromPhase": 2, "weight": 1.5 },
+      { "name": "rush", "windup": 1.05, "active": 1.5, "recovery": 1.0, "range": 32, "arcDegrees": 130, "power": 0.19, "poseKey": "rush", "soundKey": "tidemaw.rear", "blockable": false, "cooldown": 1.6, "minRange": 5, "knock": 13, "launch": 5, "style": "Rush", "speed": 17, "wallStun": 4, "fromPhase": 2, "weight": 1.8 },
+      { "name": "call", "windup": 1.1, "active": 0.6, "recovery": 0.9, "range": 40, "arcDegrees": 360, "power": 0, "poseKey": "call", "soundKey": "tidemaw.call", "blockable": false, "cooldown": 1.0, "style": "Call", "count": 2, "fromPhase": 2, "every": 32, "calls": ["enemy.wreck_crab", "enemy.wreck_crab"] },
+      { "name": "breach", "windup": 1.0, "active": 0.9, "recovery": 1.2, "range": 24, "arcDegrees": 130, "power": 0.2, "poseKey": "breach", "soundKey": "tidemaw.rear", "blockable": false, "cooldown": 1.6, "minRange": 4, "knock": 10, "launch": 5, "style": "Leap", "radius": 4.4, "fromPhase": 3, "weight": 1.5, "then": "slam_after" },
+      { "name": "slam_after", "windup": 1.0, "active": 0.1, "recovery": 1.2, "range": 18, "arcDegrees": 360, "power": 0.12, "poseKey": "slam", "soundKey": "tidemaw.rear", "blockable": false, "cooldown": 1.5, "knock": 6, "style": "Rings", "count": 1, "speed": 12, "weight": 0, "fromPhase": 3 },
+      { "name": "deluge", "windup": 0.95, "active": 1.6, "recovery": 1.0, "range": 32, "arcDegrees": 90, "power": 0.11, "poseKey": "spout", "soundKey": "tidemaw.gurgle", "blockable": false, "cooldown": 1.4, "knock": 4, "style": "Volley", "count": 7, "radius": 1.9, "fromPhase": 3 } ] }
+] }
