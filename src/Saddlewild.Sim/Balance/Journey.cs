@@ -24,7 +24,9 @@ public enum XpFrom : byte { Fights, Places, Quests, Taming }
 /// <summary>Seconds of a scripted player's time by what they were doing, and what a person would add.</summary>
 public sealed class Diary
 {
-    public float Fighting, Travelling, Resting, Taming; public float Words, Lines; public int Fights, Falls, Kills, Gear, Cubes, Levels;
+    public float Fighting, Travelling, Resting, Taming;
+    /// <summary>Of all that, the seconds in which every quest was waiting for a higher level.</summary>
+    public float Grinding; public float Words, Lines; public int Fights, Falls, Kills, Gear, Cubes, Levels;
     public readonly int[] Xp = new int[4];
     /// <summary>The same, counted in ordinary creatures of the hero's level at the time, so that it can be carried over to other levels. The boss is not in it.</summary>
     public readonly float[] Units = new float[4];
@@ -36,12 +38,31 @@ public sealed class Diary
 /// <param name="Quest">The quest just finished, or "".</param>
 public sealed record Mark(int At, string Quest, float ScriptMinutes, float PersonMinutes);
 
+/// <summary>One region of a whole playthrough, with the hero's level on the way in and out.</summary>
+public sealed record Chapter(Region Region, Diary Diary, bool Finished, int From, int To);
+
 /// <summary>Plays one region of the real story with a scripted player and keeps time: Marrow Ford from a new character, any other with a hero who has just come from the regions before it.</summary>
 public static class Journey
 {
     public static (Diary Diary, List<Mark> Marks, bool Finished, int Level) Play(HeroClass kind, uint seed, Person person, float mostHours = 1.5f, Region region = Region.MarrowFord)
     {
-        var (w, h) = Arrive(kind, region); w.Context.Random = new(seed * 7919u + 3); w.Context.Loot = new(seed * 104729u + 5);
+        var (w, h) = Arrive(kind, region); Luck(w, seed); return Through(w, h, person, mostHours, region);
+    }
+    static void Luck(SimWorld w, uint seed) { w.Context.Random = new(seed * 7919u + 3); w.Context.Loot = new(seed * 104729u + 5); }
+
+    /// <summary>The whole story in one sitting: a new character goes through the regions in the order given and keeps everything on the way. It stops at the first region it cannot finish.</summary>
+    /// <param name="mostHours">Of the script's own time, for each region.</param>
+    public static IEnumerable<Chapter> Whole(HeroClass kind, uint seed, Person person, IReadOnlyList<Region> order, float mostHours = 3)
+    {
+        var (w, h) = Arrive(kind, Region.MarrowFord); Luck(w, seed);
+        foreach (var region in order)
+        {
+            int from = h.Level; var (d, _, done, level) = Through(w, h, person, mostHours, region); yield return new(region, d, done, from, level); if (!done) yield break;
+        }
+    }
+
+    static (Diary Diary, List<Mark> Marks, bool Finished, int Level) Through(SimWorld w, Hero h, Person person, float mostHours, Region region)
+    {
         var bot = new StoryBot(w, h) { Region = region }; var d = new Diary(); var marks = new List<Mark>(); var db = w.Context.Content; var quests = db.All<QuestDef>().Where(q => q.Region == region).ToArray(); bool fought = false; float calm = 9;
         for (int t = 0; t < mostHours * 3600 * SimConst.TicksPerSecond; t++)
         {
@@ -50,7 +71,7 @@ public static class Journey
             calm = fight ? 0 : calm + SimConst.Dt; if (fight && !fought) d.Fights++; fought = calm < 4;       // a pause of a few seconds is the same fight
             if (h.Talk.Going) { }                                         // counted by the words
             else if (fight) d.Fighting += SimConst.Dt; else if (tame) d.Taming += SimConst.Dt; else if (!h.Alive || h.Health < h.MaxHealth / 2) d.Resting += SimConst.Dt; else d.Travelling += SimConst.Dt;
-            var from = XpFrom.Fights;
+            if (bot.Practising) d.Grinding += SimConst.Dt; var from = XpFrom.Fights;
             foreach (var e in w.Events)
                 switch (e)
                 {
