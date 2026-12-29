@@ -21,6 +21,7 @@ public sealed partial class PeopleView : Node3D
     {
         "stablehand" => ("hero.fletcher", 1.04f, new() { ["cloth"] = new("c98a3a"), ["cloth_dark"] = new("9c6527"), ["hair"] = new("8d8a86"), ["skin"] = new("a86f48"), ["skin_shade"] = new("925d3a"), ["trim"] = new("5b3319") }),
         "apprentice" => ("hero.slipknife", .86f, new() { ["cloth"] = new("3f8f96"), ["cloth_dark"] = new("2c6b72"), ["hair"] = new("d9a94f"), ["hair_light"] = new("ecc676"), ["trim"] = new("f2ead2") }),
+        "smith" => ("hero.warden", 1.1f, new() { ["cloth"] = new("8a3f2c"), ["cloth_dark"] = new("642c1f"), ["trim"] = new("d9b36a"), ["steel"] = new("7a5538"), ["steel_dark"] = new("5e4029"), ["steel_light"] = new("94694a"), ["skin"] = new("7a4a33"), ["skin_shade"] = new("683d29") }),
         _ => ("hero.warden", 1, []),
     };
 

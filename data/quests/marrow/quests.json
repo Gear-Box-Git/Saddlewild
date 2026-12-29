@@ -11,6 +11,13 @@
     {"textKey": "quest.main.02.4", "goals": [{"fact": "did.saddle_hit", "count": 1}], "anyGoal": false, "mapLocation": null},
     {"textKey": "quest.main.02.5", "goals": [{"fact": "told.juniper.ember", "count": 1}], "anyGoal": false, "mapLocation": "location.clover_rest"}
   ]},
+  {"id": "quest.main.03", "nameKey": "quest.main.03", "main": true, "level": 3, "giver": null, "needsQuests": ["quest.main.02"], "rewardXp": 200, "rewardLoot": "loot.quest", "steps": [
+    {"textKey": "quest.main.03.1", "goals": [{"fact": "told.bettany.hello", "count": 1}], "anyGoal": false, "mapLocation": "location.marrow_ford"},
+    {"textKey": "quest.main.03.2", "goals": [{"fact": "killed.enemy.snapper_bruiser", "count": 1}], "anyGoal": false, "mapLocation": "location.orchard_ruin"},
+    {"textKey": "quest.main.03.3", "goals": [{"fact": "told.bettany.crate", "count": 1}], "anyGoal": false, "mapLocation": "location.marrow_ford"},
+    {"textKey": "quest.main.03.4", "goals": [{"fact": "did.place_cube", "count": 1}], "anyGoal": false, "mapLocation": "location.marrow_ford"},
+    {"textKey": "quest.main.03.5", "goals": [{"fact": "told.bettany.shown", "count": 1}], "anyGoal": false, "mapLocation": "location.marrow_ford"}
+  ]},
   {"id": "quest.marrow.rope", "nameKey": "quest.marrow.rope", "main": false, "level": 2, "giver": "npc.wick", "needsQuests": ["quest.main.01"], "rewardXp": 90, "rewardLoot": null, "steps": [
     {"textKey": "quest.marrow.rope.1", "goals": [{"fact": "visited.location.orchard_ruin", "count": 1}, {"fact": "visited.location.old_mill", "count": 1}], "anyGoal": false, "mapLocation": "location.old_mill"},
     {"textKey": "quest.marrow.rope.2", "goals": [{"fact": "told.wick.rope", "count": 1}], "anyGoal": false, "mapLocation": "location.odiles_tower"}

@@ -1,5 +1,5 @@
 using System.Numerics;
-using Saddlewild.Sim.Actors; using Saddlewild.Sim.Combat; using Saddlewild.Sim.Content; using Saddlewild.Sim.Core; using Saddlewild.Sim.Quests; using Saddlewild.Sim.Save; using Saddlewild.Sim.World;
+using Saddlewild.Sim.Actors; using Saddlewild.Sim.Combat; using Saddlewild.Sim.Content; using Saddlewild.Sim.Core; using Saddlewild.Sim.Items; using Saddlewild.Sim.Quests; using Saddlewild.Sim.Save; using Saddlewild.Sim.World;
 using Xunit;
 public class QuestTests
 {
@@ -80,9 +80,29 @@ public class QuestTests
         finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
     }
 
+    static void Skip(Hero h, params string[] quests) { foreach (string q in quests) { h.Facts.Add(Facts.Started(new(q)), 1); h.Facts.Add(Facts.Done(new(q)), 1); } }
+
+    [Fact] public void TheSmithsCubesAreGivenOnceAndSheCanSetTheFirst()
+    {
+        var (w, h) = Start(3); Skip(h, "quest.main.01", "quest.main.02"); int Cubes() => ItemIds.Cubes.Values.Sum(h.Items!.Count);
+        QuestView Now() => QuestLog.View(Db.Get<QuestDef>(new("quest.main.03")), h.Facts); var to = QuestLog.Where(Db, Now())!.Value; Assert.True(Vector2.Distance(to, new(TalkSystem.PlaceOf(w.Context, Npc("npc.bettany")).X, TalkSystem.PlaceOf(w.Context, Npc("npc.bettany")).Z)) < 1);
+        Chat(w, h, "npc.bettany"); Assert.Equal(Db.Get<LocationDef>(new("location.orchard_ruin")).Centre, QuestLog.Where(Db, Now())); Kill(w, h, "enemy.snapper_bruiser"); Assert.Equal(0, Cubes());
+        Chat(w, h, "npc.bettany", 1); Assert.Equal(6, Cubes()); Assert.Empty(h.Items!.Worn(Slots.Weapon)!.Cubes);        // "I'll do it myself"
+        Chat(w, h, "npc.bettany"); Assert.Equal(5, Cubes()); Assert.Single(h.Items.Worn(Slots.Weapon)!.Cubes);
+        h.Place(w.OnGround(0, 4), 0); for (int i = 0; i < 31; i++) w.Step(); Assert.True(h.Facts.Has("did.place_cube")); Chat(w, h, "npc.bettany");
+        Assert.Equal(QuestState.Done, State(h, "quest.main.03")); Assert.True(h.Items.Bag.Count(i => i.Cubes.Count == 0 && h.Items.Def(i)!.Slot is not null) > 0);      // and a piece of gear as thanks
+    }
+
+    [Fact] public void TheSmithsQuestCanBePlayed()
+    {
+        var c = CharacterSave.Fresh("a", HeroClass.Warden) with { Level = 3 }; var (w, h) = Story.Create(c, WorldSave.Fresh("w", FirstField.Seed)); Skip(h, "quest.main.01", "quest.main.02"); var bot = new StoryBot(w, h); int t = 0;
+        for (; t < 60 * 400 && State(h, "quest.main.03") != QuestState.Done; t++) { h.Input = bot.Next(); w.Step(); }
+        Assert.True(State(h, "quest.main.03") == QuestState.Done, $"at {h.Feet} on step {QuestLog.View(Db.Get<QuestDef>(new("quest.main.03")), h.Facts).Step}"); Assert.NotEmpty(h.Items!.Worn(Slots.Weapon)!.Cubes);
+    }
+
     // ---- the content itself ----
 
-    static IEnumerable<string> Facts0() => Db.All<EnemyDef>().Select(e => "killed." + e.Id.Value).Concat(Db.All<LocationDef>().Select(l => "visited." + l.Id.Value)).Concat(["killed.any", "killed.mounted", "did.saddle_hit", "did.leap_off", "tamed.any", "tamed.emberjack", "freed.emberjack", "level"]);
+    static IEnumerable<string> Facts0() => Db.All<EnemyDef>().Select(e => "killed." + e.Id.Value).Concat(Db.All<LocationDef>().Select(l => "visited." + l.Id.Value)).Concat(["killed.any", "killed.mounted", "did.saddle_hit", "did.leap_off", "did.place_cube", "tamed.any", "tamed.emberjack", "freed.emberjack", "level"]);
 
     [Fact] public void EveryKeyHasWordsAndEveryNameLeadsSomewhere()
     {
