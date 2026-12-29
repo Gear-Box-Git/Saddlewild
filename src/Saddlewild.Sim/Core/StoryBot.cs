@@ -76,17 +76,19 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         return new(t, held, move, CameraYaw, 0);
     }
 
+    uint _barred; Vector3 _shut;
     /// <summary>The next corner on the way to somewhere far, worked out once and again when stuck.</summary>
     Vector3 Along(Vector3 goal)
     {
         if (_on >= _path.Count || Vector3.Distance(_aim, goal) > 12)
         {
-            int look = Vector3.Distance(goal, hero.Feet) > 250 ? 150000 : 20000;
+            bool barred = _ctx.Tick < _barred && Vector3.Distance(_shut, goal) < 12; int look = barred ? 2000 : Vector3.Distance(goal, hero.Feet) > 250 ? 150000 : 20000;
             float wide = hero.Riding?.HalfWidth ?? .3f, tall = hero.Riding is { } m ? m.Height + 1.2f : 1.8f; bool ShutIn() => _path.Count < 4 && Vector3.Distance(_path[^1], goal) > 12;
             List<Vector3> Find(float spare, Vector3 from) => World.Footpath.Find(_ctx.World, from, goal, wide + spare, tall, look);
             _path = Find(.15f, hero.Feet); if (_path.Count == 1) _path = Find(0, hero.Feet);       // with a shoulder against a wall there is nothing to spare
             // The search goes in steps of two metres, which can miss a doorway. From half a step to one side it may not.
-            for (int k = 0; k < 8 && ShutIn(); k++) { var (x, z) = MathF.SinCos(k * MathF.PI / 4); _path = Find(0, _ctx.World.Move(hero.Feet, wide, tall, new(x * .8f, 0, z * .8f), 0).Feet); }
+            for (int k = 0; k < 8 && !barred && ShutIn(); k++) { var (x, z) = MathF.SinCos(k * MathF.PI / 4); _path = Find(0, _ctx.World.Move(hero.Feet, wide, tall, new(x * .8f, 0, z * .8f), 0).Feet); }
+            if (!barred && Vector3.Distance(_path[^1], goal) > 12) (_barred, _shut) = (_ctx.Tick + 600, goal);        // no way there: ten seconds before the next long look
             _on = 0; _aim = goal;
         }
         while (_on < _path.Count - 1 && Angles.Flat(_path[_on] - hero.Feet).Length() < (hero.Riding is null ? 1.6f : Clear(_path[_on + 1] + Vector3.UnitY) ? 5 : 2) && MathF.Abs(_path[_on].Y - hero.Feet.Y) < 2) _on++;
@@ -108,7 +110,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     PackDef? Den(FactGoal g) => g.Fact == Facts.Level ? Practice() : QuestLog.Den(_ctx.Content, g.Fact, null, hero.Facts) is { } d && !(_empty.TryGetValue(d, out uint at) && _ctx.Tick - at < 7200) ? d : null;
     PackDef? _practice; uint _chosen, _walk; readonly HashSet<PackDef> _tried = [];
     /// <summary>Told only to get stronger: the nearest pack not yet beaten that is no match for the hero. One that takes more than two and a half minutes to get at is left for later.</summary>
-    IEnumerable<PackDef> Open() => _ctx.Content.All<PackDef>().Where(d => _ctx.Content.Get<World.LocationDef>(d.Location) is { Kind: not World.LocationKind.Dungeon } l && l.Region == Region);
+    IEnumerable<PackDef> Open() => _ctx.Content.All<PackDef>().Where(d => _ctx.Content.Get<World.LocationDef>(d.Location) is { Kind: not World.LocationKind.Dungeon } l && l.Region == Region && !d.Members.Any(m => _ctx.Content.Get<EnemyDef>(new(m)).Rank == EnemyRank.Boss));
     PackDef? Practice()
     {
         if (_practice is { } p && !hero.Facts.Has("cleared." + p.Id.Value) && _ctx.Tick - _chosen < 9000) return p;

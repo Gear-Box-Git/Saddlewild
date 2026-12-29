@@ -50,14 +50,13 @@ public static class Journey
 
     /// <summary>The whole story in one sitting: a new character goes through the regions in the order given and keeps everything on the way. It stops at the first region it cannot finish.</summary>
     /// <param name="mostHours">Of the script's own time, for each region.</param>
-    public static List<Chapter> Whole(HeroClass kind, uint seed, Person person, IReadOnlyList<Region> order, float mostHours = 3)
+    public static IEnumerable<Chapter> Whole(HeroClass kind, uint seed, Person person, IReadOnlyList<Region> order, float mostHours = 3)
     {
-        var (w, h) = Arrive(kind, Region.MarrowFord); Luck(w, seed); var book = new List<Chapter>();
+        var (w, h) = Arrive(kind, Region.MarrowFord); Luck(w, seed);
         foreach (var region in order)
         {
-            int from = h.Level; var (d, _, done, level) = Through(w, h, person, mostHours, region); book.Add(new(region, d, done, from, level)); if (!done) break;
+            int from = h.Level; var (d, _, done, level) = Through(w, h, person, mostHours, region); yield return new(region, d, done, from, level); if (!done) yield break;
         }
-        return book;
     }
 
     static (Diary Diary, List<Mark> Marks, bool Finished, int Level) Through(SimWorld w, Hero h, Person person, float mostHours, Region region)

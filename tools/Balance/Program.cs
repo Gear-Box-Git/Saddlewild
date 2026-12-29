@@ -28,7 +28,7 @@ static void Story()
     var me = new Person(); var built = ContentDb.Load().All<Saddlewild.Sim.Quests.QuestDef>().Select(q => q.Region).ToHashSet(); const Region R = Region.Rustlands, B = Region.BelltideSea, W = Region.Whitehorn;
     var ways = new[] { new[] { R, B, W }, [W, R, B], [B, W, R] }.Select(w => (Region[])[.. new[] { Region.MarrowFord, Region.Fernreach }.Concat(w).Append(Region.CopperholdKeep).Where(built.Contains)]).ToArray();
     Console.WriteLine("\nTHE WHOLE STORY from a new character: levels in and out, and hours a person would take");
-    foreach (var (c, book) in Enum.GetValues<HeroClass>().SelectMany(c => ways.Select((w, i) => (c, w, i))).AsParallel().AsOrdered().WithMergeOptions(ParallelMergeOptions.NotBuffered).Select(x => (x.c, Journey.Whole(x.c, (uint)x.i + 1, me, x.w))))
+    foreach (var (c, book) in Enum.GetValues<HeroClass>().SelectMany(c => ways.Select((w, i) => (c, w, i))).AsParallel().AsOrdered().WithMergeOptions(ParallelMergeOptions.NotBuffered).Select(x => (x.c, Journey.Whole(x.c, (uint)x.i + 1, me, x.w).ToList())))
         Console.WriteLine($"{c,-10} {book.Sum(b => b.Diary.Minutes(me)) / 60,5:0.0} h, level {book[^1].To}: " + string.Join(" | ", book.Select(b => $"{b.Region}{(b.Finished ? "" : " NOT FINISHED")} {b.From}-{b.To} {b.Diary.Minutes(me) / 60:0.0} h, {b.Diary.Falls} falls")));
 }
 
