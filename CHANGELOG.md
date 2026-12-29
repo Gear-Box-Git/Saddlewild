@@ -4,6 +4,7 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The Belltide Sea is longer, and suits a hero who goes there first: its creatures start at level 11, the main quests lead along every sandbar, and the side quests take in Crab Flats, the wreck of the Magpie and Turtle Strand. Nobody has to wait for a level there.
 - If the line to a friend's world drops, what you did there is already at home: quests, levels, places and good finds are sent within about two seconds, no longer up to fifteen. Very large collections of gear travel too.
 - Opening the game twice with the same character can no longer mix up its saves. The second window says that it is not saving.
 - A lost or damaged world file is made again from its own seed, and you still wake where you were.
