@@ -66,6 +66,7 @@ def lily_clump():
     for x, z, h in ((-2.4, -1.5, 8), (2.8, .6, 5.6), (-.6, 3.6, 4)):
         b(x - .5, 0, z - .5, 1, h, 1, "stem")
         lily(m, x, h, z, 1.05)
+    return m
 
 
 def moth(m, x, y, z, s=1.0, up=1.0):

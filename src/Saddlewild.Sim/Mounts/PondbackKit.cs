@@ -50,7 +50,7 @@ public sealed class PondbackKit(IContentDb content, CombatResolver combat) : Mou
     /// <summary>Raising the wall shoves away whatever stands in front.</summary>
     void Bash(SimContext ctx, Mount m, Hero r)
     {
-        float power = r.HitPower(DamageSource.SaddleSkill) * _wall.Power;
+        float power = r.HitPower(DamageSource.SaddleSkill) * _wall.Power * (1 + m.Gear.Rush);
         for (int i = 0; i < ctx.Actors.Count; i++)
             if (ctx.Actors[i] is Enemy { Alive: true } e && CombatResolver.InArc(m.Feet, m.Yaw, m.Height, e, _wall.Range + m.HalfWidth, _wall.ArcDegrees))
                 Combat.Resolve(ctx, new(r.Id, e.Id, ctx.NewHit(), ctx.Tick, power, DamageSource.SaddleSkill, Angles.FlatUnit(e.Feet - m.Feet, m.Forward), _wall.Knock, _wall.Launch, _wall.Stagger));
@@ -105,7 +105,7 @@ public sealed class PondbackKit(IContentDb content, CombatResolver combat) : Mou
         bool rise = jump && !r.JumpHeld || m.Meter <= 0;
 
         float tilt = r.Input.AimPitch - LevelLook; tilt = MathF.Abs(tilt) < LookSlack ? 0 : Math.Clamp((tilt - MathF.Sign(tilt) * LookSlack) * 1.4f, -1.25f, 1.25f);
-        float along = Vector3.Dot(wish, Angles.Forward(r.Input.AimYaw)), top = walled ? WallSpeed : m.Kind.SwimSpeed, up = MathF.Sin(tilt) * along * top;
+        float along = Vector3.Dot(wish, Angles.Forward(r.Input.AimYaw)), top = walled ? WallSpeed : m.SwimSpeed, up = MathF.Sin(tilt) * along * top;
         if (rise) up = MathF.Max(up, RiseSpeed);
         var flat = Angles.Flat(m.Velocity);
         if (walled) { FaceThreat(ctx, m, wish, push); flat = Angles.Approach(flat, wish * WallSpeed, 30 * Dt); m.Speed = flat.Length(); }

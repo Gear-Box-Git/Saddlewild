@@ -25,7 +25,7 @@ def pondback():
     m = Model("mount.pondback", palette=dict(
         shell="#3a8a45", shell_mid="#4a9f4c", shell_light="#6dc053", shell_dark="#1f5a37", rim="#dcc487", rim_dark="#bda264", belly="#cdb478",
         skin="#86c79a", skin_dark="#5fa67a", spot="#4c8f68", eye="#14171a", glint="#fff6e4", mouth="#4f9270", lid="#6fb488",
-        saddle="#5e2c1a", saddle_dark="#43200f", pad="#d98a2b", pad_dark="#b06a1a", buckle="#ffce4a", plate="#4fc792", plate_edge="#d8fff6"))
+        saddle="#5e2c1a", saddle_dark="#43200f", roll="#d98a2b", roll_dark="#b06a1a", buckle="#ffce4a", barding="#4b63b8", barding_dark="#36498c", bell="#ffce4a", plate="#4fc792", plate_edge="#d8fff6"))
     m.glow = ["plate", "plate_edge"]
     m.bone("body", None, 0, 14, 0)
     m.bone("neck", "body", 0, 13, -17)
@@ -86,13 +86,25 @@ def pondback():
     m.mid("body", 25.2, -13.6, 13, 1.6, 33, "saddle", t)
     for z in (-13, 4):
         m.mid("body", 26.8, z, 10.6, 1, 12.4, "saddle_dark", t)
-        m.mid("body", 26.8, z + 11, 12, 6, 2.2, "pad", t)
-        m.mid("body", 32.8, z + 11.3, 9, .8, 1.6, "pad_dark", t)
-        m.mid("body", 27, z - .6, 7, 3, 1.8, "pad_dark", t)
+        m.mid("body", 26.8, z + 11, 12, 6, 2.2, "roll", t)
+        m.mid("body", 32.8, z + 11.3, 9, .8, 1.6, "roll_dark", t)
+        m.mid("body", 27, z - .6, 7, 3, 1.8, "roll_dark", t)
     for z in (-9, 12):
         for x, y, w in ((6.4, 22.8, 5), (11.4, 18.8, 4), (15.4, 12.4, 3)):
             m.pair("body", x, y, z, w, 4 if y > 13 else 6.4, 1.6, "saddle_dark", t)
         m.pair("body", 18.2, 13.8, z - .3, .8, 2, 2.2, "buckle", t)
+    # worn only when its owner has some: cloths over the rim and a cap, and a collar with a bell
+    b = "barding"
+    for z in (-11, 3):
+        m.pair("body", 20.1, 6.2, z, 1, 6, 10, "barding", b)
+        m.pair("body", 19.9, 5, z - .3, 1.5, 1.3, 10.6, "barding_dark", b)
+        m.pair("body", 16.4, 12.1, z + .4, 5, 1, 9.2, "barding", b)
+    m.mid("head", 21.75, -32.5, 7.4, 1, 8.6, "barding", b)
+    m.mid("head", 21.6, -34.4, 8.2, 1.5, 1.7, "barding_dark", b)
+    b = "bell"
+    m.mid("neck", 8.5, -21.6, 9.2, 9, 1.7, "saddle_dark", b)
+    m.mid("neck", 5.4, -22.4, 3.4, 3, 3, "bell", b)
+    m.mid("neck", 4.7, -22.9, 4.2, .9, 4, "bell", b)
     # the Shell Wall: glowing scutes that spring up in an arc ahead. Each hangs from the middle and swings out from there.
     for name, sway in zip(PLATES, (0, 0, 0, 0, 0)):
         for x, y, w, h in ((-8, 3, 16, 24), (-6, 1, 12, 2), (-6, 27, 12, 2)):

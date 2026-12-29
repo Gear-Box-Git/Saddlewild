@@ -37,6 +37,8 @@ public static class MountRules
 
     /// <summary>Tougher than its rider, because it cannot dodge.</summary>
     public static int Health(int level) => Progression.Formulas.PlayerHealth(level) * 3 / 2;
+    /// <summary>The same with bond and tack counted.</summary>
+    public static int HealthOf(Actors.Mount m) => (int)(Health(m.Level) * (1 + m.Gear.Health));
 
     /// <summary>A mount that nobody owns yet. The caller adds it to the world.</summary>
     public static Actors.Mount Create(SimContext ctx, ContentId def, int level, Vector3 at, float yaw, string? tuning = null)

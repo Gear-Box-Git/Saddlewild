@@ -202,10 +202,10 @@ public sealed partial class HeroSystem : ISimSystem
     void LeapLands(SimContext ctx, Hero h)
     {
         h.Leaping = false; h.JumpHeld = false;
-        float scale = 1 + MathF.Min(1.3f, h.LeapPower / 23f * 1.3f);
+        float scale = 1 + MathF.Min(1.3f, h.LeapPower / 23f * 1.3f); int practised = MountCare.Rank(h, "riding.leap_off"); scale *= 1 + MountCare.LeapMore * practised;
         Begin(ctx, h, _leap); h.Buffered = 0;
         h.Velocity = Angles.Flat(h.Velocity) * 0.25f;
-        float radius = _leap.Range + h.LeapPower * 0.05f;
+        float radius = _leap.Range + h.LeapPower * 0.05f + MountCare.LeapWider * practised;
         ctx.Events.Add(new Shockwave(ctx.Tick, h.Feet, radius, "skill.leap_off"));
         Strike(ctx, h, _leap, h.Feet, h.Yaw, radius, scale, DamageSource.LeapOff);
         h.Action.Struck = 99;
@@ -220,7 +220,7 @@ public sealed partial class HeroSystem : ISimSystem
         if (m.State == MountState.Retreated) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "your mount is resting")); return; }
         h.WantsMount = 6; m.State = MountState.Returning; m.RunOn = 0;
         var gap = Angles.Flat(m.Feet - h.Feet);
-        if (gap.Length() > 45 && !MountSystem.BringClose(ctx, m, h, 24)) { h.WantsMount = 0; ctx.Events.Add(new Refused(ctx.Tick, h.Id, "no room for your mount here")); }
+        if (gap.Length() > 45 && !MountSystem.BringClose(ctx, m, h, 24 - 2 * MountCare.Rank(h, "riding.whistle"))) { h.WantsMount = 0; ctx.Events.Add(new Refused(ctx.Tick, h.Id, "no room for your mount here")); }
     }
 
     /// <summary>A plain step down when standing still; at speed the player leaps with the leap button instead.</summary>
@@ -247,7 +247,7 @@ public sealed partial class HeroSystem : ISimSystem
             var def = kit.Skills[s];
             string? no = h.Level < def.UnlockLevel ? "not learned yet" : riding && s >= MountRules.MountedClassSkills(h.SaddleStrike) ? "needs Saddle Strike" : h.Cooldowns[s] > 0 ? "not ready" : !h.Grounded && !riding && def.Id.Value == "skill.quake" ? "needs solid ground" : null;
             if (no is not null) { if (h.Cooldowns[s] is 0 or > 0.16f) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, no)); h.Buffered = 0; } return; }
-            Take(h, button); h.Cooldowns[s] = def.Cooldown / (1 + h.Gear.Handling); Aim(ctx, h, def); Begin(ctx, h, def); return;
+            Take(h, button); h.Cooldowns[s] = def.Cooldown / (1 + h.Gear.Handling + (riding ? MountCare.StrikeSooner * Math.Max(0, h.SaddleStrike - 3) : 0)); Aim(ctx, h, def); Begin(ctx, h, def); return;
         }
         if (!Take(h, Buttons.Attack)) return;
         var swing = riding ? kit.Mounted : kit.Combo[h.Combo];

@@ -36,7 +36,7 @@ public sealed partial class SkillScreen : Screen
     Card Node(SkillNodeDef n, float height)
     {
         var card = new Card(new(234, height), null, 10); var row = UiKit.Row(14); row.AddChild(UiKit.Icon(PixelIcons.For(n.Id.Value), height > 88 ? 65 : 52));
-        var words = UiKit.Column(0); words.Alignment = BoxContainer.AlignmentMode.Center; words.SizeFlagsVertical = SizeFlags.ExpandFill; var name = UiKit.Say(Book.Text(n.NameKey), 22, null, true, true); words.AddChild(name); var under = UiKit.Say("", UiKit.Scale > 1.1f ? 16 : 19, UiKit.Soft); words.AddChild(under); row.AddChild(words.Wide()); card.Body.AddChild(row);
+        var words = UiKit.Column(0); words.Alignment = BoxContainer.AlignmentMode.Center; words.SizeFlagsVertical = SizeFlags.ExpandFill; var name = UiKit.Say(Book.Text(n.NameKey), 22, null, true, true); words.AddChild(name); var under = UiKit.Say("", UiKit.Scale > 1.1f ? 16 : 19, UiKit.Soft, true, true); words.AddChild(under); row.AddChild(words.Wide()); card.Body.AddChild(row);
         var r = new Row(n, card, under, row); _rows.Add(r); card.Chosen += () => { _at = n; _last = n.Id.Value; _sure = false; Fill(); }; card.Pressed += Raise; return card;
     }
     void Raise() { if (_at is { } n) { if (Tell(Book.Raise(n.Id), "ui.skill_ready")) Fill(); } }
@@ -62,7 +62,7 @@ public sealed partial class SkillScreen : Screen
     void Rider()
     {
         var s = new Stage(); AddChild(s); s.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); s.Look(new(2.9f, 2.9f, -8.6f), new(0, 1.2f, 0), 34, 2.75f);
-        s.View.AddChild(Stage.Turf(4.6f)); var mount = BoxModel.Create("mount.emberjack"); mount.RotationDegrees = new(0, -12, 0); s.View.AddChild(mount); mount.Animator!.SetLocomotion("idle");
+        s.View.AddChild(Stage.Turf(4.6f)); var mount = StableScreen.Beast(Book, Book.Mounts.FirstOrDefault(m => m.Id == Book.WithMe)); mount.RotationDegrees = new(0, -12, 0); s.View.AddChild(mount); mount.Animator!.SetLocomotion("idle");
         var hero = UiKit.Hero(Book.Class); mount.Socket("saddle").AddChild(hero); hero.Animator!.Mounted = true; hero.Animator.SetLocomotion("ride_idle");
     }
 }
