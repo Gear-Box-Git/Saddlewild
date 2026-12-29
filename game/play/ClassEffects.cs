@@ -27,7 +27,7 @@ public sealed partial class ClassEffects : Node3D
     /// <summary>Gives every projectile a body, and takes it away when it has gone.</summary>
     public void Ticked()
     {
-        foreach (var p in World.Context.Projectiles) if (!_shots.ContainsKey(p.Id)) { var n = Body(p.Kind); AddChild(n); _shots[p.Id] = (n, p.Kind); n.Position = Conv.View(p.At); }
+        foreach (var p in World.Context.Projectiles) if (!_shots.ContainsKey(p.Id)) { var n = Body(p.Kind); if (World.Context.Find(p.From) is Enemy { Boss: true }) n.Scale = Vector3.One * 2.1f; AddChild(n); _shots[p.Id] = (n, p.Kind); n.Position = Conv.View(p.At); }
         _gone.Clear(); foreach (var id in _shots.Keys) if (!World.Context.Projectiles.Exists(p => p.Id == id)) _gone.Add(id);
         foreach (var id in _gone) { _shots[id].Node.QueueFree(); _shots.Remove(id); }
     }

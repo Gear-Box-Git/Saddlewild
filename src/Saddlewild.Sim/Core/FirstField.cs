@@ -18,6 +18,7 @@ public static class FirstField
             w.AddPack(-46, -66, 9, b, s, s, p);
             w.AddPack(-70, 30, 9, s, s, s, p, p);
             w.AddPack(-14, 66, 10, b, s, s, s, p);
+            w.AddPacksFromData(d => d.Location.Value != "location.clover_rest");       // the field has its own, above
             RescueField.Place(w, 50, -22, 9);
             w.AddWild("mount.emberjack", 190, 60, 4); w.AddForage("forage.ember_pepper", 180, 52); w.AddForage("forage.ember_pepper", 199, 66);          // Ember Glade
         }

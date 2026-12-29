@@ -52,7 +52,7 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
 
         if (m.Grounded && (r.Buffered & Buttons.Jump) != 0) { vy = t.JumpSpeed; r.Buffered = 0; r.BufferLeft = 0; leaving = true; ctx.Events.Add(new Jumped(ctx.Tick, m.Id)); }
         var before = m.Feet;
-        HeroSystem.MoveBody(ctx, m, flat, vy, t.Gravity, 1.15f, leaving, StepUp);
+        HeroSystem.MoveBody(ctx, m, flat, vy, t.Gravity, 1.15f, leaving, StepUp); HeroSystem.PushOut(ctx, m);
         // Running into something costs the speed; turning does not.
         float real = Vector3.Dot(Angles.Flat(m.Velocity), m.Forward);
         m.Speed = steered ? MathF.Min(m.Speed, MathF.Max(0, real) + 4) : MathF.Max(0, real);

@@ -47,7 +47,8 @@ public partial class SoundBank : Node
     private readonly Func<int, bool> _worldBusy, _flatBusy;        // kept, so that playing a sound allocates nothing
     private AudioStreamPlayer _music = null!;
     private AudioStreamSynchronized? _theme;
-    private float _ride, _fight;
+    private float _ride, _fight, _themeGain = 1f;
+    private string? _next;
 
     /// <summary>Raised with text such as "[snapper winds up]". The position is null for sounds that are not in the world.</summary>
     public event Action<string, Vector3?>? Caption;
@@ -165,9 +166,13 @@ public partial class SoundBank : Node
 
     public void StopLoop(LoopHandle? handle) { if (handle is not null) handle.Stopping = true; }
 
+    /// <summary>Fades the present theme out, then starts another.</summary>
+    public void FadeTo(string name) => _next = name;
+
     /// <summary>Starts a region's theme from its first bar. Null stops the music.</summary>
     public void PlayTheme(string? name)
     {
+        _next = null; _themeGain = 1f; _music.VolumeDb = 0f;
         _music.Stop();
         _theme = name is null ? null : _themes[name];
         if (_theme is null) return;
@@ -184,6 +189,11 @@ public partial class SoundBank : Node
     public override void _Process(double delta)
     {
         float dt = (float)delta;
+        if (_next is not null)
+        {
+            _themeGain -= dt / 0.7f;
+            if (_themeGain <= 0f) PlayTheme(_next); else _music.VolumeDb = Mathf.LinearToDb(_themeGain);
+        }
         if (_theme is not null)
             for (int i = 0; i < LayerOrder.Length; i++)
             {

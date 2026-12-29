@@ -23,7 +23,10 @@ public enum DamageSource : byte { Basic, ClassSkill, SaddleSkill, LeapOff, Mount
 /// <param name="Knock">Push along Direction in m/s; Launch is the upward part; Stagger is seconds.</param>
 /// <param name="HitId">Unique per swing per target, so a resent message can never hit twice.</param>
 public readonly record struct HitRequest(EntityId Attacker, EntityId Target, uint HitId, uint AttackerTick, float Power, DamageSource Source, Vector3 Direction,
-    float Knock = 0, float Launch = 0, float Stagger = 0);
+    float Knock = 0, float Launch = 0, float Stagger = 0, GroundHit? Ground = null);
+
+/// <summary>For a hit that comes from the ground and not from a body: where it was centred and how far it reached. Jumped is true if being in the air avoids it.</summary>
+public sealed record GroundHit(Vector3 At, float Reach, bool Jumped);
 public readonly record struct HitResult(EntityId Attacker, EntityId Target, uint HitId, int Damage, bool Blocked, bool Killed, bool Staggered);
 
 public sealed record DamageDealt(uint Tick, HitResult Hit, DamageSource Source, Vector3 At) : ISimEvent;

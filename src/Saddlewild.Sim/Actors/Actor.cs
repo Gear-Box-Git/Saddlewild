@@ -96,7 +96,12 @@ public sealed class Enemy : Actor
     /// <summary>Held to the spot, and wet through, until these ticks.</summary>
     public uint PinnedUntil, SoakedUntil;
     public Vector3 AttackDirection;
+    public AttackDef? LastAttack; public int Phase = 1, Sent; public float Poise, Roar, SinceCall = 99, Blocked, Detour, Lost;
+    public bool Boss => Kind.Rank == EnemyRank.Boss;
 }
+
+/// <summary>A wave along the ground, running outwards.</summary>
+public sealed class Ring { public Vector3 At; public float Reach, Speed, Most, Power, Knock; public EntityId From; public readonly List<EntityId> Hit = []; }
 
 /// <summary>A bush or the like that can be picked.</summary>
 public sealed class Forage : Actor { public required ForageDef Kind; }
@@ -105,7 +110,9 @@ public sealed class Projectile { public EntityId Id, From; public Vector3 At, Pr
     /// <summary>What it looks like: "spit", "arrow", "bolt", "knife"...</summary>
     public string Kind = "spit";
     /// <summary>Shot by a hero. HeroSystem moves these; EnemySystem moves the rest.</summary>
-    public bool ByHero; public float Seek, Burst, Pin; public int Through; public EntityId Mark; public Combat.DamageSource Source; public List<EntityId>? Struck; }
+    public bool ByHero; public float Seek, Burst, Pin; public int Through; public EntityId Mark; public Combat.DamageSource Source; public List<EntityId>? Struck;
+    /// <summary>Metres around the landing that are hit too, for creatures' shots. 0 hits only what it touches.</summary>
+    public float Blast; }
 
 /// <summary>Burning ground left by a charge.</summary>
 public sealed class Hazard { public Vector3 At; public float Radius = 0.9f, Life = 3, Power; public EntityId From; }

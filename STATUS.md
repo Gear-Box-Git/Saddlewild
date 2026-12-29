@@ -2,16 +2,18 @@
 
 Read this first when picking the work up. Keep it true: change it in the same pull request as the work.
 
-**Milestone:** 0.1 First field. **Playable:** the first field with any of the four classes (the menu cannot choose yet; start the practice field with `-- --class fletcher`, `stormhand` or `slipknife`), the Emberjack and six snapper packs, standing in the whole 3 x 3 km Reach. Beyond the field the land is there to ride through, but empty of creatures.
+**Milestone:** 0.1 First field. **Playable:** the first field with any of the four classes (start the practice field with `-- --class fletcher`, `stormhand` or `slipknife`), the Emberjack and six snapper packs, standing in the whole 3 x 3 km Reach, and Marrow Ford: the town, a valley of packs for levels 1 to 7, Snapper Hollow and its boss. The other five regions are there to ride through, but empty of creatures.
 
 ## Works
 - Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four classes with four skills each on foot and riding, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
 - Taming (`Sim/Mounts`): wild and snared mounts, bushes, trust, and what a mount does when hurt or stuck. `SimWorld.AddWild`, `AddRescue` and `AddForage` place them; `RescueField` sets up a whole rescue. A new kind of mount needs a row in `data/mounts` in each of `mounts`, `taming` and `forage`, a `tuning.ride` row, and models for the animal, its bush and its food.
 - Land (`Sim/World`): `ReachPlan` holds what no seed changes (70 places from `data/world`, roads, rivers), `ReachLayout` what one seed makes of it, `ReachGenerator` the cubes, `Structure` simple buildings. A test checks 1,000 seeds: every road can be walked, no place is flooded, places lie in their regions, the keep shows from the town.
+- Marrow Ford (`data/world/marrow`, `Sim/World/MarrowBuildings.cs`): `packs.json` says which creatures stand where, asleep until a hero is near; `spots.json` marks doors, people, campfires and chests for other systems to use. Reaching a campfire makes it the place you wake. `SimWorld.AddPacksFromData` places every pack, `PackCleared` says when one is beaten.
+- Bosses (`EnemySystem.Boss.cs`): phases, ground waves, marked shots, rushes that walls stop, calls for help, and toppling. Each attack is a row in `data/enemies` with a `style`, so a new boss is mostly data plus a model and a voice. Drawn by `FieldGame.Boss.cs` and `BossBar`.
 - Network (`src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`) and console server (`src/Saddlewild.Server`): scripted players share the field at 150 ms with jitter and loss. From the pause menu a player can let friends join, or join one by address. Characters travel to the host and back; they come from the save files and return to them.
 - Saves (`src/Saddlewild.Sim/Save`): characters and worlds, with older copies and checks for damage. Used by the story start: `Autosave` writes after anything that matters and at least every 20 seconds.
-- Quests (`src/Saddlewild.Sim/Quests`, `data/quests`): a quest is worked out from facts about the character, never stored as a position. `QuestSystem` turns events into facts, `TalkSystem` runs conversations. Three main quests and one side quest are written. A person's words can hand over items (`gives`).
-- The story start: `Story.Create`, which is how the game starts, up to taming and riding an Emberjack. `-- --field` opens the practice field, and the scripted checks use it too unless given `--story`. Guests have their own quests and talks in a friend's world.
+- Quests (`src/Saddlewild.Sim/Quests`, `data/quests`): a quest is worked out from facts about the character, never stored as a position. `QuestSystem` turns events into facts, `TalkSystem` runs conversations. The four main quests and six side quests of Marrow Ford are written. A person's words can hand over items (`gives`).
+- The story start: `Story.Create`, which is how the game starts, through all of Marrow Ford. `-- --field` opens the practice field, and the scripted checks use it too unless given `--story`. Guests have their own quests and talks in a friend's world.
 - Drawing (`game/`): `TerrainView` draws full cubes nearby and rings of 1, 2 and 4 m cubes to the horizon; `FieldGame` steps the rules and turns events into sound, cubes and numbers.
 - Every pull request is tested, exported for Windows and started on a Windows machine without graphics.
 
@@ -21,7 +23,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - **Regions:** `ReachGenerator.RegionAt` says which region a point is in, for music, creatures and signs.
 - **Network:** draw from an `ISession` (`Sim/Net/Net.cs`). `NetHost` is solo and hosting, `NetClient` is a joined game; both expose a `SimWorld` to read from. Call the session's `Step`, and multiply delta by its `Rate`. See [docs/network.md](docs/network.md).
 - A new field on `Hero`, `Mount` or `Actor` must be sent to its owner in `ActorCodec`. A test fails until it is.
-- **Quests and people:** add to `data/quests` and `data/text/en`; no code is needed. Facts written for you: `killed.<enemy>`, `visited.<location>`, `tamed.<kind>`, `talked.<person>`, `did.<action>`, `level`, `quest.done.<quest>`. Conversations set their own, such as `told.juniper.clear`. A step that needs talking must wait for such a fact, not for `talked`. `QuestTests` finds missing words, dead ends and quests that cannot be finished in some order.
+- **Quests and people:** add to `data/quests` and `data/text/en`; no code is needed. Facts written for you: `killed.<enemy>`, `cleared.<pack>`, `visited.<location>`, `tamed.<kind>`, `talked.<person>`, `did.<action>`, `level`, `quest.done.<quest>`. Conversations set their own, such as `told.juniper.clear`. A step that needs talking must wait for such a fact, not for `talked`. `QuestTests` finds missing words, dead ends and quests that cannot be finished in some order.
 - **Saving:** a new field on `Hero` must be carried by `HeroSave` or listed there as not needing it. Changing the shape of a save after a release needs a new version, a migration and a new example file in `tests/Saddlewild.Sim.Tests/saves`.
 - **Items:** see [docs/items.md](docs/items.md). Anything that gives a hero something calls `LootSystem.Give` or `GiveTable`. Anything that hits uses `Hero.HitPower`, so gear counts.
 
@@ -34,9 +36,9 @@ xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -
 godot --headless --path game -- --ride
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --story --record /tmp/pictures 100 2100 400
 ```
-The first saves pictures of the scripted player from tick 60 to 420, every 90. The second times 20 seconds of play. The third saves pictures of the land from any spot (name:x,z,height,yaw,pitch). The fourth crosses 2 km and times the land's share of each frame. The fifth records a scripted player winning their first Emberjack; start the game with `-- --rescue` to play that yourself. Add `skills` or `saddle` after the last number, and `--class fletcher`, for a picture of each of a class's moves.
+The first saves pictures of the scripted player from tick 60 to 420, every 90. The second times 20 seconds of play. The third saves pictures of the land from any spot (name:x,z,height,yaw,pitch). The fourth crosses 2 km and times the land's share of each frame. The fifth records a scripted player winning their first Emberjack; start the game with `-- --rescue` to play that yourself. Ending a recording with `boss` instead of `rescue` films the scripted player against Mother Snapper. Add `skills` or `saddle` after the last number, and `--class fletcher`, for a picture of each of a class's moves.
 
-`dotnet run -c Release --project tools/Trials` measures handling, kill times and how scripted players fare against each pack.
+`dotnet run -c Release --project tools/Trials` measures handling, kill times and how scripted players fare against each pack and against Mother Snapper.
 
 A drawn recording can take a minute or two without a graphics card. Search its output for `SHADER ERROR`: a broken shader still draws, in grey.
 
@@ -54,6 +56,7 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 | `tools/models`, `game/models` | Models and animations |
 | `tools/audio`, `game/audio` | Music and sound |
 | `Sim/World`, `game/world`, `data/world`, `data/text` | Full game landscape |
+| `data/world/marrow`, `MarrowBuildings.cs`, `EnemySystem*.cs`, `data/enemies/marrow_ford.json`, `FieldGame.Boss.cs`, `BossBar.cs` | Marrow Ford and its boss |
 | `Sim/Mounts`, `MountSystem`, `data/mounts`, `game/play/TamingView.cs`, `game/ui/TrustCard.cs` | Mount taming |
 | `src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`, `src/Saddlewild.Server` | Online co-op |
 | `src/Saddlewild.Sim/Quests`, `src/Saddlewild.Sim/Save`, `data/quests` | Quests and saves |
@@ -61,6 +64,8 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 | Everything else | First playable field, until this table says otherwise |
 
 ## Not proven
+- Whether Mother Snapper is fun. Scripted Wardens of her level win in 2 to 6 minutes when careful and lose when careless. Only the Warden has been tried against her, because the other classes are not in yet.
+- Hare Warren, Bandit Weir and Reedbank Camp hold snappers until hares, boars and bandits exist.
 - How taming feels in the hand. Scripted players finish it in 10 to 28 seconds; nobody has judged whether that is tense or slow.
 - How the land feels to ride, and whether the change between rings catches the eye in motion. Only still pictures have been looked at.
 - Online play between two houses. It has run between separate programs on one machine, over a relay that delays and drops messages.

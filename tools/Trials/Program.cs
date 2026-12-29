@@ -52,6 +52,13 @@ static void Load(Hero h, int kind)
     if (kind < 0) return; var i = h.Items!; var w = i.Worn(Slots.Weapon)! with { Cubes = [.. Enumerable.Range(0, 32).Select(n => new WeaponCube((sbyte)n, 0, 0, (CubeMaterial)kind))] };
     i.Load([w], i.Equipped, []); HeroStats.Refresh(h);
 }
+Console.WriteLine("\nMOTHER SNAPPER            player     wins   seconds to win   health lost   topples   into walls");
+foreach (int level in new[] { 6, 7 }) foreach (bool foot in new[] { true, false }) foreach (float skill in new[] { 0.3f, 0.6f, 0.95f })
+{
+    var r = Enumerable.Range(0, 12).AsParallel().Select(s => Boss(level, skill, foot, s)).ToArray(); var won = r.Where(x => x.Won).ToArray();
+    Console.WriteLine($"level {level} {(foot ? "on foot" : "mounted")}    skill {skill:0.00} {won.Length / 12.0,8:0%} {won.Select(x => x.Time).DefaultIfEmpty().Average(),12:0} {r.Average(x => x.Lost),16:0%} {r.Average(x => x.Topples),9:0.0} {r.Average(x => x.Walls),9:0.0}");
+}
+
 static float Speed(Actor a) => Angles.Flat(a.Velocity).Length();
 static void Go(SimWorld w, Hero h, Vector2 move) { h.Input = new(w.Context.Tick, 0, move, 0, 0); w.Step(); }
 static (SimWorld, Hero, Mount) Saddled(string tuning)
@@ -79,4 +86,16 @@ static (bool Won, float Time, double Lost, int Size) Fight(int pack, float skill
         if (!h.Alive) return (false, t / 60f, lost, size); if (!w.Context.Actors.Any(a => a is Enemy { Alive: true })) return (true, t / 60f, lost, size);
     }
     return (false, t / 60f, lost, size);
+}
+static (bool Won, float Time, double Lost, int Topples, int Walls) Boss(int level, float skill, bool foot, int seed)
+{
+    var w = new SimWorld(FirstField.Seed); w.AddPacksFromData(); int pack = w.PackNumber("pack.snapper_hollow.boss"); var h = w.AddHero(HeroClass.Warden, level, w.OnGround(20, -340)); if (!foot) w.AddMount("mount.emberjack", h, w.OnGround(24, -340));
+    for (int i = 0; i < 61; i++) { h.Place(w.OnGround(20, -340), 0); w.Step(); } w.Context.Actors.RemoveAll(a => a is Enemy e && e.Pack != pack); h.Health = h.MaxHealth; h.Place(w.OnGround(20, -372), 0);
+    var her = w.Context.Actors.OfType<Enemy>().Single(); var bot = new FieldBot(w, h, skill, (uint)seed * 7 + 3) { Pack = pack, OnFootOnly = foot, AimError = 0.3f }; double lost = 0; int t = 0, topples = 0, walls = 0;
+    for (; t < 60 * 600 && h.Alive && her.Alive; t++)
+    {
+        h.Input = bot.Next(); w.Step();
+        foreach (var x in w.Events) { if (x is DamageDealt d && d.Hit.Target == h.Id) lost += d.Hit.Damage / (double)h.MaxHealth; if (x is Toppled p) { if (p.Seconds > 3.3f) walls++; else topples++; } }
+    }
+    return (!her.Alive, t / 60f, lost, topples, walls);
 }

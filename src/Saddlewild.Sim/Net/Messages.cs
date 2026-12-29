@@ -103,7 +103,7 @@ public sealed class ActorCodec(IContentDb content)
         {
             case 0: a = new Hero { Class = (HeroClass)r.U8(), Name = r.Text(), Look = BagCodec.Look(ref r) }; break;
             case 1: owner = r.Id(); a = new Mount { Kind = content.Get<Mounts.MountDef>(def), Tuning = content.Get<RideTuning>(new(r.Text())), HalfWidth = 0.55f, Height = 2.3f, Owner = ctx.Find(owner) as Hero, State = (Mounts.MountState)r.U8(), Wild = owner == EntityId.None ? new() : null }; break;
-            case 2: { var e = content.Get<EnemyDef>(def); bool big = e.Rank != EnemyRank.Normal; a = new Enemy { Kind = e, Side = Side.Beasts, Pack = r.Int(), HalfWidth = big ? 0.75f : 0.45f, Height = big ? 1.8f : 0.85f, Home = feet, WanderTo = feet }; break; }
+            case 2: { var e = content.Get<EnemyDef>(def); a = new Enemy { Kind = e, Side = Side.Beasts, Pack = r.Int(), HalfWidth = e.BodyHalfWidth, Height = e.BodyHeight, Home = feet, WanderTo = feet }; break; }
             case 3: a = new Forage { Kind = content.Get<Mounts.ForageDef>(def), HalfWidth = 0.4f, Height = 0.9f }; break;
             default: throw new WireException("unknown kind of actor");
         }

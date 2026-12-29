@@ -5,9 +5,15 @@ This project follows [semantic versioning](https://semver.org).
 ## Unreleased
 
 - Three more classes, each with its own weapon, four skills on foot and riding, sounds and effects: Fletcher (bow), Stormhand (staff) and Slipknife (twin blades). Choosing one in the menus comes with the class screen.
+- The fourth main quest, which ends the story of Marrow Ford with Mother Snapper, and five side quests. The reeve, a retired racer and the miller have moved in, and the smith has found her forge.
+- Marrow Ford is a real town: gates, a bell tower, an inn, a smithy, stables, houses, gardens and an orchard. Twenty-seven packs live in its valley, from level 1 by the camp to level 7 by the lake.
+- Snapper Hollow, the first dungeon: a nursery, a spitters' ledge, an egg store and an arena, open to the sky.
+- Mother Snapper, the first boss: three phases, waves to jump, marked ground to leave, and a rush that ends badly for her if a pillar is in the way. She has her own voice, music and health bar.
+- Campfires: reach one and you will wake there. Big creatures are solid now, and creatures need to see you before they attack.
 - The third main quest: win back the smith's crate, and set your first weapon cube. Quests now give items as well as experience, and the quest card points to the person you need to see.
 - Loot: creatures drop weapon cubes, scrap, potions and gear in five rarities. Everyone nearby gets their own, and it flies to them.
 - Gear for five slots, a bag of 40 places, and a chest that catches whatever does not fit.
+- Treasure chests at old places in the valley. Everyone opens each one once, for loot of their own.
 - Weapon cubes: up to 32 placed by hand on any weapon. They show on it and change speed, damage, handling and mounted power. The screens for this come next.
 - Taming: find the food a wild mount likes, hold it out and keep still while it makes up its mind, in four parts. An Emberjack caught in a snare can be rescued, and wild ones graze at Ember Glade.
 - Mounts can be driven off by a beating and come back rested, and wait near by when they cannot follow.

@@ -21,7 +21,13 @@ public sealed record When(string Fact, int AtLeast = 1, int? Below = null)
 /// <param name="Offset">Metres east and south of its centre.</param>
 /// <param name="Look">Model and outfit, for drawing.</param>
 /// <param name="When">They stand here only while this holds.</param>
-public sealed record NpcDef(ContentId Id, string NameKey, ContentId Place, Vector2 Offset, float Yaw, string Look, IReadOnlyList<When>? When = null) : IContentDef;
+/// <param name="Spot">A marked spot to stand at instead of Place and Offset.</param>
+public sealed record NpcDef(ContentId Id, string NameKey, string Look, ContentId? Place = null, Vector2 Offset = default, float Yaw = 0, ContentId? Spot = null, IReadOnlyList<When>? When = null) : IContentDef
+{
+    /// <summary>Where they stand, in metres east and south.</summary>
+    public Vector2 At(IContentDb content) => Spot is { } s ? content.Get<World.SpotDef>(s).Centre : content.Get<World.LocationDef>(Place!.Value).Centre + Offset;
+    public float Facing(IContentDb content) => Spot is { } s ? content.Get<World.SpotDef>(s).Yaw * MathF.PI / 180 : Yaw;
+}
 
 /// <summary>Everything one person can say. Nodes marked Open are tried in order when the player walks up, and the first whose conditions hold begins.</summary>
 public sealed record TalkDef(ContentId Id, ContentId Npc, IReadOnlyList<TalkNode> Nodes) : IContentDef;
@@ -61,7 +67,7 @@ public sealed class TalkSystem(IContentDb content)
     /// <summary>Where someone stands, on the ground.</summary>
     public static Vector3 PlaceOf(SimContext ctx, NpcDef n)
     {
-        var c = ctx.Content.Get<World.LocationDef>(n.Place).Centre + n.Offset;
+        var c = n.At(ctx.Content);
         return new(c.X, (ctx.World as World.VoxelWorld)?.GroundAt(c.X, c.Y) ?? 0, c.Y);
     }
     /// <summary>The nearest person this hero could talk to now, for the prompt and for the button.</summary>
@@ -71,7 +77,7 @@ public sealed class TalkSystem(IContentDb content)
         NpcDef? best = null; float gap = Reach;
         foreach (var n in _people)
         {
-            var c = ctx.Content.Get<World.LocationDef>(n.Place).Centre + n.Offset; float d = Vector2.Distance(c, new(h.Feet.X, h.Feet.Z));
+            var c = n.At(ctx.Content); float d = Vector2.Distance(c, new(h.Feet.X, h.Feet.Z));
             if (d < gap && _talks.ContainsKey(n.Id) && When.All(n.When, h.Facts)) { best = n; gap = d; }
         }
         return best;
@@ -81,7 +87,7 @@ public sealed class TalkSystem(IContentDb content)
     {
         if (h.Talk.Npc is { } with)
         {
-            var c = ctx.Content.Get<World.LocationDef>(with.Place).Centre + with.Offset;
+            var c = with.At(ctx.Content);
             if (!h.Alive || Vector2.Distance(c, new(h.Feet.X, h.Feet.Z)) > Leave) End(ctx, h);
         }
         if (!h.Interact || h.Talk.Going || Near(ctx, h) is not { } n) return;

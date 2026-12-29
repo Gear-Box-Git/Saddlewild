@@ -48,4 +48,32 @@ def snare():
     return m
 
 
-ALL = [ember_pepper, pepper_bush, snare]
+def chest():
+    """A treasure chest. The lid is a bone of its own, hinged at the back, so the game can swing it open. Its front faces -Z."""
+    m = Model("prop.chest", palette=dict(wood="#8a5a30", wood_dark="#62391f", band="#d9a441", lock="#7cc4ff", inside="#2a2350", glow="#ffce4a"))
+    m.glow = ["glow"]
+    m.bone("root", None, 0, 0, 0)
+    m.bone("lid", "root", 0, 10, 7)
+    b = lambda *a: m.box("root", *a)
+    b(-11, 0, -7, 22, 2, 14, "wood_dark")
+    for z in (-7, 5):
+        b(-11, 2, z, 22, 8, 2, "wood")
+    for x in (-11, 9):
+        b(x, 2, -5, 2, 8, 10, "wood")
+    b(-9, 2, -5, 18, 4, 10, "inside")
+    b(-7, 6, -4, 14, 1, 8, "glow", "glow")
+    for x in (-9, 7):
+        b(x, .3, -7.5, 2, 9.7, 1, "band")
+        b(x, .3, 6.5, 2, 9.7, 1, "band")
+    l = lambda *a: m.box("lid", *a)
+    l(-11.5, 10, -7.5, 23, 3, 15, "wood")
+    l(-10.5, 13, -6, 21, 2, 12, "wood_dark")
+    for x in (-9, 7):
+        l(x, 10.3, -8, 2, 3.2, 16, "band")
+        l(x, 13, -6.5, 2, 2.5, 13, "band")
+    l(-2, 7.5, -8.7, 4, 4.5, 1.4, "band")
+    l(-1, 8.6, -9.2, 2, 2, .8, "lock")
+    return m
+
+
+ALL = [ember_pepper, pepper_bush, snare, chest]

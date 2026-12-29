@@ -225,6 +225,160 @@
    "tell": 0.0,
    "caption": ""
   },
+  "mother.alert": {
+   "files": [
+    "sfx/mother.alert.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Mother Snapper roars]"
+  },
+  "mother.bite": {
+   "files": [
+    "sfx/mother.bite.1.ogg",
+    "sfx/mother.bite.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "mother.call": {
+   "files": [
+    "sfx/mother.call.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 120,
+   "loop": false,
+   "tell": 1.1,
+   "caption": "[Mother Snapper calls her young]"
+  },
+  "mother.defeat": {
+   "files": [
+    "sfx/mother.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Mother Snapper is beaten]"
+  },
+  "mother.gurgle": {
+   "files": [
+    "sfx/mother.gurgle.1.ogg",
+    "sfx/mother.gurgle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 90,
+   "loop": false,
+   "tell": 0.9,
+   "caption": "[Mother Snapper gurgles]"
+  },
+  "mother.hurt": {
+   "files": [
+    "sfx/mother.hurt.1.ogg",
+    "sfx/mother.hurt.2.ogg",
+    "sfx/mother.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "mother.idle": {
+   "files": [
+    "sfx/mother.idle.1.ogg",
+    "sfx/mother.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "mother.rear": {
+   "files": [
+    "sfx/mother.rear.1.ogg",
+    "sfx/mother.rear.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 100,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[Mother Snapper rears]"
+  },
+  "mother.ring": {
+   "files": [
+    "sfx/mother.ring.1.ogg",
+    "sfx/mother.ring.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "mother.roar": {
+   "files": [
+    "sfx/mother.roar.1.ogg",
+    "sfx/mother.roar.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Mother Snapper is furious]"
+  },
+  "mother.splat": {
+   "files": [
+    "sfx/mother.splat.1.ogg",
+    "sfx/mother.splat.2.ogg",
+    "sfx/mother.splat.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "mother.topple": {
+   "files": [
+    "sfx/mother.topple.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Mother Snapper topples]"
+  },
+  "mother.windup": {
+   "files": [
+    "sfx/mother.windup.1.ogg",
+    "sfx/mother.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 90,
+   "loop": false,
+   "tell": 0.72,
+   "caption": "[Mother Snapper winds up]"
+  },
   "mount.leap_hit": {
    "files": [
     "sfx/mount.leap_hit.1.ogg",
@@ -997,6 +1151,17 @@
    },
    "seconds": 80.0,
    "beatsPerMinute": 96,
+   "beatsPerBar": 2
+  },
+  "mother_snapper": {
+   "layers": {
+    "bed": "music/mother_snapper.bed.ogg",
+    "lead": "music/mother_snapper.lead.ogg",
+    "ride": "music/mother_snapper.ride.ogg",
+    "fight": "music/mother_snapper.fight.ogg"
+   },
+   "seconds": 51.42857142857143,
+   "beatsPerMinute": 112,
    "beatsPerBar": 2
   }
  }

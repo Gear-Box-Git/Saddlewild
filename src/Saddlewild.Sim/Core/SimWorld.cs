@@ -18,9 +18,10 @@ public sealed class SimWorld
     /// <summary>What happened in the last tick. Cleared at the start of the next.</summary>
     public IReadOnlyList<ISimEvent> Events => Context.Events;
     public Saddlewild.Sim.Quests.QuestSystem Quests { get; }
+    public TreasureSystem Treasure { get; }
     public IReadOnlyList<ActionDef> SkillsOf(HeroClass c) => _heroes.Kit(c).Skills;
 
-    sealed class PackSpawn { public Vector3 At; public int Level; public string[] Members = []; public float Empty; public int Id; }
+    sealed class PackSpawn { public Vector3 At; public int Level; public IReadOnlyList<string> Members = []; public float Empty, Again = 40; public int Id; public PackDef? Def; public bool Asleep; }
 
     public SimWorld(uint seed, IContentDb? content = null, IWorldGenerator? generator = null, string heroTuning = "tuning.hero")
     {
@@ -28,16 +29,16 @@ public sealed class SimWorld
         Terrain = new VoxelWorld(generator ?? new ReachGenerator(), seed, ReachGenerator.WaterCube * SimConst.CubeSize + 0.35f);
         Context = new() { World = Terrain, Content = content, Random = new(seed), Loot = new(seed ^ 0x100715) };
         var combat = new CombatResolver(); _heroes = new(content, combat, heroTuning);
-        // Order is part of the contract: input and skills, mounts, enemies, taming, items, loot, rewards, then quests.
-        _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), _taming = new(content), new ItemSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
+        // Order is part of the contract: input and skills, mounts, enemies, taming, treasure, items, loot, rewards, then quests.
+        _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), _taming = new(content), Treasure = new(content), new ItemSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
     }
 
     public void Step()
     {
         Context.Tick++; Context.Events.Clear();
         foreach (var a in Context.Actors) { a.PrevFeet = a.Feet; a.PrevYaw = a.Yaw; }
-        foreach (var s in _systems) s.Step(Context);
-        Context.Commands.Clear(); Respawn();
+        foreach (var s in _systems) { if (s == Quests) Fallen(); s.Step(Context); }       // quests want to hear of a cleared pack in the same tick
+        Context.Commands.Clear(); Respawn(); Campfires();
     }
 
     public Vector3 OnGround(float x, float z) => new(x, Terrain.GroundAt(x, z) + 0.01f, z);
@@ -71,10 +72,7 @@ public sealed class SimWorld
 
     public Enemy AddEnemy(string def, int level, Vector3 at, int pack = 0)
     {
-        var kind = Context.Content.Get<EnemyDef>(new(def)); bool big = kind.Rank != EnemyRank.Normal;
-        var e = new Enemy { Id = Context.NewId(), Def = kind.Id, Kind = kind, Side = Side.Beasts, Level = level, Pack = pack, Home = at, WanderTo = at, HalfWidth = big ? 0.75f : 0.45f, Height = big ? 1.8f : 0.85f, OrbitSign = Context.Random.NextFloat() < 0.5f ? -1 : 1 };
-        e.MaxHealth = e.Health = Math.Max(1, (int)(Formulas.EnemyHealth(level, kind.Rank) * kind.HealthScale));
-        e.Place(at, Context.Random.NextFloat() * MathF.Tau - MathF.PI); e.Grounded = true; Context.Actors.Add(e); return e;
+        return EnemySystem.Spawn(Context, Context.Content.Get<EnemyDef>(new(def)), level, at, pack, Context.Random.NextFloat() * MathF.Tau - MathF.PI);
     }
 
     /// <summary>A pack that comes back some time after it is beaten, once nobody is near.</summary>
@@ -82,23 +80,67 @@ public sealed class SimWorld
     {
         var p = new PackSpawn { At = OnGround(x, z), Level = level, Members = members, Id = _packs.Count + 1 }; _packs.Add(p); Fill(p); return p.Id;
     }
+    /// <summary>Adds every pack in data/world. They sleep until a hero comes near.</summary>
+    public void AddPacksFromData(Func<PackDef, bool>? which = null)
+    {
+        foreach (var d in Context.Content.All<PackDef>()) if (which?.Invoke(d) ?? true) _packs.Add(new PackSpawn { At = OnGround(d.Centre.X, d.Centre.Y), Level = d.Level, Members = d.Members, Id = _packs.Count + 1, Def = d, Again = d.Again, Asleep = true, Empty = float.MaxValue });
+    }
+    /// <summary>The number creatures of a pack from data carry in Enemy.Pack.</summary>
+    public int PackNumber(string id) => _packs.Find(p => p.Def?.Id.Value == id)?.Id ?? 0;
+
     void Fill(PackSpawn p)
     {
-        for (int i = 0; i < p.Members.Length; i++)
+        for (int i = 0; i < p.Members.Count; i++)
         {
-            float a = MathF.Tau * i / p.Members.Length; var at = p.At + Angles.Forward(a) * 2.2f;
-            AddEnemy(p.Members[i], p.Level, OnGround(at.X, at.Z), p.Id);
+            float a = MathF.Tau * i / p.Members.Count; var kind = Context.Content.Get<EnemyDef>(new(p.Members[i]));
+            AddEnemy(p.Members[i], p.Level, Room(p.At + Angles.Forward(a) * (p.Members.Count == 1 ? 0 : 2.2f), kind), p.Id);
         }
-        p.Empty = 0;
+        p.Empty = 0; p.Asleep = false;
+    }
+    /// <summary>Standing room at or just above the ground, so nothing starts inside a rock or a tree.</summary>
+    Vector3 Room(Vector3 at, EnemyDef kind)
+    {
+        at = OnGround(at.X, at.Z); var up = at;
+        for (int i = 0; i < 8; i++) { if (!Terrain.Overlaps(up, kind.BodyHalfWidth, kind.BodyHeight)) return up; up.Y += SimConst.CubeSize; }
+        return at;
+    }
+
+    /// <summary>Tells when the last of a pack has fallen. The young of a boss go when it does.</summary>
+    void Fallen()
+    {
+        int n = Context.Events.Count;
+        for (int i = 0; i < n; i++)
+        {
+            if (Context.Events[i] is not ActorDefeated d || Context.Find(d.Actor) is not Enemy { Pack: > 0 } e) continue;
+            if (e.Boss) EnemySystem.Dismiss(Context, e);
+            if (e.Pack <= _packs.Count && _packs[e.Pack - 1].Def is { } pack && !Context.Actors.Exists(a => a is Enemy { Alive: true } o && o.Pack == e.Pack)) Context.Events.Add(new PackCleared(Context.Tick, pack.Id));
+        }
+    }
+
+    IReadOnlyList<SpotDef>? _fires;
+    /// <summary>Whoever comes to a campfire will wake there.</summary>
+    void Campfires()
+    {
+        if (Context.Tick % 15 != 0) return;
+        _fires ??= [.. Context.Content.All<SpotDef>().Where(s => s.Kind == SpotKind.Campfire)];
+        foreach (var a in Context.Actors)
+            if (a is Hero { Alive: true, Grounded: true } h)
+                foreach (var f in _fires)
+                {
+                    var by = new Vector2(h.Feet.X, h.Feet.Z) - f.Centre; if (by.LengthSquared() > 36 || Vector2.DistanceSquared(new(h.Campfire.X, h.Campfire.Z), f.Centre) < 49) continue;
+                    var at = OnGround(f.Centre.X + 2.2f, f.Centre.Y + 1.4f); h.Campfire = at; Context.Events.Add(new CampfireLit(Context.Tick, h.Id, f.Id));
+                }
     }
     void Respawn()
     {
         if (Context.Tick % 60 != 0) return;
         foreach (var p in _packs)
         {
-            bool alive = false, near = false;
-            foreach (var a in Context.Actors) { if (a is Enemy e && e.Pack == p.Id) alive = true; if (a is Hero h && Vector3.Distance(h.Feet, p.At) < 45) near = true; }
-            if (alive) p.Empty = 0; else if ((p.Empty += 1) > 40 && !near) Fill(p);
+            bool alive = false, busy = false; float near = float.MaxValue;
+            foreach (var a in Context.Actors) { if (a is Enemy e && e.Pack == p.Id) { alive = true; busy |= e.Mood != EnemyMood.Idle; } if (a is Hero h) near = MathF.Min(near, Vector3.Distance(h.Feet, p.At)); }
+            if (alive) { p.Empty = 0; if (p.Def is not null && near > 190 && !busy) { Context.Actors.RemoveAll(a => a is Enemy e && e.Pack == p.Id); p.Asleep = true; } continue; }
+            if (p.Asleep) { if (near < 115) Fill(p); }
+            else if ((p.Empty += 1) > p.Again && near > 45) { if (p.Def is null) Fill(p); else p.Asleep = true; }
         }
     }
 }
@@ -113,7 +155,7 @@ public sealed class RewardSystem : ISimSystem
         {
             if (ctx.Events[i] is not ActorDefeated d || ctx.Find(d.Actor) is not Enemy e) continue;
             foreach (var a in ctx.Actors)
-                if (a is Hero { Alive: true } h && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, Formulas.EnemyXp(e.Level) * (e.Kind.Rank == EnemyRank.Elite ? 5 : 1), e.Centre);
+                if (a is Hero { Alive: true } h && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, Formulas.EnemyXp(e.Level) * (e.Kind.Rank switch { EnemyRank.Elite => 5, EnemyRank.Boss => 25, _ => 1 }), e.Centre);
         }
     }
     public static void Grant(SimContext ctx, Hero h, int xp, Vector3 at)
