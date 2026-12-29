@@ -31,9 +31,11 @@ public static class Story
         note = null; var found = store.Characters.List(); var last = found.Select(f => f.Found).Where(f => f.Save is { } s && (kind ?? s.Class) == s.Class).MaxBy(f => f.Save!.SavedAt);
         if (last is { Older: true }) note = "Your newest save was damaged, so this is the one before it.";
         else if (found.Any(f => f.Found.Trouble == SaveTrouble.TooNew)) note = "One character was saved by a newer version of the game and was left alone.";
-        else if (found.Count > 0 && found.All(f => f.Found.Save is null)) note = "Your saves could not be read. They have been left where they are.";
+        else if (last is null && found.Any(f => f.Found.Trouble == SaveTrouble.Damaged)) note = "A saved character could not be read, so this is a new one. The files have been left where they are.";
         var character = last?.Save ?? CharacterSave.Fresh("Rider", kind ?? default);
-        var world = (character.Place is { } p ? store.Worlds.Read(p.World).Save : null) ?? store.Worlds.List().Select(f => f.Found.Save).OfType<WorldSave>().MaxBy(x => x.SavedAt) ?? WorldSave.Fresh("The Reach", FirstField.Seed);
+        var home = character.Place is { } p ? store.Worlds.Read(p.World) : null;
+        // The land comes from its seed, so a lost world can be made again under its own name. The character then still wakes where they were.
+        var world = home?.Save ?? (home?.Trouble is SaveTrouble.Damaged or SaveTrouble.Missing ? WorldSave.Fresh("The Reach", store.Worlds.List().Select(f => f.Found.Save).OfType<WorldSave>().MaxBy(x => x.SavedAt)?.Seed ?? FirstField.Seed) with { Id = character.Place!.World } : null) ?? store.Worlds.List().Select(f => f.Found.Save).OfType<WorldSave>().MaxBy(x => x.SavedAt) ?? WorldSave.Fresh("The Reach", FirstField.Seed);
         return (character, world);
     }
 }

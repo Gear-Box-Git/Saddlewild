@@ -70,6 +70,29 @@ public class ReachTests
         static uint Noise(int s) => (uint)new SimRandom((ulong)s).NextULong();
     }
 
+    /// <summary>Slopes, trees and water fall differently on every seed. Whoever wakes, stands or waits somewhere must still have room there.</summary>
+    [Fact] public void CampfiresPeopleAndPacksHaveRoomOnEverySeed()
+    {
+        var bad = new System.Collections.Concurrent.ConcurrentBag<string>();
+        Parallel.ForEach(Enumerable.Range(0, 24).Select(s => s == 0 ? 7u : (uint)(s * 7 + (s % 3 == 0 ? 61 : 12))).Concat([82u, 130u, 33u]), seed =>
+        {
+            var w = new SimWorld(seed); var db = w.Context.Content; var land = w.Terrain;
+            void Stand(Vector3 at, string who) { if (land.Overlaps(at, .3f, 1.7f)) bad.Add($"seed {seed}: {who} is inside something"); if (!land.Overlaps(at - new Vector3(0, .6f, 0), .35f, 1.7f)) bad.Add($"seed {seed}: {who} hangs in the air"); if (at.Y < land.WaterLevel - .6f) bad.Add($"seed {seed}: {who} is under water"); }
+            foreach (var s in db.All<SpotDef>()) if (s.Kind == SpotKind.Campfire) Stand(land.StandingAt(s.Centre.X + 2.2f, s.Centre.Y + 1.4f), s.Id.Value);
+            foreach (var n in db.All<Saddlewild.Sim.Quests.NpcDef>()) Stand(Saddlewild.Sim.Quests.TalkSystem.PlaceOf(w.Context, n), n.Id.Value);
+            foreach (var p in db.All<PackDef>())
+            {
+                w.Context.Actors.Clear(); w.Place(p.Members, p.Level, w.OnGround(p.Centre.X, p.Centre.Y), 1);
+                foreach (var a in w.Context.Actors) if (a is Saddlewild.Sim.Actors.Enemy e)
+                {
+                    if (land.Overlaps(e.Feet + new Vector3(0, .02f, 0), e.HalfWidth - .02f, e.Height)) bad.Add($"seed {seed}: {e.Def} of {p.Id} is inside something");
+                    if (e.Kind.Swims != e.Feet.Y < land.WaterLevel - 1.4f) bad.Add($"seed {seed}: {e.Def} of {p.Id} is {(e.Kind.Swims ? "ashore" : "under water")}");
+                }
+            }
+        });
+        Assert.True(bad.IsEmpty, string.Join("\n", bad.Order().Take(20)));
+    }
+
     static readonly (int X, int Z)[] Spots = [(-10, 0), (0, 0), (46, 3), (43, -55), (-55, -58), (-54, 44), (27, 60), (40, -53), (93, 0), (-20, 8), (4, -7)];
     [Fact] public void NeighbouringChunksAgreeOnTheirSharedBorder()
     {
@@ -122,5 +145,5 @@ public class ReachTests
         foreach (var (cx, cz) in Spots) for (int cy = 0; cy < 6; cy++) { g.FillChunk(7, new(cx, cy, cz), c); foreach (byte b in c) h = (h ^ b) * 1099511628211; }
         Assert.Equal(Known, h);
     }
-    const ulong Known = 4408546877282507268;
+    const ulong Known = 7785929330045718451;
 }
