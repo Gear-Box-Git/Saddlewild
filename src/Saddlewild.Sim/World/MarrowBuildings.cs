@@ -187,9 +187,12 @@ sealed partial class Structure
 
         void Nest(int x, int z, int eggs)
         {
-            Lump(Cube.Thatch, x, z, 5, -1, 2); Lump(Cube.Air, x, z, 3, 1, 2); foreach (var (a, b, t) in new[] { (-2, -1, 3), (1, 0, 4), (-1, 2, 3) }.AsSpan(0, eggs)) { Box(Cube.Egg, x + a, 1, z + b, x + a + 2, t, z + b + 2); }
+            Lump(Cube.Thatch, x, z, 6, -1, 2); Lump(Cube.Air, x, z, 4, 1, 2); foreach (var (a, b, t) in new[] { (-3, -2, 5), (1, -1, 6), (-2, 1, 4) }.AsSpan(0, eggs)) { Box(Cube.Egg, x + a, 1, z + b, x + a + 3, t, z + b + 3); Box(Cube.Egg, x + a + 1, t, z + b + 1, x + a + 2, t + 1, z + b + 2); }
         }
         Nest(-12, -76, 1); Nest(14, -102, 2); Nest(44, -118, 3); Nest(62, -138, 3); Nest(46, -144, 2); Nest(-12, -231, 3); Nest(2, -233, 3); Nest(15, -230, 2); Nest(-36, -206, 2); Nest(36, -184, 3);
+        // Trees along the rim, so the hill reads as a hill from the road.
+        foreach (var (x, z, n) in new[] { (49, -208, 0), (37, -230, 1), (-49, -202, 2), (-38, -229, 0), (5, -245, 1), (-33, -76, 2), (34, -98, 0), (-78, -142, 1), (77, -140, 2), (16, -54, 0), (-60, -104, 1), (56, -104, 0) })
+        { var leaf = n == 2 ? Cube.LeafAutumn : Cube.LeafGreen; Box(Cube.Wood, x - 1, 8, z - 1, x + 1, 27, z + 1); Lump(leaf, x, z, 4, 25, 27); Lump(leaf, x, z, 6 - n % 2, 27, 31); Lump(leaf, x, z, 3, 31, 33); }
         // Bones of old dinners and glowing caps where the light is poor.
         foreach (var (x, z) in new[] { (8, -78), (-10, -98), (-44, -126), (56, -128), (-14, -180), (18, -212), (6, -168) }) { Box(Cube.Plaster, x, 0, z, x + 4, 1, z + 1); Box(Cube.Plaster, x + 1, 0, z - 1, x + 2, 1, z + 2); }
         foreach (var (x, z, t) in new[] { (-6, -46, 3), (5, -58, 2), (-24, -106, 3), (22, -106, 2), (-32, -114, 2), (30, -119, 3), (-38, -152, 3), (29, -156, 2), (39, -153, 3), (-28, -159, 2), (-22, -92, 3), (71, -128, 3), (-70, -122, 3) }) { Box(Cube.Plaster, x, 0, z, x + 1, t, z + 1); Box(Cube.CaveGlow, x - 1, t, z - 1, x + 2, t + 1, z + 2); }
