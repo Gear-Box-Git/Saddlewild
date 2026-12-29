@@ -93,12 +93,19 @@ public sealed class Enemy : Actor
     /// <summary>How many heroes its health allows for, and its health against one.</summary>
     public int Crowd = 1, HealthAlone;
     public Vector3 AttackDirection;
+    public AttackDef? LastAttack; public int Phase = 1, Sent; public float Poise, Roar, SinceCall = 99, Blocked, Detour, Lost;
+    public bool Boss => Kind.Rank == EnemyRank.Boss;
 }
+
+public sealed class Projectile { public EntityId Id, From; public Vector3 At, Previous, Velocity; public float Power, Radius = 0.35f, Life = 4; public float Knock;
+    /// <summary>Metres around the landing that are hit too. 0 hits only what it touches.</summary>
+    public float Blast; }
+
+/// <summary>A wave along the ground, running outwards.</summary>
+public sealed class Ring { public Vector3 At; public float Reach, Speed, Most, Power, Knock; public EntityId From; public readonly List<EntityId> Hit = []; }
 
 /// <summary>A bush or the like that can be picked.</summary>
 public sealed class Forage : Actor { public required ForageDef Kind; }
-
-public sealed class Projectile { public EntityId Id, From; public Vector3 At, Previous, Velocity; public float Power, Radius = 0.35f, Life = 4; public float Knock; }
 
 /// <summary>Burning ground left by a charge.</summary>
 public sealed class Hazard { public Vector3 At; public float Radius = 0.9f, Life = 3, Power; public EntityId From; }

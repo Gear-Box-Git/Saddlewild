@@ -45,7 +45,15 @@ public sealed partial class ChaseCamera : Camera3D
         _pivot = new(_pivot.X + (want.X - _pivot.X) * flat, _pivot.Y + (want.Y - _pivot.Y) * up, _pivot.Z + (want.Z - _pivot.Z) * flat);
 
         float target = riding ? 6.6f + speed / 13 * .7f : fight is null ? 5.1f : 6.1f; _distance += (target - _distance) * (1 - MathF.Exp(-3.5f * delta));
-        var basis = Basis.FromEuler(new(Pitch, Yaw, 0)); var back = basis.Z; var side = basis.X * (riding ? .75f : .55f);
+        // With a wall close behind, climb and look down over the hero instead of pressing into their back.
+        float lift = 0, most = 0;
+        for (int i = 0; i < 5; i++)
+        {
+            float tilt = MathF.Max(MathF.Min(Pitch, -.95f), Pitch - i * .16f), room = Clear(_pivot, Basis.FromEuler(new(tilt, Yaw, 0)).Z, _distance); if (room > most + .25f) { most = room; lift = Pitch - tilt; }
+            if (room >= MathF.Min(3.4f, _distance)) break;
+        }
+        _rise += (lift - _rise) * (1 - MathF.Exp(-(lift > _rise ? 7 : 2.5f) * delta));
+        var basis = Basis.FromEuler(new(Pitch - _rise, Yaw, 0)); var back = basis.Z; var side = basis.X * (riding ? .75f : .55f);
         float open = Clear(_pivot, side, side.Length()); var from = _pivot + side * (open / side.Length());
         float reach = Clear(from, back, _distance);
         _pulled = reach < _pulled ? reach : _pulled + (reach - _pulled) * (1 - MathF.Exp(-5 * delta));     // in at once, out gently
@@ -58,6 +66,7 @@ public sealed partial class ChaseCamera : Camera3D
         float fov = 62 + (ReducedMotion ? 0 : Mathf.Clamp((speed - 6) / 7, 0, 1) * 7 + (charging ? 9 : 0) - _kick);
         Fov += (fov - Fov) * (1 - MathF.Exp(-(charging ? 12 : 5) * delta));
     }
+    float _rise;
     static float Smooth(float t) { t = Mathf.Clamp(t, 0, 1); return t * t * (3 - 2 * t); }
 
     float Clear(Vector3 from, Vector3 dir, float far)

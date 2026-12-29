@@ -1,5 +1,6 @@
 using System.Numerics;
 using Saddlewild.Sim.Actors;
+using Saddlewild.Sim.Content;
 using Saddlewild.Sim.Quests;
 namespace Saddlewild.Sim.Core;
 
@@ -54,6 +55,8 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         if (g.Fact.StartsWith("visited.", StringComparison.Ordinal)) { var c = _ctx.Content.Get<World.LocationDef>(new(g.Fact[8..])).Centre; return world.OnGround(c.X, c.Y); }
         if (!g.Fact.StartsWith("killed.", StringComparison.Ordinal)) return null;
         Enemy? best = null; float d = float.MaxValue; foreach (var a in _ctx.Actors) if (a is Enemy { Alive: true } e && "killed." + e.Def.Value == g.Fact && Vector3.Distance(e.Feet, hero.Feet) < d) { d = Vector3.Distance(e.Feet, hero.Feet); best = e; }
-        return best?.Feet;
+        if (best is not null) return best.Feet;
+        // None is awake near here, so go to where the weakest of them live.
+        var den = _ctx.Content.All<PackDef>().Where(p => p.Members.Contains(g.Fact[7..])).MinBy(p => p.Level); return den is null ? null : world.OnGround(den.Centre.X, den.Centre.Y);
     }
 }

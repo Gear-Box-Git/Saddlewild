@@ -95,6 +95,7 @@ public sealed class HeroSystem : ISimSystem
         if (canJump && Take(h, Buttons.Jump)) { vy = _t.JumpSpeed; h.Coyote = 0; h.Action = default; h.JumpHeld = jumped = true; ctx.Events.Add(new Jumped(ctx.Tick, h.Id)); }
         if (h.JumpHeld && (held & Buttons.Jump) == 0) { h.JumpHeld = false; if (vy > 3.5f) vy = 3.5f; }
         MoveBody(ctx, h, flat, vy, _t.Gravity, _t.FallScale, jumped || h.Leaping, StepUp);
+        PushOut(ctx, h);
         if (h.Leaping)
         {
             if ((h.Buffered & Buttons.Attack) != 0 && h.Velocity.Y < 5) { h.Velocity.Y = MathF.Min(h.Velocity.Y, -14); }
@@ -134,6 +135,17 @@ public sealed class HeroSystem : ISimSystem
         a.InWater = swim; a.Grounded = grounded; if (grounded) vy = 0;
         a.Velocity = new(flat.X, vy, flat.Z);
         if (grounded && !was && landing > 4) ctx.Events.Add(new Landed(ctx.Tick, a.Id, landing));
+    }
+
+    /// <summary>Nobody stands inside a creature wider than a metre.</summary>
+    internal static void PushOut(SimContext ctx, Actor a)
+    {
+        foreach (var o in ctx.Actors)
+        {
+            if (o is not Enemy { Alive: true, HalfWidth: > 1 } big || a.Feet.Y > big.Feet.Y + big.Height || a.Feet.Y + a.Height < big.Feet.Y) continue;
+            var d = Angles.Flat(a.Feet - big.Feet); d -= big.Forward * Math.Clamp(Vector3.Dot(d, big.Forward), -big.Kind.HalfLength, big.Kind.HalfLength); float deep = big.HalfWidth + a.HalfWidth * 0.8f - d.Length(); if (deep <= 0) continue;
+            a.Feet = ctx.World.Move(a.Feet, a.HalfWidth, a.Height, Angles.FlatUnit(d, -big.Forward) * MathF.Min(deep, 9 * Dt), StepUp).Feet;
+        }
     }
 
     /// <summary>A tree trunk or post in the way should be brushed past, not run into. If there is room just to one side, slides there.</summary>

@@ -46,7 +46,7 @@ public sealed class PoseHistory
 /// Players only ever fight creatures, so nobody loses by the generosity.</summary>
 public sealed class LagPolicy : ILagPolicy
 {
-    readonly record struct Held(HitRequest Hit, uint Due, Vector3 From, float Yaw, float Height, Content.AttackDef? Attack, Vector3 Stood);
+    readonly record struct Held(HitRequest Hit, uint Due, Vector3 From, float Yaw, float Height, Content.AttackDef? Attack, Vector3 Stood, float Reach);
     readonly CombatResolver _combat = new(); readonly PoseHistory _poses = new(); readonly List<Held> _held = []; readonly Dictionary<EntityId, float> _behind = [];
     readonly List<(int From, int To, EntityId Hero)> _spans = []; int _mark; bool _releasing;
 
@@ -95,20 +95,21 @@ public sealed class LagPolicy : ILagPolicy
             var h = _held[i]; if (h.Hit.Target != hero.Id || h.Due > ctx.Tick) continue;
             _held.RemoveAt(i); var foe = ctx.Find(h.Hit.Attacker);
             // A bite is called off if the player has since stopped the biter. Spit is already on its way.
-            if (h.Attack is not null && (foe is null or { Alive: false } || foe.StaggerLeft > 0) || !StillThere(h, hero)) { Dodged++; continue; }
+            if (h.Hit.Ground is null && h.Attack is not null && (foe is null or { Alive: false } || foe.StaggerLeft > 0) || !StillThere(h, hero)) { Dodged++; continue; }
             _releasing = true; _combat.Resolve(ctx, h.Hit); _releasing = false;
         }
     }
 
     static bool StillThere(in Held h, Hero hero)
     {
-        if (h.Attack is { } a) return CombatResolver.InArc(h.From, h.Yaw, h.Height, hero, (a.Lunge > 0 ? 0.85f : a.Range) + 0.3f, a.ArcDegrees);
+        if (h.Hit.Ground is { } g) return !(g.Jumped && !(hero.Riding?.Grounded ?? hero.Grounded)) && Angles.Flat(hero.Feet - g.At).Length() - hero.HalfWidth <= g.Reach + 0.3f;
+        if (h.Attack is { } a) return CombatResolver.InArc(h.From, h.Yaw, h.Height, hero, h.Reach + 0.3f, a.ArcDegrees);
         return Angles.Flat(hero.Feet - h.Stood).Length() < 1;
     }
 
     public bool Hold(SimContext ctx, in HitRequest hit)
     {
         if (_releasing || !_behind.TryGetValue(hit.Target, out float ticks) || ctx.Find(hit.Target) is not Hero target || ctx.Find(hit.Attacker) is not Enemy foe) return false;
-        _held.Add(new(hit, ctx.Tick + (uint)MathF.Round(ticks), foe.Feet, foe.Yaw, foe.Height, foe.Attack is { Projectile: false } bite ? bite : null, target.Feet)); return true;
+        _held.Add(new(hit, ctx.Tick + (uint)MathF.Round(ticks), foe.Feet, foe.Yaw, foe.Height, foe.Attack is { Projectile: false } bite ? bite : null, target.Feet, foe.Attack is { } used ? CombatResolver.ReachOf(foe, used) : 0)); return true;
     }
 }

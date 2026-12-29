@@ -3,12 +3,14 @@ using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
 using Saddlewild.Sim.Core;
 using Saddlewild.Sim.Progression;
+using Saddlewild.Sim.World;
 namespace Saddlewild.Sim.Actors;
 
-/// <summary>Packs that notice, surround and take turns. At most two of a pack attack one hero at once, never on the same beat.</summary>
-public sealed class EnemySystem(CombatResolver combat) : ISimSystem
+/// <summary>Packs that notice, surround and take turns. At most two of a pack attack one hero at once, never on the same beat.
+/// Bosses take no turns: see EnemySystem.Boss.cs.</summary>
+public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
 {
-    const float Dt = SimConst.Dt, StepUp = 0.55f, Leash = 42; const int AttackersAtOnce = 2;
+    const float Dt = SimConst.Dt, StepUp = 0.55f; const int AttackersAtOnce = 2;
     float _sinceAttack = 9;
 
     public void Step(SimContext ctx)
@@ -16,6 +18,7 @@ public sealed class EnemySystem(CombatResolver combat) : ISimSystem
         _sinceAttack += Dt;
         for (int i = ctx.Actors.Count - 1; i >= 0; i--)
             if (ctx.Actors[i] is Enemy e) { if (e.Alive) Live(ctx, e); else if (Dead(ctx, e)) ctx.Actors.RemoveAt(i); }
+        for (int i = ctx.Rings.Count - 1; i >= 0; i--) if (Spread(ctx, ctx.Rings[i])) ctx.Rings.RemoveAt(i);
         for (int i = ctx.Projectiles.Count - 1; i >= 0; i--) if (Fly(ctx, ctx.Projectiles[i])) ctx.Projectiles.RemoveAt(i);
     }
 
@@ -25,18 +28,19 @@ public sealed class EnemySystem(CombatResolver combat) : ISimSystem
     {
         e.GoneFor += Dt; var flat = Angles.Flat(e.Velocity); if (e.Grounded) flat = Angles.Approach(flat, Vector3.Zero, 14 * Dt);
         HeroSystem.MoveBody(ctx, e, flat, e.Velocity.Y, 22, 1, !e.Grounded, StepUp);
-        return e.GoneFor > 1.6f;
+        return e.GoneFor > (e.Boss ? 4 : 1.6f);
     }
 
     void Live(SimContext ctx, Enemy e)
     {
-        e.BurnTick -= Dt; e.AttackWait -= Dt; e.Wait -= Dt;
+        e.BurnTick -= Dt; e.AttackWait -= Dt; e.Wait -= Dt; if (e.Boss) Phases(ctx, e);
         var flat = Angles.Flat(e.Velocity);
         if (e.StaggerLeft > 0)
         {
             e.StaggerLeft -= Dt; if (e.Grounded) { e.Tumbling = false; flat = Angles.Approach(flat, Vector3.Zero, 18 * Dt); }
             HeroSystem.MoveBody(ctx, e, flat, e.Velocity.Y, 22, 1, !e.Grounded, StepUp); return;
         }
+        if (e.Roar > 0) { e.Roar -= Dt; if (e.Target is { } heard) Face(e, heard.Feet, 2); HeroSystem.MoveBody(ctx, e, Angles.Approach(flat, Vector3.Zero, 26 * Dt), e.Velocity.Y, 22, 1, false, StepUp); return; }
         e.Tumbling = false;
         Notice(ctx, e);
         Vector3 want = Vector3.Zero; float turn = 7;
@@ -45,16 +49,28 @@ public sealed class EnemySystem(CombatResolver combat) : ISimSystem
         {
             case EnemyMood.Idle: want = Wander(ctx, e); break;
             case EnemyMood.Alert: Face(e, e.Target!.Feet, 9); if (e.Wait <= 0) e.Mood = EnemyMood.Fight; break;
-            case EnemyMood.Fight: want = Fight(ctx, e); break;
+            case EnemyMood.Fight: want = Around(e, e.Boss ? Stalk(ctx, e) : Fight(ctx, e)); break;
             case EnemyMood.Return:
                 want = Angles.FlatUnit(e.Home - e.Feet, Vector3.Zero) * e.Kind.MoveSpeed * 1.2f; e.Health = Math.Min(e.MaxHealth, e.Health + Math.Max(1, e.MaxHealth / 60));
-                if (Angles.Flat(e.Home - e.Feet).Length() < 2) { e.Mood = EnemyMood.Idle; e.Health = e.MaxHealth; } break;
+                want = Around(e, want); e.Lost += Dt;
+                if (e.Lost > 9) e.Place(e.Home, e.Yaw);                       // something is in the way and nobody is looking
+                if (Angles.Flat(e.Home - e.Feet).Length() < 2) { e.Mood = EnemyMood.Idle; e.Health = e.MaxHealth; e.Lost = 0; Settle(ctx, e); } break;
         }
         want += Apart(ctx, e);
-        flat = Angles.Approach(flat, want, (e.Attack is null ? 26 : 700) * Dt);
+        flat = Angles.Approach(flat, want, (e.Attack is null ? 26 : 700) * Dt); var before = e.Feet;
         if (e.Attack is null && e.Mood != EnemyMood.Fight && want.LengthSquared() > 0.5f) e.Yaw = Angles.Towards(e.Yaw, Angles.Of(want), turn * Dt);
         HeroSystem.MoveBody(ctx, e, flat, e.Velocity.Y, 22, 1, false, e.HalfWidth > 0.6f ? 1.05f : StepUp);
+        float went = Angles.Flat(e.Feet - before).Length(); e.Blocked = e.Attack is null && want.LengthSquared() > 1 && went < want.Length() * Dt * 0.25f ? e.Blocked + Dt : 0;
+        if (e.Attack is { Style: AttackStyle.Rush } rush) Rushed(ctx, e, rush, went);
         if (e.Feet.Y < -20) { e.Health = 0; }
+    }
+
+    /// <summary>Something solid is in the way: go round it for a moment, then try again.</summary>
+    static Vector3 Around(Enemy e, Vector3 want)
+    {
+        if (e.Blocked > 0.35f) { e.Blocked = 0; e.Detour = 1.1f; e.OrbitSign = -e.OrbitSign; }
+        if (e.Detour <= 0 || want == Vector3.Zero) return want;
+        e.Detour -= Dt; return want * 0.25f + new Vector3(-want.Z, 0, want.X) * e.OrbitSign;
     }
 
     static void Face(Enemy e, Vector3 at, float rate) => e.Yaw = Angles.Towards(e.Yaw, Angles.Of(at - e.Feet), rate * Dt);
@@ -62,17 +78,29 @@ public sealed class EnemySystem(CombatResolver combat) : ISimSystem
     void Notice(SimContext ctx, Enemy e)
     {
         if (e.Mood == EnemyMood.Return) return;
-        if (e.Target is { Alive: false } fallen)
+        if (!e.Boss && e.Target is { Alive: false } fallen)
             foreach (var a in ctx.Actors) if (a is Hero { Alive: true } next && next != fallen && Vector3.Distance(next.Feet, e.Feet) < 30) { e.Target = next; e.Attack = null; break; }          // their friend is still fighting
-        if (e.Target is { } t && (!t.Alive || Angles.Flat(e.Feet - e.Home).Length() > Leash || Vector3.Distance(t.Feet, e.Feet) > 45)) { e.Target = null; e.Attack = null; e.Mood = EnemyMood.Return; return; }
+        if (e.Target is { } t && (!t.Alive || Angles.Flat(e.Feet - e.Home).Length() > e.Kind.Leash || Vector3.Distance(t.Feet, e.Feet) > 45 || e.Boss && Angles.Flat(t.Feet - e.Home).Length() > e.Kind.Leash + 1.5f))
+        {
+            // Someone else may still be fighting.
+            if (e.Boss && Other(ctx, e) is { } next) { e.Target = next; return; }
+            e.Target = null; e.Attack = null; e.Mood = EnemyMood.Return; e.Lost = 0; return;
+        }
         if (e.Mood is EnemyMood.Alert or EnemyMood.Fight) return;
         Hero? seen = null; float near = float.MaxValue;
         foreach (var a in ctx.Actors)
-            if (a is Hero { Alive: true } h && Vector3.Distance(h.Feet, e.Feet) is var far && far < near && far < (e.Health < e.MaxHealth ? 60 : h.Riding is null ? 13 : 19)) (seen, near) = (h, far);
-        if (seen is null) return;
+            if (a is Hero { Alive: true } h && Vector3.Distance(h.Feet, e.Feet) is var far && far < near && far < (e.Health < e.MaxHealth ? 60 : h.Riding is null ? e.Kind.Sight : e.Kind.Sight * 1.46f)
+                && (e.Health < e.MaxHealth || far < 4 || Sees(ctx, e, h))) (seen, near) = (h, far);
+        if (seen is null || e.Boss && Angles.Flat(seen.Feet - e.Home).Length() > e.Kind.Leash) return;
         foreach (var a in ctx.Actors)
             if (a is Enemy { Alive: true, Mood: EnemyMood.Idle } o && o.Pack == e.Pack)
             { o.Target = seen; o.Mood = EnemyMood.Alert; o.Wait = 0.35f + ctx.Random.NextFloat() * 0.35f; o.AttackWait = 0.5f + ctx.Random.NextFloat() * 1.4f; ctx.Events.Add(new PackStirred(ctx.Tick, o.Id)); }
+    }
+
+    static bool Sees(SimContext ctx, Enemy e, Hero h)
+    {
+        var eye = e.Feet + new Vector3(0, e.Height * 0.9f, 0); var to = h.Feet + new Vector3(0, h.Height * 0.8f, 0) - eye;
+        return !ctx.World.Raycast(eye, to, to.Length(), out var hit) || Cubes.IsLeaf((byte)hit.Cube);
     }
 
     static Vector3 Wander(SimContext ctx, Enemy e)
@@ -88,7 +116,7 @@ public sealed class EnemySystem(CombatResolver combat) : ISimSystem
         AttackDef? pick = null;
         foreach (var a in e.Kind.Attacks)
             if (gap <= a.Range + a.Lunge * 0.8f - 0.2f && gap >= a.MinRange) { pick = a; if (ctx.Random.NextFloat() < 0.5f) break; }
-        if (pick is not null && e.AttackWait <= 0 && e.Grounded && t.DodgeLeft <= 0 && _sinceAttack > 0.45f && Attackers(ctx, t) < AttackersAtOnce
+        if (pick is not null && e.AttackWait <= 0 && e.Grounded && t.DodgeLeft <= 0 && _sinceAttack > 0.45f && Attackers(ctx, t, out bool boss) < (boss ? 1 : AttackersAtOnce)
             && MathF.Abs(Angles.Wrap(Angles.Of(to) - e.Yaw)) < 0.6f)
         {
             e.Attack = pick; e.AttackTime = 0; e.Struck = false; e.AttackDirection = toward; _sinceAttack = 0;
@@ -104,7 +132,12 @@ public sealed class EnemySystem(CombatResolver combat) : ISimSystem
         return side * speed * 0.45f;
     }
 
-    static int Attackers(SimContext ctx, Hero t) { int n = 0; foreach (var a in ctx.Actors) if (a is Enemy { Attack: not null } e && e.Target == t) n++; return n; }
+    /// <summary>A boss is not counted, but beside one the rest hold back.</summary>
+    static int Attackers(SimContext ctx, Hero t, out bool boss)
+    {
+        int n = 0; boss = false; foreach (var a in ctx.Actors) if (a is Enemy { Alive: true } e && e.Target == t) { if (e.Boss) boss = true; else if (e.Attack is not null) n++; }
+        return n;
+    }
 
     Vector3 Attacking(SimContext ctx, Enemy e, AttackDef a, ref float turn)
     {
@@ -112,17 +145,18 @@ public sealed class EnemySystem(CombatResolver combat) : ISimSystem
         if (t is null) { e.Attack = null; return Vector3.Zero; }
         if (e.AttackTime < a.Windup)
         {   // follow the target until the last moment, then commit
-            if (e.AttackTime < a.Windup * 0.72f) { Face(e, t.Feet, 7); e.AttackDirection = e.Forward; }
-            return e.AttackDirection * (a.Lunge > 0 ? -0.8f : 0);
+            if (e.AttackTime < a.Windup * 0.72f) { Face(e, t.Feet, e.Boss ? 3.4f : 7); e.AttackDirection = e.Forward; }
+            return e.AttackDirection * (a.Style == AttackStyle.Rush ? -3.5f : a.Lunge > 0 ? -0.8f : 0);   // backing up before a rush is part of the warning
         }
         float active = e.AttackTime - a.Windup;
         if (active < a.Active)
         {
+            if (a.Style != AttackStyle.Strike) return Special(ctx, e, a, t, active);
             if (a.Projectile) { if (!e.Struck) { e.Struck = true; Spit(ctx, e, a, t); } return Vector3.Zero; }
             if (!e.Struck)
             {
                 if (a.ArcDegrees >= 359) ctx.Events.Add(new Shockwave(ctx.Tick, e.Feet, a.Range, a.Name));
-                float reach = a.Lunge > 0 ? 0.85f : a.Range;
+                float reach = CombatResolver.ReachOf(e, a);
                 foreach (var o in ctx.Actors.ToArray())
                     if (o is Hero { Alive: true } or Mount { Owner: not null, Rider: null, State: not Mounts.MountState.Retreated } && o is var h && CombatResolver.InArc(e.Feet, e.Yaw, e.Height, h, reach, a.ArcDegrees))
                     {
@@ -134,7 +168,7 @@ public sealed class EnemySystem(CombatResolver combat) : ISimSystem
             return e.AttackDirection * (e.Struck ? 2 : a.Lunge / a.Active);
         }
         if (active < a.Active + a.Recovery) return Vector3.Zero;
-        e.Attack = null; e.AttackWait = a.Cooldown * (0.7f + ctx.Random.NextFloat() * 0.7f); return Vector3.Zero;
+        e.Attack = null; e.AttackWait = a.Cooldown * (0.7f + ctx.Random.NextFloat() * 0.7f) * (e.Phase >= 3 ? 0.7f : 1); return Vector3.Zero;
     }
 
     static void Spit(SimContext ctx, Enemy e, AttackDef a, Hero t)
@@ -153,11 +187,12 @@ public sealed class EnemySystem(CombatResolver combat) : ISimSystem
         {
             if (o is not Hero { Alive: true } h) continue;
             var d = p.At + step - h.Centre; if (MathF.Abs(d.X) > h.HalfWidth + p.Radius || MathF.Abs(d.Z) > h.HalfWidth + p.Radius || MathF.Abs(d.Y) > h.Height / 2 + p.Radius) continue;
+            if (p.Blast > 0) { Blast(ctx, p, p.At); return true; }
             if (h.SafeLeft > 0) continue;
             combat.Resolve(ctx, new(p.From, h.Id, ctx.NewHit(), ctx.Tick, p.Power, DamageSource.Enemy, Angles.FlatUnit(p.Velocity, Vector3.UnitZ), p.Knock, 0, 0.15f));
             ctx.Events.Add(new Splashed(ctx.Tick, p.At)); return true;
         }
-        if (ctx.World.Raycast(p.At, step, far, out var hit)) { ctx.Events.Add(new Splashed(ctx.Tick, hit.Point)); return true; }
+        if (ctx.World.Raycast(p.At, step, far, out var hit)) { if (p.Blast > 0) Blast(ctx, p, hit.Point); else ctx.Events.Add(new Splashed(ctx.Tick, hit.Point)); return true; }
         p.At += step; return p.Life <= 0;
     }
 
