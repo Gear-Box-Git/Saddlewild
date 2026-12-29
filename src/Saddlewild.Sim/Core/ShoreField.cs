@@ -16,13 +16,13 @@ public static class ShoreField
         return (w, h, m);
     }
 
-    /// <summary>Where Pondbacks live: the harbour beach, Turtle Strand, and Lantern Shoals out at sea. Each keeps to the nearest shore, wherever this world has put it.</summary>
-    static readonly (Vector2 Near, int Level)[] Homes = [(new(592, 506), 11), (new(1230, 800), 13), (new(650, 830), 12)];
+    /// <summary>Where Pondbacks live: the harbour beach, Turtle Strand, and out at sea Lantern Shoals and Sunkbell Isle. Each keeps to the nearest shore, wherever this world has put it.</summary>
+    static readonly (Vector2 Near, int Level, int Breed)[] Homes = [(new(592, 506), 11, 0), (new(1230, 800), 13, 2), (new(650, 830), 12, 1), (new(430, 960), 14, 3)];
     public static void Wild(SimWorld w)
     {
-        foreach (var (near, level) in Homes)
+        foreach (var (near, level, breed) in Homes)
         {
-            var at = Beach(w, near, 320) ?? near; w.AddWild("mount.pondback", at.X, at.Y, level); int lilies = 0;
+            var at = Beach(w, near, 320) ?? near; w.AddWild("mount.pondback", at.X, at.Y, level, breed); int lilies = 0;
             for (int i = 0; i < 24 && lilies < 4; i++)
             {
                 var to = at + new Vector2(MathF.Cos(i * 2.4f), MathF.Sin(i * 2.4f)) * (6 + i * 0.5f); float up = w.Terrain.GroundAt(to.X, to.Y) - w.Terrain.WaterLevel; if (up is < 0 or > 5) continue;

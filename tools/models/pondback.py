@@ -1,4 +1,5 @@
 """The Pondback: a giant pond turtle with a domed green shell, spotted flippers and room for two."""
+from tack import EXTRA, Fit, dress
 from boxkit import Clip, Model, cycle, wave
 
 FL, FR = ("fleg_l", "fshin_l", (-15, 0, -13), 1), ("fleg_r", "fshin_r", (15, 0, -13), 1)
@@ -21,12 +22,36 @@ def scute(x, y, z):
     return "shell_light" if y > 23 and pick else ("shell_mid" if pick < 2 else "shell")
 
 
+def breeds(m):
+    # Reefback: knobs and branches of coral along the shell
+    g = "breed.1"
+    for x, y, z, h in ((9.4, 23, -4, 4.4), (12.4, 19.6, 3, 3.6), (9.6, 23, 9, 3.4), (13.2, 18.6, -9, 3)):
+        for k in (1, -1):
+            m.mid("body", y, z * (1 if k > 0 else .8), 1.9, h, 1.9, "growth", g, x=x * k)
+            m.mid("body", y + h * .45, z * (1 if k > 0 else .8) + .3, 4.4, 1.3, 1.3, "growth", g, x=x * k)
+            m.mid("body", y + h, z * (1 if k > 0 else .8) + .2, 1.4, 1, 1.4, "bloom", g, x=x * k)
+    # Mossback: cushions of moss with small flowers in them, and a sapling
+    g = "breed.2"
+    for x, y, z, w, d in ((10.6, 21.6, -7, 6, 6.4), (-11, 21.4, 2, 6, 7), (11.4, 20.6, 7, 6.4, 6), (-9.6, 21.8, -9, 5, 5), (-9, 21.6, 12, 6, 5)):
+        m.mid("body", y, z, w, 2.6, d, "growth", g, x=x)
+        m.mid("body", y + 2.6, z + d * .3, 1.2, 1.1, 1.2, "bloom", g, x=x + w * .2)
+        m.mid("body", y + 2.6, z + d * .7, 1.2, .8, 1.2, "bloom", g, x=x - w * .25)
+    m.box("body", 11.2, 23, 8.4, 1, 6, 1, "rim_dark", g)
+    m.blob("body", 11.7, 30.2, 8.9, 2.6, 2.2, 2.6, "growth", cell=1.3, group=g)
+    # Moonshell: a crest of pale crystal down each side of the saddle
+    g = "breed.3"
+    for i, z in enumerate((-12, -7, -2, 3, 8, 13)):
+        h = 3.4 + 1.6 * (i % 2)
+        m.pair("body", 8.7, 22, z, 2.2, h, 2.2, "growth", g)
+        m.pair("body", 9.2, 22 + h, z + .4, 1.3, 1.5, 1.3, "bloom", g)
+
+
 def pondback():
     m = Model("mount.pondback", palette=dict(
         shell="#3a8a45", shell_mid="#4a9f4c", shell_light="#6dc053", shell_dark="#1f5a37", rim="#dcc487", rim_dark="#bda264", belly="#cdb478",
         skin="#86c79a", skin_dark="#5fa67a", spot="#4c8f68", eye="#14171a", glint="#fff6e4", mouth="#4f9270", lid="#6fb488",
-        saddle="#5e2c1a", saddle_dark="#43200f", roll="#d98a2b", roll_dark="#b06a1a", buckle="#ffce4a", barding="#4b63b8", barding_dark="#36498c", bell="#ffce4a", plate="#4fc792", plate_edge="#d8fff6"))
-    m.glow = ["plate", "plate_edge"]
+        saddle="#5e2c1a", saddle_dark="#43200f", roll="#d98a2b", roll_dark="#b06a1a", buckle="#ffce4a", barding="#4b63b8", barding_dark="#36498c", bell="#ffce4a", growth="#7fae4a", bloom="#ffe9a8", **EXTRA, plate="#4fc792", plate_edge="#d8fff6"))
+    m.glow = ["plate", "plate_edge", "shine"]
     m.bone("body", None, 0, 14, 0)
     m.bone("neck", "body", 0, 13, -17)
     m.bone("head", "neck", 0, 14, -24)
@@ -103,8 +128,10 @@ def pondback():
     m.mid("head", 21.6, -34.4, 8.2, 1.5, 1.7, "barding_dark", b)
     b = "bell"
     m.mid("neck", 8.5, -21.6, 9.2, 9, 1.7, "saddle_dark", b)
-    m.mid("neck", 5.4, -22.4, 3.4, 3, 3, "bell", b)
-    m.mid("neck", 4.7, -22.9, 4.2, .9, 4, "bell", b)
+    dress(m, Fit(panels=[("body", 20.1, 6.2, -11, 1, 6, 10), ("body", 20.1, 6.2, 3, 1, 6, 10)], chest=("body", 7.2, -19.2, 17, 4), brow=("head", 22.75, -32.5, 8.6),
+                 flap=("body", 21, 12.4, 15.6, -9.6, -5.6), cantle=("body", 26.9, 17.2, 11), collar=("neck", 4.7, -21.4), pack=("body", 24.4, 18.6)))
+    m.mid("body", 7.2, -19.2, 17, 4, .9, "barding", "barding")
+    breeds(m)
     # the Shell Wall: glowing scutes that spring up in an arc ahead. Each hangs from the middle and swings out from there.
     for name, sway in zip(PLATES, (0, 0, 0, 0, 0)):
         for x, y, w, h in ((-8, 3, 16, 24), (-6, 1, 12, 2), (-6, 27, 12, 2)):

@@ -15,7 +15,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from boxkit import dump  # noqa: E402
 
 # Every script beside this one is picked up. MODELS lists what moves, as (model, clips or None); ALL lists what stands still.
-ART = [importlib.import_module(p.stem) for p in sorted(pathlib.Path(__file__).parent.glob("*.py")) if p.stem not in ("boxkit", "build")]
+ART = [importlib.import_module(p.stem) for p in sorted(pathlib.Path(__file__).parent.glob("*.py")) if p.stem not in ("boxkit", "build", "tack")]
 import hero, weapons  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "game" / "models"
@@ -28,6 +28,7 @@ def everything():
     hc = hero.clips(heroes[0])
     sets = [(h, None) for h in heroes] + [(f(), make) for a in ART for f, make in getattr(a, "MODELS", [])]
     for m, make in sets:
+        settle(m)
         out.append((m.id, m.to_json(), m, None))
         if make:
             out.append((m.id + ".anim", *anim(m, make(m))))
@@ -47,12 +48,37 @@ def anim(m, cs):
 
 
 # ---------------------------------------------------------------- checks
+def together(a, b):
+    """False for box groups that are never drawn at once, such as two breeds or two saddles. See tack.py."""
+    (p, _, x), (q, _, y) = a.partition("."), b.partition(".")
+    return p != q or not x or not y or bool(set(x.split("+")) & set(y.split("+")))
+
+
+def settle(m):
+    """Shifts the boxes of optional parts by a hair wherever their faces would share a plane with something else."""
+    if not any("." in b[8] for b in m.boxes):
+        return
+    for _ in range(12):
+        clash = {(i if "." in m.boxes[i][8] else j, ax) for i, j, ax, _ in clashes(m, True)}
+        if not clash:
+            return
+        for n, (i, ax) in enumerate(sorted(clash)):
+            b = list(m.boxes[i])
+            b[1 + ax] = round(b[1 + ax] + .06 + .02 * (n % 3), 4)
+            m.boxes[i] = tuple(b)
+
+
 def z_fights(m):
     """Faces of different colours that lie in the same plane at rest, facing the same way, and overlap."""
+    return [text for *_, text in clashes(m)]
+
+
+def clashes(m, optional=False):
+    """[(first box, second box, axis, words)]. optional looks only at pairs with a part that is not always drawn."""
     bad = []
     for i, a in enumerate(m.boxes):
-        for b in m.boxes[i + 1:]:
-            if a[7] == b[7]:
+        for j, b in enumerate(m.boxes[i + 1:], i + 1):
+            if a[7] == b[7] or optional and "." not in a[8] and "." not in b[8] or not together(a[8], b[8]):
                 continue
             for ax in range(3):
                 o = [k for k in range(3) if k != ax]
@@ -61,7 +87,7 @@ def z_fights(m):
                     continue
                 for fa, fb, side in ((a[1 + ax], b[1 + ax], "-"), (a[1 + ax] + a[4 + ax], b[1 + ax] + b[4 + ax], "+")):
                     if abs(fa - fb) < .04 and not covered(m, ax, side, fa, a, b, o):
-                        bad.append(f"{m.id}: {a[7]} and {b[7]} flicker on {m.bones[a[0]]['name']}, {m.bones[b[0]]['name']} at {side}{'xyz'[ax]} {fa:.2f}")
+                        bad.append((i, j, ax, f"{m.id}: {a[7]} and {b[7]} flicker on {m.bones[a[0]]['name']}, {m.bones[b[0]]['name']} at {side}{'xyz'[ax]} {fa:.2f}"))
     return bad
 
 

@@ -123,6 +123,8 @@ public sealed class Mount : Actor
     public float RetreatLeft, SinceHurt = 99;
     /// <summary>Which record in the owner's stable this is.</summary>
     public Guid Record;
+    /// <summary>0 to 3; see BreedDef.</summary>
+    public byte Breed;
     /// <summary>Null once somebody owns it.</summary>
     public WildState? Wild;
     public bool Charging => ChargeLeft > 0;

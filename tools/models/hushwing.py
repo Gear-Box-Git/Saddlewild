@@ -1,5 +1,6 @@
 """The Hushwing: a great blue owl with a cream face and cream bars on its wings. It carries its rider between them."""
 from boxkit import Clip, Model, cycle, wave
+from tack import EXTRA, Fit, dress
 
 LL, LR = ("leg_l", "shin_l", (-4, 0, 1), 1), ("leg_r", "shin_r", (4, 0, 1), 1)
 FOLD = (90, -90, 0)          # a wing laid back along the body, its leading edge up
@@ -9,7 +10,8 @@ def hushwing():
     m = Model("mount.hushwing", palette=dict(
         coat="#3d55b8", coat_dark="#2a3a8c", tip="#232a6e", cream="#f4e6c6", belly="#d9cfb8", bar="#efdcae", eye="#17131c", glint="#fff6e4", iris="#ffce4a",
         beak="#f2982c", beak_dark="#c8741c", claw="#e0a040", nail="#3a2a22", saddle="#5e2c1a", saddle_dark="#43200f", roll="#e08a2c", roll_dark="#b96a1c", buckle="#ffce4a", lid="#33489f",
-        barding="#8f3f4e", barding_dark="#6a2c3a", bell="#ffce4a"))
+        barding="#8f3f4e", barding_dark="#6a2c3a", bell="#ffce4a", **EXTRA))
+    m.glow = ["shine"]
     m.bone("body", None, 0, 16, 1)
     m.bone("neck", "body", 0, 20, -7)
     m.bone("head", "neck", 0, 23, -9)
@@ -48,8 +50,8 @@ def hushwing():
     m.mid("head", 23.4, -20.6, 2.6, 4.4, 2.8, "beak")
     m.mid("jaw", 21.9, -20, 2, 1.7, 2, "beak_dark")
     m.pair("lids", 1.6, 25, -19.3, 5.3, 6.1, .8, "lid")
-    m.pair("ear_{}", 4.2, 33.6, -12.2, 3.6, 3, 2.8, "coat_dark")
-    m.pair("ear_{}", 5, 36.6, -11.9, 2.6, 2.6, 2.2, "tip")
+    m.pair("ear_{}", 4.2, 33.6, -12.2, 3.6, 3, 2.8, "coat_dark", "breed.0+3")
+    m.pair("ear_{}", 5, 36.6, -11.9, 2.6, 2.6, 2.2, "tip", "breed.0+3")
     # wings: strips across the span, each a little shorter behind, so the trailing edge is stepped
     def strips(bone, x0, widths, back, front=-7.6, y=18.6, thick=1.7):
         x = x0
@@ -79,8 +81,8 @@ def hushwing():
     m.mid("body", 21.6, -4, 10.4, 1.7, 12.4, "saddle", t)
     m.mid("body", 23.2, -4.8, 8, 1.7, 2, "saddle_dark", t)
     m.mid("body", 23.2, 7.2, 9, 2.3, 1.8, "saddle_dark", t)
-    m.mid("body", 22, 8.6, 12.4, 3.8, 3.6, "roll", t)
-    m.pair("body", 2.9, 21.8, 8.4, 1.2, 4.3, 4, "roll_dark", t)
+    m.mid("body", 22, 8.6, 12.4, 3.8, 3.6, "roll", "saddle.plain+trail")
+    m.pair("body", 2.9, 21.8, 8.4, 1.2, 4.3, 4, "roll_dark", "saddle.plain+trail")
     m.mid("body", 8.5, 3.4, 16.8, 13.4, 2, "saddle_dark", t)
     m.pair("body", 8.1, 16.2, 3.1, .7, 2, 2.6, "buckle", t)
     # worn only when its owner has some: a coat over breast, flanks and brow, clear of the wings, and a collar with a bell
@@ -94,9 +96,30 @@ def hushwing():
     m.mid("head", 32.2, -19.2, 3.4, 3.4, .8, "barding_dark", b)
     b = "bell"
     m.mid("neck", 19.6, -14.9, 11.8, 1.3, 10, "saddle_dark", b)
-    m.mid("neck", 16.6, -17.8, 3, 2.9, 2.4, "bell", b)
-    m.mid("neck", 15.9, -18.2, 3.8, .8, 3.2, "bell", b)
+    dress(m, Fit(panels=[("body", 7.6, 11.6, -6.4, .9, 6, 7.6), ("body", 7.4, 12, 5.8, .9, 5.4, 3.6)], chest=("neck", 13.6, -15.4, 9.8, 5.4), brow=("head", 35.9, -15.8, 8.6),
+                 flap=("body", 8.4, 14.5, 20.5, 3.4, 5.4), cantle=("body", 23.2, 9, 9), collar=("neck", 15.9, -16.6), pack=("body", 21.9, 9.2), slim=True))
+    breeds(m)
     return m
+
+
+def breeds(m):
+    # Barnlight: no ear tufts, and a pale heart-shaped ruff round its face
+    g = "breed.1"
+    m.pair("head", 7.7, 23.6, -18, 1.4, 9.4, 1.9, "bar", g)
+    m.pair("head", 1.4, 32.5, -18, 5.4, 1.6, 1.9, "bar", g)
+    m.pair("head", 2.6, 21.4, -18, 4.6, 1.5, 1.9, "bar", g)
+    # Snowhush: round-headed, with dark flecks over the crown and trousers of down
+    g = "breed.2"
+    for x, z in ((1.2, -13.6), (4.2, -11.4), (2.2, -8.6)):
+        m.pair("head", x, 35.12, z, 1.3, .5, 1.3, "tip", g)
+    m.pair("head", 8.05, 28, -11, .5, 1.4, 1.4, "tip", g)
+    m.pair("head", 8.05, 31, -8, .5, 1.4, 1.4, "tip", g)
+    m.pair("shin_{}", 2, 1.7, -.5, 4, 4.3, 4.2, "cream", g)
+    # Rowan: long tufts that sweep outward, over heavy brows
+    g = "breed.3"
+    m.pair("ear_{}", 5.9, 39, -11.7, 2.4, 2, 1.8, "tip", g)
+    m.pair("ear_{}", 7.1, 40.6, -11.5, 1.9, 1.8, 1.4, "tip", g)
+    m.pair("head", 1.5, 31.4, -19.4, 5.8, 1.3, 1.4, "coat_dark", g)
 
 
 def clips(m):

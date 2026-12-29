@@ -27,19 +27,29 @@ public static class ItemLooks
     }
 }
 
-/// <summary>How a mount is drawn with its tack. A model has the box groups "tack" (the saddle), "barding" and "bell", and tack replaces the palette colours it names.</summary>
+/// <summary>How a mount is drawn: its breed and its tack. Both replace the palette colours they name. A model has the box groups "tack" (what every saddle shares), "barding" and "bell",
+/// and groups for one choice only, such as "saddle.war", "bell.brass" or "breed.2"; tools/models/tack.py says more.</summary>
 public static class TackLooks
 {
-    static readonly Dictionary<string, ItemDef> Tack = ContentDb.Load().All<ItemDef>().Where(d => d.Tack is not null).ToDictionary(d => d.Id.Value);
+    static readonly ContentDb Db = ContentDb.Load(); static readonly Dictionary<string, ItemDef> Tack = Db.All<ItemDef>().Where(d => d.Tack is not null).ToDictionary(d => d.Id.Value);
+    static readonly Dictionary<string, BreedDef> Breeds = Db.All<BreedDef>().ToDictionary(b => $"mount.{b.Kind.ToString().ToLowerInvariant()}.{b.Number}");
     /// <param name="look">Null for a wild one, which wears nothing.</param>
-    public static BoxModel Build(string model, TackLook? look) { var (colours, hide) = Of(look); return BoxModel.Create(model, colours, hide); }
-    public static void Put(BoxModel on, TackLook? look) { var (colours, hide) = Of(look); on.Redress(colours, hide); }
-    static (Dictionary<string, Color>?, string[]) Of(TackLook? look)
+    public static BoxModel Build(string model, TackLook? look, int breed = 0) { var (colours, hide) = Of(model, look, breed); return BoxModel.Create(model, colours, hide); }
+    public static void Put(BoxModel on, TackLook? look, int breed = 0) { var (colours, hide) = Of(on.Data.Id, look, breed); on.Redress(colours, hide); }
+    public static BreedDef? BreedOf(string model, int breed) => Breeds.GetValueOrDefault($"{model}.{breed}") ?? Breeds.GetValueOrDefault(model + ".0");
+    static (Dictionary<string, Color>?, string[]) Of(string model, TackLook? look, int breed)
     {
-        if (look is null) return (null, ["tack", "barding", "bell"]); var hide = new List<string>(); if (look.Barding == "") hide.Add("barding"); if (look.Bell == "") hide.Add("bell");
-        var ink = new Dictionary<string, Color>(); foreach (string id in new[] { look.Saddle, look.Barding, look.Bell }) if (Tack.TryGetValue(id, out var d) && d.Colours is { } own) foreach (var (k, c) in own) ink[k] = new(c);
+        var ink = new Dictionary<string, Color>(); if (BreedOf(model, breed) is { } b) { breed = b.Number; foreach (var (k, c) in b.Colours) ink[k] = new(c); }
+        var hide = new List<string>(); string[] worn = look is null ? ["", "", ""] : [look.Saddle == "" ? "plain" : Last(look.Saddle), Last(look.Barding), Last(look.Bell)];
+        foreach (string g in BoxModel.GroupsOf(model))
+        {
+            int dot = g.IndexOf('.'); string slot = dot < 0 ? g : g[..dot], one = slot switch { "tack" or "saddle" => worn[0], "barding" => worn[1], "bell" => worn[2], "breed" => $"{breed}", _ => "-" };
+            if (one == "-") continue; if (one == "" || dot >= 0 && Array.IndexOf(g[(dot + 1)..].Split('+'), one) < 0) hide.Add(g);
+        }
+        if (look is not null) foreach (string id in new[] { look.Saddle, look.Barding, look.Bell }) if (Tack.TryGetValue(id, out var d) && d.Colours is { } own) foreach (var (k, c) in own) ink[k] = new(c);
         return (ink.Count > 0 ? ink : null, [.. hide]);
     }
+    static string Last(string id) => id[(id.LastIndexOf('.') + 1)..];
 }
 
 /// <summary>Loot leaps out of a fallen creature, hangs for a moment, then flies to the hero it belongs to.</summary>

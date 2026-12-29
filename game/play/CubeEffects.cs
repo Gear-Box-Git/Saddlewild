@@ -21,7 +21,7 @@ public sealed partial class CubeEffects : MultiMeshInstance3D
             shader_type spatial;
             varying vec4 tint;
             void vertex() { tint = COLOR; }
-            void fragment() { vec3 c = pow(tint.rgb, vec3(2.2)); ALBEDO = c; EMISSION = c * tint.a; ROUGHNESS = 1.0; SPECULAR = 0.0; }
+            void fragment() { vec3 c = OUTPUT_IS_SRGB ? tint.rgb * 0.82 : pow(tint.rgb, vec3(2.2)); ALBEDO = c; EMISSION = c * tint.a; ROUGHNESS = 1.0; SPECULAR = 0.0; }
             """ } };
         Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = new BoxMesh { Size = Vector3.One, Material = mat }, InstanceCount = Most, VisibleInstanceCount = 0 };
         CustomAabb = new(new(-5000, -100, -5000), new(10000, 400, 10000));

@@ -14,16 +14,18 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
     public const float Reach = 3, OfferRange = 7, CalmPace = 3;
     const float EatSeconds = 1.1f, HandReach = 1.75f, Grace = 0.3f, Roam = 9, BushRegrows = 90;
 
-    sealed class Home { public required MountDef Kind; public Vector3 At; public int Level, Guards; public bool Trapped; public EntityId Now; public float Empty; public Sleep Sleep; public bool Away; }
+    sealed class Home { public required MountDef Kind; public Vector3 At; public int Level, Guards, Breed; public bool Trapped; public EntityId Now; public float Empty; public Sleep Sleep; public bool Away; }
     sealed class Bush { public required ForageDef Kind; public Vector3 At; public EntityId Now; public float Empty; public Sleep Sleep; }
     /// <summary>Those from data are taken away while everyone is far off, so a big world costs nothing.</summary>
     enum Sleep : byte { Never, Awake, Asleep }
     const float Wakes = 140, Dozes = 190;
     readonly List<Home> _homes = []; readonly List<Bush> _bushes = []; readonly List<Mount> _won = [];
 
-    public Mount AddHome(SimContext ctx, string mount, Vector3 at, int level, bool trapped = false, int guards = 0)
+    /// <summary>Where wild mounts live: the kind, the breed and the spot.</summary>
+    public IEnumerable<(MountDef Kind, int Breed, Vector3 At)> Homes => _homes.Select(h => (h.Kind, h.Breed, h.At));
+    public Mount AddHome(SimContext ctx, string mount, Vector3 at, int level, bool trapped = false, int guards = 0, int breed = 0)
     {
-        var h = new Home { Kind = content.Get<MountDef>(new(mount)), At = at, Level = level, Trapped = trapped, Guards = guards }; _homes.Add(h); return Appear(ctx, h);
+        var h = new Home { Kind = content.Get<MountDef>(new(mount)), At = at, Level = level, Trapped = trapped, Guards = guards, Breed = breed }; _homes.Add(h); return Appear(ctx, h);
     }
     public Forage AddBush(SimContext ctx, string kind, Vector3 at)
     {
@@ -35,7 +37,7 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
     {
         foreach (var d in content.All<WildDef>())
         {
-            foreach (var p in d.Homes) _homes.Add(new() { Kind = content.Get<MountDef>(d.Mount), At = ground(p.X, p.Y), Level = d.Level, Sleep = Sleep.Asleep });
+            for (int i = 0; i < d.Homes.Count; i++) _homes.Add(new() { Kind = content.Get<MountDef>(d.Mount), At = ground(d.Homes[i].X, d.Homes[i].Y), Level = d.Level, Breed = d.Breeds?[i] ?? 0, Sleep = Sleep.Asleep });
             foreach (var p in d.Bushes) _bushes.Add(new() { Kind = content.Get<ForageDef>(d.Forage), At = ground(p.X, p.Y), Sleep = Sleep.Asleep });
         }
     }
@@ -50,7 +52,7 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
 
     Mount Appear(SimContext ctx, Home h)
     {
-        var m = MountRules.Create(ctx, h.Kind.Id, h.Level, h.At, ctx.Random.NextFloat() * MathF.Tau - MathF.PI); m.State = h.Trapped ? MountState.Trapped : MountState.Wild;
+        var m = MountRules.Create(ctx, h.Kind.Id, h.Level, h.At, ctx.Random.NextFloat() * MathF.Tau - MathF.PI, breed: h.Breed); m.State = h.Trapped ? MountState.Trapped : MountState.Wild;
         m.Wild = new() { Home = h.At, GoTo = h.At, Guards = h.Guards, Mood = h.Trapped ? WildMood.Trapped : WildMood.Grazing }; h.Now = m.Id; h.Empty = 0; ctx.Actors.Add(m); return m;
     }
     static Forage Grow(SimContext ctx, Bush b)
@@ -209,7 +211,7 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
     {
         var h = wild.Wild!.Suitor!; ctx.Actors.Remove(wild);
         foreach (var home in _homes) if (home.Now == wild.Id) home.Now = EntityId.None;
-        var record = MountCare.Fresh(h, wild.Kind.Kind, MountRules.NewGuid(ref ctx.Random)); h.Stable.Add(record);
+        var record = MountCare.Fresh(h, wild.Kind.Kind, MountRules.NewGuid(ref ctx.Random), wild.Breed); h.Stable.Add(record);
         if (h.Companion is null)
         {
             var m = MountRules.Create(ctx, wild.Def, h.Level, wild.Feet, wild.Yaw); m.Owner = h; m.Record = record.Id; MountCare.Refresh(h, m); h.Companion = m; ctx.Actors.Add(m);

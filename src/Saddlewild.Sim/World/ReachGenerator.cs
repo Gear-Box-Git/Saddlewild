@@ -32,6 +32,12 @@ public sealed class ReachGenerator(ReachPlan? plan = null) : IWorldGenerator
 
     public int SurfaceCube(uint seed, int x, int z) => Noise.Floor(Layout(seed).At(x, z).Height);
 
+    /// <summary>Height and top cube of one column, for the map. Positions in cubes.</summary>
+    internal static (int Height, Cube Top) Look(ReachLayout l, int x, int z) { var c = l.At(x, z); int h = Noise.Floor(c.Height); return (h, Ground(l.Seed, x, z, h, c).Top); }
+    /// <summary>The kind of tree in one square of the planting grid, or null. Rocks do not count.</summary>
+    internal static Cube? TreeIn(ReachLayout l, int cellX, int cellZ) => Grow(l, cellX, cellZ, out var t) ? t.Kind switch { Growth.Autumn => Cube.LeafAutumn, Growth.Pine => Cube.Pine, Growth.SnowPine => Cube.Snow, Growth.Palm => Cube.PalmLeaf, Growth.Round => Cube.LeafGreen, _ => null } : null;
+    internal const int PlantingGrid = TreeCell;
+
     /// <summary>The region a place in the world belongs to, in metres.</summary>
     public Region RegionAt(uint seed, float x, float z)
     {

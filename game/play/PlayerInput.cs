@@ -104,10 +104,10 @@ public sealed partial class PlayerInput : Node
     {
         "Mouse1" => "LMB", "Mouse2" => "RMB", "Mouse3" => "MMB", "Mouse4" => "WHEEL UP", "Mouse5" => "WHEEL DOWN", "Escape" => "ESC", _ when code.StartsWith("Mouse", StringComparison.Ordinal) => "M" + (code[5] - '0' - 3), _ => code.Replace("Kp ", "Num "),
     };
-    /// <summary>The menu this press opens: "Bag", "Skills", "Journal", "Menu", or null.</summary>
+    /// <summary>The menu this press opens: "Bag", "Skills", "Journal", "Map", "Menu", or null.</summary>
     public string? Opens(InputEvent e)
     {
         if (!e.IsPressed() || e.IsEcho()) return null; string code = CodeOf(e, out bool pad); if (code == "") return null; if (code == (pad ? ControlMap.MenuPad : ControlMap.MenuKey)) return "Menu";
-        foreach (string id in (ReadOnlySpan<string>)["Bag", "Skills", "Journal"]) if (Map.Code(id, pad) == code) return id; return null;
+        foreach (string id in (ReadOnlySpan<string>)["Bag", "Skills", "Journal", "Map"]) if (Map.Code(id, pad) == code) return id; return null;
     }
 }

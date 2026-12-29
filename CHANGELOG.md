@@ -4,6 +4,10 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The map (M, or a page of the menu): the whole Reach as a small model, made from the real land of your world. Each region shows its levels and which mount to bring. Look closer to see the places you have found, those still to find, the dungeons, your friends, the quest you follow, and which wild mounts live there.
+- Four breeds of each mount, sixteen in all, each with its own colours and shape and a home in the wild. A breed changes how a mount looks, never what it can do.
+- Saddles, barding and bells now look like what they are, on every mount, and have pictures of their own in the bag and the stable.
+- On a PC without Vulkan graphics the colours of the land and its creatures are now right, no longer far too strong.
 - The Rustlands, levels 10 to 15: red canyons with Deepcut Quarry and the Dry Cistern to go down into, Foreman's Rest to rest at, fifty packs, and a field smithy, plants and wild Emberjacks along the way.
 - Old Quarry, the second boss: a stone foreman who loses both arms and the load of stone on his back, and has to fight without them. Uncut stones stop him when he rolls.
 - The quarryfolk, whose foremen carry shields and whose slingers throw stones that burst, dust skitters that dig under you, and fraught lizards that can be calmed.
