@@ -104,3 +104,6 @@ Newest first. Each entry says what was decided and why.
 - **2026-12-29. Pull requests are squash-merged once the checks pass.** Main must always play.
 - **2026-12-29. Repository copies of the contracts and design documents are the true ones.** They came from the planning work and may be extended, not reshaped.
 - **2026-12-29. Godot 4.8 .NET with an engine-free C# rules library.** Reasons in [design/02-engine-and-setup.md](design/02-engine-and-setup.md).
+- **2026-12-29. Old Quarry's lost limbs take their attacks with them.** Each limb is a part that breaks at its own health, so he keeps enough attacks that need only his body for the fight to go on.
+- **2026-12-29. Things to read are people who stand still.** A ledger or a note is a row of kind `person` with a `still` look, so quests, saves and guests treat it like any talk.
+- **2026-12-29. Tuff's shard is told, not carried.** The Rustlands end by setting the fact `told.tuff.shard`, so the ending can count shards won in any order.

@@ -19,6 +19,8 @@ The OGG files are committed, so the game and CI need none of this. Run `build.py
 | `hushwing.py` | the owl's voice, wings and Talon Drop |
 | `calm.py` | humming to a fraught beast, and moves any creature may borrow |
 | `music.py`, `boss.py` | the score, as chords and notes: the town, and Mother Snapper |
+| `rustlands.py` | the voices of the Rustlands' creatures and Old Quarry, and stone on stone |
+| `rustlands_theme.py`, `quarry_theme.py` | the score of the Rustlands, and of Old Quarry |
 | `check.py` | clipping, clicks, late hits, loop seams, levels, small speakers, friend against foe |
 
 A new script is picked up by itself: `@sound` adds a sound, and a script with `PARTS`, `MANIFEST`, `LENGTH` and `render` is a theme. The check finds friend and foe voices from the game's own data.

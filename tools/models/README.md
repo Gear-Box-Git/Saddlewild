@@ -17,6 +17,8 @@ It needs only Python 3.10 or later. Never edit the JSON by hand.
 | `cragram.py` | the climbing mount. Its `climb`, `cling` and `slide` are drawn on level ground, and the game stands the whole animal against the wall |
 | `hushwing.py` | the owl, with folding wings and its flight clips |
 | `fraught.py`, `bandit.py` | the fraught hare and boar, which share their marks and many poses; the reed bandit, on the hero's skeleton |
+| `quarryfolk.py` | the stone people of the Rustlands, Tuff, and Old Quarry, whose arms and back load are bone groups that can be hidden |
+| `canyon.py`, `rustlands_things.py` | the dust skitter and the fraught lizard; the note, rope and ledger that can be read |
 | `mother.py` | Mother Snapper; a boss may use a larger unit |
 | `weapons.py` | weapons on a whole-cube grid, so hand-placed cubes fit; the bow's own clips |
 | `props.py` | the pepper bush, the mossy rock, the snare, food held in the hand |

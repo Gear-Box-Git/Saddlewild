@@ -4,6 +4,11 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The Rustlands, levels 10 to 15: red canyons with Deepcut Quarry and the Dry Cistern to go down into, Foreman's Rest to rest at, fifty packs, and a field smithy, plants and wild Emberjacks along the way.
+- Old Quarry, the second boss: a stone foreman who loses both arms and the load of stone on his back, and has to fight without them. Uncut stones stop him when he rolls.
+- The quarryfolk, whose foremen carry shields and whose slingers throw stones that burst, dust skitters that dig under you, and fraught lizards that can be calmed.
+- Three main quests and six side quests in the Rustlands, with new people to meet and things to read.
+- The Rustlands and Old Quarry have music of their own, on iron and stone.
 - Day and night: a day lasts 24 minutes, with dusk, a square moon, stars, fireflies and a little light around you. The world remembers the time.
 - Weather for each region: cloud, rain, thunderstorms, mist, snow in Whitehorn and blown dust in the Rustlands, with their own sounds. Rain stops at roofs and tree tops.
 - Difficulty: Story, Gentle, Normal and Fierce change the damage you take and deal. Friends can each play at their own.
