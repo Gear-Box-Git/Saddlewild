@@ -46,7 +46,8 @@ public sealed class ReachGenerator(ReachPlan? plan = null) : IWorldGenerator
         float loose = Noise.At(x, z, 9, seed + 61) * 0.7f + Noise.Unit(x, z, seed + 62) * 0.3f - 0.5f;      // frays every edge
         var under = c.Rust > 0.5f ? Cube.Rust : c.White > 0.25f ? Cube.Stone : Cube.Soil;
         if (c.Road >= 1) return (h < WaterCube ? Cube.Stone : Cube.Path, under);
-        if (h <= WaterCube + (loose > 0.12f ? 1 : 0)) return (Cube.Sand, Cube.Sand);
+        if (c.Sand == 3 && h < WaterCube) return (Noise.At(x, z, 14, seed + 67) + loose * 0.4f > 0.52f ? Cube.Moss : Cube.Stone, Cube.Stone);
+        if (c.Sand > 0 && h < WaterCube + 8 || h <= WaterCube + (loose > 0.12f ? 1 : 0)) return (Cube.Sand, Cube.Sand);
         if (c.Rust + loose * 0.5f > 0.5f) return (Noise.At(x, z, 40, seed + 63) + loose * 0.3f > 0.72f && h < 40 ? Cube.Meadow : Cube.Rust, under);
         if (c.White > 0.05f)
         {
@@ -88,7 +89,7 @@ public sealed class ReachGenerator(ReachPlan? plan = null) : IWorldGenerator
         int x = cellX * TreeCell + 1 + (int)(dice % (TreeCell - 2)), z = cellZ * TreeCell + 1 + (int)((dice >> 8) % (TreeCell - 2));
         float woods = Noise.At(x, z, 95, seed + 22), roll = Noise.Unit(cellX, cellZ, seed + 23); if (roll > 0.75f) return false;
         if (x * (float)x + z * (float)z < OpenGround * OpenGround) return false;
-        var c = l.At(x, z); int h = Noise.Floor(c.Height); if (c.Road > 0.25f || c.Pad > 0.9f || h <= WaterCube + 1) return false;
+        var c = l.At(x, z); int h = Noise.Floor(c.Height); if (c.Road > 0.25f || c.Pad > 0.9f || c.Sand == 1 || h <= WaterCube + 1) return false;
         float thick = woods > 0.56f ? 0.62f : woods > 0.47f ? 0.18f : 0.02f; uint pick = (dice >> 16) % 100; Growth kind;
         if (c.Rust > 0.5f) { thick = h < 42 ? 0.16f : 0.05f; kind = pick < (h < 42 ? 70 : 25) ? Growth.Palm : Growth.RedBoulder; }
         else if (c.White > 0.4f)
@@ -98,7 +99,7 @@ public sealed class ReachGenerator(ReachPlan? plan = null) : IWorldGenerator
             if (l.At(x + 5, z).Height < h - 5 || l.At(x - 5, z).Height < h - 5 || l.At(x, z + 5).Height < h - 5 || l.At(x, z - 5).Height < h - 5) return false;
         }
         else if (c.Fern > 0.5f) { thick = woods > 0.42f ? 0.66f : 0.22f; kind = pick < 62 ? Growth.Autumn : pick < 82 ? Growth.Round : Growth.Pine; }
-        else if (h < 34 && x > -200 && z > 1000) { thick = 0.30f; kind = pick < 60 ? Growth.Palm : Growth.Round; }
+        else if (h < 34 && x > -200 && z > 1000) { thick = c.Sand == 2 ? 0.14f : 0.24f; kind = pick < (z > 1250 ? 88 : 60) ? Growth.Palm : Growth.Round; }
         else kind = pick < 58 ? Growth.Round : pick < 86 ? Growth.Pine : pick < 98 ? Growth.Autumn : Growth.Boulder;
         if (roll >= thick) return false;
         float wide = (dice >> 28) / 15f;

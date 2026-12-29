@@ -6,7 +6,7 @@ using Xunit; using Xunit.Abstractions;
 public class MarrowTests
 {
     static readonly ReachPlan Plan = ReachPlan.Default;
-    static LocationDef Place(string id) => Plan.Locations.First(l => l.Id.Value == "location." + id);
+    internal static LocationDef Place(string id) => Plan.Locations.First(l => l.Id.Value == "location." + id);
 
     /// <summary>Every half metre a person could walk to from a point, by the real collision, climbing one cube at a time.</summary>
     internal static HashSet<(int X, int Z)> Walk(SimWorld w, Vector3 from, Vector2 middle, float within)
@@ -66,7 +66,7 @@ public class MarrowTests
         {
             var home = db.Get<LocationDef>(p.Location); Assert.InRange(p.Level, 1, 20); Assert.True(p.Level >= home.MinLevel - 1 && p.Level <= home.MaxLevel + 1, $"{p.Id} is level {p.Level} in a place for {home.MinLevel} to {home.MaxLevel}");
             foreach (string m in p.Members) { var kind = db.Get<EnemyDef>(new(m)); Assert.NotEmpty(db.Get<TextDef>(new(kind.NameKey)).Text); }
-            var at = w.OnGround(p.Centre.X, p.Centre.Y); Assert.True(at.Y > w.Terrain.WaterLevel, $"{p.Id} stands in water");
+            var at = w.OnGround(p.Centre.X, p.Centre.Y); bool swims = p.Members.All(m => db.Get<EnemyDef>(new(m)).Swims); if (home.Basin == 0) Assert.True(swims ? at.Y < w.Terrain.WaterLevel - 1.5f : at.Y > w.Terrain.WaterLevel, swims ? $"{p.Id} is aground" : $"{p.Id} stands in water");
         }
         var tight = new List<string>();
         foreach (var s in db.All<SpotDef>())

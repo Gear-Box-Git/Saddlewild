@@ -14,7 +14,7 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
     public const float Reach = 3, OfferRange = 7, CalmPace = 3;
     const float EatSeconds = 1.1f, HandReach = 1.75f, Grace = 0.3f, Roam = 9, BushRegrows = 90;
 
-    sealed class Home { public required MountDef Kind; public Vector3 At; public int Level, Guards; public bool Trapped; public EntityId Now; public float Empty; public Sleep Sleep; }
+    sealed class Home { public required MountDef Kind; public Vector3 At; public int Level, Guards; public bool Trapped; public EntityId Now; public float Empty; public Sleep Sleep; public bool Away; }
     sealed class Bush { public required ForageDef Kind; public Vector3 At; public EntityId Now; public float Empty; public Sleep Sleep; }
     /// <summary>Those from data are taken away while everyone is far off, so a big world costs nothing.</summary>
     enum Sleep : byte { Never, Awake, Asleep }
@@ -228,7 +228,11 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
         }
         foreach (var h in _homes)
         {
-            if (Dozing(ctx, h.At, h.Now, ref h.Sleep, out bool wakes)) continue; if (wakes) { Appear(ctx, h); continue; }
+            if (Dozing(ctx, h.At, h.Now, ref h.Sleep, out bool wakes)) continue; bool late = !h.Trapped && content.Get<TamingDef>(h.Kind.Id).Nocturnal, night = World.WorldSky.IsNight(ctx.Now);
+            // By day a creature of the night is away, but it does not leave while someone is close or has won some trust.
+            if (late && !night && (wakes || ctx.Find(h.Now) is Mount { Wild.Suitor: null } && !Near(ctx, h.At, 40))) { if (ctx.Find(h.Now) is { } gone) ctx.Actors.Remove(gone); h.Away = true; }
+            if (h.Away) { if (night && !Near(ctx, h.At, 8)) { h.Away = false; Appear(ctx, h); } continue; }
+            if (wakes) { Appear(ctx, h); continue; }
             if (ctx.Find(h.Now) is not null) continue;
             // A snared one comes back only for someone who still has no mount, so nobody in a party goes without.
             if (h.Trapped ? (h.Empty += 1) > 15 && Wanted(ctx, h.At) : (h.Empty += 1) > 300 && !Near(ctx, h.At, 60)) Appear(ctx, h);

@@ -48,10 +48,14 @@ public readonly record struct VoxelHit(Vector3 Point, Vector3 Normal, float Dist
 /// <summary>A named place. Positions of landmarks are fixed; the seed only shapes the terrain between them.</summary>
 /// <param name="Isle">Stands in the sea, so no road leads there.</param>
 /// <param name="Height">Ground height in metres; 0 takes the height of the land around.</param>
+/// <param name="Basin">Radius of a round pool in its middle, knee-deep, for whoever fights there; 0 for none.</param>
 /// <param name="Yard">More level ground beside it, if it needs any.</param>
 /// <param name="Doors">Where roads arrive, in metres from the centre, for a place with walls round it. Each road takes the door nearest to where it comes from. Without any, roads meet in the middle.</param>
 public sealed record LocationDef(ContentId Id, string NameKey, Content.Region Region, LocationKind Kind, Vector2 Centre, float FlatRadius,
-    int MinLevel, int MaxLevel, Mounts.MountKind? MountHint, bool Isle = false, float Height = 0, Yard? Yard = null, IReadOnlyList<Vector2>? Doors = null) : Content.IContentDef;
+    int MinLevel, int MaxLevel, Mounts.MountKind? MountHint, bool Isle = false, float Height = 0, Yard? Yard = null, float Basin = 0, IReadOnlyList<Vector2>? Doors = null) : Content.IContentDef;
+/// <summary>A bank of sand just above the water that can be walked from isle to isle. Points in metres; it winds a little between them.</summary>
+/// <param name="Width">In metres.</param>
+public sealed record SandbarDef(ContentId Id, IReadOnlyList<Vector2> Course, float Width = 9) : Content.IContentDef;
 /// <summary>A second level area beside a place, at the same height: the ground under a dungeon. Offset from the centre of the place, in metres.</summary>
 public sealed record Yard(Vector2 Offset, float Radius);
 

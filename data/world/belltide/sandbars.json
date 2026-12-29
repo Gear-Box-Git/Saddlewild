@@ -1,0 +1,8 @@
+{ "kind": "sandbar", "items": [
+  {"id": "sandbar.ropewalk.1", "course": [[576, 520], [618, 610], [610, 720], [650, 830]], "width": 10},
+  {"id": "sandbar.ropewalk.2", "course": [[650, 830], [545, 890], [430, 960]], "width": 10},
+  {"id": "sandbar.ropewalk.3", "course": [[430, 960], [500, 1035], [540, 1090]], "width": 9},
+  {"id": "sandbar.vesper", "course": [[540, 1090], [630, 1100], [720, 1140]], "width": 9},
+  {"id": "sandbar.deep", "course": [[540, 1090], [495, 1175], [520, 1235]], "width": 9},
+  {"id": "sandbar.crab_flats", "course": [[650, 830], [750, 905], [840, 940]], "width": 11}
+] }

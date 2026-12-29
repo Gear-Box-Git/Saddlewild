@@ -28,5 +28,7 @@ void sky() {
 			if (s > 0.9 && max(abs(q.x), abs(q.y)) < 1.0) c = mix(c, vec3(0.93, 0.92, 0.8) * (cell(ivec3(ivec2(floor(q * 3.0)), 5)) > 0.72 ? 0.8 : 1.0), disc);
 		} else c += vec3(1.0, 0.85, 0.6) * (pow(s, 24.0) * 0.18 + smoothstep(0.9988, 0.9993, s) * 0.8) * disc;
 	}
+	// Where the camera backs into a hedge or a wall there is no ground drawn under it: that gap is dark earth, not bright sky.
+	c = mix(c, vec3(0.055, 0.04, 0.03) * clamp(dot(horizon, vec3(0.4)), 0.15, 1.0), smoothstep(0.16, 0.26, -EYEDIR.y));
 	COLOR = c;
 }
