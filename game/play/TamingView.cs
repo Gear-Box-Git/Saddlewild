@@ -27,7 +27,7 @@ public sealed partial class TamingView : Node3D
             if (a is not Mount { Wild: { } w } m || !Views.TryGetValue(m.Id, out var v)) continue;
             if (m.State == MountState.Trapped && !_snares.ContainsKey(m.Id)) _snares[m.Id] = Put("prop.snare", m);
             if (w.Suitor is { } s && TrustCard.FeedsFrom(m, s)) { _feeding.Add(s.Id); Hold(s, m); }
-            float before = _trust.GetValueOrDefault(m.Id); _trust[m.Id] = w.Trust; if (before < 2.55f && w.Trust is >= 2.55f and < 2.9f) { Sound.PlayAt("emberjack.charge", v.Feet, .5f); Cubes.Puff(v.Feet, Vector3.Zero, 8); }     // the rush that tests them
+            float before = _trust.GetValueOrDefault(m.Id); _trust[m.Id] = w.Trust; if (before < 2.55f && w.Trust is >= 2.55f and < 2.9f) { Sound.PlayAt(ActorView.Call(v.Actor, "charge"), v.Feet, .5f); Cubes.Puff(v.Feet, Vector3.Zero, 8); }     // the rush that tests them
         }
         Clear(_bushes, id => World.Find(id) is null); Clear(_snares, id => World.Find(id) is not Mount { State: MountState.Trapped }); Clear(_food, id => !_feeding.Contains(id));
         Card.Refresh(delta);
@@ -68,17 +68,19 @@ public sealed partial class TamingView : Node3D
         {
             case Foraged f: Sound.PlayAt("ui.loot", Conv.View(f.At)); Cubes.Burst(Conv.View(f.At), Vector3.Up * 2, 16, 4, .14f, Leaf); break;
             case MountFreed f when Views.TryGetValue(f.Mount, out var v): Sound.PlayAt("hit.block", v.Feet); Cubes.Burst(v.Feet + Vector3.Up * .8f, Vector3.Up * 2, 34, 6, .2f, Wood); v.Anim.PlayAction("happy"); break;
-            case MountStartled s when Views.TryGetValue(s.Mount, out var v): v.Anim.PlayAction("alert"); Sound.PlayAt("emberjack.tired", v.Feet); Cubes.Puff(v.Feet, Vector3.Zero, 8); if (s.Player == Hero.Id) Hud.Refuse(s.Why); break;
-            case FoodOffered o when Views.TryGetValue(o.Mount, out var v): v.Anim.PlayAction("alert"); Sound.PlayAt("emberjack.idle", v.Feet); break;
+            case MountStartled s when Views.TryGetValue(s.Mount, out var v): v.Anim.PlayAction("alert"); Sound.PlayAt(ActorView.Call(v.Actor, "tired"), v.Feet); Cubes.Puff(v.Feet, Vector3.Zero, 8); if (s.Player == Hero.Id) Hud.Refuse(s.Why); break;
+            case FoodOffered o when Views.TryGetValue(o.Mount, out var v): v.Anim.PlayAction("alert"); Sound.PlayAt(ActorView.Call(v.Actor, "idle"), v.Feet); break;
             case OfferEnded { Why: not "" } o when o.Player == Hero.Id: Hud.Refuse(o.Why); Sound.Play("ui.back", .7f); break;
-            case TrustGained t when Views.TryGetValue(t.Mount, out var v): Sound.PlayAt("emberjack.happy", v.Feet); Cubes.Sparkle(v.Feet, 18 + t.Parts * 8, Trusting); break;
+            case TrustGained t when Views.TryGetValue(t.Mount, out var v): Sound.PlayAt(ActorView.Call(v.Actor, "happy"), v.Feet); Cubes.Sparkle(v.Feet, 18 + t.Parts * 8, Trusting); break;
             case MountTamed t when Views.TryGetValue(t.Player, out var v):
                 Cubes.Ring(v.Feet, 3, 40, Trusting, .9f); if (t.Player != Hero.Id) break;
                 bool now = Hero.Companion?.Record == t.Mount.Id || Hero.Stable.Count <= 1; Sound.Play("ui.quest"); Hud.Banner($"{t.Mount.Kind} tamed", now ? "It trusts you. Whistle, and climb on" : "It has joined your stable"); break;
-            case MountRetreated r when Views.TryGetValue(r.Mount, out var v): Sound.PlayAt("emberjack.retreat", v.Feet); if (r.Mount == Hero.Companion?.Id) Hud.Refuse("your mount needs a rest"); break;
-            case MountRecovered r when Views.TryGetValue(r.Mount, out var v): Sound.PlayAt("emberjack.answer", v.Feet); v.Anim.PlayAction("happy"); break;
+            case MountRetreated r when Views.TryGetValue(r.Mount, out var v): Sound.PlayAt(ActorView.Call(v.Actor, "retreat"), v.Feet); if (r.Mount == Hero.Companion?.Id) Hud.Refuse("your mount needs a rest"); break;
+            case MountRecovered r when Views.TryGetValue(r.Mount, out var v): Sound.PlayAt(ActorView.Call(v.Actor, "answer"), v.Feet); v.Anim.PlayAction("happy"); break;
+            case MountSwapped s when Views.TryGetValue(s.To, out var v):
+                Cubes.Ring(v.Feet, 1.4f, 26, Trusting, .9f); Cubes.Puff(v.Feet, Vector3.Zero, 14, .18f); Sound.PlayAt("mount.up", v.Feet, .8f); Sound.PlayAt(ActorView.Call(v.Actor, "answer"), v.Feet, .8f); if (s.Ridden && v.Actor is Mount { Rider: { } up } && Views.TryGetValue(up.Id, out var rider)) rider.SitOn(v); break;
             case MountWaits r when r.Mount == Hero.Companion?.Id: Hud.Refuse("your mount cannot reach you, and waits"); break;
-            case DamageDealt d when Views.TryGetValue(d.Hit.Target, out var v) && v.Actor is Mount: v.Flash(); Sound.PlayAt("emberjack.hurt", v.Feet); Cubes.Burst(Conv.View(d.At), Vector3.Zero, 6, 4, .13f, [new("ff6b6b"), new("ffffff")]); if (!v.Anim.Has("hurt")) break; v.Anim.PlayAction("hurt"); break;
+            case DamageDealt d when Views.TryGetValue(d.Hit.Target, out var v) && v.Actor is Mount: v.Flash(); Sound.PlayAt(ActorView.Call(v.Actor, "hurt"), v.Feet); Cubes.Burst(Conv.View(d.At), Vector3.Zero, 6, 4, .13f, [new("ff6b6b"), new("ffffff")]); if (!v.Anim.Has("hurt")) break; v.Anim.PlayAction("hurt"); break;
         }
     }
 }

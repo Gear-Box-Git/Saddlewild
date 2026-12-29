@@ -215,7 +215,7 @@ public sealed partial class FieldGame : Node3D
     string Ground(Vector3 p) => p.Y < _world.Terrain.WaterLevel ? "water" : _world.Terrain.At(Mathf.FloorToInt(p.X * 2), Mathf.FloorToInt(p.Y * 2 - .5f), Mathf.FloorToInt(p.Z * 2)) switch { Sim.World.Cube.Stone or Sim.World.Cube.Masonry => "stone", Sim.World.Cube.Wood or Sim.World.Cube.Plank => "wood", _ => "grass" };
     void Step(ActorView v, Vector3 p)
     {
-        bool mount = v.Actor is Mount; if (!v.Actor.Grounded || v.SpeedNow < .5f) return; _sound.PlayAt((mount ? "step.emberjack." : "step.hero.") + Ground(p), p, mount ? 1 : .7f);
+        bool mount = v.Actor is Mount; if (!v.Actor.Grounded || v.SpeedNow < .5f) return; _sound.PlayAt((mount ? "step." + ActorView.Call(v.Actor, "") : "step.hero.") + Ground(p), p, mount ? 1 : .7f);
         if (v.SpeedNow > (mount ? 8 : 5)) _cubes.Puff(p, -Conv.View(v.Actor.Velocity) * .25f, mount ? 3 : 1, mount ? .15f : .09f);
     }
 
@@ -252,8 +252,8 @@ public sealed partial class FieldGame : Node3D
             case ChargeBegan c:
                 {
                     var v = _views[c.Mount];
-                    if (!c.Launched) { v.Anim.PlayAction("charge_windup", .15f, .01f, .05f); _sound.PlayAt("emberjack.charge", v.Feet); if (Mine(c.Mount)) _charges++; }
-                    else { v.Anim.StopAction(); if (Rider(c.Mount) is { Actor: Hero { Class: HeroClass.Warden } } lancer) lancer.Anim.PlayAction("couch"); _sound.PlayAt("skill.charge", v.Feet); _cubes.Flames(v.Feet, 26, .34f); if (Mine(c.Mount)) _camera.Jolt(.22f); }
+                    if (!c.Launched) { v.Anim.PlayAction("charge_windup", .15f, .01f, .05f); _sound.PlayAt(ActorView.Call(v.Actor, "charge"), v.Feet); if (Mine(c.Mount)) _charges++; }
+                    else { v.Anim.StopAction(); if (Rider(c.Mount) is { Actor: Hero { Class: HeroClass.Warden } } lancer) lancer.Anim.PlayAction("couch"); _sound.PlayAt(((Mount)v.Actor).Kind.SaddleSkill.Value, v.Feet); if (v.Actor is Mount { Kind.Kind: MountKind.Emberjack }) _cubes.Flames(v.Feet, 26, .34f); if (Mine(c.Mount)) _camera.Jolt(.22f); }
                     break;
                 }
             case ChargeEnded c: Rider(c.Mount)?.Anim.StopAction(); if (c.HitWall) { if (Mine(c.Mount)) _camera.Jolt(.4f); _sound.PlayAt("hit.block", _views[c.Mount].Feet); _cubes.Burst(_views[c.Mount].Feet + Vector3.Up, Vector3.Up * 2, 14, 4, .2f, Leafy); } break;
@@ -333,8 +333,8 @@ public sealed partial class FieldGame : Node3D
         _fight = Mathf.MoveToward(_fight, near ? 1 : 0, delta * (near ? 1.4f : .35f)); _sound.SetMusic(ride ? Mathf.Clamp(speed / 13, 0, 1) : 0, BossMusic(_fight));
         if (_wind is not null) _wind.Volume = Mathf.Clamp((speed - 5) / 12, 0, 1); if (_meadow is not null) _meadow.Volume = .8f; if (_fire is not null) _fire.Volume = Mathf.Clamp(_world.Context.Hazards.Count / 10f, 0, 1);
         if (_river is not null) _river.Volume = Mathf.Clamp(1 - (_world.Terrain.GroundAt(at.X + 12, at.Z) - _world.Terrain.WaterLevel) / 3, 0, .7f);
-        if (_answer > 0 && (_answer -= delta) <= 0 && _hero.Companion is { } pal) _sound.PlayAt("emberjack.answer", Conv.View(pal.Feet));
-        if ((_idleCall -= delta) < 0) { _idleCall = 9 + GD.Randf() * 10; if (_hero.Companion is { } m) _sound.PlayAt("emberjack.idle", Conv.View(m.Feet)); foreach (var a in _world.Context.Actors) if (a is Enemy { Mood: EnemyMood.Idle } e && (e.Feet - _hero.Feet).Length() < 40) { _sound.PlayAt(Voice(e, "idle"), Conv.View(e.Feet)); break; } }
+        if (_answer > 0 && (_answer -= delta) <= 0 && _hero.Companion is { } pal) _sound.PlayAt(ActorView.Call(pal, "answer"), Conv.View(pal.Feet));
+        if ((_idleCall -= delta) < 0) { _idleCall = 9 + GD.Randf() * 10; if (_hero.Companion is { } m) _sound.PlayAt(ActorView.Call(m, "idle"), Conv.View(m.Feet)); foreach (var a in _world.Context.Actors) if (a is Enemy { Mood: EnemyMood.Idle } e && (e.Feet - _hero.Feet).Length() < 40) { _sound.PlayAt(Voice(e, "idle"), Conv.View(e.Feet)); break; } }
         for (int i = 0; i < 4; i++) { if (_wasCooling[i] > 0 && _hero.Cooldowns[i] <= 0 && _hud.Skills[i].Cooldown > 4) _sound.Play("ui.skill_ready", .7f); _wasCooling[i] = _hero.Cooldowns[i]; }
         if ((_flame += delta) > .07f) { _flame = 0; foreach (var fire in _campfires) if (at.DistanceTo(fire) < 60) _cubes.Flames(fire, 1, .26f); int n = _world.Context.Hazards.Count; for (int i = 0; i < n; i++) if ((_flicker + i) % 5 == 0) _cubes.Flames(Conv.View(_world.Context.Hazards[i].At), 1, .22f); _flicker++; }
         bool low = _hero.Alive && _hero.Health < _hero.MaxHealth * .3f; if (low && !_wasLow) _sound.Play("ui.meter_low"); _wasLow = low;
@@ -354,7 +354,7 @@ public sealed partial class FieldGame : Node3D
         if (!_hero.Alive) { if (_hero.Help > 0) Show("Hold on, you are being helped up", 0); else if (_hero.DownLeft > 0) Show($"A friend can help you up. {MathF.Ceiling(_hero.DownLeft):0}", 0, "Hold to go to the campfire", Buttons.Interact); return; }
         foreach (var a in _world.Context.Actors) if (a is Hero fallen && FriendSystem.CanHelp(_hero, fallen)) { _input.HoldInteracts = true; Show($"Hold to help {fallen.Name} up", Buttons.Interact); return; }
         if (_story && Ask() is { } ask) { Show(ask, Buttons.Interact); return; }
-        if ((_taming.Prompt() ?? _treasure.Prompt()) is { } offer) Show(offer, Buttons.Interact); else if (!ride && _calls < 1 && _hero.Companion is not null) Show("Whistle for your Emberjack", Buttons.Whistle); else if (ride && _charges < 2 && Untaught("saddle_hit") && FoeNear()) Show("Charge through the snappers", Buttons.Dodge); else if (ride && _leaps < 2 && Untaught("leap_off") && FoeNear()) Show("Leap off into a heavy hit", Buttons.Skill2, "Swing from the saddle", Buttons.Attack);
+        if ((_taming.Prompt() ?? _treasure.Prompt()) is { } offer) Show(offer, Buttons.Interact); else if (!ride && _calls < 1 && _hero.Companion is not null) Show($"Whistle for your {_hero.Companion.Kind.Kind}", Buttons.Whistle); else if (ride && _charges < 2 && Untaught("saddle_hit") && FoeNear()) Show("Charge through the snappers", Buttons.Dodge); else if (ride && _leaps < 2 && Untaught("leap_off") && FoeNear()) Show("Leap off into a heavy hit", Buttons.Skill2, "Swing from the saddle", Buttons.Attack);
         else if (!ride && _leaps > 0 && _calls < 3 && _hero.Companion is not null && _fight < .1f) Show("Whistle, even while running", Buttons.Whistle); else if (!ride && _swings < 4 && _fight > .5f) Show("Attack", Buttons.Attack, "Dodge", Buttons.Dodge);
         else if (_hero.Health < _hero.MaxHealth * .4f && _hero.Potions > 0) Show("Drink a potion", Buttons.Potion);
     }
