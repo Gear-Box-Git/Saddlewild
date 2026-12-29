@@ -53,6 +53,8 @@ public sealed class Hero : Actor
     public Vector3 Campfire, LastSafe;
     /// <summary>True for the one tick the Interact button is pressed. Whichever system uses the press sets it back to false.</summary>
     public bool Interact;
+    /// <summary>1 for the one tick the next mount is asked for, -1 for the last one.</summary>
+    public sbyte Swap;
     /// <summary>Every mount this hero has tamed, at most four.</summary>
     public readonly List<MountRecord> Stable = [];
     public EntityId Focus;
@@ -90,6 +92,9 @@ public sealed class Mount : Actor
     public MountState State = MountState.Following; public Hero? Owner; public Hero? Rider;
     public float Meter = 1, YawRate, Speed, ChargeWindup, ChargeLeft, FireTimer, RunOn, StuckFor, BiteWait; public bool Skidding, WarnedLow;
     public readonly List<EntityId> ChargeHits = [];
+    public MountDoing Doing;
+    /// <summary>A rush moved it this tick.</summary>
+    public bool Rushed;
     public float RetreatLeft, SinceHurt = 99;
     /// <summary>Which record in the owner's stable this is.</summary>
     public Guid Record;
