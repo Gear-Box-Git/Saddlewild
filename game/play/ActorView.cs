@@ -17,6 +17,8 @@ public sealed partial class ActorView : Node3D
     public Actor Actor { get; private set; } = null!;
     public BoxModel Model { get; private set; } = null!;
     public BoxAnimator Anim => Model.Animator!;
+    /// <summary>The sound of a mount's own voice or steps, such as "emberjack.happy".</summary>
+    public static string Call(Actor m, string what) => m is Mount { Kind.Kind: var k } ? $"{k.ToString().ToLowerInvariant()}.{what}" : what;
     /// <summary>Where the feet are drawn, after softening.</summary>
     public Vector3 Feet { get; private set; }
     public float SpeedNow { get; private set; }
@@ -111,7 +113,7 @@ public sealed partial class ActorView : Node3D
     void DrawMount(Mount m, float delta)
     {
         bool wings = m.Kind.Wingbeats > 0, aloft = wings && !m.Grounded && !m.InWater; if (aloft) _airFor += delta; else { if (_airFor > .5f && m.Grounded && Anim.Action is null) Anim.PlayAction("land"); _airFor = 0; }
-        if (aloft) Anim.SetLocomotion(m.ChargeLeft > 0 ? "dive" : "glide", 0, m.ChargeLeft > 0 ? .08f : .2f); else if (wings && m.InWater) Anim.SetLocomotion("swim", SpeedNow);
+        if (aloft) Anim.SetLocomotion(m.Doing == MountDoing.Dropping && m.ChargeWindup <= 0 ? "dive" : "glide", 0, m.Doing == MountDoing.Dropping ? .08f : .2f); else if (wings && m.InWater) Anim.SetLocomotion("swim", SpeedNow);
         else if (!m.Grounded && MathF.Abs(m.Velocity.Y) > 2) Anim.SetLocomotion(m.Velocity.Y > 0 ? "jump" : "fall");
         else if (m.Charging) Anim.SetLocomotion("charge", SpeedNow, .05f);
         else if (SpeedNow > 7) Anim.SetLocomotion("run", SpeedNow); else if (SpeedNow > 3.4f) Anim.SetLocomotion("trot", SpeedNow); else if (SpeedNow > .4f) Anim.SetLocomotion("walk", SpeedNow); else Anim.SetLocomotion(Resting(m), 0, .2f);

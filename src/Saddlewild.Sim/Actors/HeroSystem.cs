@@ -10,11 +10,11 @@ namespace Saddlewild.Sim.Actors;
 public sealed partial class HeroSystem : ISimSystem
 {
     const float Dt = SimConst.Dt, StepUp = 0.55f;
-    readonly CombatResolver _combat; readonly HeroTuning _t; readonly ClassKit[] _kits; readonly ActionDef _leap;
+    readonly CombatResolver _combat; readonly HeroTuning _t; readonly ClassKit[] _kits; readonly ActionDef _leap; readonly MountKits _mounts;
 
-    public HeroSystem(IContentDb content, CombatResolver combat, string tuning = "tuning.hero")
+    public HeroSystem(IContentDb content, CombatResolver combat, MountKits mounts, string tuning = "tuning.hero")
     {
-        _combat = combat; _t = content.Get<HeroTuning>(new(tuning));
+        _combat = combat; _mounts = mounts; _t = content.Get<HeroTuning>(new(tuning));
         _kits = [.. Enum.GetValues<HeroClass>().Select(c => ClassKit.Load(content, c))]; _leap = content.Get<ActionDef>(new("skill.leap_off"));
     }
     public ClassKit Kit(HeroClass c) => _kits[(int)c];
@@ -30,7 +30,7 @@ public sealed partial class HeroSystem : ISimSystem
     void StepHero(SimContext ctx, Hero h)
     {
         var held = h.Input.Held; var pressed = held & ~h.Previous; h.Previous = held;
-        h.AimYaw = h.Input.AimYaw; h.Interact = h.Alive && (pressed & Buttons.Interact) != 0;
+        h.AimYaw = h.Input.AimYaw; h.Interact = h.Alive && (pressed & Buttons.Interact) != 0; h.Swap = (sbyte)((pressed & Buttons.SwapNext) != 0 ? 1 : (pressed & Buttons.SwapPrev) != 0 ? -1 : 0);
         Tick(ref h.BufferLeft); Tick(ref h.DodgeWait); Tick(ref h.RallyLeft); Tick(ref h.StaggerLeft); Tick(ref h.SafeLeft); Tick(ref h.WantsMount); Tick(ref h.ComboLeft); Tick(ref h.HiddenLeft); Tick(ref h.HawkLeft); Tick(ref h.RainLeft);
         if (h.RushLeft > 0 && (h.RushLeft -= Dt) <= 0) { h.RushLeft = 0; if (h.Riding is null) h.Velocity = Angles.Flat(h.Velocity) * 0.15f + new Vector3(0, h.Velocity.Y, 0); }
         for (int i = 0; i < 4; i++) Tick(ref h.Cooldowns[i]);
@@ -115,7 +115,7 @@ public sealed partial class HeroSystem : ISimSystem
     internal static void MoveBody(SimContext ctx, Actor a, Vector3 flat, float vy, float gravity, float fallScale, bool leaving, float stepUp)
     {
         var world = ctx.World; bool was = a.Grounded;
-        float floatLine = world.WaterLevel - a.Height * 0.62f;
+        float floatLine = world.WaterLevel - (a is Mount { Kind.Draught: > 0 and var sits } ? sits : a.Height * 0.62f);
         bool swim = a.Feet.Y < floatLine + 0.05f && !leaving;
         if (swim) { vy = Math.Clamp((floatLine - a.Feet.Y) * 6, -3, 3); }
         else vy = MathF.Max(-38, vy - gravity * (vy < 0 ? fallScale : 1) * Dt);
@@ -182,13 +182,13 @@ public sealed partial class HeroSystem : ISimSystem
         h.Grounded = m.Grounded; h.Velocity = m.Velocity; h.InWater = false; h.DodgeLeft = 0;
         if (h.StaggerLeft <= 0) StartActions(ctx, h);
         if (h.Riding is null) return;
-        if (Take(h, Buttons.Dodge)) MountSystem.TryCharge(ctx, m, h);
+        if (Take(h, Buttons.Dodge)) _mounts.Of(m).Skill(ctx, m, h);
     }
 
     void LeapOff(SimContext ctx, Hero h)
     {
         var m = h.Riding!; var v = Angles.Flat(m.Velocity);
-        h.Riding = null; m.Rider = null; m.State = MountState.Following; m.RunOn = 0.8f; m.ChargeLeft = m.ChargeWindup = 0;
+        h.Riding = null; m.Rider = null; m.State = MountState.Following; m.RunOn = 0.8f; _mounts.Of(m).Stop(m);
         h.Feet = m.Feet + new Vector3(0, 1.0f, 0);
         if (Overlaps(ctx, h)) h.Feet = m.Feet;
         float speed = v.Length(); h.Yaw = m.Yaw; h.LeapPower = speed;
@@ -225,7 +225,8 @@ public sealed partial class HeroSystem : ISimSystem
     /// <summary>A plain step down when standing still; at speed the player leaps with the leap button instead.</summary>
     static void StepDown(SimContext ctx, Hero h)
     {
-        var m = h.Riding!; if (Angles.Flat(m.Velocity).Length() > 4) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "slow down to step off")); return; }
+        var m = h.Riding!; if (m.Doing is MountDoing.Gliding or MountDoing.Dropping) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "land first, or leap off")); return; }
+        if (Angles.Flat(m.Velocity).Length() > 4) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "slow down to step off")); return; }
         h.Riding = null; m.Rider = null; m.State = MountState.Following;
         var side = Angles.Forward(m.Yaw + MathF.PI / 2);
         h.Feet = m.Feet; var r = ctx.World.Move(m.Feet, h.HalfWidth, h.Height, side * 1.2f, 1.05f); h.Feet = r.Feet; h.Velocity = Vector3.Zero; h.Action = default;

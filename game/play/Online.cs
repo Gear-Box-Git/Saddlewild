@@ -33,13 +33,15 @@ public static class Online
     public static Guid Home { get; set; } = Guid.NewGuid();
     /// <summary>Start without a mount, beside a snared Emberjack: "--rescue", or a recording called "rescue".</summary>
     public static bool Rescue { get; private set; }
+    /// <summary>Start on a Hushwing over Fernreach: "--fly", or a recording called "fly".</summary>
+    public static bool Fly { get; private set; }
     static bool _read;
 
     public static void ReadArguments()
     {
         if (_read) return;
         _read = true; var a = OS.GetCmdlineUserArgs(); string? After(string key, int skip = 1) { int i = Array.IndexOf(a, key); return i >= 0 && i + skip < a.Length && !a[i + skip].StartsWith("--", StringComparison.Ordinal) ? a[i + skip] : null; }
-        Join = After("--join"); var kept = new ConfigFile(); kept.Load("user://options.cfg"); Name = After("--name") ?? (kept.GetValue("online", "name", "").AsString().Trim() is { Length: > 0 } n ? n : Name); Bot = Array.IndexOf(a, "--bot") >= 0; Rescue = Array.IndexOf(a, "--rescue") >= 0 || Array.IndexOf(a, "rescue") >= 0;
+        Join = After("--join"); var kept = new ConfigFile(); kept.Load("user://options.cfg"); Name = After("--name") ?? (kept.GetValue("online", "name", "").AsString().Trim() is { Length: > 0 } n ? n : Name); Bot = Array.IndexOf(a, "--bot") >= 0; Rescue = Array.IndexOf(a, "--rescue") >= 0 || Array.IndexOf(a, "rescue") >= 0; Fly = Array.IndexOf(a, "--fly") >= 0 || Array.IndexOf(a, "fly") >= 0;
         if (Enum.TryParse<Sim.Combat.HeroClass>(After("--class"), true, out var kind)) Kind = kind;
         if (Array.IndexOf(a, "--host") >= 0) { _anyone = Array.IndexOf(a, "--invite") < 0; HostPort = int.TryParse(After("--host"), out int p) ? p : Protocol.DefaultPort; }
         if (float.TryParse(After("--for"), CultureInfo.InvariantCulture, out float s)) { For = s; Picture = After("--for", 2); }
@@ -55,7 +57,7 @@ public static class Online
             try { var (net, key) = UdpTransport.JoinBy(address); return new NetClient(net, new(Name, Character?.Class ?? Kind ?? default, Character, key)); } catch (System.IO.IOException e) { Notice = e.Message; }
         }
         SimWorld world; Sim.Actors.Hero hero;
-        if (own is not null) (world, hero) = own(); else { (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create(kind: Character?.Class ?? Kind ?? default); if (Character is { } c) HeroSave.Apply(hero, c, world, Home); }
+        if (own is not null) (world, hero) = own(); else { (world, hero, _) = Rescue ? RescueField.Create() : Fly ? FlightField.Create(kind: Character?.Class ?? Kind ?? default) : FirstField.Create(kind: Character?.Class ?? Kind ?? default); if (Character is { } c) HeroSave.Apply(hero, c, world, Home); }
         hero.Name = Name; world.Context.Loot = new((ulong)DateTime.UtcNow.Ticks); var host = new NetHost(world, hero) { WorldId = Home }; if (HostPort is not null) Open(host); return host;
     }
 

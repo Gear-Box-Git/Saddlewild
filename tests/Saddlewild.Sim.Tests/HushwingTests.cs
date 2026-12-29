@@ -68,10 +68,49 @@ public class HushwingTests
 
     [Fact] public void RestingOnWaterGivesBeatsBackOneAtATime()
     {
-        var w = new SimWorld(7); float x = 0, z = 0; for (int i = 0; i < 4000 && w.Terrain.GroundAt(x, z) > w.Terrain.WaterLevel - 5; i++) { x = (i % 64) * 45 - 1400; z = i / 64 * 45 - 1400; }
-        Assert.True(w.Terrain.GroundAt(x, z) <= w.Terrain.WaterLevel - 5, "no deep water found"); var h = w.AddHero(HeroClass.Warden, 9, new(x, w.Terrain.WaterLevel - 1, z)); var m = w.AddMount("mount.hushwing", h, h.Feet, "tuning.ride.hushwing");
+        var (w, h) = AtSea(); var m = w.AddMount("mount.hushwing", h, h.Feet, "tuning.ride.hushwing");
         MountSystem.Climb(w.Context, m, h); m.Grounded = false; m.Wingbeats = 0; Run(w, h, 1); Assert.True(m.InWater); Assert.Equal(0, m.Wingbeats); Run(w, h, 1.4f); Assert.Equal(1, m.Wingbeats);
         Assert.InRange(Climb(w, h, m, 1), 3, 6);
+    }
+
+    // ---- changing mounts ----
+
+    static MountRecord Kept(Hero h, MountKind kind) { var r = new MountRecord(Guid.NewGuid(), kind, 0, "", 9, 0, 0, []); h.Stable.Add(r); return r; }
+    static string Press(SimWorld w, Hero h, Buttons b) { string why = ""; Run(w, h, 0.05f, default, b, e => { if (e is Refused r) why = r.Why; }); return why; }
+
+    [Fact] public void AnOwlCatchesAFallingHeroAndGlides()
+    {
+        var (w, h, _) = FirstField.Create(packs: false); var owl = Kept(h, MountKind.Hushwing); h.Place(h.Feet + new Vector3(0, 60, 0), 0); h.Grounded = false; Run(w, h, 1.2f); Assert.True(h.Velocity.Y < -15);
+        Assert.Equal("", Press(w, h, Buttons.SwapNext)); Assert.Equal(owl.Id, h.Riding?.Record); Assert.Equal(5, h.Riding!.Wingbeats); float y = h.Feet.Y; Run(w, h, 1); Assert.True(h.Riding.Velocity.Y > -2.2f, $"{h.Riding.Velocity.Y}"); Assert.True(y - h.Feet.Y < 9, $"fell {y - h.Feet.Y}"); Assert.Equal(MountDoing.Gliding, h.Riding.Doing);
+    }
+
+    [Fact] public void OnTheWingNoOtherMountWillCome()
+    {
+        var (w, h, m) = Saddled(); if (h.Companion?.Record is not { } mine || h.Stable.All(r => r.Id != mine)) { var r = Kept(h, MountKind.Hushwing); m.Record = r.Id; h.Companion = m; } Kept(h, MountKind.Emberjack); Climb(w, h, m, 3);
+        Assert.Contains("owl", Press(w, h, Buttons.SwapNext)); Assert.Same(m, h.Riding); Assert.Contains("land first", Press(w, h, Buttons.Whistle)); Assert.Same(m, h.Riding);
+        for (int i = 0; i < 60 && !m.Grounded; i++) Run(w, h, 0.5f); Run(w, h, 0.2f); Assert.Equal("", Press(w, h, Buttons.SwapNext)); Assert.Equal(MountKind.Emberjack, h.Riding!.Kind.Kind);
+    }
+
+    [Fact] public void ASecondOwlBringsNoFreshWingbeats()
+    {
+        var (w, h, m) = Saddled(); var r = Kept(h, MountKind.Hushwing); m.Record = r.Id; h.Companion = m; h.Stable.RemoveAll(o => o.Id != r.Id); Kept(h, MountKind.Hushwing); Climb(w, h, m, 4);
+        Press(w, h, Buttons.SwapNext); Assert.NotSame(m, h.Riding); Assert.Equal(1, h.Riding!.Wingbeats);
+    }
+
+    [Fact] public void AnOwlLiftsASwimmerOutOfDeepWater()
+    {
+        var (w, h) = AtSea(); var pal = Kept(h, MountKind.Hushwing); Run(w, h, 1.5f); Assert.True(h.InWater); Assert.Equal("", Press(w, h, Buttons.SwapNext)); Assert.Equal(pal.Id, h.Riding?.Record); Run(w, h, 0.7f); Assert.InRange(Climb(w, h, h.Riding!, 2), 6, 14);
+    }
+
+    [Fact] public void AWhistleAtSeaBringsTheOwlOnTheWing()
+    {
+        var (w, h) = AtSea(); var m = w.AddMount("mount.hushwing", h, h.Feet + new Vector3(200, 20, 0), "tuning.ride.hushwing"); m.Grounded = false; Run(w, h, 1); Assert.Equal("", Press(w, h, Buttons.Whistle)); Run(w, h, 5); Assert.Same(m, h.Riding);
+    }
+
+    static (SimWorld, Hero) AtSea()
+    {
+        var w = new SimWorld(7); float x = 0, z = 0; for (int i = 0; i < 4000 && w.Terrain.GroundAt(x, z) > w.Terrain.WaterLevel - 5; i++) { x = (i % 64) * 45 - 1400; z = i / 64 * 45 - 1400; }
+        Assert.True(w.Terrain.GroundAt(x, z) <= w.Terrain.WaterLevel - 5, "no deep water found"); return (w, w.AddHero(HeroClass.Warden, 9, new(x, w.Terrain.WaterLevel - 1, z)));
     }
 
     [Fact] public void RandomButtonsOverFernreachNeverBreakTheRules()

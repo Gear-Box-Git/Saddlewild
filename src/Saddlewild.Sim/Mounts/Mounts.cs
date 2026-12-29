@@ -6,10 +6,13 @@ public enum MountKind : byte { Emberjack, Cragram, Pondback, Hushwing }
 /// <summary>Following = fighting beside the rider; Waiting = could not path, sitting nearby; Retreated = recovering, never dead.
 /// Wild and Trapped have no owner yet.</summary>
 public enum MountState : byte { Stabled, Following, Waiting, Ridden, Returning, Retreated, Wild, Trapped }
+/// <summary>Something only some kinds do, for others to see. A kit sets it.</summary>
+public enum MountDoing : byte { None, Climbing, Gliding, Diving, Shelled, Dropping }
 public enum Medium : byte { Ground, Air, DeepWater }
 
+/// <param name="Draught">How deep it sits in the water when afloat, in metres. 0 is a little over half its height.</param>
 public sealed record MountDef(ContentId Id, MountKind Kind, string NameKey, float RunSpeed, float SwimSpeed, float MeterSeconds,
-    int Wingbeats, int Seats, ContentId SaddleSkill, ContentId Food) : Content.IContentDef;
+    int Wingbeats, int Seats, ContentId SaddleSkill, ContentId Food, float BodyHalfWidth = 0.55f, float BodyHeight = 2.3f, float Draught = 0) : Content.IContentDef;
 
 /// <summary>Saved with the character.</summary>
 public sealed record MountRecord(Guid Id, MountKind Kind, byte Breed, string Name, int Level, long Xp, int Bond, IReadOnlyList<Guid> Tack);
@@ -35,9 +38,12 @@ public static class MountRules
     public static Actors.Mount Create(SimContext ctx, ContentId def, int level, Vector3 at, float yaw, string? tuning = null)
     {
         var kind = ctx.Content.Get<MountDef>(def); int health = Health(level);
-        var m = new Actors.Mount { Id = ctx.NewId(), Def = def, Kind = kind, Tuning = ctx.Content.Get<Content.RideTuning>(new(tuning ?? "tuning.ride." + def.Value["mount.".Length..])), Level = level, HalfWidth = 0.55f, Height = 2.3f, Health = health, MaxHealth = health, Wingbeats = kind.Wingbeats };
+        var m = new Actors.Mount { Id = ctx.NewId(), Def = def, Kind = kind, Tuning = ctx.Content.Get<Content.RideTuning>(new(tuning ?? "tuning.ride." + def.Value["mount.".Length..])), Level = level, HalfWidth = kind.BodyHalfWidth, Height = kind.BodyHeight, Health = health, MaxHealth = health, Wingbeats = kind.Wingbeats };
         m.Place(at, yaw); m.Grounded = true; return m;
     }
+
+    /// <summary>Null for a kind this version does not have.</summary>
+    public static MountDef? DefOf(Content.IContentDb content, MountKind kind) { foreach (var d in content.All<MountDef>()) if (d.Kind == kind) return d; return null; }
 
     /// <summary>Drawn from the world's own random numbers, so the same play gives the same world.</summary>
     internal static Guid NewGuid(ref SimRandom r) { Span<byte> b = stackalloc byte[16]; BitConverter.TryWriteBytes(b, r.NextULong()); BitConverter.TryWriteBytes(b[8..], r.NextULong()); return new(b); }
