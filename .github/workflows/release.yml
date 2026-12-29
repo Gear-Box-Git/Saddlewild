@@ -21,11 +21,15 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with: { name: saddlewild-windows, path: Saddlewild }
+      - uses: actions/download-artifact@v8
+        with: { name: saddlewild-server-windows, path: Saddlewild-server }
       - name: Pack, add checksums and publish
         run: |
           grep -q "config/version=\"${TAG#v}\"" game/project.godot || { echo "The tag and the version in project.godot differ"; exit 1; }
           notes=docs/releases/$TAG.md; test -s "$notes"
           cp docs/PLAYING.md Saddlewild/README.txt; cp docs/third-party.md Saddlewild/THIRD-PARTY.txt; cp game/ui/font/OFL.txt Saddlewild/FONT-LICENCE.txt
           zip -qr "Saddlewild-$TAG-windows.zip" Saddlewild
-          sha256sum "Saddlewild-$TAG-windows.zip" > SHA256SUMS.txt
-          gh release create "$TAG" "Saddlewild-$TAG-windows.zip" SHA256SUMS.txt --title "Saddlewild $TAG" --notes-file "$notes" --prerelease
+          rm -f Saddlewild-server/*.pdb; cp docs/SERVER.md Saddlewild-server/README.txt; cp docs/third-party.md Saddlewild-server/THIRD-PARTY.txt
+          zip -qr "Saddlewild-server-$TAG-windows.zip" Saddlewild-server
+          sha256sum "Saddlewild-$TAG-windows.zip" "Saddlewild-server-$TAG-windows.zip" > SHA256SUMS.txt
+          gh release create "$TAG" "Saddlewild-$TAG-windows.zip" "Saddlewild-server-$TAG-windows.zip" SHA256SUMS.txt --title "Saddlewild $TAG" --notes-file "$notes" --prerelease

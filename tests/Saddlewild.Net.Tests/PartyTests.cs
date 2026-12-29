@@ -190,6 +190,14 @@ public class PartyTests(ITestOutputHelper say)
         ada.Do(new AskToTrade(p.OnHost(bo).Id)); p.Run(1); bo.Do(new AskToTrade(ada.Me!.Id)); p.Run(1); var pile = ada.Me.Items!.Bag.Last(i => i.Def == scrap); ada.Do(new OfferItem(pile.Uid, 6)); p.Run(1); Assert.Equal(6, table!.Theirs.Single().Count);
         int kept = 0; ada.Kept += _ => kept++; bo.Kept += _ => kept++; ada.Do(new AgreeToTrade(table.Version)); bo.Do(new AgreeToTrade(table.Version)); p.Run(1); Assert.Equal(before + 6, bo.Me!.Items!.Count(scrap)); Assert.InRange(kept, 2, 4); Assert.Equal(before + 6, bo.Character!.Bag.Where(i => i.Def == scrap).Sum(i => i.Count));
     }
+    [Fact] public void AServerWithoutAPlayerRunsTheRealWorld()
+    {
+        var net = new BadNetwork(); var w = Story.Open(7); using var host = new NetHost(w, null, net.Host); var ada = CharacterSave.Fresh("Ada", HeroClass.Warden); NetClient Come() => new(net.Connect(), new("Ada", ada.Class, ada));
+        void Run(NetClient c, int ticks) { for (int i = 0; i < ticks; i++) { net.Advance(1000 / 60f); host.Step(default); c.Step(default); } }
+        using var c = Come(); Run(c, 240); Assert.Equal(SessionState.Playing, c.State); Assert.Equal(1, c.Me!.Level); Assert.Null(c.Me.Companion); Assert.Contains(w.Context.Actors, a => a is Mount { State: Saddlewild.Sim.Mounts.MountState.Trapped });
+        // Whoever comes back stands where they were.
+        host.Guests.Single().Place(w.OnGround(12, 9), 0); Run(c, 60); c.Leave(); Run(c, 120); Assert.Empty(host.Guests); using var again = Come(); Run(again, 240); Assert.Equal(SessionState.Playing, again.State); Assert.True(Vector3.Distance(w.OnGround(12, 9), again.Me!.Feet) < 1);
+    }
     [Fact] public void ADamagedCharacterIsRefused()
     {
         var net = new BadNetwork(); var (w, me, _) = FirstField.Create(packs: false); using var host = new NetHost(w, me, net.Host); var line = net.Connect(); var m = new WireWriter(); m.U8(1); m.U16(Protocol.Version); m.U64(WorldCheck.BuildStamp); m.Text("Odd"); m.U8(0); m.U32(0); line.Send(0, Channel.Events, m.Written);
