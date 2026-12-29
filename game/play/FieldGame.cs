@@ -48,7 +48,7 @@ public sealed partial class FieldGame : Node3D
     void Begin()
     {
         _begun = true; _waiting?.QueueFree(); (_world, _hero) = (_session.World!, _session.Me!);
-        if (_story && (_folder != "" || Online.Bot)) _reader = new(_world, _hero) { AnswerDelay = 240 }; else if (_folder != "" || _bench || _trial || Online.Bot) _bot = new(_world, _hero); if (_bot is not null && Online.Rescue) _rescuer = new(_world, _hero); if (_bot is not null && Online.Fly) _flier = new(_world, _hero);
+        if (_story && (_folder != "" || Online.Bot)) _reader = new(_world, _hero) { AnswerDelay = 240, Region = _from }; else if (_folder != "" || _bench || _trial || Online.Bot) _bot = new(_world, _hero); if (_bot is not null && Online.Rescue) _rescuer = new(_world, _hero); if (_bot is not null && Online.Fly) _flier = new(_world, _hero);
         AddChild(_sky = new()); _sky.Start(_world.Terrain.Seed, _world.Terrain.WaterLevel);
         AddChild(_terrain = new()); _terrain.Start(_world.Terrain.Generator, _world.Terrain.Seed);
         AddChild(_cubes = new()); _cubes.Start(_world.Terrain); AddChild(_loot = new());

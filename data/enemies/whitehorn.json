@@ -4,7 +4,7 @@
     "attacks": [
       {"name": "lance", "windup": 0.8, "active": 0.12, "recovery": 0.75, "range": 7.5, "arcDegrees": 40, "power": 0.1, "poseKey": "lance", "soundKey": "shard.windup", "blockable": true, "cooldown": 2.6, "minRange": 2.6, "knock": 4, "style": "Line", "width": 1.4},
       {"name": "spin", "windup": 0.55, "active": 0.16, "recovery": 0.6, "range": 2.1, "arcDegrees": 360, "power": 0.08, "poseKey": "spin", "soundKey": "shard.windup", "blockable": true, "cooldown": 2.0, "knock": 5},
-      {"name": "shatter", "windup": 0.7, "active": 0.1, "recovery": 0.1, "range": 0.1, "arcDegrees": 360, "power": 0.09, "poseKey": "defeated", "soundKey": "shard.windup", "blockable": false, "radius": 2.2, "knock": 4, "weight": 0} ] },
+      {"name": "shatter", "windup": 0.9, "active": 0.1, "recovery": 0.1, "range": 0.1, "arcDegrees": 360, "power": 0.09, "poseKey": "defeated", "soundKey": "shard.windup", "blockable": false, "radius": 2.8, "knock": 4, "weight": 0} ] },
   {"id": "enemy.fraught_wolf", "nameKey": "enemy.fraught_wolf", "region": "Whitehorn", "rank": "Normal", "healthScale": 1.05, "damageScale": 1.0, "moveSpeed": 6.6, "calmable": true, "lootTable": "loot.beast",
     "voice": "wolf", "halfWidth": 0.45, "height": 1.2, "sight": 17, "standoff": 5.5, "circling": 0.7, "tactic": "Flank",
     "attacks": [

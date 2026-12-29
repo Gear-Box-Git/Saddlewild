@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Saddlewild.Game.Ui;
 using Saddlewild.Sim.Content;
@@ -13,18 +14,27 @@ namespace Saddlewild.Game.Play;
 /// <summary>The real game on top of the field: people, talks, quests and saving. "-- --field" starts the old practice field instead.</summary>
 public sealed partial class FieldGame
 {
-    bool _story; SaveStore? _store; Autosave? _autosave; DialoguePanel _talk = null!; QuestCard _card = null!; PeopleView _people = null!; string? _note; bool _toldTrouble; StoryBot? _reader;
+    bool _story; Region _from = Region.MarrowFord; SaveStore? _store; Autosave? _autosave; DialoguePanel _talk = null!; QuestCard _card = null!; PeopleView _people = null!; string? _note; bool _toldTrouble; StoryBot? _reader;
 
     (SimWorld, Sim.Actors.Hero) BeginStory()
     {
         // A recording or a check must not touch, or depend on, anyone's saves.
         CharacterSave character; WorldSave world;
+        if (_folder != "" && ContentDb.Load().All<QuestDef>().FirstOrDefault(q => q.Id.Value == $"quest.main.{From():00}") is { Region: not Region.MarrowFord } later) { _from = later.Region; return Later(later); }
         if (_folder != "" || Array.IndexOf(OS.GetCmdlineUserArgs(), "--screens") >= 0) (character, world) = (_folder == "" ? CharacterSave.Fresh("Rider", Online.Kind ?? default) with { Level = FirstField.HeroLevel } : Chapter(CharacterSave.Fresh("Rider", Online.Kind ?? default)), WorldSave.Fresh("The Reach", FirstField.Seed));
         else { _store = Saves(); (character, world) = Story.Continue(_store, out _note, Online.Kind); _autosave = new(_store, character, world); }
         (Online.Character, Online.Home) = (character, world.Id); return Story.Create(character, world);
     }
 
     /// <summary>"--chapter 4" starts a recording at the fourth main quest, at a level that suits it.</summary>
+    static int From() { var a = OS.GetCmdlineUserArgs(); int i = Array.IndexOf(a, "--chapter"); return i < 0 ? 0 : int.Parse(a[i + 1], System.Globalization.CultureInfo.InvariantCulture); }
+    /// <summary>A chapter beyond Marrow Ford opens at that region's first campfire, with its own earlier quests done.</summary>
+    static (SimWorld, Sim.Actors.Hero) Later(QuestDef from)
+    {
+        var (w, h) = Sim.Balance.Journey.Arrive(Online.Kind ?? default, from.Region);
+        foreach (var q in w.Context.Content.All<QuestDef>()) if (q.Main && q.Region == from.Region && string.CompareOrdinal(q.Id.Value, from.Id.Value) < 0) { h.Facts.Add(Facts.Started(q.Id), 1); h.Facts.Add(Facts.Done(q.Id), 1); }
+        return (w, h);
+    }
     static CharacterSave Chapter(CharacterSave c)
     {
         var a = OS.GetCmdlineUserArgs(); int i = Array.IndexOf(a, "--chapter"); if (i < 0) return c;
