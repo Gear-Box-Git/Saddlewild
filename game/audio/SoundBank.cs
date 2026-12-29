@@ -166,6 +166,9 @@ public partial class SoundBank : Node
 
     public void StopLoop(LoopHandle? handle) { if (handle is not null) handle.Stopping = true; }
 
+    public bool Has(string id) => _sounds.ContainsKey(id);
+    public bool HasTheme(string name) => _themes.ContainsKey(name);
+
     /// <summary>Fades the present theme out, then starts another.</summary>
     public void FadeTo(string name) => _next = name;
 

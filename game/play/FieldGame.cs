@@ -270,8 +270,8 @@ public sealed partial class FieldGame : Node3D
             case LeaptOff l: if (Mine(l.Player)) _leaps++; _views[l.Player].SitOn(null); _views[l.Player].Anim.PlayAction("leap_off"); _sound.PlayAt("mount.leap_off", _views[l.Player].Feet); _cubes.Puff(_views[l.Player].Feet, Vector3.Zero, 8); break;
             case MountCalled c: if (Mine(c.Hero)) { _calls++; _answer = .75f; } _sound.PlayAt("player.whistle", _views[c.Hero].Feet); if (!_views[c.Hero].Actor.Action.Running) _views[c.Hero].Anim.PlayAction("whistle"); break;
             case MountedUp m: _sound.PlayAt("mount.up", _views[m.Hero].Feet); _views[m.Hero].SitOn(_views[m.Mount]); _views[m.Hero].Anim.PlayAction("mount_up"); _cubes.Puff(_views[m.Mount].Feet, Vector3.Zero, 8); break;
-            case Spat s: if (_views.TryGetValue(s.From, out var spitter)) _sound.PlayAt("spitter.spit", spitter.Feet); break;
-            case Splashed s: _cubes.Burst(Conv.View(s.At), Vector3.Up * 2, 16, 4, .17f, Goo); _sound.PlayAt("spitter.splat", Conv.View(s.At)); break;
+            case Spat s: if (_views.TryGetValue(s.From, out var spitter)) _sound.PlayAt(spitter.Actor is Enemy by && _sound.Has(Voice(by, "shoot")) ? Voice(by, "shoot") : "spitter.spit", spitter.Feet); break;
+            case Splashed s: _cubes.Burst(Conv.View(s.At), Vector3.Up * 2, 16, 4, .17f, Splash); _sound.PlayAt("spitter.splat", Conv.View(s.At)); break;
             case Healed h: if (h.Why == "potion") { _sound.PlayAt("player.potion", _views[h.Actor].Feet); _views[h.Actor].Anim.PlayAction("drink"); } _cubes.Sparkle(_views[h.Actor].Feet, h.Why == "potion" ? 26 : 8, Mending); if (h.Amount >= 5) _hud.Pop(_views[h.Actor].Feet + Vector3.Up * 2, $"+{h.Amount}", "", new("8fe39a"), 30); break;
             case HeroReturned r: _views[r.Hero].SitOn(null); _views[r.Hero].Anim.StopAction(); _cubes.Sparkle(Conv.View(_views[r.Hero].Actor.Feet), 30, Golden); if (!Mine(r.Hero)) break; _camera.Snap(); if (r.Why != "defeated") _hud.Banner("Back on solid ground", ""); break;
             case HelpedUp r: _views[r.Hero].Anim.StopAction(); _cubes.Sparkle(Conv.View(_views[r.Hero].Actor.Feet), 30, Mending); _sound.PlayAt("player.potion", _views[r.Hero].Feet); break;
@@ -287,9 +287,9 @@ public sealed partial class FieldGame : Node3D
         var def = _world.Context.Content.Get<ItemDef>(l.Item); string name = ItemLooks.Name(_world.Context.Content, def.NameKey); var colour = ItemLooks.Of(def, l.Rarity);
         _loot.Toss(def, l.Rarity, l.Count, Conv.View(l.At), () =>
         {
-            var at = _views[_hero.Id].Feet; _sound.Play("ui.loot", def.Wearable ? 1 : .6f); _cubes.Sparkle(at, def.Wearable ? 14 : 3, [colour, new("ffffff")]);
+            var at = _views[_hero.Id].Feet; _sound.Play("ui.loot", def.Made ? 1 : .6f); _cubes.Sparkle(at, def.Made ? 14 : 3, [colour, new("ffffff")]);
             _lootLine = _time - _lootAt < .7f ? (_lootLine + 1) % 4 : 0; _lootAt = _time;       // several at once stand above each other
-            _hud.Pop(at + Vector3.Up * (2.1f + _lootLine * .45f), def.Wearable || l.Count == 1 ? name : $"{name} ×{l.Count}", l.ToChest ? "sent to your chest" : def.Wearable ? ItemLooks.Name(_world.Context.Content, "rarity." + l.Rarity.ToString().ToLowerInvariant()) : "", colour.Lightened(.35f), def.Wearable ? 34 : 28);
+            _hud.Pop(at + Vector3.Up * (2.1f + _lootLine * .45f), def.Made || l.Count == 1 ? name : $"{name} ×{l.Count}", l.ToChest ? "sent to your chest" : def.Made ? ItemLooks.Name(_world.Context.Content, "rarity." + l.Rarity.ToString().ToLowerInvariant()) : "", colour.Lightened(.35f), def.Made ? 34 : 28);
         });
     }
     float _lootAt = -9; int _lootLine;

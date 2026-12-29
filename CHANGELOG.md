@@ -4,6 +4,7 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Every region and boss can have music and sounds of its own.
 - Balance: ordinary creatures, elites and Mother Snapper last as long as they should for every class, and levels come more slowly: about an hour to level 5. Weapon cubes are rarer, so a weapon takes longer to fill. Snapper Hollow opens at level 5.
 - Fraught beasts can be calmed. Tire one out, stand close, hum and keep still. It counts as beaten, gives more experience, and settles the rest of its pack a little.
 - Mother Snapper opens her second and third phases with a call for help, and is quicker in the last one.
@@ -11,6 +12,11 @@ This project follows [semantic versioning](https://semver.org).
 - A guest who leaves and comes back stands where they were.
 - Invites: letting friends in makes a line of text to send them, which finds your world and lets them in. The game asks your router to open the way.
 - Trading between players, and a page that shows who is riding with you. A host can remove a player there.
+- The stable: a page with your mounts in their stalls, where you choose who comes along, name them, feed them, dress them and let them go.
+- Mounts have levels of their own and learn as you do; one that has fallen behind catches up at double speed. Riding, fighting side by side and feeding win their trust, up to five hearts, and each heart makes them stronger.
+- Tack for mounts: four saddles, four coats and four bells, found as loot. It shows on the mount, and can be tempered or broken down like other gear.
+- The whole Riding column of the skill tree works: Bond, Saddle Strike, Leap Off, Whistle and Tack.
+- A mount beside you fights whoever you are striking at, and stands by you when you are down.
 - Friends of different levels fight side by side as equals.
 - Three more classes, each with its own weapon, four skills on foot and riding, sounds and effects: Fletcher (bow), Stormhand (staff) and Slipknife (twin blades). Choose one on the class screen.
 - Menus for skills, the smithy, the bag, the journal, friends and settings, and a screen to choose who you are. They work with a pad, the keyboard or the mouse.
