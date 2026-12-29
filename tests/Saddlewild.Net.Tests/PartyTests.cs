@@ -1,3 +1,4 @@
+using Saddlewild.Sim.Save;
 using System.Diagnostics; using System.Numerics;
 using Saddlewild.Net; using Saddlewild.Sim.Actors; using Saddlewild.Sim.Combat; using Saddlewild.Sim.Core; using Saddlewild.Sim.Items; using Saddlewild.Sim.Net;
 using Xunit; using Xunit.Abstractions;
@@ -86,6 +87,43 @@ public class PartyTests(ITestOutputHelper say)
         for (int i = 0; i < 5; i++) { last = c.Do(new Unstick()); p.Run(0.1f); } Assert.Equal(5u, last); p.Run(2); Assert.Equal(5, rescued); Assert.Equal(5u, c.Me!.LastCommand); Assert.Empty(p.World.Context.Commands);
         for (int i = 0; i < 400; i++) c.Do(new Unstick()); p.Run(4); Assert.Equal(SessionState.Ended, c.State); Assert.Contains("too much", c.Ended);          // a flood is refused
     }
+    /// <summary>More than the bag holds goes to the chest, and things this version does not know are kept.</summary>
+    static void NothingLost(CharacterSave now) => Assert.Equal(400, now.Bag.Concat(now.OverflowChest).Count(i => i.Def.Value.StartsWith("item.unknown.", StringComparison.Ordinal)));
+    static CharacterSave Traveller() => CharacterSave.Fresh("Ada", HeroClass.Warden) with { Level = 4, Xp = 70, Potions = 2, Facts = new Dictionary<string, int> { ["met.miller"] = 1 }, PlayedSeconds = 100, Place = new(Guid.NewGuid(), new(5, 6, 7), 1, default), Stable = [new(Guid.NewGuid(), Saddlewild.Sim.Mounts.MountKind.Emberjack, 0, "Cinder", 3, 0, 0, [])],
+        Bag = [.. Enumerable.Range(0, 400).Select(i => new Saddlewild.Sim.Items.ItemInstance(Guid.NewGuid(), new("item.unknown." + i), 1, default, 1, []))] };
+    [Theory, InlineData(false), InlineData(true)] public void YouBringYourCharacterAndTakeThemHome(bool hostCloses)
+    {
+        using var p = new Party(0, 150, 30, 0.05f, packs: false) { Script = _ => new(0, 0, North, 0, 0) }; var was = Traveller(); int kept = 0; var c = p.Join("Ada", character: was); c.Kept += _ => kept++; p.Run(4);
+        var h = p.OnHost(c); Assert.Equal((4, 2, was.Id, 1), (h.Level, h.Potions, h.Character, h.Facts.All["met.miller"])); Assert.True(h.Xp > 70, "finding a new place is worth something"); Assert.Equal(h.Xp, c.Me!.Xp); Assert.Equal((4, 1), (c.Me!.Level, c.Me.Facts.All["met.miller"]));
+        Assert.Equal(was.Stable[0].Id, h.Companion!.Record); Assert.Equal(h.Companion.Id, c.Me.Companion!.Id); Assert.Single(c.World!.Context.Actors, a => a is Mount);      // their own mount, and only that one
+        Assert.Contains(h.Facts.All, f => f.Key.StartsWith("visited.", StringComparison.Ordinal)); Assert.Equal(h.Facts.All.OrderBy(f => f.Key), c.Me.Facts.All.OrderBy(f => f.Key));      // what was learned here is known on both sides
+        var twin = p.Join("Ada again", character: was); p.Run(2); Assert.Contains("already here", twin.Ended);
+        h.Xp = 190; p.Run(14); Assert.Equal(1, kept); Assert.Equal(190, c.Character!.Xp);                          // every 15 seconds
+        h.Xp = 195; h.Potions = 1; if (hostCloses) p.Host.Close(); else c.Leave(); p.Run(2); Assert.Equal(SessionState.Ended, c.State);
+        var now = c.Character; Assert.Equal((was.Id, "Ada", 4, 195L, 1, was.Place), (now.Id, now.Name, now.Level, now.Xp, now.Potions, now.Place)); NothingLost(now); Assert.InRange(now.PlayedSeconds, 116, 123); Assert.Equal("Cinder", Assert.Single(now.Stable).Name);
+        if (!hostCloses) Assert.DoesNotContain(p.World.Context.Actors, a => a is Hero or Mount);
+    }
+    /// <summary>The host's program ends straight after closing, over real sockets and a poor line. The player and the line run on their own thread, as on another machine.</summary>
+    [Fact] public void AHostThatQuitsStillSendsEveryoneHome()
+    {
+        var (w, me, _) = FirstField.Create(packs: false); var ears = UdpTransport.Listen(0); var host = new NetHost(w, me, ears); using var relay = new BadRelay(0, ears.Port) { PingMs = 150, JitterMs = 20, Loss = 0.02f };
+        var c = new NetClient(UdpTransport.Join("127.0.0.1:" + relay.Port), new("Ada", default, Traveller())); var stop = false;
+        var elsewhere = new Thread(() => { while (!Volatile.Read(ref stop)) { relay.Pump(); if (c.State != SessionState.Ended) c.Step(default); else c.Dispose(); Thread.Sleep(3); } }); elsewhere.Start();
+        try
+        {
+            Hero? h = null; for (int i = 0; i < 2000 && h is null; i++) { host.Step(default); h = w.Context.Actors.OfType<Hero>().FirstOrDefault(a => a != me); Thread.Sleep(5); }
+            Assert.NotNull(h); for (int i = 0; i < 100; i++) { host.Step(default); Thread.Sleep(5); }
+            h.Xp = 99; var clock = Stopwatch.StartNew(); host.Dispose(); say.WriteLine($"closing took {clock.ElapsedMilliseconds} ms"); Assert.True(clock.ElapsedMilliseconds < 2500); Thread.Sleep(400);
+        }
+        finally { Volatile.Write(ref stop, true); elsewhere.Join(); }
+        Assert.Equal(SessionState.Ended, c.State); Assert.Equal(99, c.Character!.Xp); NothingLost(c.Character);
+    }
+    [Fact] public void ADamagedCharacterIsRefused()
+    {
+        var net = new BadNetwork(); var (w, me, _) = FirstField.Create(packs: false); using var host = new NetHost(w, me, net.Host); var line = net.Connect(); var m = new WireWriter(); m.U8(1); m.U16(Protocol.Version); m.U64(WorldCheck.BuildStamp); m.Text("Odd"); m.U8(0); line.Send(0, Channel.Events, m.Written);
+        var bytes = SaveFormats.Character.Write(Traveller()); bytes[^20] ^= 1; m.Clear(); m.U8(2); m.U64(WorldCheck.TerrainHash(w.Terrain.Generator, w.Terrain.Seed)); m.Var((ulong)bytes.Length); m.Raw(bytes); line.Send(0, Channel.Events, m.Written);
+        for (int i = 0; i < 5; i++) { net.Advance(17); host.Step(default); } string last = ""; while (line.TryReceive(out _, out _, out var data)) { var r = new WireReader(data.Span); if (r.U8() == 33) last = r.Text(); } Assert.Contains("could not read your character", last); Assert.Single(w.Context.Actors, a => a is Hero);
+    }
     [Fact] public void TheHostsOwnChoicesWorkTheSameWay()
     { var (w, me, _) = FirstField.Create(packs: false); using var h = new NetHost(w, me); for (int i = 0; i < 90; i++) h.Step(new(0, 0, North, 0, 0)); Assert.Equal(1u, h.Do(new Unstick())); h.Step(default); Assert.Equal(1u, me.LastCommand); Assert.True(Vector3.Distance(me.Feet, me.Campfire) < 0.5f); }
 
@@ -103,7 +141,7 @@ public class PartyTests(ITestOutputHelper say)
         for (int i = 0; i < 1500; i++)
         {
             net.Advance(17); if (i % 5 == 0) { var bad = net.Connect(); net.Advance(0.1); host.Step(default); var hello = new WireWriter(); hello.U8(1); hello.U16(Protocol.Version); hello.U64(WorldCheck.BuildStamp); hello.Text("Bad"); hello.U8(0); if (i % 10 == 0) bad.Send(0, Channel.Events, hello.Written);
-                for (int k = 0; k < 4; k++) { int n = r.Range(0, b.Length); for (int j = 0; j < n; j++) b[j] = (byte)r.NextULong(); if (n > 0) b[0] = (byte)r.Range(0, 5); bad.Send(0, Channel.Events, b.AsSpan(0, n)); } net.Advance(1); host.Step(default); bad.Dispose(); }
+                for (int k = 0; k < 4; k++) { int n = r.Range(0, b.Length); for (int j = 0; j < n; j++) b[j] = (byte)r.NextULong(); if (n > 0) b[0] = (byte)r.Range(0, 6); bad.Send(0, Channel.Events, b.AsSpan(0, n)); } net.Advance(1); host.Step(default); bad.Dispose(); }
             host.Step(new(0, 0, North, 0, 0)); good.Step(default); if (i == 20) Assert.Equal(SessionState.Playing, good.State);
         }
         Assert.Equal(SessionState.Playing, good.State); Assert.Equal(2, w.Context.Actors.Count(a => a is Hero)); Assert.True(float.IsFinite(me.Feet.Length()));
@@ -116,7 +154,7 @@ public class PartyTests(ITestOutputHelper say)
             var net = new BadNetwork((ulong)run); var (w, me, _) = FirstField.Create(); using var host = new NetHost(w, me, net.Host); using var c = new NetClient(net.Connect(), new("Me", default));
             for (int i = 0; i < 90; i++)
             {
-                net.Advance(17); host.Step(default); if (i > 40) { int n = r.Range(1, b.Length); for (int j = 0; j < n; j++) b[j] = (byte)r.NextULong(); b[0] = (byte)r.Range(32, 41); net.Host.Send(1, i % 2 == 0 ? Channel.Snapshot : Channel.Events, b.AsSpan(0, n)); }
+                net.Advance(17); host.Step(default); if (i > 40) { int n = r.Range(1, b.Length); for (int j = 0; j < n; j++) b[j] = (byte)r.NextULong(); b[0] = (byte)r.Range(32, 42); net.Host.Send(1, i % 2 == 0 ? Channel.Snapshot : Channel.Events, b.AsSpan(0, n)); }
                 c.Step(default);
             }
             Assert.True(c.State == SessionState.Playing || c.Ended is { Length: > 0 });

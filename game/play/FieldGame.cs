@@ -34,12 +34,12 @@ public sealed partial class FieldGame : Node3D
     public override void _Ready()
     {
         ProcessMode = ProcessModeEnum.Always;
-        ReadArguments(); Online.ReadArguments(); _session = Online.Start(_story ? BeginStory : null);
+        ReadArguments(); Online.ReadArguments(); PackForJourney(); _session = Online.Start(_story ? BeginStory : null); if (_session is NetClient guest && _store is { } store) guest.Kept += store.Put;
         if (_session.World is not null) { Begin(); return; }
         _waiting = new Label { Text = "Joining…", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }; _waiting.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _waiting.AddThemeFontOverride("font", Hud.Weight(650)); _waiting.AddThemeFontSizeOverride("font_size", 46); AddChild(_waiting);
     }
-    public override void _ExitTree() { LeaveStory(); _session.Dispose(); }
+    public override void _ExitTree() { LeaveStory(); Online.Finish(_session); KeepGuest(); }
 
     /// <summary>Another world: a friend's, or your own again. The scene starts afresh.</summary>
     void Leave(string? notice) { Online.Notice = notice; _begun = false; SetProcess(false); GetTree().Paused = false; GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene); }
