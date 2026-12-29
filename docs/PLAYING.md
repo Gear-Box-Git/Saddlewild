@@ -26,7 +26,12 @@ On a Pondback, press jump to dive and look up or down to steer. Hold jump to ris
 
 A Hushwing has five wingbeats, shown under your level. Each gains height; after that it glides and never drops. Landing gives them all back. Its own skill, Talon Drop, dives on the creature inside the gold corners.
 
-Every key and pad button can be changed under Menu, Settings, Controls. If the new one is already in use, the two swap. Text size, calmer motion, captions and loudness are there too.
+Every key and pad button can be changed under Menu, Settings, Controls. If the new one is already in use, the two swap. Loudness is there too.
+
+Press Settings on the first screen (R, or Y on a pad) to set these before you start:
+- **Reading and seeing:** text size, captions for sounds, bolder warning signs, brighter nights, and how thick rain, mist and dust may get.
+- **Motion and flashes:** less camera motion, how much the camera shakes, and softer flashes.
+- **Difficulty:** Story, Gentle, Normal or Fierce. It changes only the damage you and your mount take and deal, and you can change it at any time.
 
 First choose who you are. The bottom of each menu always shows what the buttons do there. You gain a skill point with each level; take points back for free beside a campfire. Cook at a campfire and have a smith make things on the Craft page, which Interact opens there; eat a meal from the bag. In the bag you can wear what you find, break it down for scrap, and use scrap to bring old gear up to your level. In the smithy, put cubes on your weapon one at a time.
 

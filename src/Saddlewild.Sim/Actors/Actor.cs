@@ -76,6 +76,8 @@ public sealed class Hero : Actor
     public int RewardLevel(int from) => PartyHigh == 0 ? from : Math.Min(from, Level + 3);
     /// <summary>What is left of a lunge towards a target, or negative without one.</summary>
     public float LungeGap = -1;
+    /// <summary>Chosen by this player. See DifficultyDef.</summary>
+    public Difficulty Difficulty = Difficulty.Normal;
     public float DamageBonus => (RallyLeft > 0 ? 1.2f : 1f) * (HawkLeft > 0 ? HeroSystem.HawkBonus : 1);
     /// <summary>The number of the last command the host has handled.</summary>
     public uint LastCommand;

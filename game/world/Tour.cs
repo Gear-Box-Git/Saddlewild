@@ -10,13 +10,13 @@ namespace Saddlewild.Game.World;
 /// "-- --ride [seed]" flies 2 km in a straight line at 52 m/s, four times an Emberjack's pace, and reports how long the main thread took for land each frame.</summary>
 public sealed partial class Tour : Node3D
 {
-    TerrainView _land = null!; SkyView _sky = null!; readonly ReachGenerator _reach = new(); uint _seed = FirstField.Seed; string[] _views = []; string _folder = ""; int _view = -1, _wait, _frames; Camera3D _camera = null!; bool _ride; float _along; readonly System.Collections.Generic.List<double> _cost = [];
+    TerrainView _land = null!; WeatherView _weather = null!; SkyView _sky = null!; readonly ReachGenerator _reach = new(); uint _seed = FirstField.Seed; string[] _views = []; string _folder = ""; int _view = -1, _wait, _frames; Camera3D _camera = null!; bool _ride; float _along; readonly System.Collections.Generic.List<double> _cost = [];
 
     public override void _Ready()
     {
         var a = OS.GetCmdlineUserArgs(); _ride = a[0] == "--ride"; int k = _ride ? 1 : 2; if (!_ride) _folder = a[1];
         if (a.Length > k && uint.TryParse(a[k], NumberStyles.None, CultureInfo.InvariantCulture, out uint s)) { _seed = s; k++; }
-        _views = a[k..]; AddChild(_sky = new()); _sky.Start(_seed, ReachGenerator.WaterCube * SimConst.CubeSize + .35f); AddChild(_land = new()); _land.Start(_reach, _seed);
+        _views = Array.FindAll(a[k..], v => v.Contains(':')); AddChild(_sky = new()); _sky.Start(_seed, ReachGenerator.WaterCube * SimConst.CubeSize + .35f); AddChild(_land = new()); _land.Start(_reach, _seed); AddChild(_weather = new()); _weather.Start(new VoxelWorld(_reach, _seed, ReachGenerator.WaterCube * SimConst.CubeSize + .35f));
         AddChild(_camera = new() { Near = .1f, Far = 2600, Fov = 62 }); _camera.MakeCurrent(); if (!_ride) Next();
     }
 
@@ -33,6 +33,7 @@ public sealed partial class Tour : Node3D
     {
         if (_ride) { Ride(); return; }
         _land.Follow(_camera.Position); RenderingServer.RenderLoopEnabled = _land.Pending == 0; if (_land.Pending > 0) return;
+        if (SkyView.Forced is { } sky) _weather.Follow(_camera.Position, Weather.Of(sky.Kind), _reach.RegionAt(_seed, _camera.Position.X, _camera.Position.Z) == Sim.Content.Region.Fernreach ? 1 : 0, _sky.Night, (float)delta);
         if (++_wait == 3) Save();
     }
 

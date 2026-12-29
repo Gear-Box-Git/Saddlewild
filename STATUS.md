@@ -25,7 +25,12 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - Cooking and crafting (`Items/Recipes.cs`, `data/recipes`, `data/forage`): see [docs/items.md](docs/items.md). Only Marrow Ford has plants and a smith; a new region needs patches in `data/forage` and a `Smith` spot.
 - Menus (`game/ui`): `ClassStart` first, then `ScreenHost` over the running game. A screen reads and asks only through `IBook`, so it never changes the rules itself. Skill points live in `Sim/Progression/SkillBook.cs`, controls in `game/play/ControlMap.cs`.
 
+- Sky (`Sim/World/WorldSky.cs`, `data/world/climate.json`): time of day and weather, the same on every machine. `SimContext.Now` is the time in days and `WorldSky.IsNight(ctx.Now)` says whether it is night. Drawn by `SkyView`, `WeatherView` and `FieldGame.Sky.cs`. Weather changes no rules yet.
+- Difficulty (`Sim/Combat/Difficulty.cs`, `data/tuning/difficulty.json`): per player, damage taken and dealt only. Balance everything at Normal, which multiplies by 1.
+- Access options: text size, captions, bolder signs, night light, haze, shake, flashes. Each is a key in `Options.Usual`, a row in `SettingsScreen` and a line in `FieldGame.Option`.
+
 ## Where to join in
+- **Warnings:** anything a player must react to needs a shape or a mark as well as a colour. `Hud.Marks` is on for bolder signs. A new sound that warns needs a caption in `tools/audio`.
 - **Menus:** build with `UiKit`, so text size and pad focus work by themselves. An icon is a picture in letters in `PixelIcons`.
 - **Places:** each is a level pad with a simple stand-in building from `Structure`. Region work replaces those one by one; `data/world/<region>` holds the places, `data/text/en` their names. Folders ending in a language, such as `x.en.json`, are not built in: .NET takes them for translations.
 - **Creatures and bosses:** a row in `data/enemies`, a model and a voice. See [docs/creatures.md](docs/creatures.md).
@@ -49,6 +54,8 @@ godot --headless --path game -- --screens test
 xvfb-run -a -s "-screen 0 1600x900x24" godot --path game --resolution 1600x900 -- --screens /tmp/pictures 1.4 Skills Bag
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --story --record /tmp/pictures 100 2100 400
 ```
+Add `--sky 0.9 storm` to a recording, a view or play to hold one time of day (0 to 1, noon is 0.5) and one weather (`clear`, `cloudy`, `rain`, `storm`, `mist`, `snow`, `dust`). Add `--set text=1.4 marks=1 captions=1` to try options without touching your own. `Settings3` in a list of screens opens that page of the settings.
+
 The first saves pictures of a Cragram going up a cliff; `cliff.side`, `cliff.slide`, `cliff.moss` and `cliff.butt` show it from the side, out of grip, being tamed and using Headbutt. The next saves pictures of the scripted player from tick 60 to 420, every 90. The third times 20 seconds of play. The fourth saves pictures of the land from any spot (name:x,z,height,yaw,pitch). The fifth crosses 2 km and times the land's share of each frame. The sixth records a scripted player winning their first Emberjack; start the game with `-- --rescue` to play that yourself. The seventh presses every button in every menu and then plays from the start screen into the game with a pad. The eighth saves pictures of the menus at a text size, all of them if none are named. Ending a recording with `boss` instead of `rescue` films the scripted player against Mother Snapper. End with `shore` (try 170 1950 200) for a trip out to sea with a friend behind, or start with `-- --shore` to ride the Pondback yourself. End with `calm` for a hare being calmed, or `foes` for the newer attacks. Add `skills` or `saddle` after the last number, and `--class fletcher`, for a picture of each of a class's moves.
 
 `dotnet run -c Release --project tools/Balance` measures kill times for every class and mount and the pace of levelling; see [docs/design/05-balance.md](docs/design/05-balance.md).
@@ -81,10 +88,13 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 | `game/ui`, `Sim/Progression/SkillBook.cs`, `game/play/ControlMap.cs`, `game/play/PlayerInput.cs` | Menus and screens |
 | `src/Saddlewild.Sim/Quests`, `src/Saddlewild.Sim/Save`, `data/quests` | Quests and saves |
 | `src/Saddlewild.Sim/Items`, `data/items`, `data/loot` | Loot and weapon cubes |
+| `WorldSky.cs`, `climate.json`, `SkyView`, `WeatherView`, `FieldGame.Sky.cs`, `Difficulty.cs`, `difficulty.json`, access options | Weather and accessibility |
 | `Sim/Balance`, `tools/Balance`, `Formulas` | Balance |
 | Everything else | First playable field, until this table says otherwise |
 
 ## Not proven
+- What the access options are like for the people they are for. They were judged from pictures and scripted players only, and nobody has listened to the rain, wind, night and thunder.
+- What rain and night cost on a real graphics card.
 - How long real people take. The hour to level 5 is a scripted player's time with guesses added for reading, looking round and menus, and level 20 is projected from Marrow Ford alone.
 - Whether Mother Snapper is fun. Scripted Wardens of her level win in 2 to 6 minutes when careful and lose when careless. All four classes can win with scripted players; Fletcher and Stormhand find her hardest on foot.
 - Whether calming feels good, or is too easy or too fiddly. Only scripted players have done it.
@@ -93,7 +103,7 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 - Whether the hares, boars and bandits are fun. Scripted Wardens of the right level have beaten their packs, on foot and mounted; nobody has fought them by hand.
 - How taming feels in the hand. Scripted players finish it in 10 to 28 seconds; nobody has judged whether that is tense or slow.
 - How flying feels in the hand. Scripted riders take off, glide, dive and land, also at 150 ms; nobody has flown by hand.
-- Wild Hushwings should come out at night. There is no night yet, so they are there all day.
+- Wild Hushwings should come out at night. There is a night now (`WorldSky.IsNight`), but they do not use it yet and are there all day.
 - How the land feels to ride, and whether the change between rings catches the eye in motion. Only still pictures have been looked at.
 - Online play between two houses. It has run between separate programs on one machine, over a relay that delays and drops messages.
 - Frame rate on a real graphics card.

@@ -8,6 +8,12 @@ This project follows [semantic versioning](https://semver.org).
 - Shell Wall, the Pondback's saddle skill: hold it to block everything from the front for both riders. Raised at the last moment it throws back whoever struck. A boss is too heavy for that, and each of its blows costs breath.
 - A second seat: a friend can climb on behind you, fight from there and hop off whenever they like. The turtle carries them even if you leave the saddle.
 - The sea from below, with bubbles, moving light and muffled sound, and rings round whatever swims at the top.
+- Day and night: a day lasts 24 minutes, with dusk, a square moon, stars, fireflies and a little light around you. The world remembers the time.
+- Weather for each region: cloud, rain, thunderstorms, mist, snow in Whitehorn and blown dust in the Rustlands, with their own sounds. Rain stops at roofs and tree tops.
+- Difficulty: Story, Gentle, Normal and Fierce change the damage you take and deal. Friends can each play at their own.
+- Reading and seeing: captions stack up and point to where a sound comes from, bolder warning signs that need no sense of colour, brighter nights, and thinner rain and mist. Bars that run low show a mark as well as a colour.
+- Motion and flashes: camera shake has its own strength, and flashes can be softened.
+- Settings can be opened on the first screen, before the game begins. Large text no longer covers the mounts, the boss's health, your own, or the cards for wingbeats and wild animals.
 - Creatures in later regions will match your level within limits, so the three shards can be won in any order. Juniper and the reeve now say which bells fell silent and which way Odile went.
 - Every region and boss can have music and sounds of its own.
 - Balance: ordinary creatures, elites and Mother Snapper last as long as they should for every class, and levels come more slowly: about an hour to level 5. Weapon cubes are rarer, so a weapon takes longer to fill. Snapper Hollow opens at level 5.

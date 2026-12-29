@@ -66,7 +66,9 @@ public sealed partial class ActorView : Node3D
     }
     float _thin, _airFor;
 
-    public void Flash(float amount = 1) => _flash = amount;
+    /// <summary>1 for full flashes on a hit, less for those who want them softer.</summary>
+    public static float Brightness { get; set; } = 1;
+    public void Flash(float amount = 1) => _flash = amount * Brightness;
     float _faded; public void Fade(float amount) { if (amount == _faded) return; _faded = amount; Model.SetFade(MathF.Max(amount, MathF.Round(_thin * 16) / 16)); }
     public void Freeze(float seconds) => _freeze = MathF.Max(_freeze, seconds);
 
@@ -208,7 +210,7 @@ public sealed partial class ActorView : Node3D
         if (e.StaggerLeft > .35f) Anim.SetLocomotion("stagger");
         else if (e.Attack is { Style: AttackStyle.Rush } r && e.AttackTime >= r.Windup && e.AttackTime < r.Windup + r.Active) Anim.SetLocomotion("charge", SpeedNow, .05f);
         else if (SpeedNow > 3) Anim.SetLocomotion("run", SpeedNow); else if (SpeedNow > .25f) Anim.SetLocomotion("walk", SpeedNow); else Anim.SetLocomotion("idle", 0, .15f);
-        if (e.Attack is { } a && e.AttackTime < a.Windup && e.AttackTime > a.Windup * .72f) Model.SetFlash(.35f);          // the moment it commits
+        if (e.Attack is { } a && e.AttackTime < a.Windup && e.AttackTime > a.Windup * .72f) Model.SetFlash(.35f * Brightness);          // the moment it commits
         else if (_flash <= 0) Model.SetFlash(0);
     }
     void Pivot(float height) { var c = new Vector3(0, height * .5f, 0); var b = Basis.FromEuler(new(_tumble, 0, 0)); Model.Transform = new(b, c - b * c); }

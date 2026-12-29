@@ -4,6 +4,8 @@ uniform sampler2D depth_image : hint_depth_texture, filter_nearest;
 // Rings spreading from whatever moves in the water: x, z, how wide, how white.
 uniform vec4 rings[24];
 uniform int ring_count = 0;
+// How bright the day is above, for the glow of the surface seen from below.
+uniform float daylight = 1.0;
 varying vec3 world_at;
 float hash(vec2 p) { uvec2 q = uvec2(ivec2(p)); uint h = q.x * 374761393u + q.y * 668265263u; h = (h ^ (h >> 13u)) * 1274126177u; h = (h ^ (h >> 16u)) * 2654435761u; return float((h ^ (h >> 15u)) >> 8u) / 16777216.0; }
 void vertex() { world_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
@@ -28,7 +30,7 @@ void fragment() {
 		vec3 low = pow(vec3(0.13, 0.51, 0.57), vec3(2.2)), high = pow(vec3(0.62, 0.95, 0.90), vec3(2.2));
 		vec3 c = mix(low, high, smoothstep(0.2, 0.95, up)) * (0.92 + 0.16 * light * (1.0 - smoothstep(10.0, 40.0, away)));
 		c = mix(c, vec3(0.9, 1.0, 0.97), ripple(world_at.xz, away) * 0.5);
-		ALBEDO = vec3(0.0); EMISSION = c; ALPHA = 1.0; ROUGHNESS = 1.0; SPECULAR = 0.0;
+		ALBEDO = vec3(0.0); EMISSION = c * daylight; ALPHA = 1.0; ROUGHNESS = 1.0; SPECULAR = 0.0;
 	} else {
 		float d = texture(depth_image, SCREEN_UV).r;
 		vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, d, 1.0);
