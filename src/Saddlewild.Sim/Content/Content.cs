@@ -106,7 +106,7 @@ public sealed record AttackDef(string Name, float Windup, float Active, float Re
     float Boost = 0, float Mend = 0, float Seconds = 8, string Shot = "spit", string? Says = null);
 
 /// <summary>Creatures that live together at one spot, and come back some time after they are beaten.</summary>
-/// <param name="Again">Seconds until they return, once nobody is near.</param>
+/// <param name="Again">Seconds until they return, once nobody is near. Sooner for a friend who came too late and whose quest asks for them.</param>
 /// <param name="Needs">A fact somebody near must have before they come out, for creatures the story brings.</param>
 /// <param name="From">The level somebody near must have before they come out, so that a newcomer never rides into them.</param>
 /// <param name="Unless">A fact that keeps them away from whoever has it, for somebody the story has moved on.</param>

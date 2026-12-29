@@ -65,6 +65,8 @@
   {"id": "talk.wick_bell.note.3", "text": "I'm not angry. I'm going to sweep out the bell, and I'll see if I'm angry after that."},
   {"id": "talk.wick_bell.after.1", "text": "A bell that waits for an answer. You could ring once and then just listen. I've been practising the listening. I'm quite good."},
   {"id": "talk.wick_bell.idle.1", "text": "I've swept inside the bell. It's the cleanest it's been in a century, and nobody will ever see it but you."},
+  {"id": "talk.wick_bell.rope.1", "text": "There is one more thing. The rope from the town bell, forty paces of it, red. She liked the Old Mill, and the orchard. Would you look there, when you are back that way?"},
+  {"id": "talk.wick_bell.later.1", "text": "Of course. It has been missing this long. It can be missing a bit longer."},
   {"id": "person.ames", "text": "Ames Tully"},
   {"id": "talk.ames.ask_works", "text": "What are they growing in there?"},
   {"id": "talk.ames.ask_vane", "text": "Who runs the keep?"},

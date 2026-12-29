@@ -4,6 +4,8 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Playing together: a friend who reaches a camp after the others have beaten it no longer waits at an empty place. If their quest still asks for it, its creatures come back for them after about half a minute.
+- Wick no longer takes an unfinished quest away with him when he leaves Odile's Tower. He can be asked about the rope wherever he is, and the journal says where that is.
 - More to do around Copperhold Keep: ten new groups of keepguard and fraught beasts, woven into the quests that were there. Before the Hollow Toll you hold the three doors of the keep beside Tuff, Dorrit and Hesper.
 - Creatures no longer go on fighting somebody they cannot reach, on top of a wall for example, and a guard knocked off a wall climbs back to its post.
 - Fernreach has more to do before the Thornworks: longer quests, four more packs, and four side quests that can be started sooner. Nobody has to wait outside the gate to reach level 10.

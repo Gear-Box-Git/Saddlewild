@@ -84,6 +84,8 @@
     {"name": "sorry_wait", "open": true, "when": [{"fact": "quest.started.quest.copperhold.sorry"}, {"fact": "told.odile.sorry", "atLeast": 0, "below": 1}], "lines": ["talk.odile_home.sorry_wait.1"]},
     {"name": "after", "open": true, "lines": ["talk.odile_home.after.1", "talk.odile_home.after.2"]}]},
   {"id": "talk.wick_end", "npc": "npc.wick_end", "nodes": [
+    {"name": "rope_found", "open": true, "when": [{"fact": "quest.done.quest.main.01"}, {"fact": "visited.location.orchard_ruin"}, {"fact": "visited.location.old_mill"}, {"fact": "told.wick.rope", "atLeast": 0, "below": 1}], "lines": ["talk.wick.found.1", "talk.wick.found.2", "talk.wick.found.3"], "facts": ["told.wick.rope"], "starts": "quest.marrow.rope"},
+    {"name": "rope_offer", "open": true, "when": [{"fact": "quest.done.quest.main.01"}, {"fact": "quest.started.quest.marrow.rope", "atLeast": 0, "below": 1}], "lines": ["talk.wick_bell.rope.1"], "choices": [{"textKey": "talk.wick.yes", "go": "rope_yes"}, {"textKey": "talk.wick.later", "go": "rope_later"}]}, {"name": "rope_yes", "lines": ["talk.wick.yes.1", "talk.wick.yes.2"], "starts": "quest.marrow.rope"}, {"name": "rope_later", "lines": ["talk.wick_bell.later.1"]},
     {"name": "idle", "open": true, "lines": ["talk.wick_end.idle.1", "talk.wick_end.idle.2"]}]},
   {"id": "talk.maud_end", "npc": "npc.maud_end", "nodes": [
     {"name": "idle", "open": true, "lines": ["talk.maud_end.idle.1"]}]},

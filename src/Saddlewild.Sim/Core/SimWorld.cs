@@ -191,7 +191,15 @@ public sealed class SimWorld
             if (p.Asleep) { if (near < 115 && (ready || p.Rung > 0)) { if (p.Def is { } def) p.Level = p.Rung > 0 ? p.Rung : def.LevelFor(level); Fill(p); } }
             else if (p.Rung > 0) { }
             else if ((p.Empty += 1) > p.Again && near > 45) { if (p.Def is null) Fill(p); else p.Asleep = true; }
+            else if (p.Def is { } gone && near < 45 && p.Empty > LateSeconds && (near > 10 || p.Empty > LateSeconds * 2) && Missed(gone, p.At)) p.Asleep = true;
         }
+    }
+    const float LateSeconds = 25;
+    /// <summary>A friend beat this pack before somebody here came, and their quest still asks for it. They need not go away and wait.</summary>
+    bool Missed(PackDef p, Vector3 at)
+    {
+        foreach (var a in Context.Actors) if (a is Hero { Alive: true } h && Vector3.Distance(h.Feet, at) < 45 && !h.Facts.Has("cleared." + p.Id.Value) && Saddlewild.Sim.Quests.QuestLog.AsksFor(Context.Content, p, h.Facts)) return true;
+        return false;
     }
 }
 

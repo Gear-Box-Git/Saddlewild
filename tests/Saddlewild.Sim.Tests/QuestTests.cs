@@ -57,6 +57,15 @@ public class QuestTests
         Assert.Equal((1, 1, 0), (h.Facts.Get("killed.enemy.snapper"), near.Facts.Get("killed.enemy.snapper"), far.Facts.Get("killed.enemy.snapper")));
     }
 
+    /// <summary>One friend beats a pack alone. The other comes later, waits where the quest sends them, and the pack returns for them. For whoever has beaten it already, it does not.</summary>
+    [Theory, InlineData(true), InlineData(false)] public void AFriendWhoComesTooLateStillGetsTheirPack(bool asked)
+    {
+        var (w, h) = Start(6); const string den = "pack.old_mill.1"; w.AddPacksFromData(p => p.Id.Value == den); var at = Db.Get<PackDef>(new(den)).Centre; h.Facts.Add(Facts.Done(new("quest.main.01")), 1); h.Place(w.OnGround(at.X + 20, at.Y), 0);
+        var bot = new FieldBot(w, h) { Pack = w.PackNumber(den), OnFootOnly = true }; for (int i = 0; i < 3600 && !h.Facts.Has("cleared." + den); i++) { h.Input = bot.Next(); w.Step(); h.Health = h.MaxHealth; }
+        Assert.True(h.Facts.Has("cleared." + den)); h.Input = default; h.Place(w.OnGround(0, 4), 0); var late = w.AddHero(HeroClass.Warden, 6, w.OnGround(at.X + 14, at.Y)); if (asked) { late.Facts.Add(Facts.Done(new("quest.main.01")), 1); late.Facts.Add(Facts.Started(new("quest.marrow.mill")), 1); }
+        bool back = false; for (int t = 0; t < 60 * 60 && !back; t++) { w.Step(); back = w.Context.Actors.Exists(a => a is Enemy { Alive: true }); } Assert.Equal(asked, back);
+    }
+
     [Fact] public void ANewPlaceIsFoundOnce()
     {
         var (w, h) = Start(); int found = 0; h.Place(w.OnGround(-50, 118), 0);
@@ -183,5 +192,50 @@ public class QuestTests
             }
             Assert.True(left < 6000, $"seed {seed} stuck on " + string.Join(", ", QuestLog.All(Db, h.Facts).Where(v => v.State != QuestState.Done).Select(v => $"{v.Def.Id} step {v.Step} {v.State}")));
         }
+    }
+
+    /// <summary>Whether the world can still give this hero this fact: a pack that waits for something, or is gone for good, cannot be beaten.</summary>
+    static bool Possible(string f, Hero h)
+    {
+        bool There(PackDef p) => (p.Needs is not { } n || h.Facts.Has(n)) && !(p.Unless is { } u && h.Facts.Has(u));
+        if (f.StartsWith("cleared.", StringComparison.Ordinal)) return There(Db.Get<PackDef>(new(f[8..])));
+        if (!f.StartsWith("killed.enemy.", StringComparison.Ordinal) && !f.StartsWith("calmed.enemy.", StringComparison.Ordinal)) return !f.StartsWith("told.", StringComparison.Ordinal) && !f.StartsWith("quest.", StringComparison.Ordinal) && f != Facts.Level;
+        var homes = Db.All<PackDef>().Where(p => p.Members.Contains(f[7..])).ToList(); return homes.Count == 0 || homes.Exists(There);
+    }
+    /// <summary>One thing a player who follows nobody's order might do, anywhere in the Reach.</summary>
+    static void Wander(SimWorld w, Hero h, ref SimRandom r)
+    {
+        int what = r.Range(0, 10); if (what == 0) { if (h.Level < 20) h.Level++; Settle(w); return; }
+        var goals = QuestLog.All(Db, h.Facts).Where(v => v.State == QuestState.Active).SelectMany(v => v.Def.Steps).SelectMany(s => s.Goals).Select(g => g.Fact).Where(f => Possible(f, h)).ToList();
+        if (what < 5 && goals.Count > 0)
+        {
+            string f = goals[r.Range(0, goals.Count)]; if (f.StartsWith("cleared.", StringComparison.Ordinal)) foreach (string m in Db.Get<PackDef>(new(f[8..])).Members) h.Facts.Add("killed." + m, 1);
+            if (!f.StartsWith("cleared.", StringComparison.Ordinal) || !h.Facts.Has(f)) h.Facts.Add(f, f.StartsWith("cleared.", StringComparison.Ordinal) ? 1 : r.Range(1, 6)); Settle(w); return;
+        }
+        var people = Db.All<NpcDef>().Where(n => When.All(n.When, h.Facts)).ToList(); Go(w, h, people[r.Range(0, people.Count)]); Press(w, h);
+        while (h.Talk is { Npc: { } n, Node: { } at } && r.Range(0, 12) > 0) w.Quests.Talk.Answer(w.Context, h, new(n.Id, at.Name, at.Choices is { Count: > 0 } c ? r.Range(0, c.Count) : -1));
+        TalkSystem.End(w.Context, h); Settle(w);
+    }
+    static string Left(SimWorld w, Hero h, ref SimRandom r)
+    {
+        for (int i = 0; i < 6000; i++) { if (QuestLog.All(Db, h.Facts).All(v => v.State == QuestState.Done)) return ""; Wander(w, h, ref r); }
+        return string.Join(", ", QuestLog.All(Db, h.Facts).Where(v => v.State != QuestState.Done).Select(v => $"{v.Def.Id} step {v.Step} {v.State}"));
+    }
+    /// <summary>People move on as the story does, so a quest from one region must survive whatever is done first in another.</summary>
+    [Fact] public void EveryQuestCanBeFinishedWhateverIsDoneFirstInTheWholeReach()
+    {
+        for (ulong seed = 1; seed <= 60; seed++) { var r = new SimRandom(seed); var (w, h) = Start(); Assert.Equal("", Left(w, h, ref r)); }
+    }
+    /// <summary>Characters saved before regions were given more to do, each with quests half done. Everything must load, keep what was finished, and still be possible to finish.</summary>
+    [Fact] public void OldSavesWithQuestsHalfDoneCanStillFinishEverything()
+    {
+        var files = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "saves", "half-done")).Order().ToList(); Assert.Equal(8, files.Count); int half = 0;
+        foreach (string f in files)
+        {
+            Assert.Equal(SaveTrouble.None, SaveFormats.Character.Read(File.ReadAllBytes(f), out var s)); var (w, h) = Start(); HeroSave.Apply(h, s!, w, Guid.Empty); Settle(w); var r = new SimRandom(5);
+            foreach (string done in s!.Facts.Keys.Where(k => k.StartsWith("quest.done.", StringComparison.Ordinal))) Assert.True(h.Facts.Has(done), done);
+            half += QuestLog.All(Db, h.Facts).Count(v => v.State == QuestState.Active); Assert.Equal("", Left(w, h, ref r));
+        }
+        Assert.True(half > 20, $"only {half} quests were half done");
     }
 }

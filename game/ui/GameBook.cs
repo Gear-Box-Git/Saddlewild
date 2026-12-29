@@ -59,7 +59,7 @@ public sealed class GameBook(ISession session) : IBook
         {
             var d = v.Def; if (v.State == QuestState.Locked || v.State == QuestState.Offered && d.Giver is null) continue;
             var steps = new List<JournalStep>(); string about = "";
-            if (v.State == QuestState.Offered) { var who = db.Get<NpcDef>(d.Giver!.Value); about = $"{Words.Of(db, who.NameKey)} has something to ask you, at {Words.Of(db, db.Get<LocationDef>(who.Place ?? db.Get<SpotDef>(who.Spot!.Value).Location).NameKey)}."; }
+            if (v.State == QuestState.Offered) { var who = QuestLog.Giver(db, d, facts)!; about = $"{Words.Of(db, who.NameKey)} has something to ask you, at {Words.Of(db, db.Get<LocationDef>(who.Place ?? db.Get<SpotDef>(who.Spot!.Value).Location).NameKey)}."; }
             else for (int i = 0; i <= Math.Min(v.Step, d.Steps.Count - 1); i++)
                 {
                     bool now = i == v.Step; int have = now ? 0 : 1, need = 1;
