@@ -53,6 +53,27 @@ public sealed partial class CubeEffects : MultiMeshInstance3D
     }
     public void Sparkle(Vector3 at, int count, ReadOnlySpan<Color> colours) { for (int i = 0; i < count; i++) Add(at + new Vector3(R(-.7f, .7f), R(-.2f, 1.4f), R(-.7f, .7f)), new(R(-.4f, .4f), R(1, 3), R(-.4f, .4f)), R(.07f, .16f), R(.6f, 1.2f), colours[_r.Range(0, colours.Length)], .9f, -.5f, 0); }
 
+    /// <summary>One small cube left hanging behind something in flight.</summary>
+    public void Trail(Vector3 at, ReadOnlySpan<Color> colours, float size) => Add(at + new Vector3(R(-.06f, .06f), R(-.06f, .06f), R(-.06f, .06f)), new(R(-.3f, .3f), R(-.2f, .5f), R(-.3f, .3f)), size, R(.18f, .34f), colours[_r.Range(0, colours.Length)], 1.1f, 0, 0);
+    /// <summary>Slow, dull cubes that hang and rise: smoke.</summary>
+    public void Drift(Vector3 at, float spread, int count, ReadOnlySpan<Color> colours, float size) { for (int i = 0; i < count; i++) Add(at + new Vector3(R(-.6f, .6f), R(-.5f, .7f), R(-.6f, .6f)) * spread, new(R(-1.6f, 1.6f) * spread, R(.2f, 1.4f), R(-1.6f, 1.6f) * spread), size * R(.5f, 1.3f), R(.6f, 1.3f), colours[_r.Range(0, colours.Length)], 0, -.6f, 0); }
+    /// <summary>Drops falling from a cloud to the ground.</summary>
+    public void Shower(Vector3 from, float ground, float spread, int count, ReadOnlySpan<Color> colours)
+    {
+        count = (int)MathF.Ceiling(count * Amount);
+        for (int i = 0; i < count; i++) { float a = R(0, Mathf.Tau), d = MathF.Sqrt(R(0, 1)) * spread; Add(new(from.X + MathF.Cos(a) * d, from.Y + R(-.6f, 0), from.Z + MathF.Sin(a) * d), new(0, -13, 0), R(.07f, .13f), (from.Y - ground) / 13, colours[_r.Range(0, colours.Length)], .5f, 0, 0); }
+    }
+    /// <summary>A jagged line of bright cubes that hangs for an instant.</summary>
+    public void Lightning(Vector3 a, Vector3 b, ReadOnlySpan<Color> colours, float size)
+    {
+        var along = b - a; float far = along.Length(); if (far < .1f) return; var side = along.Cross(MathF.Abs(along.Y) > far * .9f ? Vector3.Right : Vector3.Up).Normalized(); var up = side.Cross(along / far); int n = Math.Clamp((int)(far / (size * .85f)), 4, 90); float x = 0, y = 0, tx = 0, ty = 0;
+        for (int i = 0; i <= n; i++)
+        {
+            if (i % 5 == 0) { float loose = MathF.Min(1, MathF.Min(i, n - i) / 5f) * .55f; tx = R(-loose, loose); ty = R(-loose, loose); }
+            x += (tx - x) * .45f; y += (ty - y) * .45f; Add(a + along * ((float)i / n) + side * x + up * y, Vector3.Zero, size * R(.8f, 1.2f), R(.14f, .26f), colours[_r.Range(0, colours.Length)], 2, 0, 0);
+        }
+    }
+
     public void Step(float delta)
     {
         int n = 0;

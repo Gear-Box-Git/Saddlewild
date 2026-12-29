@@ -404,3 +404,225 @@ def _(rng):
         f, d = np.exp(rng.uniform(np.log(350), np.log(1900))), rng.uniform(.02, .08)
         place(x, tone(d, f, f * rng.uniform(1.2, 1.8), d) * np.hanning(n(d)), rng.uniform(0, sec), rng.uniform(.2, 1.3), wrap=True)
     return x
+
+
+# ---- Fletcher, Stormhand, Slipknife -----------------------------------------------------------------------------
+# Bows are wood and string, storms are glassy and crackling, knives are thin and dry. All notes are in D.
+
+def crackle(rng, sec, density=900, fc=3200, tau=.12):
+    """Electric spit: sparse clicks through a narrow band, dying away."""
+    hits = (rng.random(n(sec)) < density / SR) * rng.uniform(-1, 1, n(sec))
+    return 5 * filt(hits, "bp", fc, 1.1) * decay(sec, tau)
+
+
+def clap(rng, sec=1.3, f=48, weight=1.0):
+    """Close thunder: a tearing crack, then a roll."""
+    x = np.zeros(n(sec))
+    place(x, filt(noise(rng, .16), "bp", 1900, .6) * decay(.16, .03), 0, .9)
+    place(x, crackle(rng, .35, 1600, 2600, .09), 0, .7)
+    place(x, drum(rng, f, sec * .8, .2, .4, 4), .01, 1.0 * weight)
+    roll = filt(noise(rng, sec), "lp", 260) * decay(sec, sec * .24, .02) * (1 + .6 * np.sin(TAU * 11 * tt(sec) + 3 * np.sin(TAU * 2.3 * tt(sec))))
+    place(x, roll, .02, 1.2 * weight)
+    return x
+
+
+def twang(rng, m, g=1.0, sec=.5):
+    x = np.zeros(n(sec))
+    place(x, pluck(hz(m), sec, rng, .75, .16), 0, .8 * g)
+    place(x, cube(rng, 520, .07, .012), 0, .55 * g)
+    place(x, whoosh(rng, .22, 900, 3600, 1.6, .18), .005, .6)
+    return x
+
+
+@sound("swing.bow", 2, lufs=-30, jitter=.05, range=18)
+def _(rng):
+    """The string is drawn: a small creak that rises."""
+    sec = .2
+    creak = throat(sec, curve(sec, (0, 70), (sec, 130)), [(900, 250, 1), (1900, 300, .5)], rng, curve(sec, (0, 0), (.15, 1), (sec, .2)), .1, .5, 50)
+    return fade(creak + .3 * whoosh(rng, sec, 400, 1200, 1.3, .7))
+
+
+@sound("swing.staff", 2, lufs=-28, jitter=.04, range=22)
+def _(rng):
+    x = whoosh(rng, .26, 300, 1500, 1.2, .75) * .7
+    place(x, tone(.24, hz(74), hz(86), .16) * np.hanning(n(.24)), 0, .22)
+    return fade(x)
+
+
+@sound("swing.blades", 3, lufs=-27, jitter=.07, range=22)
+def _(rng):
+    x = whoosh(rng, .19, 700, 4200, 1.8, .45)
+    place(x, tone(.12, 3100, 3700, .05) * decay(.12, .03, .004), .05, .07)
+    return fade(x)
+
+
+@sound("shot.arrow", 3, lufs=-23, jitter=.05, range=35)
+def _(rng): return fade(twang(rng, 50), .0005)
+
+
+@sound("shot.heavy", 2, lufs=-19, jitter=.04, range=50)
+def _(rng):
+    x = np.zeros(n(.7))
+    place(x, twang(rng, 38, 1.2, .65), 0)
+    place(x, drum(rng, 95, .3, .06, .3), 0, .6)
+    place(x, bell(hz(74), .5, rng, .12, .8, .1), .01, .2)
+    return fade(x, .0005)
+
+
+@sound("shot.bolt", 3, lufs=-23, jitter=.05, range=35)
+def _(rng):
+    x = np.zeros(n(.42))
+    place(x, tone(.3, hz(98), hz(81), .06) * decay(.3, .07, .003), 0, .5)
+    place(x, crackle(rng, .4, 1300, 3400, .08), 0, .8)
+    place(x, whoosh(rng, .3, 500, 2600, 1.2, .2), 0, .5)
+    return fade(x)
+
+
+@sound("shot.knife", 2, lufs=-23, jitter=.06, range=30)
+def _(rng):
+    x = np.zeros(n(.36))
+    for i in range(3):
+        place(x, whoosh(rng, .2, 1100, 5200, 2, .3), .022 * i, .8)
+        place(x, tone(.1, 3300 + 300 * i, 2900, .04) * decay(.1, .022, .002), .022 * i, .06)
+    return fade(x)
+
+
+@sound("hit.arrow", 3, lufs=-22, jitter=.06, range=30)
+def _(rng):
+    """An arrow stops in earth or wood and shivers."""
+    x = np.zeros(n(.4))
+    place(x, cube(rng, rng.uniform(300, 380), .12, .02), 0, 1)
+    place(x, filt(noise(rng, .05), "bp", 1200, .8) * decay(.05, .01), 0, .5)
+    t = tt(.35)
+    place(x, np.sin(TAU * 190 * t) * (.5 + .5 * np.sin(TAU * 27 * t)) * np.exp(-t / .07), .004, .35)
+    return fade(x, .0003)
+
+
+@sound("hit.bolt", 3, lufs=-20, jitter=.05, range=40)
+def _(rng):
+    x = np.zeros(n(.55))
+    place(x, filt(noise(rng, .1), "bp", 2200, .7) * decay(.1, .02), 0, .8)
+    place(x, crackle(rng, .5, 1500, 3000, .1), 0, .8)
+    place(x, drum(rng, 88, .35, .07, .3, 2.8), 0, .8)
+    place(x, bell(hz(86), .45, rng, .1, .8, .1), .002, .18)
+    return fade(x, .0003)
+
+
+@sound("skill.backspring", 1, lufs=-20)
+def _(rng):
+    x = np.zeros(n(.6))
+    place(x, surface(rng, "grass", .8), 0, .8)
+    place(x, whoosh(rng, .5, 350, 2300, 1.1, .35), .02, .9)
+    return fade(x)
+
+
+@sound("skill.pinning_shot", 1, lufs=-24)
+def _(rng):
+    """A long, heavy draw. The release is shot.heavy."""
+    sec = .34
+    x = throat(sec, curve(sec, (0, 55), (sec, 120)), [(800, 250, 1), (1700, 300, .5)], rng, curve(sec, (0, 0), (.28, 1), (sec, .3)), .1, .5, 45)
+    return fade(x + .5 * tone(sec, hz(62), hz(69), .2) * curve(sec, (0, 0), (.3, .5), (sec, .1)))
+
+
+@sound("skill.split_volley", 1, lufs=-20)
+def _(rng):
+    """Seven strings answer one another, up the chord."""
+    x = np.zeros(n(.9))
+    for i, m in enumerate((50, 54, 57, 62, 66, 69, 74)):
+        place(x, pluck(hz(m), .5, rng, .7, .14), .27 + .012 * i, .5)
+        place(x, whoosh(rng, .3, 900, 3800, 1.7, .25), .28 + .012 * i, .3)
+    place(x, whoosh(rng, .28, 300, 1100, 1.2, .8), 0, .4)
+    return fade(x)
+
+
+@sound("skill.hawkeye", 1, lufs=-18, range=60, caption="[hawk cry]")
+def _(rng):
+    sec = .75
+    f = curve(sec, (0, 1750), (.07, 2500), (.3, 2350), (sec, 1500)) * (1 + .012 * np.sin(TAU * 31 * tt(sec)))
+    cry = (np.sin(phase(f)) + .35 * np.sin(2 * phase(f))) * curve(sec, (0, 0), (.05, 1), (.35, .7), (sec, 0))
+    x = np.zeros(n(1.6))
+    place(x, cry + .4 * sweep(noise(rng, sec), "bp", f, 6) * curve(sec, (0, 0), (.05, 1), (sec, 0)), 0, .45)
+    for at, m in ((.3, 74), (.4, 81)):
+        place(x, bell(hz(m), 1.1, rng, .5), at, .4)
+    return fade(x, .002, .3)
+
+
+@sound("skill.thunderstep", 1, lufs=-15, range=70, caption="[thunderclap]")
+def _(rng):
+    x = clap(rng, 1.1, 55, .9)
+    place(x, tone(.18, 2600, 300, .05) * decay(.18, .05, .002), 0, .25)
+    return fade(x, .0005, .2)
+
+
+@sound("skill.arc", 1, lufs=-17, range=60, caption="[lightning]")
+def _(rng):
+    x = np.zeros(n(1.2))
+    place(x, tone(.24, hz(62), hz(86), .2) * curve(.24, (0, 0), (.22, 1), (.24, 0)), 0, .25)
+    place(x, crackle(rng, .24, 700, 3600, .4), 0, .4)
+    for i in range(5):                      # it jumps from one to the next
+        place(x, crackle(rng, .3, 1900, 2400 + 350 * i, .06), .24 + .045 * i, 1 - .13 * i)
+        place(x, filt(noise(rng, .06), "bp", 1500 + 300 * i, .9) * decay(.06, .012), .24 + .045 * i, .8 - .1 * i)
+    place(x, drum(rng, 60, .7, .13, .3, 3), .24, .8)
+    return fade(x, .001, .2)
+
+
+@sound("skill.downburst", 1, lufs=-14, range=90, caption="[storm breaks]")
+def _(rng):
+    """Air is drawn up for 0.46 s, then comes down all at once."""
+    x = np.zeros(n(2.0))
+    place(x, whoosh(rng, .46, 180, 1500, .9, .92), 0, .8)
+    place(x, clap(rng, 1.5, 42, 1.2), .46, 1.1)
+    place(x, scatter(rng, 1.2, 14, .06, (240, 1000), 1.4, .02), .5, .35)
+    return fade(x, .002, .25)
+
+
+@sound("skill.mending_rain", 1, lufs=-21, range=50, caption="[gentle rain]")
+def _(rng):
+    sec = 6.2
+    x = filt(filt(noise(rng, sec), "hp", 1800), "lp", 7000) * curve(sec, (0, 0), (.8, .28), (5.0, .25), (sec, 0))
+    for _ in range(70):
+        at = rng.uniform(.3, 5.6)
+        f = hz(rng.choice([74, 76, 78, 81, 83, 86, 88])) * 2
+        place(x, tone(.09, f, f * 1.02) * decay(.09, .022, .001), at, rng.uniform(.05, .22))
+    for at, m in ((.2, 62), (.45, 69), (.7, 74), (2.6, 66), (3.0, 71), (4.4, 69)):
+        place(x, bell(hz(m), 1.6, rng, .6, .5, .05), at, .28)
+    return fade(x, .01, .5)
+
+
+@sound("skill.smoke_fold", 1, lufs=-20, range=35, caption="[puff of smoke]")
+def _(rng):
+    x = np.zeros(n(.9))
+    place(x, drum(rng, 75, .25, .05, .2, 2), 0, .8)
+    place(x, filt(noise(rng, .85), "lp", 1300) * decay(.85, .16, .012), 0, .7)
+    place(x, whoosh(rng, .4, 1500, 300, 1, .2), .02, .5)
+    return fade(x, .001, .15)
+
+
+@sound("skill.slipcut", 1, lufs=-20)
+def _(rng):
+    x = np.zeros(n(.6))
+    place(x, whoosh(rng, .32, 500, 3600, 1.3, .55), 0, .9)
+    place(x, whoosh(rng, .16, 1500, 6000, 2, .3), .16, .9)
+    place(x, sum(a * tone(.4, f) * decay(.4, d, .001) for f, a, d in ((2790, .5, .07), (4180, .35, .05), (5930, .2, .03))), .18, .22)
+    return fade(x)
+
+
+@sound("skill.fan_of_knives", 1, lufs=-20)
+def _(rng):
+    x = np.zeros(n(.7))
+    place(x, whoosh(rng, .2, 400, 1800, 1.3, .8), 0, .5)
+    for i in range(9):
+        place(x, whoosh(rng, .2, 1200, 5400, 2, .25), .17 + .013 * i, .5)
+        place(x, tone(.12, rng.uniform(2700, 4300)) * decay(.12, .025, .001), .17 + .013 * i, .07)
+    return fade(x)
+
+
+@sound("skill.finish", 1, lufs=-18, range=50)
+def _(rng):
+    """A held breath, then one clean blow."""
+    x = np.zeros(n(1.0))
+    place(x, whoosh(rng, .28, 250, 900, 1.4, .9), 0, .5)
+    place(x, whoosh(rng, .2, 900, 5200, 1.6, .25), .24, 1)
+    place(x, drum(rng, 62, .5, .1, .5, 3), .29, .9)
+    place(x, sum(a * tone(.6, f) * decay(.6, d, .001) for f, a, d in ((2349, .5, .13), (3520, .3, .09), (4699, .2, .06))), .28, .25)
+    return fade(x)

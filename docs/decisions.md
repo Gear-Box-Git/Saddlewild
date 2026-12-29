@@ -2,6 +2,10 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Those who shoot aim where the player looks; those who strike aim where the player runs.** A bow has to work while backing away. Gold corners show who the next shot is for, and nobody behind a hill is chosen.
+- **2026-12-29. Each class has one trick of its own.** Fletcher holds creatures to the spot, Stormhand wets them so lightning bites harder, Slipknife hits harder from behind and out of smoke. The Warden keeps the only true block.
+- **2026-12-29. Every defence skill moves or hides the mount too.** It is the one skill everybody has in the saddle, so it must be worth using there.
+- **2026-12-29. Hero shots fly inside the hero's own step.** Creatures are then where that player saw them, so arrows need no allowance of their own for delay.
 - **2026-12-29. The Reach is an island.** Cliffs and open water on every side end the world without a wall. All water, rivers included, shares one level, because the rules know a single water level.
 - **2026-12-29. Roads are worked out, not drawn by hand.** The shortest set of roads joins every place that is not an isle, each no steeper than about 18 degrees along its line, so the whole mainland can be walked without a mount. Rivers are crossed at shallow fords.
 - **2026-12-29. Distant land is the same land in bigger cubes.** Tiles of 1, 2 and 4 m cubes come from the same generator, trees and buildings included, so nothing in the distance can disagree with what is there.

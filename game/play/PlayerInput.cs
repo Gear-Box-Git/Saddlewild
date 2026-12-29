@@ -16,9 +16,9 @@ public sealed partial class PlayerInput : Node
     public static readonly Binding[] Defaults =
     [
         Pad(Buttons.Jump, "Jump", JoyButton.A, "Space"), Pad(Buttons.Attack, "Attack", JoyButton.X, "Mouse1"),
-        Pad(Buttons.Skill1, "Brace", JoyButton.Y, "Mouse2"), Pad(Buttons.Skill2, "Whirl / Leap off", JoyButton.B, "Q"),
-        Pad(Buttons.Skill3, "Quake", JoyButton.RightShoulder, "E"), new(Buttons.Skill4, "Rally", JoyButton.Invalid, JoyAxis.TriggerRight, "R"),
-        Pad(Buttons.Dodge, "Dodge / Charge", JoyButton.LeftShoulder, "Shift"), new(Buttons.AltSkill, "Whirl while riding", JoyButton.Invalid, JoyAxis.TriggerLeft, "F"),
+        Pad(Buttons.Skill1, "Defence skill", JoyButton.Y, "Mouse2"), Pad(Buttons.Skill2, "Second skill / Leap off", JoyButton.B, "Q"),
+        Pad(Buttons.Skill3, "Third skill", JoyButton.RightShoulder, "E"), new(Buttons.Skill4, "Fourth skill", JoyButton.Invalid, JoyAxis.TriggerRight, "R"),
+        Pad(Buttons.Dodge, "Dodge / Charge", JoyButton.LeftShoulder, "Shift"), new(Buttons.AltSkill, "Second skill while riding", JoyButton.Invalid, JoyAxis.TriggerLeft, "F"),
         Pad(Buttons.Whistle, "Whistle / Step off", JoyButton.DpadUp, "V"), Pad(Buttons.SwapPrev, "Last mount", JoyButton.DpadLeft, "Z"), Pad(Buttons.SwapNext, "Next mount", JoyButton.DpadRight, "X"),
         Pad(Buttons.Interact, "Interact", JoyButton.DpadDown, "G"), Pad(Buttons.Potion, "Potion", JoyButton.Invalid, "1"), Pad(Buttons.Walk, "Walk", JoyButton.LeftStick, "Ctrl"),
     ];

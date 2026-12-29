@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using Saddlewild.Game.Play;
 using Saddlewild.Sim.Actors;
+using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
 using Saddlewild.Sim.Core;
 using Saddlewild.Sim.Mounts;
@@ -65,7 +66,7 @@ public sealed partial class Hud : Control
     public override void _Draw()
     {
         TextureFilter = TextureFilterEnum.Nearest; float k = TextScale; var size = Size;
-        Numbers(); Foes();
+        Target(); Numbers(); Foes();
         if (_hurt > 0) { var c = new Color(Red, _hurt * .28f); float e = 90 * _hurt; DrawRect(new(0, 0, size.X, e * .5f), c); DrawRect(new(0, size.Y - e * .5f, size.X, e * .5f), c); DrawRect(new(0, 0, e * .5f, size.Y), c); DrawRect(new(size.X - e * .5f, 0, e * .5f, size.Y), c); }
 
         DrawSetTransform(new(40, 36), 0, Vector2.One * k);
@@ -81,9 +82,9 @@ public sealed partial class Hud : Control
             if (wait > 0) { float s = wait / whole; DrawRect(new(x + 14, 74, 66, 4), Dark); DrawRect(new(x + 14, 74, 66 * (1 - s), 4), Teal); Say(_bold, new(x, 54), MathF.Ceiling(wait).ToString(), 30, White, HorizontalAlignment.Center, 94); }
             Say(_bold, new(x, 100), Input.Label(b), 19, on ? White : new Color(White, .45f), HorizontalAlignment.Center, 94); x += 106;
         }
-        string[] art = ["brace", "whirl", "quake", "rally"]; int mounted = MountRules.MountedClassSkills(Hero.SaddleStrike); string now = Hero.Action.Def?.Id.Value ?? "";
-        Tile("mace", Buttons.Attack, 0, 1, true, now.StartsWith("attack", StringComparison.Ordinal), 0);
-        for (int i = 0; i < 4; i++) if (!ride || i < mounted) Tile(art[i], i switch { 0 => Buttons.Skill1, 1 => ride ? Buttons.AltSkill : Buttons.Skill2, 2 => Buttons.Skill3, _ => Buttons.Skill4 }, Hero.Cooldowns[i], Skills[i].Cooldown, Hero.Level >= Skills[i].UnlockLevel, now == Skills[i].Id.Value, _ready[i] < 1 ? _ready[i] : 0);
+        int mounted = MountRules.MountedClassSkills(Hero.SaddleStrike); string now = Hero.Action.Def?.Id.Value ?? "";
+        Tile(Hero.Class switch { HeroClass.Fletcher => "bow", HeroClass.Stormhand => "staff", HeroClass.Slipknife => "blades", _ => "mace" }, Buttons.Attack, 0, 1, true, now.StartsWith("attack", StringComparison.Ordinal), 0);
+        for (int i = 0; i < 4; i++) if (!ride || i < mounted) Tile(Skills[i].Id.Value["skill.".Length..], i switch { 0 => Buttons.Skill1, 1 => ride ? Buttons.AltSkill : Buttons.Skill2, 2 => Buttons.Skill3, _ => Buttons.Skill4 }, Hero.Cooldowns[i], Skills[i].Cooldown, Hero.Level >= Skills[i].UnlockLevel, now == Skills[i].Id.Value, _ready[i] < 1 ? _ready[i] : 0);
         if (ride) { var m = Hero.Riding!; Tile("charge", Buttons.Dodge, 0, 1, m.Meter >= m.Tuning.ChargeCost, m.Charging, 0); Tile("leap", Buttons.Skill2, 0, 1, true, false, 0); }
         else Tile("dodge", Buttons.Dodge, 0, 1, Hero.DodgeWait <= 0, Hero.DodgeLeft > 0, 0);
 
@@ -135,6 +136,15 @@ public sealed partial class Hud : Control
             if (n.Under != "") Outline(_bold, new(-300, size * .5f), n.Under, Math.Max(18, size * 9 / 20), new(White, fade), 8, 600, fade);
         }
         DrawSetTransform(Vector2.Zero);
+    }
+
+    /// <summary>For those who shoot: corners round whoever the next shot is for.</summary>
+    void Target()
+    {
+        if (!Hero.Alive || !Skills[1].Far) return; var e = Hero.Action.Def is { Far: true } && World.Context.Find(Hero.Focus) is Enemy { Alive: true } held ? held : HeroSystem.InSight(World.Context, Hero, 26); if (e is null) return;
+        var middle = Conv.View(e.PrevFeet) + new Vector3(0, e.Height / 2, 0); if (Camera.IsPositionBehind(middle)) return;
+        var at = Camera.UnprojectPosition(middle); float r = MathF.Max(16, Camera.UnprojectPosition(middle + Camera.GlobalBasis.X * MathF.Max(e.HalfWidth, e.Height / 2) * 1.35f).DistanceTo(at)), l = r * .45f;
+        for (int i = 0; i < 4; i++) { var s = new Vector2(i % 2 * 2 - 1, i / 2 * 2 - 1); var c = at + s * r; foreach (var (w, col) in new[] { (7f, Indigo), (3.5f, Gold) }) { DrawLine(c, c - new Vector2(s.X * l, 0), col, w); DrawLine(c, c - new Vector2(0, s.Y * l), col, w); } }
     }
 
     void Foes()

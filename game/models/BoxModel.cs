@@ -110,6 +110,14 @@ public sealed partial class BoxModel : Node3D
         foreach (var p in _props) p.SetFlash(amount);
     }
 
+    /// <summary>Dissolves the model and whatever it holds: 0 is solid, 1 is gone.</summary>
+    public void SetFade(float amount)
+    {
+        _mesh.SetInstanceShaderParameter("fade", amount);
+        _cubes?.SetInstanceShaderParameter("fade", amount);
+        foreach (var p in _props) p.SetFade(amount);
+    }
+
     public override void _Process(double delta) { if (AutoAdvance) Animator?.Advance((float)delta); }
 
     static ShaderMaterial Material => _material ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://models/box_model.gdshader") };

@@ -1,16 +1,16 @@
-using Saddlewild.Sim.Actors; using Saddlewild.Sim.Core; using Saddlewild.Sim.Net;
+using Saddlewild.Sim.Actors; using Saddlewild.Sim.Combat; using Saddlewild.Sim.Core; using Saddlewild.Sim.Net;
 
 /// <summary>A host and some distant players in one process, each played by the scripted player, on a network as bad as asked.</summary>
 sealed class Party : IDisposable
 {
     public readonly BadNetwork Net; public readonly SimWorld World; public readonly NetHost Host; public readonly List<NetClient> Clients = []; readonly List<(float Due, FieldBot? Bot)> _play = [];
     public Func<NetClient, InputFrame>? Script { get; set; } public Action<NetClient>? After { get; set; } public Action? AfterHost { get; set; }
-    public Party(int clients, float ping = 0, float jitter = 0, float loss = 0, ulong seed = 1, bool packs = true, Func<uint, SimWorld>? build = null)
+    public Party(int clients, float ping = 0, float jitter = 0, float loss = 0, ulong seed = 1, bool packs = true, Func<uint, SimWorld>? build = null, HeroClass[]? classes = null)
     {
         Net = new(seed) { PingMs = ping, JitterMs = jitter, Loss = loss, Duplicate = loss / 2 }; (World, _, _) = FirstField.Create(packs: packs); World.Context.Actors.RemoveAll(a => a is Hero or Mount);
-        Host = new(World, null, Net.Host); for (int i = 0; i < clients; i++) Join("Rider " + i, build);
+        Host = new(World, null, Net.Host); for (int i = 0; i < clients; i++) Join("Rider " + i, build, classes?[i] ?? default);
     }
-    public NetClient Join(string name, Func<uint, SimWorld>? build = null) { var c = new NetClient(Net.Connect(), new(name, default), build); Clients.Add(c); _play.Add((0, null)); return c; }
+    public NetClient Join(string name, Func<uint, SimWorld>? build = null, HeroClass kind = default) { var c = new NetClient(Net.Connect(), new(name, kind), build); Clients.Add(c); _play.Add((0, null)); return c; }
     public void Run(float seconds)
     {
         for (int t = 0; t < seconds * 60; t++)

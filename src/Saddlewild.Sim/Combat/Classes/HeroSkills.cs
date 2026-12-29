@@ -204,7 +204,7 @@ public sealed partial class HeroSystem
     }
 
     /// <summary>For shots and spells: whoever is nearest the middle of the player's view, or right beside them. Nobody behind a hill.</summary>
-    static Enemy? InSight(SimContext ctx, Hero h, float range)
+    public static Enemy? InSight(SimContext ctx, Hero h, float range)
     {
         Enemy? best = null; float score = float.MaxValue; var eye = h.Feet + new Vector3(0, h.Riding is null ? 1.3f : 2.4f, 0);
         foreach (var a in ctx.Actors)

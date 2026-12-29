@@ -23,8 +23,18 @@ public sealed partial class ActorView : Node3D
     {
         var v = new ActorView { Actor = a, _land = land, Name = $"actor{a.Id.Value}" };
         v.Model = BoxModel.Create(a.Def.Value); v.Model.AutoAdvance = false; v.AddChild(v.Model);
-        if (a is Hero) { v.Model.Attach(BoxModel.Create("weapon.mace"), "hand_r"); v.Model.Attach(BoxModel.Create("weapon.shield"), "shield"); }
+        if (a is Hero h) Arm(v.Model, h.Class);
         OffTheGround(v.Model); v._lastTickY = a.Feet.Y; return v;
+    }
+
+    /// <summary>Puts the class's weapons in its hands.</summary>
+    public static void Arm(BoxModel hero, HeroClass c)
+    {
+        foreach (var (id, socket) in c switch
+        {
+            HeroClass.Fletcher => new[] { ("bow", "hand_l") }, HeroClass.Stormhand => [("staff", "hand_r")], HeroClass.Slipknife => [("twinblade", "hand_r"), ("twinblade", "hand_l")], _ => [("mace", "hand_r"), ("shield", "shield")],
+        }) hero.Attach(BoxModel.Create("weapon." + id), socket);
+        foreach (var p in hero.Props) p.AutoAdvance = false;
     }
 
     /// <summary>Puts a model on its own drawing layer, so ground warnings paint the ground and not the creatures on it.</summary>
@@ -39,6 +49,7 @@ public sealed partial class ActorView : Node3D
     }
 
     public void Flash(float amount = 1) => _flash = amount;
+    float _faded; public void Fade(float amount) { if (amount == _faded) return; _faded = amount; Model.SetFade(amount); }
     public void Freeze(float seconds) => _freeze = MathF.Max(_freeze, seconds);
 
     public void SitOn(ActorView? mount)
@@ -73,6 +84,10 @@ public sealed partial class ActorView : Node3D
         if (!h.Alive) { if (Anim.Locomotion != "defeated") { Anim.StopAction(); Anim.SetLocomotion("defeated"); } return; }
         if (h.InWater) Anim.SetLocomotion(SpeedNow > .5f ? "swim" : "tread", SpeedNow);
         else if (!h.Grounded && (h.Velocity.Y > 1 || h.Velocity.Y < -3)) Anim.SetLocomotion(h.Velocity.Y > 1 ? "jump" : "fall");
+        else if (h.Action.Def is { Far: true } && SpeedNow > .6f)
+        {   // shooting one way and walking another
+            float off = Mathf.Wrap(Angles.Of(h.Velocity) - h.Yaw, -Mathf.Pi, Mathf.Pi); Anim.SetLocomotion(MathF.Abs(off) < .8f ? SpeedNow > 3.2f ? "run" : "walk" : MathF.Abs(off) > 2.3f ? "back" : off > 0 ? "strafe_l" : "strafe_r", SpeedNow);
+        }
         else if (SpeedNow > 3.2f) Anim.SetLocomotion("run", SpeedNow); else if (SpeedNow > .3f) Anim.SetLocomotion("walk", SpeedNow); else Anim.SetLocomotion("idle", 0, .16f);
     }
 
@@ -110,7 +125,9 @@ public sealed partial class ActorView : Node3D
         {
             case Hero h:
                 if (h.Action.Def is not { } d) return;
-                string clip = action switch { "attack.mace.1" => "mace_1", "attack.mace.2" => "mace_2", "attack.mace.3" => "mace_3", "attack.mace.mounted" => ++_swing % 2 == 0 ? "mace_2" : "mace_1", "skill.leap_off" => "leap_land", _ => action["skill.".Length..] };
+                string clip = action switch { "attack.mace.1" => "mace_1", "attack.mace.2" => "mace_2", "attack.mace.3" => "mace_3", "attack.mace.mounted" => ++_swing % 2 == 0 ? "mace_2" : "mace_1", "skill.leap_off" => "leap_land",
+                    "attack.bow.3" => "pinning_shot", "attack.staff.1" => "staff_1", "attack.staff.2" => "staff_2", "attack.staff.3" => "arc", "attack.staff.mounted" => ++_swing % 2 == 0 ? "staff_2" : "staff_1",
+                    "attack.blades.1" => "blades_1", "attack.blades.2" => "blades_2", "attack.blades.3" => "blades_3", "attack.blades.mounted" => ++_swing % 2 == 0 ? "blades_2" : "blades_1", _ when action.StartsWith("attack.bow", StringComparison.Ordinal) => "bow_shot", _ => action["skill.".Length..] };
                 if (clip == "brace") Anim.PlayAction(clip); else Anim.PlayAction(clip, MathF.Max(.02f, d.Windup), d.Active, d.Recovery); break;
             case Mount: Anim.PlayAction("bite", windup, .08f, .35f); break;
             case Enemy { Attack: { } a }: Anim.PlayAction(a.PoseKey, a.Windup, a.Active, a.Recovery); break;

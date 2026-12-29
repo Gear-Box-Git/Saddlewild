@@ -4,6 +4,7 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Three more classes, each with its own weapon, four skills on foot and riding, sounds and effects: Fletcher (bow), Stormhand (staff) and Slipknife (twin blades). Choosing one in the menus comes with the class screen.
 - The Reach: six regions, rivers and fords, roads between 70 named places, Marrow Ford town, Copperhold Keep, woods, peaks and isles, drawn to the horizon.
 - Network play, not yet in the game's menus: a console server for up to four players, a client that hides delay, and tools to try a poor connection.
 

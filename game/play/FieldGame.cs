@@ -10,6 +10,7 @@ using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
 using Saddlewild.Sim.Core;
 using Saddlewild.Sim.Mounts;
+using Saddlewild.Sim.Net;
 
 namespace Saddlewild.Game.Play;
 
@@ -18,10 +19,10 @@ namespace Saddlewild.Game.Play;
 public sealed partial class FieldGame : Node3D
 {
     SimWorld _world = null!; Hero _hero = null!; TerrainView _terrain = null!; SkyView _sky = null!; ChaseCamera _camera = null!; CubeEffects _cubes = null!; Hud _hud = null!; PlayerInput _input = null!; PauseMenu _menu = null!; SoundBank _sound = null!;
-    readonly Dictionary<EntityId, ActorView> _views = []; readonly List<EntityId> _gone = []; readonly Dictionary<EntityId, MeshInstance3D> _shots = []; readonly Dictionary<EntityId, Decal> _warnings = [];
+    readonly Dictionary<EntityId, ActorView> _views = []; readonly List<EntityId> _gone = []; ClassEffects _classes = null!; readonly Dictionary<EntityId, Decal> _warnings = [];
     float _left, _time, _idleCall = 8, _fight; bool _paused, _wasLow; readonly float[] _wasCooling = new float[4];
     SoundBank.LoopHandle? _wind, _meadow, _river, _fire;
-    int _charges, _leaps, _calls, _swings; ImageTexture _ringArt = null!; SphereMesh _spit = null!;
+    int _charges, _leaps, _calls, _swings; ImageTexture _ringArt = null!; HeroClass _kind;
     FieldBot? _bot; string _folder = ""; int _first, _last, _every = 1, _frame, _settle; string _tour = "";
     bool _trial; float _trail = 2.4f, _turned, _lastYaw; int _seen, _fights;
     readonly List<double> _frameTimes = []; bool _bench;
@@ -32,7 +33,7 @@ public sealed partial class FieldGame : Node3D
     {
         ProcessMode = ProcessModeEnum.Always;
         ReadArguments();
-        (_world, _hero, var mount) = FirstField.Create();
+        (_world, _hero, var mount) = FirstField.Create(kind: _kind);
         if (_folder != "" || _bench || _trial) _bot = new(_world, _hero);
         AddChild(_sky = new()); _sky.Start(_world.Terrain.Seed, _world.Terrain.WaterLevel);
         AddChild(_terrain = new()); _terrain.Start(_world.Terrain.Generator, _world.Terrain.Seed);
@@ -40,10 +41,10 @@ public sealed partial class FieldGame : Node3D
         AddChild(_input = new()); AddChild(_camera = new() { Terrain = _world.Terrain, Near = .1f, Far = 2600, Fov = 62 }); _camera.MakeCurrent();
         AddChild(_sound = new SoundBank()); _sound.PlayTheme("marrow_ford"); _wind = _sound.StartLoop("wind.ride"); _meadow = _sound.StartLoop("amb.meadow"); _river = _sound.StartLoop("amb.river"); _fire = _sound.StartLoop("fire.trail");
         var layer = new CanvasLayer(); AddChild(layer);
-        layer.AddChild(_hud = new() { Hero = _hero, Input = _input, Camera = _camera, World = _world, Skills = _world.ClassSkills });
+        layer.AddChild(_hud = new() { Hero = _hero, Input = _input, Camera = _camera, World = _world, Skills = _world.SkillsOf(_hero.Class) });
         layer.AddChild(_menu = new() { Input = _input }); _menu.Resume += () => Pause(false); _menu.Unstick += () => HeroSystem.Rescue(_world.Context, _hero, "stuck", _hero.Campfire); _menu.Changed += Option; _menu.Announce();
         _sound.Caption += (text, _) => _hud.Caption(text);
-        _spit = new SphereMesh { Radius = .26f, Height = .52f, RadialSegments = 6, Rings = 3, Material = new StandardMaterial3D { AlbedoColor = new("9ad13c"), EmissionEnabled = true, Emission = new("6fa52a"), Roughness = 1 } };
+        AddChild(_classes = new() { World = _world, Cubes = _cubes, Sound = _sound, Camera = _camera, View = id => _views.GetValueOrDefault(id) });
         _ringArt = RingArt(); Campfire(Conv.View(_hero.Campfire) + new Vector3(-2.4f, 0, -1.5f));
         Sync(); _camera.Yaw = 0; _camera.Trail = _trail; Tour(); if (_bot is null) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
@@ -53,6 +54,7 @@ public sealed partial class FieldGame : Node3D
         var a = OS.GetCmdlineUserArgs(); int i = Array.IndexOf(a, "--record");
         if (i >= 0 && a.Length > i + 4) { _folder = a[i + 1]; _first = int.Parse(a[i + 2], CultureInfo.InvariantCulture); _last = int.Parse(a[i + 3], CultureInfo.InvariantCulture); _every = int.Parse(a[i + 4], CultureInfo.InvariantCulture); if (a.Length > i + 5) _tour = a[i + 5]; }
         i = Array.IndexOf(a, "--camera-trial"); if (i >= 0) { _trial = true; _trail = float.Parse(a[i + 1], CultureInfo.InvariantCulture); _frameFights = a[i + 2] == "fight"; }
+        i = Array.IndexOf(a, "--class"); if (i >= 0 && Enum.TryParse<HeroClass>(a[i + 1], true, out var kind)) _kind = kind;
         _bench = Array.IndexOf(a, "--bench") >= 0;
     }
 
@@ -110,9 +112,9 @@ public sealed partial class FieldGame : Node3D
 
         var riding = _hero.Riding; foreach (var v in _views.Values) if (v.Actor is not Hero) v.Draw(alpha, delta);
         var me = _views[_hero.Id]; me.SitOn(riding is null ? null : _views[riding.Id]); me.Draw(alpha, delta);
-        foreach (var p in _world.Context.Projectiles) if (_shots.TryGetValue(p.Id, out var m)) m.Position = Conv.View(p.Previous).Lerp(Conv.View(p.At), alpha);
+        _classes.Draw(alpha, delta);
         var look = _bot is null ? _input.Look(delta) : Vector2.Zero;
-        if (_bot is not null && !_trial) { float off = Mathf.Wrap(_bot.CameraYaw - _camera.Yaw, -Mathf.Pi, Mathf.Pi); look = new(-off * (1 - MathF.Exp(-6 * delta)), 0); }
+        if (_bot is not null && _show is null && !_trial) { float off = Mathf.Wrap(_bot.CameraYaw - _camera.Yaw, -Mathf.Pi, Mathf.Pi); look = new(-off * (1 - MathF.Exp(-6 * delta)), 0); }
         var at = riding is null ? me.Feet : _views[riding.Id].Feet;
         _camera.Follow(at, Conv.View(_hero.Velocity), riding?.Yaw ?? _hero.Yaw, riding is not null, riding is { Charging: true }, look, delta, _frameFights ? Foes() : null);
         _terrain.Follow(at); _terrain.OpenLeaves(_camera.Reach); _sky.Follow(at, delta); _cubes.Step(delta); Ambient(delta, at); Prompts(); _hud.Refresh(delta);
@@ -131,7 +133,8 @@ public sealed partial class FieldGame : Node3D
     void Tick()
     {
         var hero = _hero;
-        if (_bot is not null) hero.Input = _bot.Next();
+        if (_show is not null) hero.Input = Showing();
+        else if (_bot is not null) hero.Input = _bot.Next();
         else
         {
             var stick = _input.Move(); var turn = new Basis(Vector3.Up, _camera.Yaw) * new Vector3(stick.X, 0, stick.Y);
@@ -154,8 +157,7 @@ public sealed partial class FieldGame : Node3D
         }
         _gone.Clear(); foreach (var id in _views.Keys) if (_world.Context.Find(id) is null) _gone.Add(id);
         foreach (var id in _gone) { _views[id].QueueFree(); _views.Remove(id); }
-        _gone.Clear(); foreach (var id in _shots.Keys) if (!_world.Context.Projectiles.Exists(p => p.Id == id)) _gone.Add(id);
-        foreach (var id in _gone) { _shots[id].QueueFree(); _shots.Remove(id); }
+        _classes.Ticked();
         _gone.Clear(); foreach (var (id, d) in _warnings) { if (_world.Context.Find(id) is Enemy { Attack: { } a } e && e.AttackTime < a.Windup) { float t = e.AttackTime / a.Windup; d.Modulate = new(1, 1, 1, .35f + t * .65f); float s = a.Range * 2 * (.35f + .65f * MathF.Min(1, t * 1.6f)); d.Size = new(s, 4, s); } else _gone.Add(id); }
         foreach (var id in _gone) { _warnings[id].QueueFree(); _warnings.Remove(id); }
     }
@@ -171,12 +173,12 @@ public sealed partial class FieldGame : Node3D
 
     void See(ISimEvent e)
     {
-        var ctx = _world.Context;
+        var ctx = _world.Context; _classes.See(e, EventCodec.Subject(e) == _hero.Id);
         switch (e)
         {
             case ActionStarted a when _views.TryGetValue(a.Actor, out var v):
                 v.Act(a.Action.Value, a.Windup);
-                if (v.Actor is Hero) { if (a.Action.Value.StartsWith("attack.", StringComparison.Ordinal)) { _swings++; _sound.PlayAt("swing.mace", v.Feet, 1, a.Windup); } else if (a.Action.Value is not "skill.leap_off") _sound.PlayAt(a.Action.Value, v.Feet); }
+                if (v.Actor is Hero) { if (_classes.Began(a, v)) _swings++; else if (a.Action.Value.StartsWith("attack.", StringComparison.Ordinal)) { _swings++; _sound.PlayAt("swing.mace", v.Feet, 1, a.Windup); } else if (a.Action.Value is not "skill.leap_off") _sound.PlayAt(a.Action.Value, v.Feet); }
                 else if (v.Actor is Enemy { Attack: { } atk } foe) { _sound.PlayAt(atk.SoundKey, v.Feet, 1, a.Windup); if (atk.ArcDegrees >= 359) Warn(foe, atk); }
                 break;
             case DamageDealt d: Hit(d); break;
@@ -194,7 +196,7 @@ public sealed partial class FieldGame : Node3D
                 {
                     var v = _views[c.Mount];
                     if (!c.Launched) { v.Anim.PlayAction("charge_windup", .15f, .01f, .05f); _sound.PlayAt("emberjack.charge", v.Feet); _charges++; }
-                    else { v.Anim.StopAction(); _views[_hero.Id].Anim.PlayAction("couch"); _sound.PlayAt("skill.charge", v.Feet); _cubes.Flames(v.Feet, 26, .34f); _camera.Jolt(.22f); }
+                    else { v.Anim.StopAction(); if (_hero.Class == HeroClass.Warden) _views[_hero.Id].Anim.PlayAction("couch"); _sound.PlayAt("skill.charge", v.Feet); _cubes.Flames(v.Feet, 26, .34f); _camera.Jolt(.22f); }
                     break;
                 }
             case ChargeEnded c: _views[_hero.Id].Anim.StopAction(); if (c.HitWall) { _camera.Jolt(.4f); _sound.PlayAt("hit.block", _views[c.Mount].Feet); _cubes.Burst(_views[c.Mount].Feet + Vector3.Up, Vector3.Up * 2, 14, 4, .2f, Leafy); } break;
@@ -203,7 +205,7 @@ public sealed partial class FieldGame : Node3D
             case LeaptOff l: _leaps++; _views[l.Player].SitOn(null); _views[l.Player].Anim.PlayAction("leap_off"); _sound.PlayAt("mount.leap_off", _views[l.Player].Feet); _cubes.Puff(_views[l.Player].Feet, Vector3.Zero, 8); break;
             case MountCalled c: _calls++; _sound.PlayAt("player.whistle", _views[c.Hero].Feet); if (!_hero.Action.Running) _views[c.Hero].Anim.PlayAction("whistle"); _answer = .75f; break;
             case MountedUp m: _sound.PlayAt("mount.up", _views[m.Hero].Feet); _views[m.Hero].SitOn(_views[m.Mount]); _views[m.Hero].Anim.PlayAction("mount_up"); _cubes.Puff(_views[m.Mount].Feet, Vector3.Zero, 8); break;
-            case Spat s: { var m = new MeshInstance3D { Mesh = _spit }; AddChild(m); _shots[s.Projectile] = m; if (_views.TryGetValue(s.From, out var v)) { m.Position = v.Feet + Vector3.Up; _sound.PlayAt("spitter.spit", v.Feet); } break; }
+            case Spat s: if (_views.TryGetValue(s.From, out var spitter)) _sound.PlayAt("spitter.spit", spitter.Feet); break;
             case Splashed s: _cubes.Burst(Conv.View(s.At), Vector3.Up * 2, 16, 4, .17f, Goo); _sound.PlayAt("spitter.splat", Conv.View(s.At)); break;
             case Healed h: if (h.Why == "potion") { _sound.Play("player.potion"); _views[h.Actor].Anim.PlayAction("drink"); } _cubes.Sparkle(_views[h.Actor].Feet, h.Why == "potion" ? 26 : 8, Mending); if (h.Amount >= 5) _hud.Pop(_views[h.Actor].Feet + Vector3.Up * 2, $"+{h.Amount}", "", new("8fe39a"), 30); break;
             case HeroReturned r: _views[r.Hero].SitOn(null); _views[r.Hero].Anim.StopAction(); _camera.Snap(); _cubes.Sparkle(Conv.View(_hero.Feet), 30, Golden); if (r.Why != "defeated") _hud.Banner("Back on solid ground", ""); break;
@@ -221,7 +223,7 @@ public sealed partial class FieldGame : Node3D
 
     void Wave(Shockwave s)
     {
-        var at = Conv.View(s.At);
+        var at = Conv.View(s.At); if (_classes.Wave(s, (at - Conv.View(_hero.Feet)).Length() < 25)) return;
         switch (s.Kind)
         {
             case "skill.leap_off": _cubes.Ring(at, s.Radius, 44, Leafy, 0, .3f); _cubes.Burst(at, Vector3.Up * 3, 18, 5, .24f, Leafy); _sound.PlayAt("mount.leap_hit", at); _camera.Jolt(.5f); _camera.Kick(6); break;
@@ -241,11 +243,11 @@ public sealed partial class FieldGame : Node3D
             _hud.Hurt(); v.Flash(); _camera.Jolt(.34f); _sound.PlayAt("player.hurt", at); if (h.StaggerLeft > 0 || !h.Action.Running) v.Anim.PlayAction("hurt"); _cubes.Burst(at, push, 7, 4, .13f, [new("ff6b6b"), new("ffffff")]); _hud.Pop(at + Vector3.Up, d.Hit.Damage.ToString(), "", new("ff8a8a"), 28); return;
         }
         if (v.Actor is not Enemy foe) return;
-        bool burn = d.Source == DamageSource.Mount && d.Hit.Damage < _hero.Level * 2 && !d.Hit.Staggered && !d.Hit.Killed, heavy = d.Source is DamageSource.SaddleSkill or DamageSource.LeapOff || foe.Tumbling;
-        v.Flash(burn ? .5f : 1); string word = d.Source switch { DamageSource.SaddleSkill => "charge", DamageSource.LeapOff => "leap", DamageSource.Mount when !burn => "bite", _ => "" };
+        bool burn = d.Source == DamageSource.Mount && d.Hit.Damage < _hero.Level * 2 && !d.Hit.Staggered && !d.Hit.Killed, heavy = d.Source is DamageSource.SaddleSkill or DamageSource.LeapOff or DamageSource.Ambush || foe.Tumbling, shot = _world.SkillsOf(_hero.Class)[1].Far;
+        v.Flash(burn ? .5f : 1); string word = d.Source switch { DamageSource.SaddleSkill => "charge", DamageSource.LeapOff => "leap", DamageSource.Mount when !burn => "bite", DamageSource.Ambush => "ambush", _ => "" };
         _hud.Pop(at + Vector3.Up * .7f, d.Hit.Damage.ToString(), burn ? "" : word, burn ? new("ff9a56") : new("ffe14f"), burn ? 24 : heavy ? 64 : 40);
         if (burn) { _cubes.Flames(at, 3, .16f); return; }
-        float stop = heavy ? .085f : d.Hit.Killed ? .07f : .045f; v.Freeze(stop); if (d.Source is DamageSource.Basic or DamageSource.ClassSkill) _views[_hero.Id].Freeze(stop);
+        float stop = heavy ? .085f : d.Hit.Killed ? .07f : .045f; v.Freeze(stop); if (!shot && d.Source is (DamageSource.Basic or DamageSource.ClassSkill or DamageSource.Ambush)) _views[_hero.Id].Freeze(stop);
         _sound.PlayAt(heavy ? "hit.heavy" : "hit.flesh", at); if (d.Source == DamageSource.SaddleSkill) _sound.PlayAt("skill.charge.hit", at);
         _cubes.Burst(at, push, heavy ? 20 : 9, heavy ? 7 : 5, heavy ? .22f : .16f, Snapper); _cubes.Burst(at, Vector3.Zero, heavy ? 8 : 4, 7, .1f, Sparks, 1.2f, .3f);
         _camera.Jolt(heavy ? .26f : .1f); _camera.Kick(heavy ? 3.5f : 1); if (!d.Hit.Killed) { _sound.PlayAt("snapper.hurt", at); if (d.Hit.Staggered) v.Anim.PlayAction("hurt"); }
@@ -260,7 +262,7 @@ public sealed partial class FieldGame : Node3D
         if (_river is not null) _river.Volume = Mathf.Clamp(1 - (_world.Terrain.GroundAt(at.X + 12, at.Z) - _world.Terrain.WaterLevel) / 3, 0, .7f);
         if (_answer > 0 && (_answer -= delta) <= 0 && _hero.Companion is { } pal) _sound.PlayAt("emberjack.answer", Conv.View(pal.Feet));
         if ((_idleCall -= delta) < 0) { _idleCall = 9 + GD.Randf() * 10; if (_hero.Companion is { } m) _sound.PlayAt("emberjack.idle", Conv.View(m.Feet)); foreach (var a in _world.Context.Actors) if (a is Enemy { Mood: EnemyMood.Idle } e && (e.Feet - _hero.Feet).Length() < 40) { _sound.PlayAt("snapper.idle", Conv.View(e.Feet)); break; } }
-        for (int i = 0; i < 4; i++) { if (_wasCooling[i] > 0 && _hero.Cooldowns[i] <= 0 && _world.ClassSkills[i].Cooldown > 4) _sound.Play("ui.skill_ready", .7f); _wasCooling[i] = _hero.Cooldowns[i]; }
+        for (int i = 0; i < 4; i++) { if (_wasCooling[i] > 0 && _hero.Cooldowns[i] <= 0 && _hud.Skills[i].Cooldown > 4) _sound.Play("ui.skill_ready", .7f); _wasCooling[i] = _hero.Cooldowns[i]; }
         if ((_flame += delta) > .07f) { _flame = 0; if (at.DistanceTo(_campfire) < 60) _cubes.Flames(_campfire, 1, .26f); int n = _world.Context.Hazards.Count; for (int i = 0; i < n; i++) if ((_flicker + i) % 5 == 0) _cubes.Flames(Conv.View(_world.Context.Hazards[i].At), 1, .22f); _flicker++; }
         bool low = _hero.Alive && _hero.Health < _hero.MaxHealth * .3f; if (low && !_wasLow) _sound.Play("ui.meter_low"); _wasLow = low;
         if (_hero.RallyLeft > 0 && _flicker % 6 == 0 && _flame == 0) _cubes.Sparkle(at, 2, Golden);
@@ -283,6 +285,7 @@ public sealed partial class FieldGame : Node3D
     {
         _frame++; if (_frame % 60 == 0) GD.Print($"frame {_frame} at {Time.GetTicksMsec()} ms");
         // Only draw the frames that are kept, plus one before each. Needs no --fixed-fps, because a recording steps one tick a frame.
+        if (_show is not null) { RenderingServer.RenderLoopEnabled = _show.Contains(_frame) || _show.Contains(_frame + 1); if (_show.Contains(_frame)) CallDeferred(nameof(Save), _frame); if (_frame > _show[^1]) GetTree().Quit(); return; }
         int next = _frame < _first ? _first : _first + ((_frame - _first) / _every + 1) * _every; RenderingServer.RenderLoopEnabled = next - _frame <= 1 || (_frame - _first) % _every == 0;
         if (_frame >= _first && (_frame - _first) % _every == 0) CallDeferred(nameof(Save), _frame);
         if (_frame > _last) GetTree().Quit();
@@ -301,10 +304,26 @@ public sealed partial class FieldGame : Node3D
         GD.Print(FormattableString.Invariant($"CAMERA trail {_trail}, frames fights {_frameFights}: nearest enemy in view {_seen / (float)Math.Max(1, _fights):0%} of {_fights} mounted fighting ticks, view turned {_turned / _time * 57.3f:0} degrees a second")); GetTree().Quit();
     }
 
-    /// <summary>Recordings can start somewhere other than the campfire: "pack3", "river" or "menu".</summary>
+    /// <summary>The "skills" and "saddle" recordings: three sturdy snappers, and each of the class's five moves in turn. Pictures are taken as each lands and a moment after.</summary>
+    List<int>? _show; const int ShowEvery = 110, ShowFrom = 40;
+    void StartShow(bool riding)
+    {
+        _show = []; _world.Context.Actors.RemoveAll(a => a is Enemy); _hero.SaddleStrike = 3; var skills = _world.SkillsOf(_hero.Class); if (riding) MountSystem.Climb(_world.Context, _hero.Companion!, _hero); else { _world.Context.Actors.Remove(_hero.Companion!); _hero.Companion = null; }
+        for (int i = 0; i < 3; i++) { var e = _world.AddEnemy("enemy.snapper", 9, _world.OnGround(_hero.Feet.X - 2.4f + i * 2.4f, _hero.Feet.Z - (skills[1].Far ? 9 : 4.5f)), 1); e.MaxHealth = e.Health = 9999; }
+        for (int i = 0; i < 5; i++) { float land = i == 0 ? .3f : skills[i - 1].Windup; int at = ShowFrom + i * ShowEvery + (int)(land * 60); _show.Add(at + 3); _show.Add(at + 15); }
+    }
+    InputFrame Showing()
+    {
+        int t = _frame - ShowFrom, i = t / ShowEvery, into = t % ShowEvery; Buttons b = t < 0 ? 0 : i switch { 0 when into % 34 < 3 => Buttons.Attack, 1 when into < 3 => Buttons.Skill1, 2 when into < 3 => _hero.Riding is null ? Buttons.Skill2 : Buttons.AltSkill, 3 when into < 3 => Buttons.Skill3, 4 when into < 3 => Buttons.Skill4, _ => 0 };
+        _hero.Health = _hero.MaxHealth; foreach (var a in _world.Context.Actors) if (a is Enemy e) { e.Health = e.MaxHealth; e.AttackWait = 1; }
+        return new(_world.Context.Tick, b, default, _hero.Riding?.Yaw ?? 0, 0);
+    }
+
+    /// <summary>Recordings can start somewhere other than the campfire: "pack3", "river", "menu", "skills" or "saddle".</summary>
     void Tour()
     {
-        if (_tour.StartsWith("pack", StringComparison.Ordinal))
+        if (_tour is "skills" or "saddle") StartShow(_tour == "saddle");
+        else if (_tour.StartsWith("pack", StringComparison.Ordinal))
         {
             _bot!.Pack = int.Parse(_tour[4..], CultureInfo.InvariantCulture); foreach (var a in _world.Context.Actors) if (a is Enemy e && e.Pack == _bot.Pack) { Go(e.Home.X + 6, e.Home.Z + 26); return; }
         }
