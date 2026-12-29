@@ -6,6 +6,5 @@
   {"id": "look.owl", "model": "mount.hushwing", "size": 0.8},
   {"id": "look.hare", "model": "enemy.fraught_hare", "size": 0.9},
   {"id": "look.guest_tuff", "model": "hero.stormhand", "colours": {"cloth": "9a6a4a"}},
-  {"id": "look.guest_dorrit", "model": "hero.stormhand", "colours": {"cloth": "3f6f8a"}},
-  {"id": "look.guest_maud", "model": "hero.stormhand", "colours": {"cloth": "8a5a2a"}}
+  {"id": "look.guest_dorrit", "model": "hero.stormhand", "colours": {"cloth": "3f6f8a"}}
 ] }

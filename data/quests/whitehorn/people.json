@@ -3,7 +3,7 @@
   {"id": "npc.nell", "nameKey": "npc.nell", "place": "location.last_lantern", "offset": [-12, 20], "yaw": 3.14, "look": "cook"},
   {"id": "npc.teague", "nameKey": "npc.teague", "place": "location.frostmoss_ledge", "offset": [-9.6, 8], "yaw": -1.57, "look": "herder"},
   {"id": "npc.corrin", "nameKey": "npc.corrin", "place": "location.archers_notch", "offset": [-4, 9.8], "yaw": 0, "look": "archer"},
-  {"id": "npc.dunmore", "nameKey": "npc.dunmore", "place": "location.avalanche_run", "offset": [9.5, 3], "yaw": 1.2, "look": "racer"},
+  {"id": "npc.dunmore", "nameKey": "npc.dunmore", "place": "location.avalanche_run", "offset": [9.5, 3], "yaw": 1.2, "look": "ice_racer"},
   {"id": "npc.bryn", "nameKey": "npc.bryn", "place": "location.wolf_cairn", "offset": [-4, 6], "yaw": -2.4, "look": "tracker"},
   {"id": "npc.ivo", "nameKey": "npc.ivo", "place": "location.icefall", "offset": [-3, 10.6], "yaw": 0, "look": "surveyor"},
   {"id": "npc.vane_whitehorn", "nameKey": "npc.vane_whitehorn", "place": "location.snowblind_camp", "offset": [2.5, 1.5], "yaw": 3.14, "look": "note", "when": [{"fact": "cleared.pack.snowblind_camp.captain"}]},

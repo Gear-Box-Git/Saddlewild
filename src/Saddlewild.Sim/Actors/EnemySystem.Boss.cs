@@ -20,7 +20,7 @@ public sealed partial class EnemySystem
     /// <summary>The fight is over and nobody won: start afresh, without the young ones she called.</summary>
     static void Settle(SimContext ctx, Enemy e)
     {
-        if (!e.Boss) return;
+        if (!e.Boss && e.Kind.Phases is null) return;
         e.Phase = 1; e.Poise = 0; e.LastAttack = e.Next = null; e.ReadyAt = null; e.GuardDown = e.GuardLeft = 0; e.Wear = null; Dismiss(ctx, e);
         if (e.Broken != 0) { e.Broken = 0; ctx.Events.Add(new PartBroken(ctx.Tick, e.Id, -1)); }
     }

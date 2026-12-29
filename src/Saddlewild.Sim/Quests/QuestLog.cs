@@ -7,7 +7,8 @@ public enum QuestState : byte { Locked, Offered, Active, Done }
 public readonly record struct GoalView(FactGoal Goal, int Have) { public bool Met => Have >= Goal.Count; }
 /// <param name="Step">The first step not yet complete, or the number of steps when all are.</param>
 /// <param name="Goals">Of that step. Empty when the quest is done.</param>
-public sealed record QuestView(QuestDef Def, QuestState State, int Step, IReadOnlyList<GoalView> Goals)
+/// <param name="Known">What the hero knows, for finding people who move about.</param>
+public sealed record QuestView(QuestDef Def, QuestState State, int Step, IReadOnlyList<GoalView> Goals, IFactStore? Known = null)
 {
     public QuestStepDef? Now => Step < Def.Steps.Count ? Def.Steps[Step] : null;
 }
@@ -45,7 +46,7 @@ public static class QuestLog
     public static QuestView View(QuestDef q, IFactStore f)
     {
         var state = StateOf(q, f); int step = state == QuestState.Done ? q.Steps.Count : StepOf(q, f);
-        return new(q, state, step, step >= q.Steps.Count ? [] : [.. q.Steps[step].Goals.Select(g => new GoalView(g, Math.Min(g.Count, f.Get(g.Fact))))]);
+        return new(q, state, step, step >= q.Steps.Count ? [] : [.. q.Steps[step].Goals.Select(g => new GoalView(g, Math.Min(g.Count, f.Get(g.Fact))))], f);
     }
     /// <summary>Main quests first, then by level.</summary>
     public static IReadOnlyList<QuestView> All(IContentDb content, IFactStore f) =>
@@ -54,22 +55,23 @@ public static class QuestLog
     /// <summary>Where the present step sends the player, east and south in metres: to the person who has to be spoken to, the pack that has to be beaten, or else the place it names.</summary>
     public static System.Numerics.Vector2? Where(IContentDb content, QuestView v)
     {
-        foreach (var g in v.Goals) if (!g.Met && Teller(content, g.Goal.Fact) is { } n) return n.At(content);
-        foreach (var g in v.Goals) if (!g.Met && Den(content, g.Goal.Fact, v.Now?.MapLocation) is { } den) return den.Centre;
+        foreach (var g in v.Goals) if (!g.Met && Teller(content, g.Goal.Fact, v.Known) is { } n) return n.At(content);
+        foreach (var g in v.Goals) if (!g.Met && Den(content, g.Goal.Fact, v.Now?.MapLocation, v.Known) is { } den) return den.Centre;
         return v.Now?.MapLocation is { } l ? content.Get<World.LocationDef>(l).Centre : null;
     }
-    /// <summary>The pack a fact is about: the one to clear, or the easiest that holds a creature rarer than a plain snapper. With a place given, only packs there count.</summary>
-    public static PackDef? Den(IContentDb content, string fact, ContentId? place)
+    /// <summary>The pack a fact is about: the one to clear, or the easiest that holds a creature rarer than a plain snapper. With a place given, packs there come first, and packs the hero has not beaten yet come before those that may not be back.</summary>
+    public static PackDef? Den(IContentDb content, string fact, ContentId? place, IFactStore? known = null)
     {
         if (fact.StartsWith("cleared.", StringComparison.Ordinal)) return content.Get<PackDef>(new(fact[8..]));
         if (!fact.StartsWith("killed.enemy.", StringComparison.Ordinal) || fact == "killed.enemy.snapper") return null;
-        return content.All<PackDef>().Where(p => p.Members.Contains(fact[7..]) && (place is null || p.Location == place)).MinBy(p => p.Level);
+        return content.All<PackDef>().Where(p => p.Members.Contains(fact[7..])).OrderBy(p => known?.Get("cleared." + p.Id.Value) > 0).ThenBy(p => place is { } at && p.Location != at).ThenBy(p => p.Level).FirstOrDefault();
     }
-    /// <summary>The person whose words make this fact true, if anyone's do.</summary>
-    public static NpcDef? Teller(IContentDb content, string fact)
+    /// <summary>The person whose words make this fact true, if anyone's do. Somebody who has moved is two people with one name: the one who is there now is meant.</summary>
+    public static NpcDef? Teller(IContentDb content, string fact, IFactStore? known = null)
     {
-        foreach (var t in content.All<TalkDef>()) foreach (var n in t.Nodes) if (n.Facts?.Contains(fact) == true) return content.Get<NpcDef>(t.Npc);
-        return null;
+        NpcDef? away = null;
+        foreach (var t in content.All<TalkDef>()) foreach (var n in t.Nodes) if (n.Facts?.Contains(fact) == true) { var who = content.Get<NpcDef>(t.Npc); if (known is null || When.All(who.When, known)) return who; away ??= who; }
+        return away;
     }
 
     /// <summary>The quest to show on screen: the one the player pinned while it is active, otherwise the first active one.</summary>

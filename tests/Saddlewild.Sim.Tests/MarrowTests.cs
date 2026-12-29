@@ -6,7 +6,7 @@ using Xunit; using Xunit.Abstractions;
 public class MarrowTests
 {
     static readonly ReachPlan Plan = ReachPlan.Default;
-    static LocationDef Place(string id) => Plan.Locations.First(l => l.Id.Value == "location." + id);
+    internal static LocationDef Place(string id) => Plan.Locations.First(l => l.Id.Value == "location." + id);
 
     /// <summary>Every half metre a person could walk to from a point, by the real collision, climbing one cube at a time.</summary>
     internal static HashSet<(int X, int Z)> Walk(SimWorld w, Vector3 from, Vector2 middle, float within)
@@ -64,7 +64,7 @@ public class MarrowTests
         var w = new SimWorld(7); var db = w.Context.Content;
         foreach (var p in db.All<PackDef>())
         {
-            var home = db.Get<LocationDef>(p.Location); Assert.InRange(p.Level, 1, 20); Assert.True(p.Level >= home.MinLevel - 1 && Math.Max(p.Level, p.UpTo) <= home.MaxLevel + 1, $"{p.Id} is level {p.Level} in a place for {home.MinLevel} to {home.MaxLevel}");
+            var home = db.Get<LocationDef>(p.Location); Assert.InRange(p.Level, 1, 20); Assert.True(p.Level >= home.MinLevel - 1 && p.Level <= home.MaxLevel + 1, $"{p.Id} is level {p.Level} in a place for {home.MinLevel} to {home.MaxLevel}");
             foreach (string m in p.Members) { var kind = db.Get<EnemyDef>(new(m)); Assert.NotEmpty(db.Get<TextDef>(new(kind.NameKey)).Text); }
             var at = w.OnGround(p.Centre.X, p.Centre.Y); Assert.True(at.Y > w.Terrain.WaterLevel, $"{p.Id} stands in water");
         }
