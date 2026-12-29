@@ -38,7 +38,7 @@
   {"id": "adventure.swimming", "text": "Swimming"},
   {"id": "adventure.swimming.about", "text": "Swim faster and hold your breath for longer."},
   {"id": "adventure.foraging", "text": "Foraging"},
-  {"id": "adventure.foraging.about", "text": "Find more when you gather food and herbs."},
+  {"id": "adventure.foraging.about", "text": "Each rank gives a 20% better chance of one more whenever you gather."},
   {"id": "riding.bond", "text": "Bond"},
   {"id": "riding.bond.about", "text": "Your mount fights harder beside you and comes back sooner."},
   {"id": "riding.saddle_strike", "text": "Saddle Strike"},

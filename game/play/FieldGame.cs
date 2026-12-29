@@ -186,6 +186,7 @@ public sealed partial class FieldGame : Node3D
         }
         if (_tour.StartsWith("chest", StringComparison.Ordinal)) input = new(_world.Context.Tick, _world.Context.Tick is > 150 and < 156 ? Buttons.Interact : 0, default, _camera.Yaw, 0);
         if (_story) input = Hold(input);
+        Pressing(input);
         _session.Step(input); if (_session.State == SessionState.Ended) return;
         Sync();
         foreach (var e in _world.Events) { See(e); _taming.See(e); _treasure.See(e); if (_story) Hear(e); }
@@ -357,6 +358,8 @@ public sealed partial class FieldGame : Node3D
         if ((_taming.Prompt() ?? _treasure.Prompt()) is { } offer) Show(offer, Buttons.Interact); else if (!ride && _calls < 1 && _hero.Companion is not null) Show("Whistle for your Emberjack", Buttons.Whistle); else if (ride && _charges < 2 && Untaught("saddle_hit") && FoeNear()) Show("Charge through the snappers", Buttons.Dodge); else if (ride && _leaps < 2 && Untaught("leap_off") && FoeNear()) Show("Leap off into a heavy hit", Buttons.Skill2, "Swing from the saddle", Buttons.Attack);
         else if (!ride && _leaps > 0 && _calls < 3 && _hero.Companion is not null && _fight < .1f) Show("Whistle, even while running", Buttons.Whistle); else if (!ride && _swings < 4 && _fight > .5f) Show("Attack", Buttons.Attack, "Dodge", Buttons.Dodge);
         else if (_hero.Health < _hero.MaxHealth * .4f && _hero.Potions > 0) Show("Drink a potion", Buttons.Potion);
+        else if (Maker() is { } make) { Show(make, Buttons.Interact); Craft(true); return; }
+        Craft(false);
     }
 
     // ---- recordings and measurements ----

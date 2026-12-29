@@ -12,7 +12,7 @@ public sealed class Inventory(IContentDb content, Hero owner)
 {
     /// <summary>Places in the bag. Worn items do not take one.</summary>
     public const int BagSize = 40;
-    public const float ChestReach = 12;
+    public const float ChestReach = 12, SmithReach = 14;
     readonly List<ItemInstance> _bag = [], _chest = []; readonly SortedDictionary<string, Guid> _equipped = new(StringComparer.Ordinal); readonly Dictionary<ContentId, ItemDef> _defs = content.All<ItemDef>().ToDictionary(d => d.Id);
 
     public IReadOnlyList<ItemInstance> Bag => _bag;
@@ -32,6 +32,10 @@ public sealed class Inventory(IContentDb content, Hero owner)
     public bool Full => Used >= BagSize;
     /// <summary>The chest stands by the hero's campfire.</summary>
     public bool AtChest => Vector3.Distance(owner.Feet, owner.Campfire) < ChestReach;
+    /// <summary>Close enough to a smith to have something made.</summary>
+    public bool AtSmith => _smiths.Any(s => Vector2.Distance(s, new(owner.Feet.X, owner.Feet.Z)) < SmithReach);
+    readonly Vector2[] _smiths = [.. content.All<World.SpotDef>().Where(s => s.Kind == World.SpotKind.Smith).Select(s => s.Centre)];
+    public ItemDef? Def(ContentId id) => _defs.GetValueOrDefault(id);
     /// <summary>Null for something this version of the game does not know.</summary>
     public ItemDef? Def(ItemInstance i) => _defs.GetValueOrDefault(i.Def);
     public ItemInstance? Find(Guid uid) => _bag.Find(i => i.Uid == uid);
@@ -102,8 +106,20 @@ public sealed class Inventory(IContentDb content, Hero owner)
             case PutInChest o: return Mine(o.Item) is null ? gone : IsWorn(o.Item) ? "take it off first" : !AtChest ? "your chest is by the campfire" : null;
             case BreakDown o: return Mine(o.Item) is not { } j ? gone : Def(j) is not { Slot: not null } ? "only gear can be broken down" : IsWorn(o.Item) ? "take it off first" : null;
             case Temper o: return Mine(o.Item) is not { } t ? gone : Def(t) is not { Slot: not null } ? "only gear can be tempered" : t.Level >= owner.Level ? "already as strong as you are" : Count(ItemIds.Scrap) < TemperCost(t) ? $"needs {TemperCost(t)} scrap" : null;
+            case Make o: return !content.Has<RecipeDef>(o.Recipe) ? "not possible" : WhyNot(content.Get<RecipeDef>(o.Recipe));
+            case Eat o: return Def(o.Meal) is not { Meal: not null } ? "that is not a meal" : Count(o.Meal) < 1 ? gone : owner.SinceHurt < Calm ? "not in the middle of a fight" : null;
             default: return "not possible";
         }
+    }
+    /// <summary>Seconds without a scratch before anyone sits down to eat.</summary>
+    const float Calm = 5;
+    string? WhyNot(RecipeDef r)
+    {
+        var makes = Def(r.Makes)!; if (!makes.Suits(owner.Class)) return "made for another class"; if (owner.Level < r.MinLevel) return $"from level {r.MinLevel}";
+        if (r.At == Station.Campfire ? !AtChest : !AtSmith) return r.At == Station.Campfire ? "you need a campfire" : "you need a smith";
+        if (makes.Kind == ItemKind.Potion && owner.Potions + r.Count > LootSystem.MostPotions) return $"you can only carry {LootSystem.MostPotions} potions";
+        foreach (var n in r.Needs) if (Count(n.Item) is var have && have < n.Count) return $"needs {n.Count - have} more {content.Text(Def(n.Item)!.NameKey)}";
+        return null;
     }
     bool Fits(ItemInstance i, ItemDef d) => d.Stack > 1 && _bag.Where(b => b.Def == i.Def).Sum(b => d.Stack - b.Count) >= i.Count;
 
@@ -137,6 +153,12 @@ public sealed class Inventory(IContentDb content, Hero owner)
             case PutInChest o: { int i = _bag.FindIndex(c => c.Uid == o.Item); var c = _bag[i]; _bag.RemoveAt(i); Store(c); break; }
             case BreakDown o: { int i = _bag.FindIndex(c => c.Uid == o.Item); var c = _bag[i]; _bag.RemoveAt(i); Refund(c.Cubes); Add(ItemIds.Scrap, ScrapFrom(c)); break; }
             case Temper o: { var t = Find(o.Item)!; Take(ItemIds.Scrap, TemperCost(t)); Put(t with { Level = owner.Level }); break; }
+            case Eat o: Take(o.Meal, 1); owner.Meal = Def(o.Meal); owner.MealLeft = owner.Meal!.Meal!.Minutes * 60; break;
+            case Make o:
+                {
+                    var r = content.Get<RecipeDef>(o.Recipe); var d = Def(r.Makes)!; foreach (var n in r.Needs) Take(n.Item, n.Count);
+                    if (d.Kind == ItemKind.Potion) owner.Potions += r.Count; else if (d.Wearable) Add(new(Guid.NewGuid(), d.Id, owner.Level, r.Rarity, 1, [], r.Gifts)); else Add(d.Id, r.Count); break;
+                }
         }
         return null;
     }

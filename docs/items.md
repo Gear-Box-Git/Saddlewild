@@ -38,5 +38,13 @@ The bag and smithy screens are `game/ui/BagScreen.cs` and `game/ui/SmithyScreen.
 ## Treasure chests
 Add a row to `data/treasure`: the place, metres east and south of its centre, which way the front faces, and a loot table. Or name a Chest spot instead of a place, and it stands there. `needs` names a fact, such as a boss beaten, without which it stays shut. No code is needed. A hero opens each chest once, remembered as the fact `opened.<chest>`, and other players still find it full. Its gear is of the hero's level, within the levels of the place. A test checks that every chest stands in the open. `TreasureSystem` has the rules, `game/play/TreasureView.cs` draws them.
 
+## Cooking and crafting
+A recipe is a row in `data/recipes`: where it is made (`Campfire` or `Smith`), what it makes, what it needs, and the level it opens at. No code is needed. Players ask with the order `Make`, and `Eat` for a meal. Cooking works within 12 m of the campfire a hero last reached, and a smith is any `Smith` spot, within 14 m. The page is `game/ui/CraftScreen.cs`; Interact at a campfire or a smith opens it.
+
+- **Meals** are items with a `meal`: minutes, and shares of health, armour, potion healing and mount recovery. One at a time, never in a fight, and never damage. What is left of a meal is saved.
+- **Gear** comes out at the maker's own level with the rarity and gifts in its row. It must cost more scrap than breaking it down returns; a test checks that.
+- **Ingredients** grow in patches: `data/forage` says what, where and how many. `SimWorld.AddPatchesFromData` finds each plant open, dry ground. They grow back after 90 seconds. A new plant needs a row in `data/mounts/forage.json`, a model `forage.<name>`, an icon, and the texts `forage.<name>` and `forage.<name>.pick`.
+- **Foraging**, in the skills menu, gives a 20% chance per rank of one more each time.
+
 ## Not here yet
-Crafting, cooking, trade, and tack for mounts.
+Tack for mounts.

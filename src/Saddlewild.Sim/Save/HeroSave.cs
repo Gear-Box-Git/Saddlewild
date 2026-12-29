@@ -14,7 +14,7 @@ public static class HeroSave
     {
         Version = SaveVersions.Character, Name = h.Name, Class = h.Class, Level = h.Level, Xp = h.Xp, Potions = h.Potions, SkillRanks = h.Skills is { } book ? new Dictionary<string, int>(book.Ranks) : last.SkillRanks,
         Bag = h.Items is { } i ? [.. i.Bag] : last.Bag, Equipped = h.Items is { } e ? new Dictionary<string, Guid>(e.Equipped) : last.Equipped, OverflowChest = h.Items is { } c ? [.. c.Chest] : last.OverflowChest,
-        Facts = new Dictionary<string, int>(h.Facts.All), TrackedQuest = h.Tracked, PlayedSeconds = playedSeconds, SavedAt = DateTime.UtcNow,
+        Facts = new Dictionary<string, int>(h.Facts.All), TrackedQuest = h.Tracked, Meal = h.Meal?.Id.Value ?? "", MealLeft = h.MealLeft, PlayedSeconds = playedSeconds, SavedAt = DateTime.UtcNow,
         Stable = [.. h.Stable.OrderBy(m => m.Id == h.Companion?.Record ? 0 : 1)],            // the one in use comes first
         // A fall or a fight in progress is not a place to come back to.
         Place = new(world, h.Alive && h.Grounded && !h.InWater && h.Riding is null ? h.Feet : h.Alive ? h.LastSafe : h.Campfire, h.Yaw, h.Campfire),
@@ -24,7 +24,9 @@ public static class HeroSave
     public static void Apply(Hero h, CharacterSave s, SimWorld world, Guid worldId)
     {
         h.Character = s.Id; h.Name = s.Name; h.Level = s.Level; h.Xp = s.Xp; h.Potions = s.Potions; h.Tracked = s.TrackedQuest; h.Facts.Restore(s.Facts); h.Skills = new(world.Context.Content, h.Class, s.SkillRanks);
-        h.MaxHealth = Formulas.PlayerHealth(s.Level); Inventory.Restore(world.Context.Content, h, s.Bag, s.Equipped, s.OverflowChest); HeroStats.Refresh(h); h.Health = h.MaxHealth;
+        h.MaxHealth = Formulas.PlayerHealth(s.Level); Inventory.Restore(world.Context.Content, h, s.Bag, s.Equipped, s.OverflowChest);
+        if (h.Items!.Def(new ContentId(s.Meal)) is { Meal: { } m0 } meal) { h.Meal = meal; h.MealLeft = Math.Clamp(s.MealLeft, 1, m0.Minutes * 60); }
+        HeroStats.Refresh(h); h.Health = h.MaxHealth;
         h.Stable.Clear(); h.Stable.AddRange(s.Stable.Take(Mounts.MountRules.StableSize)); if (h.Stable.Count > 0) world.BringOut(h, h.Stable[0]);
         if (s.Place is not { } p || p.World != worldId) return;
         if (Free(world, h, p.Campfire) is { } fire) h.Campfire = fire;
@@ -56,5 +58,5 @@ public static class HeroSave
         ["LastCommand"] = "counts from the start of each visit",
     };
     /// <summary>Fields of Hero that Capture and Apply carry.</summary>
-    public static readonly IReadOnlySet<string> Saved = new HashSet<string> { "Character", "Name", "Class", "Xp", "Potions", "Facts", "Tracked", "Campfire", "Stable", "Items", "Skills" };
+    public static readonly IReadOnlySet<string> Saved = new HashSet<string> { "Character", "Name", "Class", "Xp", "Potions", "Facts", "Tracked", "Campfire", "Stable", "Items", "Skills", "Meal", "MealLeft" };
 }

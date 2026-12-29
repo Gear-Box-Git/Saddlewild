@@ -70,6 +70,18 @@ public sealed class SimWorld
     /// <summary>A bush that gives mount food, by its forage id.</summary>
     public Forage AddForage(string kind, float x, float z) => _taming.AddBush(Context, kind, OnGround(x, z));
 
+    /// <summary>Everything in data/forage: what can be gathered across the land.</summary>
+    public void AddPatchesFromData()
+    {
+        foreach (var p in Context.Content.All<PatchDef>())
+            for (int i = 0, tries = 0; i < p.Count && tries < 40; tries++)
+            {
+                // Sunflower steps: evenly spread, never on one another, and the same every time.
+                var at = p.Centre + p.Radius * MathF.Sqrt((tries + 0.5f) / (p.Count * 1.6f)) * new Vector2(MathF.Cos(tries * 2.4f), MathF.Sin(tries * 2.4f)); var ground = OnGround(at.X, at.Y);
+                if (ground.Y > Terrain.WaterLevel + 0.3f && !Terrain.Overlaps(ground + new Vector3(0, 0.05f, 0), 0.5f, 1.5f)) { AddForage(p.Forage.Value, at.X, at.Y); i++; }
+            }
+    }
+
     public Enemy AddEnemy(string def, int level, Vector3 at, int pack = 0)
     {
         return EnemySystem.Spawn(Context, Context.Content.Get<EnemyDef>(new(def)), level, at, pack, Context.Random.NextFloat() * MathF.Tau - MathF.PI);

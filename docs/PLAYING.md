@@ -24,7 +24,7 @@ It needs 64-bit Windows 10 or later and a graphics card that supports Vulkan or 
 
 Every key and pad button can be changed under Menu, Settings, Controls. If the new one is already in use, the two swap. Text size, calmer motion, captions and loudness are there too.
 
-First choose who you are. The bottom of each menu always shows what the buttons do there. You gain a skill point with each level; take points back for free beside a campfire. In the bag you can wear what you find, break it down for scrap, and use scrap to bring old gear up to your level. In the smithy, put cubes on your weapon one at a time.
+First choose who you are. The bottom of each menu always shows what the buttons do there. You gain a skill point with each level; take points back for free beside a campfire. Cook at a campfire and have a smith make things on the Craft page, which Interact opens there; eat a meal from the bag. In the bag you can wear what you find, break it down for scrap, and use scrap to bring old gear up to your level. In the smithy, put cubes on your weapon one at a time.
 
 ## With friends
 

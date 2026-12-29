@@ -4,6 +4,7 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Cooking and crafting: gather mushrooms, berries, barley and herbs around Marrow Ford, cook five meals and brew potions at a campfire, and have a smith make gear and weapon cubes from scrap. Meals help for a while with health, armour, potions or your mount. The Foraging skill now works.
 - Three more classes, each with its own weapon, four skills on foot and riding, sounds and effects: Fletcher (bow), Stormhand (staff) and Slipknife (twin blades). Choose one on the class screen.
 - Menus for skills, the smithy, the bag, the journal, friends and settings, and a screen to choose who you are. They work with a pad, the keyboard or the mouse.
 - Every key and pad button can be changed, sticks can be swapped, and music and effects have their own loudness.

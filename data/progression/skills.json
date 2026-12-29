@@ -18,7 +18,7 @@
   {"id": "adventure.climbing", "column": "Adventure", "nameKey": "adventure.climbing", "maxRank": 5, "unlockLevel": 1, "order": 0, "works": false},
   {"id": "adventure.gliding", "column": "Adventure", "nameKey": "adventure.gliding", "maxRank": 5, "unlockLevel": 5, "order": 1, "works": false},
   {"id": "adventure.swimming", "column": "Adventure", "nameKey": "adventure.swimming", "maxRank": 5, "unlockLevel": 1, "order": 2, "works": false},
-  {"id": "adventure.foraging", "column": "Adventure", "nameKey": "adventure.foraging", "maxRank": 5, "unlockLevel": 1, "order": 3, "works": false},
+  {"id": "adventure.foraging", "column": "Adventure", "nameKey": "adventure.foraging", "maxRank": 5, "unlockLevel": 1, "order": 3},
   {"id": "riding.bond", "column": "Riding", "nameKey": "riding.bond", "maxRank": 5, "unlockLevel": 1, "order": 0, "works": false},
   {"id": "riding.saddle_strike", "column": "Riding", "nameKey": "riding.saddle_strike", "maxRank": 3, "unlockLevel": 1, "order": 1},
   {"id": "riding.leap_off", "column": "Riding", "nameKey": "riding.leap_off", "maxRank": 5, "unlockLevel": 1, "order": 2, "needsNode": "riding.saddle_strike", "needsRank": 3, "works": false},

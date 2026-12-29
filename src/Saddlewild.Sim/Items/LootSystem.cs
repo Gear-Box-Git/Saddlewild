@@ -8,6 +8,7 @@ namespace Saddlewild.Sim.Items;
 /// <summary>Something for one hero, already in their bag or chest. The others are not told.</summary>
 /// <param name="At">Where it came from, so it can be seen flying over.</param>
 public sealed record LootGained(uint Tick, EntityId Hero, ContentId Item, Rarity Rarity, int Level, int Count, Vector3 At, bool ToChest) : IPersonalEvent;
+public sealed record MealEnded(uint Tick, EntityId Hero) : IPersonalEvent;
 public sealed record WeaponChanged(uint Tick, EntityId Hero, ContentId Weapon, IReadOnlyList<WeaponCube> Cubes) : ISimEvent;
 
 /// <summary>Carries out what players ask to do with their things, and tells everyone when a weapon looks different.</summary>
@@ -19,6 +20,7 @@ public sealed class ItemSystem : ISimSystem
             if (command is ItemOrder order && h.Items is { } mine) { if (mine.Do(order) is { } no) { mine.Resend(); ctx.Events.Add(new Refused(ctx.Tick, h.Id, no)); } else HeroStats.Refresh(h); }
         foreach (var a in ctx.Actors)
         {
+            if (a is Hero { MealLeft: > 0 } fed && (fed.MealLeft -= SimConst.Dt) <= 0) { fed.MealLeft = 0; fed.Meal = null; HeroStats.Refresh(fed); ctx.Events.Add(new MealEnded(ctx.Tick, fed.Id)); }
             if (a is not Hero { Items: { } mine, Look: { } look } h || ReferenceEquals(mine.Told, look)) continue;
             if (mine.Told is not null) ctx.Events.Add(new WeaponChanged(ctx.Tick, h.Id, look.Weapon, look.Cubes)); mine.Told = look;
         }

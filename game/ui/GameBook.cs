@@ -29,6 +29,7 @@ public sealed class GameBook(ISession session) : IBook
     {
         if (Items.WhyNot(order) is { } no) return char.ToUpperInvariant(no[0]) + no[1..]; if (session is NetClient) session.Do(order); else { Items.Do(order); HeroStats.Refresh(Me); } return null;
     }
+    public IReadOnlyList<RecipeDef> Recipes => Db.All<RecipeDef>(); public (ItemDef What, float Left)? Meal => Me.Meal is { } m ? (m, Me.MealLeft) : null;
     IContentDb Db => session.World!.Context.Content;
     public string NoPages => "People you meet will ask for help. What they ask is kept here, so you can leave it and come back.";
     /// <summary>Quests under way, done, or on offer. Steps still to come are not told.</summary>

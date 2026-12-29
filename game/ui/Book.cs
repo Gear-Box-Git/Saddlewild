@@ -18,6 +18,9 @@ public interface IBook
     Inventory Items { get; }
     /// <summary>Does something with the hero's things, or says why not.</summary>
     string? Ask(ItemOrder order);
+    IReadOnlyList<RecipeDef> Recipes { get; }
+    /// <summary>What was eaten last and the seconds it still helps, or null.</summary>
+    (ItemDef What, float Left)? Meal { get; }
     IReadOnlyList<JournalPage> Pages { get; } string? Track(string quest);
     /// <summary>What the journal says when it has no pages.</summary>
     string NoPages { get; }
@@ -29,12 +32,15 @@ public interface IBook
 /// <param name="Slot">Where it is worn, or empty.</param>
 public sealed record ItemFace(string Name, string Kind, string About, string Icon, string Slot, ItemDef? Def)
 {
+    public static string Tell(IBook book, ItemDef d)
+    {
+        string about = book.Text(d.NameKey + ".about"); return about != d.NameKey + ".about" ? about : d.Kind switch { ItemKind.Material => "Brings gear up to your level, and a smith can make things from it.", ItemKind.Food => "Something a mount may like.", ItemKind.Potion => "Drink one to heal.", ItemKind.Cube => "Goes on a weapon, at the smithy.", _ => "" };
+    }
     public bool Weapon => Def is { Kind: ItemKind.Weapon };
     public static ItemFace Of(IBook book, ItemInstance i)
     {
         if (book.Items.Def(i) is not { } d) return new("Something new", "thing", "This version of the game does not know it. It is kept safe.", "unknown", "", null);
-        string about = book.Text(d.NameKey + ".about"); if (about == d.NameKey + ".about") about = d.Kind switch { ItemKind.Material => "Brings gear up to your level.", ItemKind.Food => "Something a mount may like.", ItemKind.Potion => "Drink one to heal.", _ => "" };
-        return new(book.Text(d.NameKey), d.Slot is { } s ? book.Text("slot." + s).ToLowerInvariant() : d.Kind.ToString().ToLowerInvariant(), about, PixelIcons.For(i.Def.Value), d.Slot ?? "", d);
+        return new(book.Text(d.NameKey), d.Slot is { } s ? book.Text("slot." + s).ToLowerInvariant() : d.Kind.ToString().ToLowerInvariant(), Tell(book, d), PixelIcons.For(i.Def.Value), d.Slot ?? "", d);
     }
 }
 

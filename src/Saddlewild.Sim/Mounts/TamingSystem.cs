@@ -63,7 +63,11 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
         h.Interact = false;
         switch (near)
         {
-            case Forage f: Pantry.Give(ctx, h, f.Kind.Food, f.Kind.Count, f.Centre); ctx.Events.Add(new Foraged(ctx.Tick, h.Id, f.Kind.Food, f.Kind.Count, f.Centre)); ctx.Actors.Remove(f); break;
+            case Forage f:
+                {
+                    int skill = h.Skills?.Rank("adventure.foraging") ?? 0, count = f.Kind.Count + (skill > 0 && ctx.Loot.NextFloat() < skill * 0.2f ? 1 : 0);
+                    Pantry.Give(ctx, h, f.Kind.Food, count, f.Centre); ctx.Events.Add(new Foraged(ctx.Tick, h.Id, f.Kind.Food, count, f.Centre)); ctx.Actors.Remove(f); break;
+                }
             case Mount { State: MountState.Trapped } m: Free(ctx, h, m, m.Wild!); break;
             case Mount m: Offer(ctx, h, m, m.Wild!); break;
         }

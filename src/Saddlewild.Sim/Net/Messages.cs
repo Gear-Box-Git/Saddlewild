@@ -122,6 +122,7 @@ public sealed class ActorCodec(IContentDb content)
         w.U8((byte)h.Combo); w.F32(h.ComboLeft); w.Bool(h.Leaping); w.Bool(h.JumpHeld); w.Var((ulong)h.Potions); w.F32(h.WantsMount); w.Exact(h.Campfire); w.Exact(h.LastSafe); w.Id(h.Focus); w.F32(h.LungeGap); w.F32(h.DownLeft); w.F32(h.Help); w.Var(h.LastCommand);
         w.Exact(h.Rush); w.F32(h.RushLeft); w.F32(h.HiddenLeft); w.F32(h.HawkLeft); w.F32(h.RainLeft);
         var g = h.Gear; w.F32(g.Damage); w.F32(g.Copper); w.F32(g.Speed); w.F32(g.Handling); w.F32(g.Mounted); w.F32(g.Armour); w.F32(g.Health); w.F32(g.Mending); w.F32(g.Breath);
+        w.Text(h.Meal?.Id.Value ?? ""); w.F32(h.MealLeft);
         w.U8((byte)(h.Skills?.Nodes.Count ?? 0)); if (h.Skills is { } book) foreach (var n in book.Nodes) w.U8((byte)book.Rank(n.Id));
         w.U8((byte)((h.Riding is not null ? 1 : 0) | (m is not null ? 2 : 0)));
         if (m is null) return;
@@ -137,6 +138,7 @@ public sealed class ActorCodec(IContentDb content)
         h.Combo = r.U8() % 3; h.ComboLeft = r.F32(); h.Leaping = r.Bool(); h.JumpHeld = r.Bool(); h.Potions = r.Int(); h.WantsMount = r.F32(); h.Campfire = r.Exact(); h.LastSafe = r.Exact(); h.Focus = r.Id(); h.LungeGap = r.F32(); h.DownLeft = r.F32(); h.Help = r.F32(); h.LastCommand = (uint)r.Var();
         h.Rush = r.Exact(); h.RushLeft = r.F32(); h.HiddenLeft = r.F32(); h.HawkLeft = r.F32(); h.RainLeft = r.F32();
         h.Gear = new(r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32());
+        string meal = r.Text(); h.Meal = meal == "" ? null : h.Items?.Def(new ContentId(meal)); h.MealLeft = r.F32();
         for (int i = 0, n = r.U8(); i < n; i++) { int rank = r.U8(); h.Skills?.Set(i, rank); }
         byte has = r.U8(); h.Riding = null;
         if ((has & 2) == 0) return EntityId.None;

@@ -23,6 +23,8 @@ public sealed class WildState
 /// <summary>Something to pick, such as a pepper bush. It goes when picked and grows back later.</summary>
 /// <param name="Food">The item it gives.</param>
 public sealed record ForageDef(ContentId Id, ContentId Food, int Count) : Content.IContentDef;
+/// <summary>A few of one kind growing round a place, wherever there is dry, open ground.</summary>
+public sealed record PatchDef(ContentId Id, ContentId Forage, Vector2 Centre, int Count = 4, float Radius = 9) : Content.IContentDef;
 
 /// <summary>How one kind of mount wins trust. Four parts, each a different test of keeping still.</summary>
 /// <param name="Seconds">How long each part takes before it comes to eat.</param>
