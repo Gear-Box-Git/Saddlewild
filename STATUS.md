@@ -8,14 +8,17 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four Warden skills, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
 - Taming (`Sim/Mounts`): wild and snared mounts, bushes, trust, and what a mount does when hurt or stuck. `SimWorld.AddWild`, `AddRescue` and `AddForage` place them; `RescueField` sets up a whole rescue. A new kind of mount needs a row in `data/mounts` in each of `mounts`, `taming` and `forage`, a `tuning.ride` row, and models for the animal, its bush and its food.
 - Land (`Sim/World`): `ReachPlan` holds what no seed changes (70 places from `data/world`, roads, rivers), `ReachLayout` what one seed makes of it, `ReachGenerator` the cubes, `Structure` simple buildings. A test checks 1,000 seeds: every road can be walked, no place is flooded, places lie in their regions, the keep shows from the town.
-- Network (`src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`) and console server (`src/Saddlewild.Server`): scripted players share the field at 150 ms with jitter and loss. From the pause menu a player can let friends join, or join one by address.
+- Network (`src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`) and console server (`src/Saddlewild.Server`): scripted players share the field at 150 ms with jitter and loss. From the Friends page of the menu a player can let friends join, or join one by address.
 - Saves (`src/Saddlewild.Sim/Save`): characters and worlds, with older copies and checks for damage. Used by the story start: `Autosave` writes after anything that matters and at least every 20 seconds.
 - Quests (`src/Saddlewild.Sim/Quests`, `data/quests`): a quest is worked out from facts about the character, never stored as a position. `QuestSystem` turns events into facts, `TalkSystem` runs conversations. One main and one side quest are written.
 - The story start: `Story.Create`, which is how the game starts, up to taming and riding an Emberjack. `-- --field` opens the practice field, and the scripted checks use it too unless given `--story`. Quests do not run in a joined game yet.
 - Drawing (`game/`): `TerrainView` draws full cubes nearby and rings of 1, 2 and 4 m cubes to the horizon; `FieldGame` steps the rules and turns events into sound, cubes and numbers.
 - Every pull request is tested, exported for Windows and started on a Windows machine without graphics.
 
+- Menus (`game/ui`): `ClassStart` first, then `ScreenHost` over the running game. A screen reads and asks only through `IBook`, so it never changes the rules itself. Skill points live in `Sim/Progression/SkillBook.cs`, controls in `game/play/ControlMap.cs`.
+
 ## Where to join in
+- **Menus:** build with `UiKit`, so text size and pad focus work by themselves. An icon is a picture in letters in `PixelIcons`.
 - **Places:** each is a level pad with a simple stand-in building from `Structure`. Region work replaces those one by one; `data/world/<region>` holds the places, `data/text/en` their names. Folders ending in a language, such as `x.en.json`, are not built in: .NET takes them for translations.
 - **Regions:** `ReachGenerator.RegionAt` says which region a point is in, for music, creatures and signs.
 - **Network:** draw from an `ISession` (`Sim/Net/Net.cs`). `NetHost` is solo and hosting, `NetClient` is a joined game; both expose a `SimWorld` to read from. Call the session's `Step`, and multiply delta by its `Rate`. See [docs/network.md](docs/network.md).
@@ -31,9 +34,11 @@ godot --headless --path game -- --bench
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --view /tmp/pictures town:-60,12,2,75,2
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --record /tmp/pictures 60 2900 230 rescue
 godot --headless --path game -- --ride
+godot --headless --path game -- --screens test
+xvfb-run -a -s "-screen 0 1600x900x24" godot --path game --resolution 1600x900 -- --screens /tmp/pictures 1.4 Skills Bag
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --story --record /tmp/pictures 100 2100 400
 ```
-The first saves pictures of the scripted player from tick 60 to 420, every 90. The second times 20 seconds of play. The third saves pictures of the land from any spot (name:x,z,height,yaw,pitch). The fourth crosses 2 km and times the land's share of each frame. The fifth records a scripted player winning their first Emberjack; start the game with `-- --rescue` to play that yourself.
+The first saves pictures of the scripted player from tick 60 to 420, every 90. The second times 20 seconds of play. The third saves pictures of the land from any spot (name:x,z,height,yaw,pitch). The fourth crosses 2 km and times the land's share of each frame. The fifth records a scripted player winning their first Emberjack; start the game with `-- --rescue` to play that yourself. The sixth presses every button in every menu and then plays from the start screen into the game with a pad. The seventh saves pictures of the menus at a text size, all of them if none are named.
 
 `dotnet run -c Release --project tools/Trials` measures handling, kill times and how scripted players fare against each pack.
 
@@ -55,6 +60,7 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 | `Sim/World`, `game/world`, `data/world`, `data/text` | Full game landscape |
 | `Sim/Mounts`, `MountSystem`, `data/mounts`, `game/play/TamingView.cs`, `game/ui/TrustCard.cs` | Mount taming |
 | `src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`, `src/Saddlewild.Server` | Online co-op |
+| `game/ui`, `Sim/Progression/SkillBook.cs`, `game/play/ControlMap.cs`, `game/play/PlayerInput.cs` | Menus and screens |
 | `src/Saddlewild.Sim/Quests`, `src/Saddlewild.Sim/Save`, `data/quests` | Quests and saves |
 | `src/Saddlewild.Sim/Items`, `data/items`, `data/loot` | Loot and weapon cubes |
 | Everything else | First playable field, until this table says otherwise |

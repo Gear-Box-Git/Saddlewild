@@ -2,6 +2,10 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. A skill whose ranks do nothing yet takes no points.** Its tile says "Coming later". A point spent on nothing would feel like a fault. Whoever makes a rank count sets `works` in `data/progression/skills.json`.
+- **2026-12-29. Taking a control that is in use swaps the two.** Nothing is ever left without a button by accident. Esc and the pad's menu button cannot be given away, so the menu can always be reached.
+- **2026-12-29. One character for each class.** The start screen carries on with whoever was last played in the class you choose, so there is no list of saves to manage.
+- **2026-12-29. The smithy is open from any menu until the town has a smith.** Then building cubes on a weapon may need a visit.
 - **2026-12-29. A weapon follows its owner's level, losing 4% for each level it is behind and never more than 20%.** Rival: power from the weapon's own level alone, as the brief's formula could be read. A weapon three levels old would then lose 29%, and one built cube by cube would be thrown away within the hour. Scrap tempers gear back up to its owner's level.
 - **2026-12-29. Rarity adds at most 8% weapon damage. Rare gear and better also has one to three gifts, none of them plain damage.** With 40% from cubes as well, more would push kill times under the brief's 3 seconds.
 - **2026-12-29. Every weapon takes 32 cubes, whatever its rarity.** The best part of the smithy should not wait for a lucky drop.
