@@ -2,6 +2,7 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. All sound is synthesised by `tools/audio`, and the finished OGG files are committed.** No outside samples means no licences to track, and the game and CI build without the audio tools. Listening is still needed: the checks measure sound, they do not judge it.
 - **2026-12-29. The repository uses SHA-256 object ids.** GitHub created it that way. Checkout actions older than v6.0.3 and .NET source link cannot read it, so the first is pinned newer and the second is off.
 
 - **2026-12-29. No open licence yet.** An open licence cannot be withdrawn from copies already taken, so it is the owner's choice. Until then all rights are reserved.
