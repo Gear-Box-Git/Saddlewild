@@ -353,3 +353,179 @@ def _(rng):
     x = splash(rng, .7, 1.8)
     place(x, drum(rng, 82, .3, .07, .6), 0, 1)
     return fade(x, .0005)
+# ---- the valley's other foes ------------------------------------------------------------------------------------
+# Fraught beasts keep the shape of their own calls, pulsed and roughened, with the half bell on their necks behind.
+
+FB = dict(jitter=.05, range=45)
+BOX_TELL, DRUM_TELL, GORE_TELL, SCRAPE_TELL, SPEAR_TELL, VAULT_TELL = .45, .65, .56, .9, .55, .75
+
+
+def clank(rng, g=.2):
+    return cracked(rng, g)[:n(.5)] * decay(.5, .1)
+
+
+def thump(rng, f=74, g=1.0):
+    """A hind foot on turf."""
+    return g * (drum(rng, f, .13, .035, .5, 2.4) + .5 * filt(rng.standard_normal(n(.13)), "bp", 520, .8) * decay(.13, .018))
+
+
+def grunt(rng, sec, a, b, size=1.5, rough=.9, rate=30, amp=None):
+    """Nose and chest: a croak with a snort of air laid over it."""
+    e = curve(sec, (0, 0), (.02, 1), (sec, 0)) if amp is None else amp
+    return croak(rng, sec, a, b, size, rough, rate, amp) + .35 * filt(rng.standard_normal(n(sec)), "bp", 820 / size, .8) * e
+
+
+def shout(rng, sec, a, top, b, amp=None, open_=1.0):
+    """A person behind a scarf: chest voice with the top cut off."""
+    f = curve(sec, (0, a), (sec * .3, top), (sec, b))
+    e = curve(sec, (0, 0), (.02, 1), (sec * .6, .7), (sec, 0)) if amp is None else amp
+    return filt(throat(sec, f, [(520 * open_, 120, 1), (980 * open_, 170, .6), (2300, 300, .12)], rng, e, .2, .3, 38), "lp", 1900)
+
+
+@sound("hare.idle", 2, lufs=-29, **FB)
+def _(rng):
+    x = np.zeros(n(.7))
+    for i in range(3):
+        place(x, thump(rng, 90, .5), .07 * i)
+    place(x, croak(rng, .16, 210, 170, .8, .7, 36), .3, .3)
+    return fade(x)
+
+
+@sound("hare.alert", 2, lufs=-20, caption="[fraught hare startles]", **FB)
+def _(rng):
+    x = np.zeros(n(.6))
+    place(x, croak(rng, .3, 190, 310, .8, .8, 52), 0, .8)
+    place(x, thump(rng), .3)
+    place(x, thump(rng), .39)
+    place(x, clank(rng, .15), .02)
+    return fade(x)
+
+
+@sound("hare.windup", 2, lufs=-20, tell=BOX_TELL, caption="[hare rears up]", jitter=.02, range=40)
+def _(rng):
+    sec = BOX_TELL
+    return fade(croak(rng, sec, 150, 300, .8, .8, curve(sec, (0, 24), (sec, 58)), curve(sec, (0, 0), (.05, .4), (sec * .9, 1), (sec, 0))), .003, .02)
+
+
+@sound("hare.drum", 2, lufs=-19, tell=DRUM_TELL, caption="[hare drums its foot]", jitter=.02, range=45)
+def _(rng):
+    """The one to listen for: a hind foot drumming faster and louder, then a gap where it leaves the ground."""
+    sec, at, i = DRUM_TELL, 0, 0
+    x = np.zeros(n(sec))
+    while at < sec - .1:
+        place(x, thump(rng, 70 + 5 * i, .35 + .1 * i), at)
+        at += .105 * .9 ** i
+        i += 1
+    return fade(x + .12 * croak(rng, sec, 140, 220, .9, .9, 30, curve(sec, (0, 0), (sec * .9, 1), (sec, 0))), .003, .02)
+
+
+@sound("hare.hurt", 2, lufs=-21, **FB)
+def _(rng):
+    return fade(croak(rng, .2, rng.uniform(330, 370), 210, .75, .4, 64))
+
+
+@sound("hare.defeat", 2, lufs=-19, caption="[fraught hare beaten]", **FB)
+def _(rng):
+    x = np.zeros(n(.9))
+    place(x, croak(rng, .45, 340, 120, .85, .7, curve(.45, (0, 56), (.45, 16))), 0)
+    place(x, clank(rng, .4), .32)
+    return fade(x, .002, .05)
+
+
+@sound("boar.idle", 2, lufs=-27, **FB)
+def _(rng):
+    x = np.zeros(n(.8))
+    place(x, grunt(rng, .22, 88, 70, 1.6), 0)
+    place(x, grunt(rng, .16, 80, 66, 1.6), .32, .7)
+    return fade(x)
+
+
+@sound("boar.alert", 2, lufs=-18, caption="[fraught boar snorts]", **FB)
+def _(rng):
+    x = np.zeros(n(.95))
+    place(x, grunt(rng, .16, 110, 140), 0, .8)
+    place(x, grunt(rng, .6, 130, 205, 1.25, .8, curve(.6, (0, 30), (.6, 46))), .22)
+    place(x, clank(rng, .2), .24)
+    return fade(x)
+
+
+@sound("boar.windup", 2, lufs=-19, tell=GORE_TELL, caption="[boar lowers its tusks]", jitter=.02, range=45)
+def _(rng):
+    sec = GORE_TELL
+    return fade(grunt(rng, sec, 70, 148, 1.5, .9, curve(sec, (0, 16), (sec, 42)), curve(sec, (0, 0), (.06, .45), (sec * .9, 1), (sec, 0))), .003, .035)
+
+
+@sound("boar.scrape", 2, lufs=-17, tell=SCRAPE_TELL, caption="[boar rakes the ground]", jitter=.02, range=70)
+def _(rng):
+    """Three rakes of the hoof, each harder, under a growl that climbs: it is about to run."""
+    sec = SCRAPE_TELL
+    x = grunt(rng, sec, 58, 124, 1.7, .85, curve(sec, (0, 12), (sec, 40)), curve(sec, (0, 0), (.15, .3), (sec * .93, 1), (sec, 0)))
+    for i in range(3):
+        place(x, whoosh(rng, .16, 260, 950, 1, .6), .16 + .2 * i, .55 + .2 * i)
+        place(x, scatter(rng, .12, 4, 0, (250, 800), 1.4, .012), .24 + .2 * i, .25)
+    return fade(x, .003, .02)
+
+
+@sound("boar.hurt", 2, lufs=-20, **FB)
+def _(rng):
+    return fade(grunt(rng, .24, rng.uniform(210, 240), 130, 1.2, .5, 48))
+
+
+@sound("boar.defeat", 2, lufs=-18, caption="[fraught boar beaten]", **FB)
+def _(rng):
+    x = np.zeros(n(1.1))
+    place(x, grunt(rng, .6, 230, 60, 1.4, .85, curve(.6, (0, 46), (.6, 10))), 0)
+    place(x, drum(rng, 52, .5, .12, .6, 2.6), .42, .9)
+    place(x, clank(rng, .4), .46)
+    return fade(x, .002, .06)
+
+
+@sound("bandit.idle", 2, lufs=-29, **FB)
+def _(rng):
+    """A bored hum through the scarf."""
+    x = np.zeros(n(.9))
+    place(x, shout(rng, .3, 118, 124, 112, np.hanning(n(.3)), .7), 0)
+    place(x, shout(rng, .4, 104, 108, 98, np.hanning(n(.4)), .7), .36)
+    return fade(x)
+
+
+@sound("bandit.alert", 2, lufs=-19, caption="[bandit shouts]", **FB)
+def _(rng):
+    x = np.zeros(n(.7))
+    place(x, shout(rng, .14, 130, 165, 150), 0, .8)
+    place(x, shout(rng, .38, 150, 215, 160, None, 1.15), .19)
+    return fade(x)
+
+
+@sound("bandit.windup", 2, lufs=-20, tell=SPEAR_TELL, caption="[bandit draws back a spear]", jitter=.02, range=40)
+def _(rng):
+    """Breath drawn in and a reed shaft creaking as it bends."""
+    sec = SPEAR_TELL
+    e = curve(sec, (0, 0), (sec * .9, 1), (sec, 0))
+    x = .6 * whoosh(rng, sec, 180, 620, 1.2, .92) + .9 * shout(rng, sec, 105, 120, 165, e, .8)
+    for i in range(9):
+        place(x, cube(rng, 300 + 22 * i, .05, .008), sec * .92 * (i / 9) ** .7, .06 + .03 * i)
+    return fade(x, .003, .02)
+
+
+@sound("bandit.vault", 2, lufs=-18, tell=VAULT_TELL, caption="[bandit crouches to leap]", jitter=.02, range=50)
+def _(rng):
+    """Hup, hup, HAA: the third is the leap."""
+    x = np.zeros(n(VAULT_TELL))
+    place(x, shout(rng, .13, 120, 140, 118), 0, .4)
+    place(x, shout(rng, .13, 130, 155, 128), .24, .6)
+    place(x, shout(rng, .27, 150, 225, 230, curve(.27, (0, 0), (.2, 1), (.27, 0)), 1.15), .47, 1)
+    return fade(x + .3 * whoosh(rng, VAULT_TELL, 250, 1100, 1.2, .93), .003, .02)
+
+
+@sound("bandit.hurt", 2, lufs=-21, **FB)
+def _(rng):
+    return fade(shout(rng, .2, rng.uniform(190, 215), 220, 140))
+
+
+@sound("bandit.defeat", 2, lufs=-19, caption="[bandit beaten]", **FB)
+def _(rng):
+    x = np.zeros(n(.95))
+    place(x, shout(rng, .5, 215, 230, 92, None, 1.1), 0)
+    place(x, scatter(rng, .4, 6, 0, (400, 1100), 1.4, .014), .4, .5)
+    return fade(x, .002, .05)
