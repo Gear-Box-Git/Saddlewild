@@ -147,6 +147,7 @@ public static class OwnerFields
         ["Id"] = "sent once, on first sight", ["Def"] = "sent once", ["Side"] = "never changes", ["HalfWidth"] = "set from the kind", ["Height"] = "set from the kind",
         ["PrevFeet"] = "only for drawing", ["PrevYaw"] = "only for drawing", ["Class"] = "sent once", ["Name"] = "sent once", ["Input"] = "the client made it",
         ["Kind"] = "sent once", ["Tuning"] = "sent once", ["Owner"] = "sent once", ["Companion"] = "sent once", ["Riding"] = "sent as a flag", ["Rider"] = "sent as a flag",
+        ["Facts"] = "each change is sent as FactRaised", ["Character"] = "only for saving", ["Tracked"] = "the client chose it",
         ["ChargeHits"] = "the client keeps its own, so a replay never strikes twice",
     };
 }
