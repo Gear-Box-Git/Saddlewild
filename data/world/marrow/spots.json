@@ -19,6 +19,7 @@
   {"id": "spot.old_mill.door", "location": "location.old_mill", "kind": "Person", "centre": [-297, 61], "yaw": 0},
   {"id": "spot.snapper_hollow.eggs", "location": "location.snapper_hollow", "kind": "Chest", "centre": [52, -353], "yaw": 90},
   {"id": "spot.snapper_hollow.ledge", "location": "location.snapper_hollow", "kind": "Chest", "centre": [-14, -358], "yaw": -90},
+  {"id": "spot.snapper_hollow.stash", "location": "location.snapper_hollow", "kind": "Chest", "centre": [-29.5, -387], "yaw": 30},
   {"id": "spot.snapper_hollow.boss", "location": "location.snapper_hollow", "kind": "Chest", "centre": [20, -404], "yaw": 180},
   {"id": "spot.orchard_ruin.chest", "location": "location.orchard_ruin", "kind": "Chest", "centre": [-140, -217], "yaw": 180},
   {"id": "spot.pinkstripe_den.chest", "location": "location.pinkstripe_den", "kind": "Chest", "centre": [205.5, -70], "yaw": 180},
