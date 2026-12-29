@@ -15,7 +15,9 @@ Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays th
 - With the best gear an ordinary creature lasts 2.6-3.9 s on foot and an elite 14-25 s.
 - All four mounts exist, so this is all 16 class and mount pairs, plus the 4 classes on foot.
 - Each class has two paths from level 10. `Fighter.Path` picks one, and `fights` prints them side by side: they end the same fight within a fifth of each other.
-- Mother Snapper is the only boss. Her figures at other levels come from placing her there.
+- Mother Snapper's figures at other levels come from placing her there.
+- Castellan Vane takes 2.9-4.6 minutes and the Hollow Toll 2.9-5.3, alone, for every class on foot and riding. The scripted player wins 83-100% of six fights each. `CopperholdTests` holds both.
+- Copperhold Keep holds about 200 creatures' worth: `dotnet run -c Release --project tools/Balance -- region CopperholdKeep`.
 
 ## Pace
 A scripted player finishes all of Marrow Ford in 25 to 33 minutes. A person reads, looks round, fumbles and opens menus. `Person` in `Sim/Balance/Journey.cs` adds that: reading at 200 words a minute, 2.2 times as long on the way, 1.3 times as long in fights, and so on. **Those are guesses.** Timing one real player would be worth more than any run here.
