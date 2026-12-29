@@ -1,0 +1,51 @@
+# Sound
+
+Every sound and the score are made by the scripts here from sines and seeded noise. No recordings, samples, sound libraries or
+generated-audio services are used, so there is nothing to license from anyone else. The tune is original to this game.
+
+    pip install numpy                          # and ffmpeg with libvorbis on the path
+    python3 tools/audio/build.py               # everything, under a minute on 4 cores
+    python3 tools/audio/build.py emberjack.    # only ids starting with these words
+    python3 tools/audio/check.py -v            # measure the finished files; exit code 1 on a problem
+    python3 tools/audio/demo.py <folder>       # listening copies as MP3
+
+The OGG files are committed, so the game and CI need none of this. Run `build.py` and then `check.py` after any change.
+
+| File | Holds |
+|---|---|
+| `dsp.py` | noise, filters, envelopes, reverb, loudness |
+| `instruments.py` | bell, pluck, flute, strings, horn, drum, wooden cube, splash, animal throat |
+| `sfx.py`, `voices.py` | one function per sound, with its bus, loudness, pitch spread, range and caption |
+| `music.py` | the score, as chords and notes |
+| `check.py` | clipping, clicks, late hits, loop seams, levels, small speakers, friend against foe |
+
+## In the game
+Add `game/audio/SoundBank.cs` as an autoload. It makes the Music, Sfx, Ui and Ambience buses if the project has none.
+
+    bank.PlayTheme("marrow_ford");
+    bank.SetMusic(ride: speed / 13f, fight: enemiesNear ? 1f : 0f);      // safe to call every frame
+    bank.PlayAt("hit.flesh", hit.At);
+    bank.PlayAt("snapper.windup", feet, windup: attack.Windup);          // stretched so it peaks as the blow lands
+    var wind = bank.StartLoop("wind.ride");  wind.Volume = speed / 13f;  bank.StopLoop(wind);
+    bank.Caption += (text, where) => ...;                                // for the captions option
+
+| When | Id |
+|---|---|
+| swing starts / lands | `swing.mace`, then `hit.flesh`, `hit.heavy` (skills, staggers), `hit.block`, `hit.defeat` |
+| Warden skills | `skill.brace`, `skill.whirl`, `skill.quake`, `skill.rally` |
+| Charge | `emberjack.charge` as it crouches, `skill.charge` at the launch 0.15 s later, `skill.charge.hit` per pack struck, loop `fire.trail` on the fire |
+| hero | `player.jump`, `.land`, `.dodge`, `.hurt`, `.defeat`, `.whistle`, `.potion` |
+| each foot contact | `step.hero.*`, `step.emberjack.*` with `grass`, `stone`, `wood` or `water` |
+| mount | `mount.up`, `mount.leap_off`, `mount.leap_hit`; after a whistle, `emberjack.answer` about 0.9 s later |
+| Emberjack | `.idle` now and then, `.happy`, `.tired` with a low meter, `.hurt`, `.retreat` |
+| snappers | `snapper.idle`, `.alert`, `.windup`, `.bite`, `.hurt`, `.defeat`; `spitter.windup`, `.spit`, `.splat`; `bruiser.windup`, `.slam` |
+| interface | `ui.move`, `.accept`, `.back`, `.xp`, `.level_up`, `.meter_low`, `.skill_ready`, `.loot`, `.quest` |
+| loops | `wind.ride`, `amb.meadow`, `amb.river` |
+
+## Rules that hold the sound together
+- **Everything tuned is in D**, so chimes, the whistle and the Emberjack's calls sit inside the score.
+- **The bell call is D, A, B and a silence.** The fourth bell is missing from the music and from the defeat sound. It rings only on
+  levelling up. Keep it back for the end of the story.
+- **Wooden cubes** are the colour of every hit and defeat.
+- **Friends are high and tonal, foes low and pulsed.** `check.py` enforces the gap.
+- **A wind-up ends exactly when the blow lands.** `tell` in the manifest is its natural length.

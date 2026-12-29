@@ -1,0 +1,758 @@
+{
+ "version": 1,
+ "sounds": {
+  "amb.meadow": {
+   "files": [
+    "sfx/amb.meadow.1.ogg"
+   ],
+   "bus": "Ambience",
+   "jitter": 0,
+   "range": 0,
+   "loop": true,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "amb.river": {
+   "files": [
+    "sfx/amb.river.1.ogg"
+   ],
+   "bus": "Ambience",
+   "jitter": 0,
+   "range": 45,
+   "loop": true,
+   "tell": 0.0,
+   "caption": "[river]"
+  },
+  "bruiser.slam": {
+   "files": [
+    "sfx/bruiser.slam.1.ogg",
+    "sfx/bruiser.slam.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "bruiser.windup": {
+   "files": [
+    "sfx/bruiser.windup.1.ogg",
+    "sfx/bruiser.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 60,
+   "loop": false,
+   "tell": 0.9,
+   "caption": "[bruiser rears up]"
+  },
+  "emberjack.answer": {
+   "files": [
+    "sfx/emberjack.answer.1.ogg",
+    "sfx/emberjack.answer.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 120,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Emberjack answers]"
+  },
+  "emberjack.charge": {
+   "files": [
+    "sfx/emberjack.charge.1.ogg",
+    "sfx/emberjack.charge.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Emberjack barks]"
+  },
+  "emberjack.happy": {
+   "files": [
+    "sfx/emberjack.happy.1.ogg",
+    "sfx/emberjack.happy.2.ogg",
+    "sfx/emberjack.happy.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Emberjack yips happily]"
+  },
+  "emberjack.hurt": {
+   "files": [
+    "sfx/emberjack.hurt.1.ogg",
+    "sfx/emberjack.hurt.2.ogg",
+    "sfx/emberjack.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Emberjack hurt]"
+  },
+  "emberjack.idle": {
+   "files": [
+    "sfx/emberjack.idle.1.ogg",
+    "sfx/emberjack.idle.2.ogg",
+    "sfx/emberjack.idle.3.ogg",
+    "sfx/emberjack.idle.4.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Emberjack chirrs]"
+  },
+  "emberjack.retreat": {
+   "files": [
+    "sfx/emberjack.retreat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Emberjack retreats]"
+  },
+  "emberjack.tired": {
+   "files": [
+    "sfx/emberjack.tired.1.ogg",
+    "sfx/emberjack.tired.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Emberjack pants]"
+  },
+  "fire.trail": {
+   "files": [
+    "sfx/fire.trail.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 30,
+   "loop": true,
+   "tell": 0.0,
+   "caption": "[fire crackles]"
+  },
+  "hit.block": {
+   "files": [
+    "sfx/hit.block.1.ogg",
+    "sfx/hit.block.2.ogg",
+    "sfx/hit.block.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 40.0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "hit.defeat": {
+   "files": [
+    "sfx/hit.defeat.1.ogg",
+    "sfx/hit.defeat.2.ogg",
+    "sfx/hit.defeat.3.ogg",
+    "sfx/hit.defeat.4.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "hit.flesh": {
+   "files": [
+    "sfx/hit.flesh.1.ogg",
+    "sfx/hit.flesh.2.ogg",
+    "sfx/hit.flesh.3.ogg",
+    "sfx/hit.flesh.4.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 40.0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "hit.heavy": {
+   "files": [
+    "sfx/hit.heavy.1.ogg",
+    "sfx/hit.heavy.2.ogg",
+    "sfx/hit.heavy.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "mount.leap_hit": {
+   "files": [
+    "sfx/mount.leap_hit.1.ogg",
+    "sfx/mount.leap_hit.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "mount.leap_off": {
+   "files": [
+    "sfx/mount.leap_off.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 30,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "mount.up": {
+   "files": [
+    "sfx/mount.up.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 25,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "player.defeat": {
+   "files": [
+    "sfx/player.defeat.1.ogg"
+   ],
+   "bus": "Ui",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[hero falls]"
+  },
+  "player.dodge": {
+   "files": [
+    "sfx/player.dodge.1.ogg",
+    "sfx/player.dodge.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 25,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "player.hurt": {
+   "files": [
+    "sfx/player.hurt.1.ogg",
+    "sfx/player.hurt.2.ogg",
+    "sfx/player.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 30,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[hero hurt]"
+  },
+  "player.jump": {
+   "files": [
+    "sfx/player.jump.1.ogg",
+    "sfx/player.jump.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 20,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "player.land": {
+   "files": [
+    "sfx/player.land.1.ogg",
+    "sfx/player.land.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 25,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "player.potion": {
+   "files": [
+    "sfx/player.potion.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 15,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[drinks]"
+  },
+  "player.whistle": {
+   "files": [
+    "sfx/player.whistle.1.ogg",
+    "sfx/player.whistle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[whistle]"
+  },
+  "skill.brace": {
+   "files": [
+    "sfx/skill.brace.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 40.0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "skill.charge": {
+   "files": [
+    "sfx/skill.charge.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Emberjack charges]"
+  },
+  "skill.charge.hit": {
+   "files": [
+    "sfx/skill.charge.hit.1.ogg",
+    "sfx/skill.charge.hit.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 80,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "skill.quake": {
+   "files": [
+    "sfx/skill.quake.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 80,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[ground cracks]"
+  },
+  "skill.rally": {
+   "files": [
+    "sfx/skill.rally.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[rallying call]"
+  },
+  "skill.whirl": {
+   "files": [
+    "sfx/skill.whirl.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 40.0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "snapper.alert": {
+   "files": [
+    "sfx/snapper.alert.1.ogg",
+    "sfx/snapper.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 35,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[snapper calls the pack]"
+  },
+  "snapper.bite": {
+   "files": [
+    "sfx/snapper.bite.1.ogg",
+    "sfx/snapper.bite.2.ogg",
+    "sfx/snapper.bite.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 35,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "snapper.defeat": {
+   "files": [
+    "sfx/snapper.defeat.1.ogg",
+    "sfx/snapper.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 35,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[snapper defeated]"
+  },
+  "snapper.hurt": {
+   "files": [
+    "sfx/snapper.hurt.1.ogg",
+    "sfx/snapper.hurt.2.ogg",
+    "sfx/snapper.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 35,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "snapper.idle": {
+   "files": [
+    "sfx/snapper.idle.1.ogg",
+    "sfx/snapper.idle.2.ogg",
+    "sfx/snapper.idle.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 35,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "snapper.windup": {
+   "files": [
+    "sfx/snapper.windup.1.ogg",
+    "sfx/snapper.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 35,
+   "loop": false,
+   "tell": 0.5,
+   "caption": "[snapper winds up]"
+  },
+  "spitter.spit": {
+   "files": [
+    "sfx/spitter.spit.1.ogg",
+    "sfx/spitter.spit.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 35,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "spitter.splat": {
+   "files": [
+    "sfx/spitter.splat.1.ogg",
+    "sfx/spitter.splat.2.ogg",
+    "sfx/spitter.splat.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 35,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "spitter.windup": {
+   "files": [
+    "sfx/spitter.windup.1.ogg",
+    "sfx/spitter.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 45,
+   "loop": false,
+   "tell": 0.7,
+   "caption": "[spitter gurgles]"
+  },
+  "step.emberjack.grass": {
+   "files": [
+    "sfx/step.emberjack.grass.1.ogg",
+    "sfx/step.emberjack.grass.2.ogg",
+    "sfx/step.emberjack.grass.3.ogg",
+    "sfx/step.emberjack.grass.4.ogg",
+    "sfx/step.emberjack.grass.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "step.emberjack.stone": {
+   "files": [
+    "sfx/step.emberjack.stone.1.ogg",
+    "sfx/step.emberjack.stone.2.ogg",
+    "sfx/step.emberjack.stone.3.ogg",
+    "sfx/step.emberjack.stone.4.ogg",
+    "sfx/step.emberjack.stone.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "step.emberjack.water": {
+   "files": [
+    "sfx/step.emberjack.water.1.ogg",
+    "sfx/step.emberjack.water.2.ogg",
+    "sfx/step.emberjack.water.3.ogg",
+    "sfx/step.emberjack.water.4.ogg",
+    "sfx/step.emberjack.water.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "step.emberjack.wood": {
+   "files": [
+    "sfx/step.emberjack.wood.1.ogg",
+    "sfx/step.emberjack.wood.2.ogg",
+    "sfx/step.emberjack.wood.3.ogg",
+    "sfx/step.emberjack.wood.4.ogg",
+    "sfx/step.emberjack.wood.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "step.hero.grass": {
+   "files": [
+    "sfx/step.hero.grass.1.ogg",
+    "sfx/step.hero.grass.2.ogg",
+    "sfx/step.hero.grass.3.ogg",
+    "sfx/step.hero.grass.4.ogg",
+    "sfx/step.hero.grass.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 22,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "step.hero.stone": {
+   "files": [
+    "sfx/step.hero.stone.1.ogg",
+    "sfx/step.hero.stone.2.ogg",
+    "sfx/step.hero.stone.3.ogg",
+    "sfx/step.hero.stone.4.ogg",
+    "sfx/step.hero.stone.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 22,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "step.hero.water": {
+   "files": [
+    "sfx/step.hero.water.1.ogg",
+    "sfx/step.hero.water.2.ogg",
+    "sfx/step.hero.water.3.ogg",
+    "sfx/step.hero.water.4.ogg",
+    "sfx/step.hero.water.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 22,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "step.hero.wood": {
+   "files": [
+    "sfx/step.hero.wood.1.ogg",
+    "sfx/step.hero.wood.2.ogg",
+    "sfx/step.hero.wood.3.ogg",
+    "sfx/step.hero.wood.4.ogg",
+    "sfx/step.hero.wood.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 22,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "swing.mace": {
+   "files": [
+    "sfx/swing.mace.1.ogg",
+    "sfx/swing.mace.2.ogg",
+    "sfx/swing.mace.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 25,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "ui.accept": {
+   "files": [
+    "sfx/ui.accept.1.ogg"
+   ],
+   "bus": "Ui",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "ui.back": {
+   "files": [
+    "sfx/ui.back.1.ogg"
+   ],
+   "bus": "Ui",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "ui.level_up": {
+   "files": [
+    "sfx/ui.level_up.1.ogg"
+   ],
+   "bus": "Ui",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[level up]"
+  },
+  "ui.loot": {
+   "files": [
+    "sfx/ui.loot.1.ogg",
+    "sfx/ui.loot.2.ogg"
+   ],
+   "bus": "Ui",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "ui.meter_low": {
+   "files": [
+    "sfx/ui.meter_low.1.ogg"
+   ],
+   "bus": "Ui",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[mount tiring]"
+  },
+  "ui.move": {
+   "files": [
+    "sfx/ui.move.1.ogg",
+    "sfx/ui.move.2.ogg"
+   ],
+   "bus": "Ui",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "ui.quest": {
+   "files": [
+    "sfx/ui.quest.1.ogg"
+   ],
+   "bus": "Ui",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[quest updated]"
+  },
+  "ui.skill_ready": {
+   "files": [
+    "sfx/ui.skill_ready.1.ogg"
+   ],
+   "bus": "Ui",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "ui.xp": {
+   "files": [
+    "sfx/ui.xp.1.ogg",
+    "sfx/ui.xp.2.ogg"
+   ],
+   "bus": "Ui",
+   "jitter": 0.02,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "wind.ride": {
+   "files": [
+    "sfx/wind.ride.1.ogg"
+   ],
+   "bus": "Ambience",
+   "jitter": 0,
+   "range": 0,
+   "loop": true,
+   "tell": 0.0,
+   "caption": ""
+  }
+ },
+ "music": {
+  "marrow_ford": {
+   "layers": {
+    "bed": "music/marrow_ford.bed.ogg",
+    "lead": "music/marrow_ford.lead.ogg",
+    "ride": "music/marrow_ford.ride.ogg",
+    "fight": "music/marrow_ford.fight.ogg"
+   },
+   "seconds": 80.0,
+   "beatsPerMinute": 96,
+   "beatsPerBar": 2
+  }
+ }
+}
