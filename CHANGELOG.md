@@ -4,6 +4,8 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Eleven places that were still plain huts are now themselves: Odile's Tower with a red stair you can climb, Pinkstripe Den, Miller's Rise and its duck, Reedbank Camp, Bandit Weir, Haywain Start, Hare Warren, the Orchard Ruin, Ember Glade, Southwater Landing and Saltwind Point. Clover Rest, where you wake, has Juniper's cart, a shelter and a signpost.
+- The whole story has been read as one and put right: dates agree in every region, directions point the right way, and no two people share a name.
 - The map (M, or a page of the menu): the whole Reach as a small model, made from the real land of your world. Each region shows its levels and which mount to bring. Look closer to see the places you have found, those still to find, the dungeons, your friends, the quest you follow, and which wild mounts live there.
 - Four breeds of each mount, sixteen in all, each with its own colours and shape and a home in the wild. A breed changes how a mount looks, never what it can do.
 - Saddles, barding and bells now look like what they are, on every mount, and have pictures of their own in the bag and the stable.

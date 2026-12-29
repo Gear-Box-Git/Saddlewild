@@ -11,7 +11,7 @@
   {"id": "region.whitehorn", "text": "Whitehorn"},
   {"id": "region.whitehorn.about", "text": "Snow, ledges and thin air. The last lantern hangs at its foot."},
   {"id": "region.copperholdkeep", "text": "Copperhold Keep"},
-  {"id": "region.copperholdkeep.about", "text": "The Tollkeepers' great keep. The gates are shut, but the sky is open."},
+  {"id": "region.copperholdkeep.about", "text": "Castellan Vane's great keep. The gates are shut, but the sky is open."},
   {"id": "region.farreach", "text": "The Far Reach"},
   {"id": "region.farreach.about", "text": "Beyond the edge of every older map."},
   {"id": "map.hint.emberjack", "text": "Bring a runner"},

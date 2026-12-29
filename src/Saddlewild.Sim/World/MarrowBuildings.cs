@@ -12,7 +12,17 @@ sealed partial class Structure
             case "marrow_ford": MarrowFord(); return true;
             case "snapper_hollow": SnapperHollow(); return true;
             case "old_mill": Mill(); return true;
-            case "clover_rest": return true;                                 // the campfire is all it needs
+            case "clover_rest": CloverRest(); return true;
+            case "odiles_tower": OdilesTower(); return true;
+            case "pinkstripe_den": PinkstripeDen(); return true;
+            case "millers_rise": MillersRise(); return true;
+            case "reedbank_camp": ReedbankCamp(); return true;
+            case "bandit_weir": BanditWeir(); return true;
+            case "haywain_start": HaywainStart(); return true;
+            case "hare_warren": HareWarren(); return true;
+            case "orchard_ruin": OrchardRuin(); return true;
+            case "ember_glade": EmberGlade(); return true;
+            case "southwater_landing": SouthwaterLanding(); return true;
             default: return false;
         }
     }
@@ -217,5 +227,165 @@ sealed partial class Structure
         for (int y = 0; y < 26; y += 5) Add(Shape.Disc, Cube.Masonry, -9 + y / 7, y == 0 ? -4 : y, 6 + y / 7, 9 - y / 7, y + 5, 24 - y / 7);
         Add(Shape.Spire, Cube.RoofOrange, -8, 28, 7, 8, 40, 23); Box(Cube.Plank, -2, 0, 5, 2, 6, 8); Box(Cube.Wood, -1, 23, 2, 1, 25, 8);
         for (int k = 2; k < 17; k++) { Box(Cube.Wood, k, 23 + k / 2, 2, k + 1, 25 + k / 2, 3); Box(Cube.Thatch, k, 25 + k / 2, 2, k + 1, 28 + k / 2, 3); Box(Cube.Wood, -k - 1, 23 - k / 2, 2, -k, 25 - k / 2, 3); Box(Cube.Thatch, -k - 1, 20 - k / 2, 2, -k, 23 - k / 2, 3); Box(Cube.Wood, -k / 2 - 1, 24 + k, 2, -k / 2 + 1, 25 + k, 3); Box(Cube.Thatch, -k / 2 - 4, 24 + k, 2, -k / 2 - 1, 25 + k, 3); Box(Cube.Wood, k / 2 - 1, 23 - k, 2, k / 2 + 1, 24 - k, 3); Box(Cube.Thatch, k / 2 + 1, 23 - k, 2, k / 2 + 4, 24 - k, 3); }
+        // Odile's red rope, tied round the brake post beside the door.
+        Box(Cube.Wood, -7, -2, 6, -6, 6, 7); RopeRound(-7, 6, 2); RopeRound(-7, 6, 4); Box(Cube.RoofOrange, -9, 0, 5, -8, 3, 6);
+    }
+
+    // ---- the valley ----
+    // Roads run straight through the middle of each place, so everything stands beside them; a test checks. North is up in the comments.
+
+    /// <summary>One turn of red rope round a post a cube thick.</summary>
+    void RopeRound(int x, int z, int y) { Box(Cube.RoofOrange, x - 1, y, z - 1, x + 2, y + 1, z); Box(Cube.RoofOrange, x - 1, y, z + 1, x + 2, y + 1, z + 2); Box(Cube.RoofOrange, x - 1, y, z, x, y + 1, z + 1); Box(Cube.RoofOrange, x + 1, y, z, x + 2, y + 1, z + 1); }
+    /// <summary>A sheet of canvas over a ridge, open at both ends.</summary>
+    void Canvas(int x, int z, bool alongX, Cube cloth)
+    {
+        int a = alongX ? 6 : 5, b = alongX ? 5 : 6; Add(alongX ? Shape.GableX : Shape.GableZ, cloth, x - a, 0, z - b, x + a, 8, z + b);
+        if (alongX) Box(Cube.Air, x - a, 0, z - 2, x + a, 4, z + 2); else Box(Cube.Air, x - 2, 0, z - b, x + 2, 4, z + b);
+    }
+    void Reeds(int x, int z) { foreach (var (a, b, t) in new[] { (0, 0, 7), (2, 1, 5), (-2, 1, 6), (1, -2, 8), (-1, 3, 4), (3, -1, 6) }) { Box(Cube.LeafGreen, x + a, 0, z + b, x + a + 1, t, z + b + 1); Box(Cube.Wood, x + a, t, z + b, x + a + 1, t + 2, z + b + 1); } }
+
+    /// <summary>Where every story starts: a fire, Juniper's cart and shelter, and a great deal of clover. The first fight happens here, so the middle stays open.</summary>
+    void CloverRest()
+    {
+        Canvas(13, 29, true, Cube.RoofTeal); Crates(21, 27); Box(Cube.Wood, 9, 0, 20, 15, 2, 22);
+        // Her handcart, with the last of the oats.
+        Box(Cube.Plank, 22, 2, 17, 31, 3, 23); Box(Cube.Plank, 22, 3, 17, 31, 4, 18); Box(Cube.Plank, 22, 3, 22, 31, 4, 23); Box(Cube.Thatch, 23, 3, 18, 29, 5, 22); foreach (int b in new[] { 16, 23 }) { Box(Cube.Wood, 25, 0, b, 29, 4, b + 1); Box(Cube.Copper, 26, 1, b, 28, 3, b + 1); }
+        // Which way is which: the town, the tower and the glade.
+        Box(Cube.Wood, 23, -2, -15, 24, 9, -14); Box(Cube.Plank, 17, 6, -15, 23, 8, -14); Box(Cube.Plank, 24, 4, -15, 30, 6, -14); Box(Cube.RoofOrange, 23, 9, -15, 24, 10, -14);
+        for (int k = 0; k < 90; k++) { int x = _r.Range(-34, 34), z = _r.Range(-34, 34); if (x * x + z * z is > 60 and < 1100) Box(k % 5 == 0 ? Cube.FlowerViolet : Cube.FlowerWhite, x, 0, z, x + 1, 1, z + 1); }
+    }
+
+    /// <summary>Where Odile lived and watched the valley: a tall house with red stairs wound round the outside, all the way to a deck with a little practice bell.</summary>
+    void OdilesTower()
+    {
+        const int x = 24, z = 0, C = 7, R = 11, Side = 9, Deck = Side * 4;
+        Box(Cube.Masonry, x - C - 1, -10, z - C - 1, x + C + 1, 1, z + C + 1); Box(Cube.Masonry, x - C, 1, z - C, x + C, 5, z + C); Box(Cube.Plaster, x - C, 5, z - C, x + C, Deck, z + C);
+        foreach (int a in new[] { x - C, x + C - 1 }) foreach (int b in new[] { z - C, z + C - 1 }) Box(Cube.Wood, a, 1, b, a + 1, Deck, b + 1);
+        // Her room: a stove, a bed with a teal blanket, a table with one biscuit tin.
+        Box(Cube.Air, x - C + 1, 1, z - C + 1, x + C - 1, 11, z + C - 1); Box(Cube.Plank, x - C + 1, 0, z - C + 1, x + C - 1, 1, z + C - 1); Box(Cube.Air, x - C, 1, z - 2, x - C + 1, 7, z + 2); Box(Cube.Path, x - C - 6, -1, z - 2, x - C - 1, 0, z + 2); Box(Cube.Wood, x - C - 1, 7, z - 3, x - C, 8, z + 3);
+        Box(Cube.Masonry, x + 3, 1, z - 6, x + 6, 11, z - 4); Box(Cube.Glow, x + 4, 1, z - 4, x + 5, 3, z - 3); Box(Cube.Plaster, x + 2, 1, z + 3, x + 6, 2, z + 6); Box(Cube.RoofTeal, x + 2, 2, z + 3, x + 5, 3, z + 6); Box(Cube.Plank, x - 3, 1, z + 4, x, 3, z + 6); Box(Cube.Copper, x - 2, 3, z + 5, x - 1, 4, z + 6);
+        foreach (int y in new[] { 16, 26 }) { Box(Cube.Glow, x - 1, y, z - C, x + 1, y + 4, z - C + 1); Box(Cube.Glow, x - 1, y, z + C - 1, x + 1, y + 4, z + C); Box(Cube.Glow, x - C, y, z - 1, x - C + 1, y + 4, z + 1); Box(Cube.Glow, x + C - 1, y, z - 1, x + C, y + 4, z + 1); }
+        // The stairs she dyed: one cube up in every two, clockwise from the north-west corner, once round. A red rope runs along the outer edge.
+        for (int side = 0; side < 4; side++) for (int k = 0; k < Side; k++)
+        {
+            int up = side * Side + k + 1, a = -C + k * 2, b = a + 2; var (x0, z0, x1, z1) = side switch { 0 => (a, -R, b, -C), 1 => (C, a, R, b), 2 => (-b, C, -a, R), _ => (-R, -b, -C, -a) };
+            Box(Cube.Wood, x + x0, Math.Max(-1, up - 3), z + z0, x + x1, up - 1, z + z1); Box(Cube.RoofOrange, x + x0, up - 1, z + z0, x + x1, up, z + z1);
+            if (up < 4) continue; var (r0, s0, r1, s1) = side switch { 0 => (a, -R - 1, b, -R), 1 => (R, a, R + 1, b), 2 => (-b, R, -a, R + 1), _ => (-R - 1, -b, -R, -a) };
+            Box(Cube.RoofOrange, x + r0, up + 2, z + s0, x + r1, up + 3, z + s1); if (k % 3 == 0) Box(Cube.Wood, x + r0, up - 3, z + s0, x + r0 + 1, up + 3, z + s0 + 1);
+        }
+        // The deck, left open on the west where the stairs come up. The landing is its north-west corner.
+        Box(Cube.Plank, x - C, Deck - 1, z - R, x + R, Deck, z + R);
+        Box(Cube.Wood, x - R, Deck + 2, z - R - 1, x + R + 1, Deck + 3, z - R); Box(Cube.Wood, x + R, Deck + 2, z - R, x + R + 1, Deck + 3, z + R + 1); Box(Cube.Wood, x - C, Deck + 2, z + R, x + R, Deck + 3, z + R + 1); Box(Cube.Wood, x - C - 1, Deck + 2, z - C + 1, x - C, Deck + 3, z + R);
+        foreach (var (a, b) in new[] { (-C, -R), (R - 1, -R), (-C, R - 1), (R - 1, R - 1) }) Box(Cube.Wood, x + a, Deck - 1, z + b, x + a + 1, Deck + 12, z + b + 1);
+        Box(Cube.Wood, x - C - 2, Deck + 12, z - R - 1, x + R + 1, Deck + 13, z + R + 1); Add(Shape.Spire, Cube.RoofTeal, x - C - 4, Deck + 13, z - R - 3, x + R + 3, Deck + 27, z + R + 3);
+        Box(Cube.Wood, x + 2, Deck + 10, z, x + 3, Deck + 12, z + 1); Box(Cube.Copper, x + 1, Deck + 8, z - 1, x + 4, Deck + 10, z + 2); Box(Cube.Copper, x, Deck + 6, z - 2, x + 5, Deck + 8, z + 3); Box(Cube.RoofOrange, x + 2, Deck + 3, z, x + 3, Deck + 6, z + 1);
+        // Where she dyed the rope: two tubs, a drying line, and hanks of it.
+        foreach (int b in new[] { 4, 11 }) { Add(Shape.Disc, Cube.Wood, -25, 0, b - 3, -19, 3, b + 3); Add(Shape.Disc, Cube.RoofOrange, -24, 2, b - 2, -20, 3, b + 2); }
+        foreach (int b in new[] { -8, 16 }) Box(Cube.Wood, -28, 0, b, -27, 8, b + 1); Box(Cube.RoofOrange, -28, 7, -7, -27, 8, 16); for (int b = -5; b < 15; b += 4) Box(Cube.RoofOrange, -28, 3 + (b & 1), b, -27, 7, b + 2);
+        Garden(-12, 25, 5, 4); Lamp(13, -6); Crates(14, 14);
+    }
+
+    /// <summary>A mound full of stolen shiny things, with a pink-striped post on each side of the way in.</summary>
+    void PinkstripeDen()
+    {
+        for (int k = 0; k < 4; k++) Lump(k == 3 ? Cube.Moss : Cube.Stone, 11, -20 - k, 11 - k * 2, k == 0 ? -3 : k * 4, k * 4 + 4); Box(Cube.Air, 7, 0, -23, 15, 7, -8);
+        foreach (var (x, z, r, t) in new[] { (-22, 2, 6, 7), (25, -28, 6, 9), (-24, 16, 4, 4) }) { Lump(Cube.Stone, x, z, r, -4, t); Lump(Cube.Moss, x, z, r - 1, t, t + 1); }
+        foreach (int x in new[] { 3, 15 }) for (int k = 0; k < 6; k++) Box(k % 2 == 0 ? Cube.Egg : Cube.Plaster, x, k * 2, x > 9 ? -13 : -11, x + 2, k * 2 + 2, x > 9 ? -11 : -9);
+        foreach (var (x, z, eggs) in new[] { (-14, 10, 2), (16, 14, 3) }) { Lump(Cube.Thatch, x, z, 5, -1, 2); Lump(Cube.Air, x, z, 3, 1, 2); for (int k = 0; k < eggs; k++) { int a = x - 3 + k * 2, b = z - 1 + (k & 1) * 2; Box(Cube.Egg, a, 1, b, a + 2, 4, b + 2); } }
+        // The hoard: whatever glittered. A cart is lying on its side under it.
+        Box(Cube.Plank, 15, 0, 0, 24, 6, 2); Box(Cube.Wood, 16, 1, 2, 20, 5, 3); Box(Cube.Copper, 17, 0, 4, 20, 2, 7); Box(Cube.Glow, 20, 0, 5, 21, 1, 6); Box(Cube.Copper, 18, 2, 5, 19, 3, 6); Box(Cube.Masonry, 22, 0, 4, 24, 1, 8); Crates(-26, 26);
+        foreach (var (x, z) in new[] { (9, 22), (-9, 26), (-14, -1) }) { Box(Cube.Plaster, x, 0, z, x + 4, 1, z + 1); Box(Cube.Plaster, x + 1, 0, z - 1, x + 2, 1, z + 2); }
+    }
+
+    /// <summary>What is left of the first mill, on the best view in the valley. Its weathervane is a duck.</summary>
+    void MillersRise()
+    {
+        const int x = -19, z = 2; Lump(Cube.Masonry, x, z, 9, -5, 2); Add(Shape.Crumble, Cube.Masonry, x - 8, 2, z - 8, x + 8, 15, z + 8); Lump(Cube.Air, x, z, 5, 2, 16); Lump(Cube.Plank, x, z, 5, 1, 2); Box(Cube.Air, x + 4, 2, z - 2, x + 9, 9, z + 2); Box(Cube.Masonry, x + 9, 0, z - 2, x + 11, 1, z + 2);
+        Box(Cube.Wood, x - 1, 2, z - 1, x + 1, 25, z + 1); Box(Cube.Wood, x - 5, 23, z, x + 5, 24, z + 1);
+        // The duck, looking west.
+        Box(Cube.Glow, x - 3, 25, z - 1, x + 4, 28, z + 1); Box(Cube.Glow, x + 4, 27, z - 1, x + 5, 29, z + 1); Box(Cube.Glow, x - 4, 27, z - 1, x - 1, 31, z + 1); Box(Cube.RoofOrange, x - 7, 28, z - 1, x - 4, 29, z + 1); Box(Cube.Wood, x - 3, 29, z - 2, x - 2, 30, z + 2); Box(Cube.Plaster, x, 26, z - 2, x + 3, 28, z + 2);
+        // Two millstones, one flat and one leaning, and a bench to look at the town from.
+        Lump(Cube.Stone, 13, 13, 4, 0, 2); Lump(Cube.Air, 13, 13, 1, 1, 2); Box(Cube.Stone, 8, 0, -17, 16, 6, -15); Box(Cube.Stone, 9, 6, -17, 15, 8, -15); Box(Cube.Air, 11, 3, -17, 13, 5, -15);
+        Box(Cube.Plank, 18, 1, 4, 20, 2, 12); Box(Cube.Wood, 18, 0, 5, 20, 1, 6); Box(Cube.Wood, 18, 0, 10, 20, 1, 11); Haystack(4, -20);
+    }
+
+    /// <summary>Reed huts and punts drawn up out of the wet.</summary>
+    void ReedbankCamp()
+    {
+        foreach (var (x, z, way) in new[] { (-20, 8, 1), (21, -8, -1), (25, 9, -1) })
+        {
+            Box(Cube.Plank, x - 6, -2, z - 6, x + 6, 1, z + 6); for (int k = 0; k < 4; k++) Lump(k % 2 == 0 ? Cube.Thatch : Cube.Plank, x, z, 6 - k, 1 + k * 3, 4 + k * 3); Lump(Cube.Air, x, z, 4, 1, 7); int door = way > 0 ? x + 3 : x - 7; Box(Cube.Air, door, 1, z - 2, door + 4, 6, z + 2); Box(Cube.Glow, x, 8, z, x + 1, 9, z + 1);
+        }
+        Boat(-14, 24, true, Cube.LeafGreen); Boat(10, -22, false, Cube.Thatch); NetRack(-24, -12); NetRack(28, 20); Barrel(-12, 14); Barrel(-9, 16); Crates(12, -10);
+        foreach (var (x, z) in new[] { (-27, -4), (-28, 18), (27, -20), (16, -26), (-20, -23), (36, 14), (-22, 28) }) Reeds(x, z);
+    }
+
+    /// <summary>A weir that kept the river back until the bandits took the gates for firewood. They live on the dry side.</summary>
+    void BanditWeir()
+    {
+        Add(Shape.Crumble, Cube.Masonry, -3, -4, -23, 18, 17, -18); Add(Shape.Crumble, Cube.Masonry, -34, -4, -22, -18, 13, -18);
+        foreach (int x in new[] { 0, 8 }) { Box(Cube.Air, x + 1, 0, -23, x + 5, 8, -18); Box(Cube.Wood, x, 0, -22, x + 1, 13, -19); Box(Cube.Wood, x + 5, 0, -22, x + 6, 13, -19); Box(Cube.Wood, x, 12, -21, x + 6, 13, -20); Box(Cube.Copper, x + 2, 12, -23, x + 4, 15, -22); Box(Cube.Copper, x + 1, 13, -23, x + 5, 14, -22); if (x == 0) Box(Cube.Plank, x + 1, 5, -21, x + 5, 12, -20); }
+        Box(Cube.Ice, -2, -1, -30, 17, 0, -23); Reeds(4, -28); Reeds(14, -27);
+        // The camp: two tents, a watch post with a banner, and stakes facing the road.
+        Canvas(-22, -4, false, Cube.Thatch); Canvas(-22, 14, true, Cube.RoofTeal); Canvas(14, 22, true, Cube.Thatch); foreach (int a in new[] { 18, 26 }) foreach (int b in new[] { 4, 12 }) Box(Cube.Wood, a, -2, b, a + 1, 13, b + 1);
+        Box(Cube.Plank, 17, 9, 3, 28, 10, 14); Box(Cube.Wood, 17, 12, 3, 28, 13, 4); Box(Cube.Wood, 17, 12, 13, 28, 13, 14); Box(Cube.Wood, 22, 10, 8, 23, 24, 9); Box(Cube.RoofOrange, 23, 17, 8, 30, 23, 9); for (int k = 0; k < 9; k++) Box(Cube.Wood, 16, k, 8, 17, k + 1, 10);
+        for (int k = 0; k < 5; k++) { Box(Cube.Wood, -34, -1, -10 + k * 5, -33, 5, -9 + k * 5); Box(Cube.Wood, -33, 3, -10 + k * 5, -32, 7, -9 + k * 5); } Crates(28, 20); Barrel(20, 18); Barrel(-28, 22);
+    }
+
+    /// <summary>The start of the Haywain Downs race: an arch, a cart of hay that never raced, and somewhere to shout from.</summary>
+    void HaywainStart()
+    {
+        Banners(); for (int x = -10; x < 10; x += 2) Box((x & 2) == 0 ? Cube.Plaster : Cube.Wood, x, -1, -1, x + 2, 0, 1);
+        // The haywain.
+        Box(Cube.Plank, -28, 3, 8, -15, 4, 16); Box(Cube.Thatch, -27, 4, 8, -16, 9, 16); Box(Cube.Thatch, -26, 9, 9, -17, 11, 15); Box(Cube.Wood, -15, 3, 11, -8, 4, 13); foreach (int a in new[] { -26, -20 }) foreach (int b in new[] { 7, 16 }) { Box(Cube.Wood, a, 0, b, a + 4, 5, b + 1); Box(Cube.Copper, a + 1, 2, b, a + 3, 3, b + 1); }
+        for (int k = 0; k < 3; k++) Box(Cube.Plank, 20 + k * 3, 0, -14, 23 + k * 3, 2 + k * 2, 4); Box(Cube.RoofTeal, 28, 0, -14, 29, 11, 4); foreach (int b in new[] { -14, -5, 3 }) { Box(Cube.Wood, 28, 11, b, 29, 15, b + 1); Box(b == -5 ? Cube.RoofOrange : Cube.Glow, 29, 12, b, 33, 15, b + 1); }
+        Haystack(-20, -10); Haystack(-25, -5); Haystack(4, 22); Fence(-32, -18, -32, 6); Fence(-14, 26, 6, 26);
+    }
+
+    /// <summary>Burrows in green banks, and the two standing stones that everyone agrees are ears.</summary>
+    void HareWarren()
+    {
+        foreach (var (x, z, r, hx, hz) in new[] { (-20, -10, 9, 1, 0), (22, 8, 8, -1, 0), (-27, 9, 7, 1, 0), (10, 24, 7, 0, -1), (-8, -26, 6, 0, 1), (26, -14, 6, -1, 0) })
+        {
+            Lump(Cube.Soil, x, z, r, -4, 3); Lump(Cube.Moss, x, z, r, 2, 4); Lump(Cube.Moss, x, z, r - 2, 4, 6); Lump(Cube.Meadow, x, z, r - 4, 6, 7);
+            int a = x + hx * (r - 2), b = z + hz * (r - 2); Box(Cube.Air, a - 2, 0, b - 2, a + 2, 3, b + 2); Box(Cube.Soil, a - 1 + hx * 3, 0, b - 1 + hz * 3, a + 1 + hx * 3, 1, b + 1 + hz * 3);
+        }
+        foreach (int a in new[] { -23, -18 }) { Box(Cube.Stone, a, 4, -11, a + 3, 17, -8); Box(Cube.Egg, a + 1, 8, -8, a + 2, 15, -7); Box(Cube.Stone, a + (a == -23 ? -1 : 1), 14, -11, a + (a == -23 ? 2 : 4), 20, -8); }
+        // A vegetable patch somebody planted and then gave up on.
+        Box(Cube.Soil, 12, -1, -8, 22, 0, 0); for (int x = 13; x < 22; x += 3) for (int z = -7; z < 0; z += 3) if ((x + z) % 4 != 0) { Box(Cube.RoofOrange, x, 0, z, x + 1, 1, z + 1); Box(Cube.LeafGreen, x, 1, z, x + 1, 2, z + 1); }
+    }
+
+    /// <summary>An orchard keeper's house with the roof gone, among trees that still bear. One of them has red rope round it.</summary>
+    void OrchardRuin()
+    {
+        Add(Shape.Crumble, Cube.Masonry, -16, -3, -23, 13, 17, -20); Add(Shape.Crumble, Cube.Masonry, -16, -3, -23, -13, 14, -7); Add(Shape.Crumble, Cube.Masonry, 10, -3, -23, 13, 13, -14); Box(Cube.Plank, -13, -1, -20, 10, 0, -9); Box(Cube.Moss, -11, -1, -16, -6, 0, -10);
+        Box(Cube.Masonry, -10, 0, -20, -5, 13, -17); Box(Cube.Air, -9, 0, -18, -6, 4, -17); Box(Cube.Air, 4, 5, -23, 8, 10, -20); Box(Cube.Wood, -13, 11, -12, -2, 12, -11); Box(Cube.Wood, 6, 0, -17, 9, 2, -14);
+        Orchard((-15, 17), (15, 16), (-28, 26), (29, 13), (15, 32), (-15, 34), (-29, -12), (28, 28));
+        // Tied by Odile, and tied well.
+        foreach (int y in new[] { 3, 5 }) { Box(Cube.RoofOrange, 13, y, 14, 17, y + 1, 15); Box(Cube.RoofOrange, 13, y, 17, 17, y + 1, 18); Box(Cube.RoofOrange, 13, y, 15, 14, y + 1, 17); Box(Cube.RoofOrange, 16, y, 15, 17, y + 1, 17); } Box(Cube.RoofOrange, 13, 0, 13, 14, 4, 14); Box(Cube.RoofOrange, 11, 0, 12, 14, 1, 13);
+        // A picker's ladder and baskets nobody came back for.
+        for (int k = 0; k < 8; k++) Box(Cube.Wood, -20 + k / 2, k, 19, -19 + k / 2, k + 1, 21); foreach (var (x, z) in new[] { (-10, 12), (-9, 24), (20, 22) }) { Lump(Cube.Thatch, x, z, 2, 0, 2); Lump(Cube.RoofOrange, x, z, 1, 2, 3); } Crates(19, 6);
+    }
+
+    /// <summary>A hollow under one great red tree, ringed with stones that hold the day's warmth. Emberjacks like it.</summary>
+    void EmberGlade()
+    {
+        const int x = 29, z = -6; Lump(Cube.Wood, x, z, 4, -4, 20); foreach (var (a, b) in new[] { (-6, -1), (4, 3), (-2, 5), (2, -7) }) Box(Cube.Wood, x + a, -3, z + b, x + a + 3, 4, z + b + 3); Box(Cube.Air, x - 4, 0, z - 2, x, 4, z + 2); Box(Cube.Thatch, x - 4, -1, z - 2, x + 1, 0, z + 2);
+        foreach (var (a, b, r, y) in new[] { (0, 0, 13, 20), (-7, 5, 8, 17), (7, -5, 8, 18), (5, 7, 7, 23), (-5, -7, 8, 24), (0, 0, 9, 25) }) { Lump(Cube.LeafAutumn, x + a, z + b, r, y, y + 4); Lump(Cube.LeafAutumn, x + a, z + b, r - 3, y + 4, y + 6); }
+        foreach (var (a, b, r, t) in new[] { (-22, 6, 3, 5), (-15, -15, 3, 7), (-6, -24, 3, 4), (1, 28, 3, 6), (-8, 23, 2, 4), (25, 14, 3, 5) }) { Lump(Cube.Rust, a, b, r, -3, t); Box(Cube.Glow, a - 1, t - 2, b + r - 1, a + 1, t - 1, b + r); Box(Cube.Glow, a + r - 1, t - 3, b - 1, a + r, t - 1, b); Lump(Cube.Moss, a, b, r - 1, t, t + 1); }
+        // A fallen trunk with caps on it.
+        Box(Cube.Wood, -28, 0, 17, -13, 4, 21); Box(Cube.Moss, -27, 4, 18, -15, 5, 20); Box(Cube.Air, -14, 1, 18, -13, 3, 20); foreach (int a in new[] { -25, -20 }) { Box(Cube.Plaster, a, 0, 22, a + 1, 2, 23); Box(Cube.RoofOrange, a - 1, 2, 21, a + 2, 3, 24); } LeafPile(20, -20); LeafPile(35, 8);
+    }
+
+    /// <summary>The landing below the town: a boat shed, a crane and a deck, all waiting for cargo.</summary>
+    void SouthwaterLanding()
+    {
+        // The shed is open to the road.
+        foreach (int a in new[] { 14, 21, 29 }) foreach (int b in new[] { -9, 8 }) Box(Cube.Wood, a, -3, b, a + 1, 11, b + 1); Box(Cube.Plank, 29, 0, -8, 30, 10, 8); Box(Cube.Plank, 14, 0, -9, 30, 5, -8); Add(Shape.GableZ, Cube.RoofTeal, 12, 11, -11, 32, 21, 11); Add(Shape.GableZ, Cube.Air, 14, 11, -9, 30, 18, 9); Box(Cube.Wood, 12, 10, -10, 31, 11, -9); Box(Cube.Wood, 12, 10, 8, 31, 11, 9);
+        Boat(22, 2, false, Cube.RoofOrange); Crates(23, -7); Barrel(17, -6);
+        // The deck and its crane, on the far side.
+        Box(Cube.Plank, -34, 1, -8, -14, 2, 8); foreach (int a in new[] { -34, -24, -15 }) foreach (int b in new[] { -8, 7 }) Box(Cube.Wood, a, -4, b, a + 1, 4, b + 1); Box(Cube.Plank, -14, 0, -3, -12, 1, 3);
+        Box(Cube.Wood, -30, 2, -1, -28, 18, 1); Box(Cube.Wood, -30, 16, -1, -17, 18, 1); Box(Cube.Wood, -28, 12, 0, -26, 14, 1); Box(Cube.Wood, -26, 14, 0, -24, 16, 1); Box(Cube.Thatch, -19, 9, 0, -18, 16, 1); Box(Cube.Plank, -21, 6, -2, -16, 9, 3); Barrel(-31, 5); Boat(-32, -13, true, Cube.RoofTeal);
+        Box(Cube.Wood, 6, -2, 14, 8, 12, 16); Box(Cube.Plank, 8, 8, 14, 14, 11, 15); Box(Cube.Plank, 1, 5, 14, 6, 8, 15); Lamp(12, 12); NetRack(22, 26);
     }
 }

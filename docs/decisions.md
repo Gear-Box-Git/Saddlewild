@@ -2,6 +2,9 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Copperhold keeps eleven side quests, so there are 41, not 30.** The brief's thirty are there, six in each open region. The other eleven come after or around the end of the story and none is needed for it.
+- **2026-12-29. The *Long Vesper* was lost sixty years ago, not last month.** Her crew saved the harbour when nobody rang the great bell. With the later date Odile would have drowned forty people by silencing it, and nobody in the story said so.
+- **2026-12-29. One calendar for the story**, in [design/06-main-story.md](design/06-main-story.md). Regions can be played in any order, so each dates things from the day the player wakes.
 - **2026-12-29. The map is made from the land of the world being played, not painted.** 14 m to a cube, hills 2.3 times as high, and one tree for each clump of real ones, so a wood on the map is a wood in the world. It takes under a second, on another thread, when the game starts. Rival: a drawn picture, which would be wrong for every other seed.
 - **2026-12-29. The map does not take you anywhere.** Riding there is the game. It shows the way, the levels and the mount to bring.
 - **2026-12-29. Places you have not found are question marks with a level; towns and dungeons are always named.** There is something to discover, and nobody rides into a level 18 place unwarned.
