@@ -50,8 +50,7 @@ public sealed class NetHost : ISession
     static (Hero, Mount?) DefaultSpawn(SimWorld w, JoinRequest r)
     {
         int n = 0; foreach (var a in w.Context.Actors) if (a is Hero) n++;
-        // Every class fights as a Warden until the others are built.
-        var h = w.AddHero(HeroClass.Warden, FirstField.HeroLevel, w.OnGround(n * 1.6f - 2.4f, 5.5f)); return (h, w.AddMount("mount.emberjack", h, w.OnGround(n * 1.6f - 2.4f, 8.5f)));
+        var h = w.AddHero(r.Class, FirstField.HeroLevel, w.OnGround(n * 1.6f - 2.4f, 5.5f)); return (h, w.AddMount("mount.emberjack", h, w.OnGround(n * 1.6f - 2.4f, 8.5f)));
     }
 
     public void Unstick() { if (_me is not null) HeroSystem.Rescue(_world.Context, _me, "stuck", _me.Campfire); }
@@ -178,7 +177,7 @@ public sealed class NetHost : ISession
             if (e is FireLaid && mine || about != EntityId.None && !p.Known.ContainsKey(about) && ctx.Find(about) is not null) continue;      // they laid it themselves, or it is out of sight
             _w.U8(mine ? (byte)2 : (byte)1); EventCodec.Write(_w, e);
         }
-        foreach (var s in ctx.Projectiles) if (s.Id.Value > _lastShot) { _w.U8(3); _w.Id(s.Id); _w.Exact(s.At); _w.Exact(s.Velocity); _w.F32(s.Radius); _w.F32(s.Life); }
+        foreach (var s in ctx.Projectiles) if (s.Id.Value > _lastShot && s.From != p.Hero.Id) { _w.U8(3); _w.Id(s.Id); _w.Exact(s.At); _w.Exact(s.Velocity); _w.F32(s.Radius); _w.F32(s.Life); _w.F32(s.Fall); _w.Text(s.Kind); }
         if (_w.Length > start) { _w.U8(0); _net!.Send(p.Id, Channel.Events, _w.Written); }
         _gone.Clear(); foreach (var id in p.Known.Keys) if (ctx.Find(id) is not { } a || a is Enemy && Vector3.DistanceSquared(a.Feet, at) > FarForgotten * FarForgotten) _gone.Add(id);
         if (_gone.Count == 0) return;

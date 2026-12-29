@@ -47,6 +47,7 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
             m.ChargeLeft -= Dt; Turn(m, push > 0.2f ? Angles.Of(wish) : m.Yaw, t.ChargeTurn, 20);
             flat = m.Forward * t.ChargeSpeed;
         }
+        else if (r.RushLeft > 0) flat = r.Rush;                                // a class skill is carrying them both
         else { steered = true; flat = Steered(ctx, m, flat, wish, push, top); }
 
         if (m.Grounded && (r.Buffered & Buttons.Jump) != 0) { vy = t.JumpSpeed; r.Buffered = 0; r.BufferLeft = 0; leaving = true; ctx.Events.Add(new Jumped(ctx.Tick, m.Id)); }

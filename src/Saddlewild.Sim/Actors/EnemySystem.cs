@@ -16,7 +16,7 @@ public sealed class EnemySystem(CombatResolver combat) : ISimSystem
         _sinceAttack += Dt;
         for (int i = ctx.Actors.Count - 1; i >= 0; i--)
             if (ctx.Actors[i] is Enemy e) { if (e.Alive) Live(ctx, e); else if (Dead(ctx, e)) ctx.Actors.RemoveAt(i); }
-        for (int i = ctx.Projectiles.Count - 1; i >= 0; i--) if (Fly(ctx, ctx.Projectiles[i])) ctx.Projectiles.RemoveAt(i);
+        for (int i = ctx.Projectiles.Count - 1; i >= 0; i--) if (!ctx.Projectiles[i].ByHero && Fly(ctx, ctx.Projectiles[i])) ctx.Projectiles.RemoveAt(i);
     }
 
     static float Damage(Enemy e, AttackDef a) => Formulas.PlayerHealth(e.Level) * a.Power * e.Kind.DamageScale;
@@ -50,7 +50,7 @@ public sealed class EnemySystem(CombatResolver combat) : ISimSystem
                 want = Angles.FlatUnit(e.Home - e.Feet, Vector3.Zero) * e.Kind.MoveSpeed * 1.2f; e.Health = Math.Min(e.MaxHealth, e.Health + Math.Max(1, e.MaxHealth / 60));
                 if (Angles.Flat(e.Home - e.Feet).Length() < 2) { e.Mood = EnemyMood.Idle; e.Health = e.MaxHealth; } break;
         }
-        want += Apart(ctx, e);
+        if (e.PinnedUntil > ctx.Tick) want = Vector3.Zero; else want += Apart(ctx, e);
         flat = Angles.Approach(flat, want, (e.Attack is null ? 26 : 700) * Dt);
         if (e.Attack is null && e.Mood != EnemyMood.Fight && want.LengthSquared() > 0.5f) e.Yaw = Angles.Towards(e.Yaw, Angles.Of(want), turn * Dt);
         HeroSystem.MoveBody(ctx, e, flat, e.Velocity.Y, 22, 1, false, e.HalfWidth > 0.6f ? 1.05f : StepUp);
@@ -63,10 +63,11 @@ public sealed class EnemySystem(CombatResolver combat) : ISimSystem
     {
         if (e.Mood == EnemyMood.Return) return;
         if (e.Target is { } t && (!t.Alive || Angles.Flat(e.Feet - e.Home).Length() > Leash || Vector3.Distance(t.Feet, e.Feet) > 45)) { e.Target = null; e.Attack = null; e.Mood = EnemyMood.Return; return; }
+        if (e.Target is { HiddenLeft: > 0 }) { e.Target = null; e.Attack = null; e.Mood = EnemyMood.Idle; e.WanderTo = e.Feet; e.Wait = 1; }       // lost in the smoke
         if (e.Mood is EnemyMood.Alert or EnemyMood.Fight) return;
         Hero? seen = null;
         foreach (var a in ctx.Actors)
-            if (a is Hero { Alive: true } h && Vector3.Distance(h.Feet, e.Feet) < (e.Health < e.MaxHealth ? 60 : h.Riding is null ? 13 : 19)) seen = h;
+            if (a is Hero { Alive: true, HiddenLeft: <= 0 } h && Vector3.Distance(h.Feet, e.Feet) < (e.Health < e.MaxHealth ? 60 : h.Riding is null ? 13 : 19)) seen = h;
         if (seen is null) return;
         foreach (var a in ctx.Actors)
             if (a is Enemy { Alive: true, Mood: EnemyMood.Idle } o && o.Pack == e.Pack)

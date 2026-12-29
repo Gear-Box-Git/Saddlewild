@@ -39,11 +39,17 @@ public sealed class Hero : Actor
     public InputFrame Input; public Buttons Previous, Buffered; public float BufferLeft;
     public readonly float[] Cooldowns = new float[4];
     public float DodgeLeft, DodgeWait, Coyote, AimYaw, RallyLeft, HealLeft, DefeatedLeft, SinceHurt = 99, LeapPower; public Vector3 DodgeDirection;
+    /// <summary>A skill is carrying the hero (or their mount) along at this velocity.</summary>
+    public Vector3 Rush; public float RushLeft;
+    /// <summary>Seconds left out of sight, with a hawk's eye, and under their own healing rain.</summary>
+    public float HiddenLeft, HawkLeft, RainLeft;
     public int Combo; public float ComboLeft; public bool Leaping, JumpHeld; public int Potions = 3;
     public Mount? Riding; public Mount? Companion; public float WantsMount;
     public Vector3 Campfire, LastSafe;
     public EntityId Focus;
-    public float DamageBonus => RallyLeft > 0 ? 1.2f : 1f;
+    public float DamageBonus => (RallyLeft > 0 ? 1.2f : 1f) * (HawkLeft > 0 ? HeroSystem.HawkBonus : 1);
+    /// <summary>What a hit of Power 1 does. Weapons and their cubes come in here.</summary>
+    public float HitPower(Combat.DamageSource source) => (float)Progression.Formulas.WeaponPower(Level);
     public bool Bracing => Action.Def is { } d && d.Id.Value == "skill.brace" && Action.Phase == ActionPhase.Active;
 }
 
@@ -62,10 +68,16 @@ public sealed class Enemy : Actor
 {
     public required EnemyDef Kind; public EnemyMood Mood; public Vector3 Home, WanderTo; public int Pack;
     public Hero? Target; public AttackDef? Attack; public float AttackTime, Wait, AttackWait, OrbitSign = 1, GoneFor, BurnTick; public bool Struck, Tumbling;
+    /// <summary>Held to the spot, and wet through, until these ticks.</summary>
+    public uint PinnedUntil, SoakedUntil;
     public Vector3 AttackDirection;
 }
 
-public sealed class Projectile { public EntityId Id, From; public Vector3 At, Previous, Velocity; public float Power, Radius = 0.35f, Life = 4; public float Knock; }
+public sealed class Projectile { public EntityId Id, From; public Vector3 At, Previous, Velocity; public float Power, Radius = 0.35f, Life = 4; public float Knock, Launch, Stagger = 0.15f, Fall = 12;
+    /// <summary>What it looks like: "spit", "arrow", "bolt", "knife"...</summary>
+    public string Kind = "spit";
+    /// <summary>Shot by a hero. HeroSystem moves these; EnemySystem moves the rest.</summary>
+    public bool ByHero; public float Seek, Burst, Pin; public int Through; public EntityId Mark; public Combat.DamageSource Source; public List<EntityId>? Struck; }
 
 /// <summary>Burning ground left by a charge.</summary>
 public sealed class Hazard { public Vector3 At; public float Radius = 0.9f, Life = 3, Power; public EntityId From; }

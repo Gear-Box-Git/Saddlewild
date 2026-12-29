@@ -55,7 +55,7 @@ public sealed class ActorCodec(IContentDb content)
         if (a.Action.Def is { } d) { action = IndexOf(d); time = a.Action.Time; }
         switch (a)
         {
-            case Hero h: other = h.Riding?.Id ?? EntityId.None; if (h.Leaping) f |= ActorFlags.Leaping; if (h.DodgeLeft > 0) f |= ActorFlags.Dodging; if (h.RallyLeft > 0) f |= ActorFlags.Rallied; break;
+            case Hero h: other = h.Riding?.Id ?? EntityId.None; if (h.Leaping) f |= ActorFlags.Leaping; if (h.DodgeLeft > 0) f |= ActorFlags.Dodging; if (h.RallyLeft > 0) f |= ActorFlags.Rallied; if (h.HiddenLeft > 0) f |= ActorFlags.Hidden; if (h.HawkLeft > 0) f |= ActorFlags.Hawk; if (h.RainLeft > 0) f |= ActorFlags.Raining; break;
             case Mount m: if (m.Charging) f |= ActorFlags.Charging; if (m.ChargeWindup > 0) f |= ActorFlags.ChargeWindup; if (m.Skidding) f |= ActorFlags.Skidding; mood = (byte)m.State; break;
             case Enemy e:
                 other = e.Target?.Id ?? EntityId.None; mood = (byte)e.Mood; if (e.Tumbling) f |= ActorFlags.Tumbling;
@@ -108,6 +108,7 @@ public sealed class ActorCodec(IContentDb content)
         w.Var((ulong)h.Level); w.Signed(h.Xp); w.Var((ulong)h.SaddleStrike); w.U16((ushort)h.Previous); w.U16((ushort)h.Buffered); w.F32(h.BufferLeft); foreach (float c in h.Cooldowns) w.F32(c);
         w.F32(h.DodgeLeft); w.F32(h.DodgeWait); w.F32(h.Coyote); w.F32(h.AimYaw); w.F32(h.RallyLeft); w.F32(h.HealLeft); w.F32(h.DefeatedLeft); w.F32(h.SinceHurt); w.F32(h.LeapPower); w.Exact(h.DodgeDirection);
         w.U8((byte)h.Combo); w.F32(h.ComboLeft); w.Bool(h.Leaping); w.Bool(h.JumpHeld); w.Var((ulong)h.Potions); w.F32(h.WantsMount); w.Exact(h.Campfire); w.Exact(h.LastSafe); w.Id(h.Focus);
+        w.Exact(h.Rush); w.F32(h.RushLeft); w.F32(h.HiddenLeft); w.F32(h.HawkLeft); w.F32(h.RainLeft);
         w.U8((byte)((h.Riding is not null ? 1 : 0) | (m is not null ? 2 : 0)));
         if (m is null) return;
         Common(w, m); w.Var((ulong)m.Level); w.U8((byte)m.State);
@@ -119,6 +120,7 @@ public sealed class ActorCodec(IContentDb content)
         h.Level = r.Int(); h.Xp = r.Signed(); h.SaddleStrike = r.Int(); h.Previous = (Buttons)r.U16(); h.Buffered = (Buttons)r.U16(); h.BufferLeft = r.F32(); for (int i = 0; i < h.Cooldowns.Length; i++) h.Cooldowns[i] = r.F32();
         h.DodgeLeft = r.F32(); h.DodgeWait = r.F32(); h.Coyote = r.F32(); h.AimYaw = r.F32(); h.RallyLeft = r.F32(); h.HealLeft = r.F32(); h.DefeatedLeft = r.F32(); h.SinceHurt = r.F32(); h.LeapPower = r.F32(); h.DodgeDirection = r.Exact();
         h.Combo = r.U8() % 3; h.ComboLeft = r.F32(); h.Leaping = r.Bool(); h.JumpHeld = r.Bool(); h.Potions = r.Int(); h.WantsMount = r.F32(); h.Campfire = r.Exact(); h.LastSafe = r.Exact(); h.Focus = r.Id();
+        h.Rush = r.Exact(); h.RushLeft = r.F32(); h.HiddenLeft = r.F32(); h.HawkLeft = r.F32(); h.RainLeft = r.F32();
         byte has = r.U8(); h.Riding = null;
         if ((has & 2) == 0) return;
         if (m is null) throw new WireException("state for a mount that has not appeared");

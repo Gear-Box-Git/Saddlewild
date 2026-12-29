@@ -16,7 +16,7 @@ public sealed class SimWorld
     public VoxelWorld Terrain { get; }
     /// <summary>What happened in the last tick. Cleared at the start of the next.</summary>
     public IReadOnlyList<ISimEvent> Events => Context.Events;
-    public IReadOnlyList<ActionDef> ClassSkills => _heroes.Skills;
+    public IReadOnlyList<ActionDef> SkillsOf(HeroClass c) => _heroes.Kit(c).Skills;
 
     sealed class PackSpawn { public Vector3 At; public int Level; public string[] Members = []; public float Empty; public int Id; }
 

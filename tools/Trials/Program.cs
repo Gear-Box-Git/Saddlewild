@@ -28,12 +28,15 @@ foreach (string t in new[] { "tuning.hero" })
     Console.WriteLine($"{t,-32} {r.Sum(x => x.Hits) / (double)r.Sum(x => x.Swings),10:0%} {r.Average(x => x.Time),22:0.0} s");
 }
 
-Console.WriteLine("\nPACKS (level 9 Warden)   player     wins   seconds   health lost   s per snapper");
+Console.WriteLine("\nCLASSES (level 9), same packs    kill time, one on one");
+foreach (var c in Enum.GetValues<HeroClass>()) { var r = Enumerable.Range(0, 16).AsParallel().Select(s => Duel("tuning.hero", s, c, true)).ToArray(); Console.WriteLine($"{c,-32} {r.Average(x => x.Time),22:0.0} s"); }
+foreach (var c in Enum.GetValues<HeroClass>()) {
+Console.WriteLine($"\n{c,-23}  player   player     wins   seconds   health lost   s per snapper");
 foreach (bool foot in new[] { true, false }) foreach (float skill in new[] { 0.3f, 0.6f, 0.95f }) foreach (int pack in new[] { 1, 3, 4 })
 {
-    var r = Enumerable.Range(0, 16).AsParallel().Select(s => Fight(pack, skill, foot, s)).ToArray();
+    var r = Enumerable.Range(0, 16).AsParallel().Select(s => Fight(pack, skill, foot, s, c)).ToArray();
     Console.WriteLine($"{(foot ? "on foot" : "mounted")}, pack {pack} of {r[0].Size}    skill {skill:0.00} {r.Count(x => x.Won) / 16.0,8:0%} {r.Average(x => x.Time),8:0.0} {r.Average(x => x.Lost),12:0%} {r.Average(x => x.Time) / r[0].Size,12:0.0}");
-}
+} }
 
 static float Speed(Actor a) => Angles.Flat(a.Velocity).Length();
 static void Go(SimWorld w, Hero h, Vector2 move) { h.Input = new(w.Context.Tick, 0, move, 0, 0); w.Step(); }
@@ -41,16 +44,16 @@ static (SimWorld, Hero, Mount) Saddled(string tuning)
 {
     var (w, h, m) = FirstField.Create(tuning: tuning, packs: false); MountSystem.Climb(w.Context, m, h); m.Place(w.OnGround(0, 25), 0); for (int i = 0; i < 10; i++) Go(w, h, default); return (w, h, m);
 }
-static (int Swings, int Hits, float Time) Duel(string tuning, int seed)
+static (int Swings, int Hits, float Time) Duel(string tuning, int seed, HeroClass kind = HeroClass.Warden, bool skills = false)
 {
-    var (w, h, m) = FirstField.Create((uint)seed, packs: false, heroTuning: tuning); w.Context.Actors.Remove(m); h.Companion = null; var e = w.AddEnemy("enemy.snapper", 9, w.OnGround(0, -3), 1); e.Kind = e.Kind with { Attacks = [e.Kind.Attacks[0] with { Power = 0.001f }] };
-    var bot = new FieldBot(w, h, 0.5f, (uint)seed + 1) { OnFootOnly = true, AimError = 0.7f }; int swings = 0, hits = 0, i = 0;
-    for (; i < 60 * 60 && e.Alive; i++) { h.Input = bot.Next(); h.Input = h.Input with { Held = h.Input.Held & (Buttons.Attack | Buttons.Dodge) }; w.Step(); foreach (var x in w.Events) { if (x is ActionStarted a && a.Actor == h.Id) swings++; if (x is DamageDealt d && d.Hit.Target == e.Id) hits++; } }
+    var (w, h, m) = FirstField.Create((uint)seed, packs: false, heroTuning: tuning, kind: kind); w.Context.Actors.Remove(m); h.Companion = null; var e = w.AddEnemy("enemy.snapper", 9, w.OnGround(0, -3), 1); e.Kind = e.Kind with { Attacks = [e.Kind.Attacks[0] with { Power = 0.001f }] };
+    var bot = new FieldBot(w, h, 0.5f, (uint)seed + 1) { OnFootOnly = true, AimError = skills ? 0.3f : 0.7f }; int swings = 0, hits = 0, i = 0;
+    for (; i < 60 * 60 && e.Alive; i++) { h.Input = bot.Next(); if (!skills) h.Input = h.Input with { Held = h.Input.Held & (Buttons.Attack | Buttons.Dodge) }; w.Step(); foreach (var x in w.Events) { if (x is ActionStarted a && a.Actor == h.Id) swings++; if (x is DamageDealt d && d.Hit.Target == e.Id) hits++; } }
     return (swings, hits, i / 60f);
 }
-static (bool Won, float Time, double Lost, int Size) Fight(int pack, float skill, bool foot, int seed)
+static (bool Won, float Time, double Lost, int Size) Fight(int pack, float skill, bool foot, int seed, HeroClass kind)
 {
-    var (w, h, m) = FirstField.Create(); if (foot) { w.Context.Actors.Remove(m); h.Companion = null; }
+    var (w, h, m) = FirstField.Create(kind: kind); if (foot) { w.Context.Actors.Remove(m); h.Companion = null; }
     int size = w.Context.Actors.Count(a => a is Enemy e && e.Pack == pack); var first = w.Context.Actors.OfType<Enemy>().First(e => e.Pack == pack);
     h.Place(w.OnGround(first.Home.X + 8, first.Home.Z + 24), 0); m.Place(w.OnGround(first.Home.X + 10, first.Home.Z + 24), 0);
     foreach (var e in w.Context.Actors.OfType<Enemy>().Where(e => e.Pack != pack).ToArray()) w.Context.Actors.Remove(e);

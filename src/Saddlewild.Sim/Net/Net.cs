@@ -34,7 +34,7 @@ public interface ITransport : IDisposable
 [Flags]
 public enum ActorFlags : ushort
 {
-    None = 0, Grounded = 1, InWater = 2, Staggered = 4, Reeling = 8, Tumbling = 16, Leaping = 32, Dodging = 64, Charging = 128, ChargeWindup = 256, Rallied = 512, Skidding = 1024,
+    None = 0, Grounded = 1, InWater = 2, Staggered = 4, Reeling = 8, Tumbling = 16, Leaping = 32, Dodging = 64, Charging = 128, ChargeWindup = 256, Rallied = 512, Skidding = 1024, Hidden = 2048, Hawk = 4096, Raining = 8192,
 }
 /// <param name="ActionIndex">0 for none; otherwise one more than the place in the sorted action list, or in the creature's own attacks.</param>
 /// <param name="RidingOn">A hero's mount, or the hero a creature is after.</param>
