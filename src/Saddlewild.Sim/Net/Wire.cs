@@ -59,6 +59,7 @@ public ref struct WireReader(ReadOnlySpan<byte> data)
     readonly ReadOnlySpan<byte> _d = data; int _at;
     public readonly int Left => _d.Length - _at;
     ReadOnlySpan<byte> Take(int n) { if (n < 0 || n > Left) throw new WireException("message too short"); var s = _d.Slice(_at, n); _at += n; return s; }
+    public ReadOnlySpan<byte> Raw(int n) => Take(n);
     public byte U8() => Take(1)[0];
     public sbyte I8() => (sbyte)U8();
     public bool Bool() => U8() != 0;

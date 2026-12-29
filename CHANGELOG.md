@@ -4,7 +4,7 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
-- Play together: up to four players, from the pause menu or by address. Includes a console server, a client that hides delay, and tools to try a poor connection.
+- Play together: up to four players, from the pause menu or by address. You bring your own character and keep what they earn. Includes a console server, a client that hides delay, and tools to try a poor connection.
 - Save files for characters and worlds, with older copies kept and damage noticed. Not yet used by the game.
 - The Reach: six regions, rivers and fords, roads between 70 named places, Marrow Ford town, Copperhold Keep, woods, peaks and isles, drawn to the horizon.
 

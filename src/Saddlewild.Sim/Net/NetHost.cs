@@ -2,6 +2,7 @@ using System.Numerics;
 using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Save;
 namespace Saddlewild.Sim.Net;
 
 /// <summary>Owns the world and lets others in. Solo play is this class with no transport; the console server is this class with no local hero.</summary>
@@ -87,6 +88,7 @@ public sealed class NetHost : ISession
         {
             if (p.Stage != Stage.Playing) { if (ctx.Tick - p.Since > PatienceTicks) { Refuse(p, "The host waited too long for an answer."); } continue; }
             Tell(p); if ((ctx.Tick + (uint)p.Id) % Protocol.TicksPerSnapshot == 0) Show(p);
+            if ((ctx.Tick - p.Since) % (Protocol.KeepEverySeconds * SimConst.TicksPerSecond) == 0 && ctx.Tick != p.Since) Return(p, Channel.Bulk);
         }
         foreach (var s in ctx.Projectiles) _lastShot = Math.Max(_lastShot, s.Id.Value);
         Clear();
@@ -140,11 +142,22 @@ public sealed class NetHost : ISession
                     _net!.Send(p.Id, Channel.Events, _w.Written); break;
                 }
             case Msg.Ready when p.Stage == Stage.Checking:
+                {
                 if (r.U64() != _terrain) { Refuse(p, "Your world came out differently from the host's."); return; }
-                (p.Hero, p.Mount) = _spawn(_world, p.Asked!); p.Hero.Name = p.Asked!.Name; p.Stage = Stage.Playing; p.Newest = ctx.Tick;
+                if (r.Count(Protocol.MaxCharacterBytes) is > 0 and int size)
+                {
+                    if (SaveFormats.Character.Read(r.Raw(size), out var brought) != SaveTrouble.None) { Refuse(p, "The host could not read your character."); return; }
+                    if (_me?.Character == brought!.Id || _peers.Values.Any(o => o.Hero?.Character == brought.Id)) { Refuse(p, "Your character is already here. If your connection just dropped, try again in a few seconds."); return; }
+                    p.Asked = p.Asked! with { Character = brought, Class = brought.Class };
+                }
+                (p.Hero, p.Mount) = _spawn(_world, p.Asked!); if (p.Asked!.Character is { } c) HeroSave.Apply(p.Hero, c, _world, WorldId);
+                p.Hero.Name = p.Asked.Name; p.Since = ctx.Tick; p.Stage = Stage.Playing; p.Newest = ctx.Tick;
                 foreach (var a in ctx.Actors) if (a is Hero or Mount) Introduce(p, a);
                 _w.Clear(); _w.U8((byte)Msg.Spawned); _w.U32(ctx.Tick); _w.Id(p.Hero.Id); _w.Id(p.Mount?.Id ?? EntityId.None); _net!.Send(p.Id, Channel.Events, _w.Written);
                 Log?.Invoke($"{p.Hero.Name} joined"); break;
+                }
+            case Msg.Leaving when p.Stage == Stage.Playing:
+                Log?.Invoke($"{p.Hero!.Name} left"); Return(p, Channel.Events); _w.Clear(); _w.U8((byte)Msg.Closing); _w.Text("You left."); _net!.Send(p.Id, Channel.Events, _w.Written); _leaving.Add(p.Id); break;
             case Msg.Inputs when p.Stage == Stage.Playing: Take(p, ref r, ctx.Tick + 1); break;
             case Msg.Command when p.Stage == Stage.Playing:
                 {
@@ -152,6 +165,15 @@ public sealed class NetHost : ISession
                     p.Commands.Enqueue((number, c)); break;
                 }
         }
+    }
+
+    /// <summary>Gives a player their character as it is now. The last one goes on the Events channel, so that it arrives before the goodbye.</summary>
+    void Return(Peer p, Channel channel)
+    {
+        if (p.Hero is not { } h || p.Asked?.Character is not { } brought) return;
+        var bytes = SaveFormats.Character.Write(HeroSave.Capture(h, brought, WorldId, brought.PlayedSeconds + (_world.Context.Tick - p.Since) / (double)SimConst.TicksPerSecond));
+        if (bytes.Length > Protocol.MaxCharacterBytes) { Log?.Invoke($"{h.Name}'s character is too large to send"); return; }
+        _one.Clear(); _one.U8((byte)Msg.Character); _one.Var((ulong)bytes.Length); _one.Raw(bytes); _net!.Send(p.Id, channel, _one.Written);
     }
 
     static string Clean(string name)
@@ -234,6 +256,7 @@ public sealed class NetHost : ISession
     {
         if (State == SessionState.Ended) return;
         State = SessionState.Ended; Ended = why; if (_net is null) return;
+        foreach (var p in _peers.Values) Return(p, Channel.Events);
         _w.Clear(); _w.U8((byte)Msg.Closing); _w.Text(why); foreach (int id in _peers.Keys) _net.Send(id, Channel.Events, _w.Written);
         foreach (int id in _peers.Keys.ToArray()) _net.Drop(id);
     }

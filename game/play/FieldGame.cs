@@ -37,7 +37,7 @@ public sealed partial class FieldGame : Node3D
         _waiting = new Label { Text = "Joining…", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }; _waiting.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _waiting.AddThemeFontOverride("font", Hud.Weight(650)); _waiting.AddThemeFontSizeOverride("font_size", 46); AddChild(_waiting);
     }
-    public override void _ExitTree() => _session.Dispose();
+    public override void _ExitTree() => Online.Finish(_session);
 
     /// <summary>Another world: a friend's, or your own again. The scene starts afresh.</summary>
     void Leave(string? notice) { Online.Notice = notice; _begun = false; SetProcess(false); GetTree().Paused = false; GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene); }
