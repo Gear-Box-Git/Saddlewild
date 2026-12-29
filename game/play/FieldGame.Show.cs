@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using Saddlewild.Sim.Actors;
@@ -15,6 +16,22 @@ public sealed partial class FieldGame
         _show = []; _world.Context.Actors.RemoveAll(a => a is Enemy); while (_hero.Skills!.Raise(new("riding.saddle_strike"), _hero.Level) is null) { } var skills = _world.SkillsOf(_hero.Class); if (riding) MountSystem.Climb(_world.Context, _hero.Companion!, _hero); else { _world.Context.Actors.Remove(_hero.Companion!); _hero.Companion = null; }
         for (int i = 0; i < 3; i++) { var e = _world.AddEnemy("enemy.snapper", 9, _world.OnGround(_hero.Feet.X - 2.4f + i * 2.4f, _hero.Feet.Z - (skills[1].Far ? 9 : 4.5f)), 1); e.MaxHealth = e.Health = 9999; }
         for (int i = 0; i < 5; i++) { float land = i == 0 ? .3f : skills[i - 1].Windup; int at = ShowFrom + i * ShowEvery + (int)(land * 60); _show.Add(at + 3); _show.Add(at + 15); }
+    }
+    /// <summary>The "calm" and "foes" recordings. "calm" tires a hare and a boar and hums to the hare. "foes" lends the toolkit's moves to creatures there are models for, so that they can be looked at before a region needs them.</summary>
+    void StartFoes(bool calm)
+    {
+        var w = _world; w.Context.Actors.RemoveAll(a => a is Enemy); w.Context.Actors.Remove(_hero.Companion!); _hero.Companion = null; _foes = calm ? 1 : 2; _bot!.Pack = -1; _hero.Yaw = 0; _camera.Yaw = 0;
+        Enemy Add(string id, float x, float z, Func<EnemyDef, EnemyDef>? change = null) { var e = w.AddEnemy(id, 6, w.OnGround(_hero.Feet.X + x, _hero.Feet.Z + z), 1); e.Kind = change?.Invoke(e.Kind) ?? e.Kind; e.Yaw = MathF.PI; e.Mood = EnemyMood.Fight; e.Target = _hero; return e; }
+        if (calm) { var hare = Add("enemy.fraught_hare", 0, -3.2f); hare.Health = hare.MaxHealth / 3; var boar = Add("enemy.fraught_boar", 4.5f, -5); boar.Health = boar.MaxHealth / 3; boar.AttackWait = 99; return; }
+        AttackDef Of(EnemyDef k, string name, AttackStyle style, float range) => k.Attacks[0] with { Name = name, Style = style, Range = range, Lunge = 0, MinRange = 0, Cooldown = 1.5f, Radius = 2.4f, Windup = 1 };
+        Add("enemy.snapper_bruiser", -4.5f, -9, k => k with { Attacks = [Of(k, "crack", AttackStyle.Line, 12) with { Linger = 4, Width = 2.4f }], Leash = 90 });
+        Add("enemy.fraught_boar", 4.5f, -9, k => k with { Attacks = [Of(k, "dig", AttackStyle.Burrow, 16) with { Active = 2.2f, Speed = 8 }] });
+        Add("enemy.reed_bandit", 0, -7, k => k with { Attacks = [Of(k, "leap", AttackStyle.Leap, 12) with { Active = .7f, PoseKey = "vault" }], Guard = new() });
+    }
+    int _foes;
+    InputFrame ShowingFoes()
+    {
+        _hero.Health = _hero.MaxHealth; int t = _frame; return new(_world.Context.Tick, _foes == 1 && t is > 60 and < 64 ? Buttons.Interact : _foes == 2 && t % 40 < 3 ? Buttons.Attack : 0, default, _camera.Yaw, 0);
     }
     InputFrame Showing()
     {

@@ -14,7 +14,7 @@ public sealed record Shockwave(uint Tick, Vector3 At, float Radius, string Kind)
 public sealed record MountCalled(uint Tick, EntityId Hero, bool Answered) : ISimEvent;
 public sealed record MountedUp(uint Tick, EntityId Hero, EntityId Mount, bool AtARun) : ISimEvent;
 public sealed record Spat(uint Tick, EntityId From, EntityId Projectile) : ISimEvent;
-public sealed record Splashed(uint Tick, Vector3 At) : ISimEvent;
+public sealed record Splashed(uint Tick, Vector3 At, string Kind = "spit") : ISimEvent;
 public sealed record Healed(uint Tick, EntityId Actor, int Amount, string Why) : ISimEvent;
 public sealed record XpGained(uint Tick, EntityId Hero, int Amount, Vector3 At) : ISimEvent;
 public sealed record LevelledUp(uint Tick, EntityId Hero, int Level) : ISimEvent;
@@ -33,8 +33,23 @@ public sealed record RingLaid(uint Tick, Vector3 At, float Reach, float Speed, f
 /// <summary>Something will land here.</summary>
 public sealed record GroundMarked(uint Tick, Vector3 At, float Radius, float Seconds) : ISimEvent;
 /// <summary>Marked ground has been struck.</summary>
-public sealed record Burst(uint Tick, Vector3 At, float Radius) : ISimEvent;
+public sealed record Burst(uint Tick, Vector3 At, float Radius, string Kind = "goo") : ISimEvent;
 /// <summary>The last of a pack from data has fallen.</summary>
 public sealed record PackCleared(uint Tick, ContentId Pack) : ISimEvent;
 /// <summary>A hero has reached a campfire and will wake here if knocked down.</summary>
 public sealed record CampfireLit(uint Tick, EntityId Hero, ContentId Spot) : ISimEvent;
+/// <summary>A strip of ground will be struck, from At in the direction of Yaw.</summary>
+public sealed record LineMarked(uint Tick, EntityId Enemy, Vector3 At, float Yaw, float Length, float Width, float Seconds) : ISimEvent;
+public sealed record LineStruck(uint Tick, Vector3 At, float Yaw, float Length, float Width) : ISimEvent;
+/// <summary>The ground here goes on hurting for a while.</summary>
+public sealed record PoolLaid(uint Tick, Vector3 At, float Radius, float Seconds, ContentId By) : ISimEvent;
+public sealed record GuardBroken(uint Tick, EntityId Enemy) : ISimEvent;
+/// <summary>One creature has stirred up its friends.</summary>
+public sealed record FoesRoused(uint Tick, EntityId Enemy, float Radius) : ISimEvent;
+/// <param name="Part">Its place in the creature's list of parts, or -1 when all of them are whole again.</param>
+public sealed record PartBroken(uint Tick, EntityId Enemy, int Part) : ISimEvent;
+public sealed record CalmingBegan(uint Tick, EntityId Hero, EntityId Beast) : ISimEvent;
+/// <param name="Why">What broke the calm, in words for the player.</param>
+public sealed record CalmingBroke(uint Tick, EntityId Hero, EntityId Beast, string Why) : ISimEvent;
+/// <summary>A fraught beast has come back to itself. Counts like beating it, for experience, loot, quests and its pack.</summary>
+public sealed record BeastCalmed(uint Tick, EntityId Beast, EntityId By) : ISimEvent;

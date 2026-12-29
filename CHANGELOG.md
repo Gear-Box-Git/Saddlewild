@@ -4,6 +4,8 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Fraught beasts can be calmed. Tire one out, stand close, hum and keep still. It counts as beaten, gives more experience, and settles the rest of its pack a little.
+- Mother Snapper opens her second and third phases with a call for help, and is quicker in the last one.
 - Invites: letting friends in makes a line of text to send them, which finds your world and lets them in. The game asks your router to open the way.
 - Trading between players, and a page that shows who is riding with you. A host can remove a player there.
 - Friends of different levels fight side by side as equals.
