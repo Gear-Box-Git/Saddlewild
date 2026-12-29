@@ -64,11 +64,14 @@ public sealed class QuestSystem : ISimSystem
             case LeaptOff l: Did(ctx, l.Player, "leap_off"); break;
             case Dodged d: Did(ctx, d.Actor, "dodge"); break;
             case DamageDealt { Source: DamageSource.SaddleSkill } d: Did(ctx, (ctx.Find(d.Hit.Attacker) as Mount)?.Rider?.Id ?? d.Hit.Attacker, "saddle_hit"); break;
+            case MountFreed f when ctx.Find(f.Mount) is Mount m: Once(ctx, f.Player, "freed." + m.Kind.Kind.ToString().ToLowerInvariant()); break;
+            case Foraged f when ctx.Find(f.Player) is Hero h: h.Facts.Add("foraged." + f.Food.Value, Math.Max(1, f.Count)); break;
             case MountTamed t when ctx.Find(t.Player) is Hero h: h.Facts.Add("tamed." + t.Mount.Kind.ToString().ToLowerInvariant(), 1); h.Facts.Add("tamed.any", 1); break;
         }
     }
     /// <summary>Things worth remembering once, such as the first charge. Not counted, so they cost nothing afterwards.</summary>
     static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> Names = new();
+    static void Once(SimContext ctx, EntityId who, string fact) { if (ctx.Find(who) is Hero h && !h.Facts.Has(fact)) h.Facts.Add(fact, 1); }
     static void Did(SimContext ctx, EntityId who, string what)
     {
         if (ctx.Find(who) is not Hero h) return;

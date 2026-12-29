@@ -36,7 +36,7 @@ public sealed partial class TamingView : Node3D
     void Clear(Dictionary<EntityId, BoxModel> all, Predicate<EntityId> over)
     {
         _gone.Clear(); foreach (var id in all.Keys) if (over(id)) _gone.Add(id);
-        foreach (var id in _gone) { if (IsInstanceValid(all[id])) all[id].QueueFree(); all.Remove(id); if (Views.TryGetValue(id, out var v) && v.Actor is Hero) { v.Offering = false; Hands(v, true); } }
+        foreach (var id in _gone) { var held = Views.TryGetValue(id, out var v) && v.Actor is Hero; if (IsInstanceValid(all[id])) { if (held) v!.Model.Detach(all[id]); all[id].QueueFree(); } all.Remove(id); if (held) { v!.Offering = false; Hands(v, true); } }
     }
     /// <summary>The weapon is put away while food is held out.</summary>
     void Hold(Hero h, Mount m)

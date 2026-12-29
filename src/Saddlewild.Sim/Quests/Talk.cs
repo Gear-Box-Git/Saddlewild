@@ -45,7 +45,7 @@ public readonly record struct TalkPlace(NpcDef? Npc, TalkNode? Node) { public bo
 /// <summary>Runs conversations for the host. A choice counts only if it is on offer to that player at that moment.</summary>
 public sealed class TalkSystem(IContentDb content)
 {
-    public const float Reach = 3, Leave = 7;
+    public const float Reach = 3.5f, Leave = 7;
     readonly IReadOnlyList<NpcDef> _people = content.All<NpcDef>();
     readonly Dictionary<ContentId, TalkDef> _talks = content.All<TalkDef>().ToDictionary(t => t.Npc);
 
@@ -63,7 +63,7 @@ public sealed class TalkSystem(IContentDb content)
     /// <summary>The nearest person this hero could talk to now, for the prompt and for the button.</summary>
     public NpcDef? Near(SimContext ctx, Hero h)
     {
-        if (!h.Alive || h.Riding is not null) return null;
+        if (!h.Alive || h.Riding is not null && Angles.Flat(h.Velocity).Length() > 5) return null;       // from the saddle too, but not at a gallop
         NpcDef? best = null; float gap = Reach;
         foreach (var n in _people)
         {
@@ -78,7 +78,7 @@ public sealed class TalkSystem(IContentDb content)
         if (h.Talk.Npc is { } with)
         {
             var c = ctx.Content.Get<World.LocationDef>(with.Place).Centre + with.Offset;
-            if (!h.Alive || h.Riding is not null || Vector2.Distance(c, new(h.Feet.X, h.Feet.Z)) > Leave) End(ctx, h);
+            if (!h.Alive || Vector2.Distance(c, new(h.Feet.X, h.Feet.Z)) > Leave) End(ctx, h);
         }
         if (!h.Interact || h.Talk.Going || Near(ctx, h) is not { } n) return;
         h.Interact = false; h.Facts.Add("talked." + n.Id.Value, 1);

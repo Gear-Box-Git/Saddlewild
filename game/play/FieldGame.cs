@@ -47,7 +47,7 @@ public sealed partial class FieldGame : Node3D
     {
         _begun = true; _waiting?.QueueFree(); (_world, _hero) = (_session.World!, _session.Me!);
         if (_session is NetClient) _story = false;          // until the host sends a guest their quests
-        if (_story && _folder != "") _reader = new(_world, _hero) { AnswerDelay = 700 }; else if (_folder != "" || _bench || _trial || Online.Bot) _bot = new(_world, _hero); if (_bot is not null && Online.Rescue) _rescuer = new(_world, _hero);
+        if (_story && _folder != "") _reader = new(_world, _hero) { AnswerDelay = 240 }; else if (_folder != "" || _bench || _trial || Online.Bot) _bot = new(_world, _hero); if (_bot is not null && Online.Rescue) _rescuer = new(_world, _hero);
         AddChild(_sky = new()); _sky.Start(_world.Terrain.Seed, _world.Terrain.WaterLevel);
         AddChild(_terrain = new()); _terrain.Start(_world.Terrain.Generator, _world.Terrain.Seed);
         AddChild(_cubes = new()); _cubes.Start(_world.Terrain);
@@ -71,7 +71,8 @@ public sealed partial class FieldGame : Node3D
         var a = OS.GetCmdlineUserArgs(); int i = Array.IndexOf(a, "--record");
         if (i >= 0 && a.Length > i + 4) { _folder = a[i + 1]; _first = int.Parse(a[i + 2], CultureInfo.InvariantCulture); _last = int.Parse(a[i + 3], CultureInfo.InvariantCulture); _every = int.Parse(a[i + 4], CultureInfo.InvariantCulture); if (a.Length > i + 5) _tour = a[i + 5]; }
         i = Array.IndexOf(a, "--camera-trial"); if (i >= 0) { _trial = true; _trail = float.Parse(a[i + 1], CultureInfo.InvariantCulture); _frameFights = a[i + 2] == "fight"; }
-        _bench = Array.IndexOf(a, "--bench") >= 0; _story = Array.IndexOf(a, "--story") >= 0;
+        _bench = Array.IndexOf(a, "--bench") >= 0; // Scripted checks use the practice field, unless they ask for the story.
+        _story = Array.IndexOf(a, "--story") >= 0 || !Array.Exists(a, x => x is "--field" or "--rescue" or "--bot" or "--bench" or "--record" or "--camera-trial");
     }
 
     static ImageTexture RingArt()
