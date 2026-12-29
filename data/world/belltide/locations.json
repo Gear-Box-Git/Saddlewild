@@ -1,0 +1,15 @@
+{ "kind": "location", "items": [
+  {"id": "location.belltide_harbour", "nameKey": "location.belltide_harbour", "region": "BelltideSea", "kind": "Camp", "centre": [560, 430], "flatRadius": 22, "minLevel": 12, "maxLevel": 13, "mountHint": null},
+  {"id": "location.sunkbell_isle", "nameKey": "location.sunkbell_isle", "region": "BelltideSea", "kind": "Shrine", "centre": [430, 960], "flatRadius": 24, "minLevel": 14, "maxLevel": 14, "mountHint": "Pondback", "isle": true},
+  {"id": "location.long_vesper", "nameKey": "location.long_vesper", "region": "BelltideSea", "kind": "Dungeon", "centre": [680, 1120], "flatRadius": 22, "minLevel": 16, "maxLevel": 16, "mountHint": "Pondback", "isle": true},
+  {"id": "location.tidemaw_deep", "nameKey": "location.tidemaw_deep", "region": "BelltideSea", "kind": "Landmark", "centre": [520, 1270], "flatRadius": 16, "minLevel": 18, "maxLevel": 18, "mountHint": "Pondback", "isle": true},
+  {"id": "location.gull_isle", "nameKey": "location.gull_isle", "region": "BelltideSea", "kind": "Landmark", "centre": [240, 1080], "flatRadius": 16, "minLevel": 12, "maxLevel": 13, "mountHint": "Pondback", "isle": true},
+  {"id": "location.lantern_shoals", "nameKey": "location.lantern_shoals", "region": "BelltideSea", "kind": "Camp", "centre": [650, 830], "flatRadius": 14, "minLevel": 13, "maxLevel": 15, "mountHint": "Pondback", "isle": true},
+  {"id": "location.crab_flats", "nameKey": "location.crab_flats", "region": "BelltideSea", "kind": "Den", "centre": [840, 940], "flatRadius": 14, "minLevel": 13, "maxLevel": 15, "mountHint": "Pondback", "isle": true},
+  {"id": "location.magpie_wreck", "nameKey": "location.magpie_wreck", "region": "BelltideSea", "kind": "Wreck", "centre": [330, 1230], "flatRadius": 14, "minLevel": 14, "maxLevel": 16, "mountHint": "Pondback", "isle": true},
+  {"id": "location.seal_rocks", "nameKey": "location.seal_rocks", "region": "BelltideSea", "kind": "Den", "centre": [840, 1230], "flatRadius": 12, "minLevel": 15, "maxLevel": 17, "mountHint": "Pondback", "isle": true},
+  {"id": "location.callers_spire", "nameKey": "location.callers_spire", "region": "BelltideSea", "kind": "Ruin", "centre": [960, 1080], "flatRadius": 14, "minLevel": 16, "maxLevel": 18, "mountHint": "Pondback", "isle": true},
+  {"id": "location.sunken_stair", "nameKey": "location.sunken_stair", "region": "BelltideSea", "kind": "Ruin", "centre": [540, 1090], "flatRadius": 12, "minLevel": 15, "maxLevel": 17, "mountHint": "Pondback", "isle": true},
+  {"id": "location.turtle_strand", "nameKey": "location.turtle_strand", "region": "BelltideSea", "kind": "Landmark", "centre": [1230, 800], "flatRadius": 14, "minLevel": 12, "maxLevel": 14, "mountHint": "Pondback"},
+  {"id": "location.saltwind_point", "nameKey": "location.saltwind_point", "region": "BelltideSea", "kind": "RaceStart", "centre": [-90, 690], "flatRadius": 14, "minLevel": 12, "maxLevel": 18, "mountHint": "Pondback"}
+] }

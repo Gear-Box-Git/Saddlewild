@@ -11,12 +11,13 @@ public sealed class ContentDb : IContentDb
     {
         ["action"] = typeof(ActionDef), ["enemy"] = typeof(EnemyDef), ["mount"] = typeof(Mounts.MountDef), ["taming"] = typeof(Mounts.TamingDef), ["forage"] = typeof(Mounts.ForageDef),
         ["heroTuning"] = typeof(HeroTuning), ["rideTuning"] = typeof(RideTuning),
+        ["location"] = typeof(World.LocationDef), ["text"] = typeof(TextDef),
     };
     static readonly JsonSerializerOptions Options = new()
     {
         PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, RespectRequiredConstructorParameters = true,
-        Converters = { new JsonStringEnumConverter(), new IdConverter() },
+        Converters = { new JsonStringEnumConverter(), new IdConverter(), new PlaceConverter() },
     };
     readonly Dictionary<(Type, ContentId), IContentDef> _defs = [];
     readonly Dictionary<Type, object> _lists = [];
@@ -52,5 +53,17 @@ public sealed class ContentDb : IContentDb
     {
         public override ContentId Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => new(reader.GetString()!);
         public override void Write(Utf8JsonWriter writer, ContentId value, JsonSerializerOptions options) => writer.WriteStringValue(value.Value);
+    }
+
+    /// <summary>A place on the map, written as [x, z] in metres.</summary>
+    sealed class PlaceConverter : JsonConverter<System.Numerics.Vector2>
+    {
+        public override System.Numerics.Vector2 Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+        {
+            if (reader.TokenType != JsonTokenType.StartArray) throw new JsonException("A place is written as [x, z]");
+            reader.Read(); float x = reader.GetSingle(); reader.Read(); float z = reader.GetSingle(); reader.Read();
+            return reader.TokenType == JsonTokenType.EndArray ? new(x, z) : throw new JsonException("A place is written as [x, z]");
+        }
+        public override void Write(Utf8JsonWriter writer, System.Numerics.Vector2 value, JsonSerializerOptions options) { writer.WriteStartArray(); writer.WriteNumberValue(value.X); writer.WriteNumberValue(value.Y); writer.WriteEndArray(); }
     }
 }

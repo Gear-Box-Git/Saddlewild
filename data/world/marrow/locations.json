@@ -1,0 +1,16 @@
+{ "kind": "location", "items": [
+  {"id": "location.marrow_ford", "nameKey": "location.marrow_ford", "region": "MarrowFord", "kind": "Town", "centre": [-150, 0], "flatRadius": 52, "minLevel": 1, "maxLevel": 8, "mountHint": null},
+  {"id": "location.clover_rest", "nameKey": "location.clover_rest", "region": "MarrowFord", "kind": "Camp", "centre": [0, 0], "flatRadius": 14, "minLevel": 1, "maxLevel": 2, "mountHint": null},
+  {"id": "location.snapper_hollow", "nameKey": "location.snapper_hollow", "region": "MarrowFord", "kind": "Dungeon", "centre": [20, -290], "flatRadius": 22, "minLevel": 6, "maxLevel": 6, "mountHint": null},
+  {"id": "location.pinkstripe_den", "nameKey": "location.pinkstripe_den", "region": "MarrowFord", "kind": "Den", "centre": [200, -60], "flatRadius": 14, "minLevel": 3, "maxLevel": 5, "mountHint": null},
+  {"id": "location.old_mill", "nameKey": "location.old_mill", "region": "MarrowFord", "kind": "Landmark", "centre": [-300, 60], "flatRadius": 16, "minLevel": 2, "maxLevel": 4, "mountHint": null},
+  {"id": "location.odiles_tower", "nameKey": "location.odiles_tower", "region": "MarrowFord", "kind": "Shrine", "centre": [-50, 130], "flatRadius": 14, "minLevel": 1, "maxLevel": 4, "mountHint": null},
+  {"id": "location.millers_rise", "nameKey": "location.millers_rise", "region": "MarrowFord", "kind": "Landmark", "centre": [-350, -150], "flatRadius": 12, "minLevel": 4, "maxLevel": 6, "mountHint": null},
+  {"id": "location.reedbank_camp", "nameKey": "location.reedbank_camp", "region": "MarrowFord", "kind": "Camp", "centre": [-20, 215], "flatRadius": 14, "minLevel": 4, "maxLevel": 6, "mountHint": null},
+  {"id": "location.bandit_weir", "nameKey": "location.bandit_weir", "region": "MarrowFord", "kind": "Ruin", "centre": [250, 180], "flatRadius": 14, "minLevel": 6, "maxLevel": 8, "mountHint": null},
+  {"id": "location.haywain_start", "nameKey": "location.haywain_start", "region": "MarrowFord", "kind": "RaceStart", "centre": [-400, -20], "flatRadius": 14, "minLevel": 3, "maxLevel": 8, "mountHint": "Emberjack"},
+  {"id": "location.hare_warren", "nameKey": "location.hare_warren", "region": "MarrowFord", "kind": "Den", "centre": [-390, 200], "flatRadius": 14, "minLevel": 5, "maxLevel": 7, "mountHint": null},
+  {"id": "location.orchard_ruin", "nameKey": "location.orchard_ruin", "region": "MarrowFord", "kind": "Ruin", "centre": [-140, -210], "flatRadius": 14, "minLevel": 3, "maxLevel": 5, "mountHint": null},
+  {"id": "location.ember_glade", "nameKey": "location.ember_glade", "region": "MarrowFord", "kind": "Landmark", "centre": [190, 60], "flatRadius": 14, "minLevel": 2, "maxLevel": 4, "mountHint": null},
+  {"id": "location.southwater_landing", "nameKey": "location.southwater_landing", "region": "MarrowFord", "kind": "Landmark", "centre": [110, 430], "flatRadius": 14, "minLevel": 6, "maxLevel": 8, "mountHint": null}
+] }

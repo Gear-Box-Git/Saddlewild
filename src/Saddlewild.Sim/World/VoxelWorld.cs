@@ -113,7 +113,7 @@ public sealed class VoxelWorld(IWorldGenerator generator, uint seed, float water
         while (t <= maxDistance)
         {
             byte c = Raw(x, y, z);
-            if (Cubes.IsSolid(c) && !(throughLeaves && c is >= (byte)Cube.LeafGreen and <= (byte)Cube.Pine)) { hit = new(from + u * t, n, t, (Cube)c); return true; }
+            if (Cubes.IsSolid(c) && !(throughLeaves && Cubes.IsLeaf(c))) { hit = new(from + u * t, n, t, (Cube)c); return true; }
             if (tx <= ty && tx <= tz) { t = tx; tx += dx; x += sx; n = new(-sx, 0, 0); }
             else if (ty <= tz) { t = ty; ty += dy; y += sy; n = new(0, -sy, 0); }
             else { t = tz; tz += dz; z += sz; n = new(0, 0, -sz); }
