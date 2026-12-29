@@ -1,0 +1,4 @@
+{ "kind": "action", "items": [
+  { "id": "skill.talon_drop", "windup": 0, "active": 0.05, "recovery": 0, "range": 3.4, "arcDegrees": 360, "power": 1.9, "knock": 8, "launch": 7, "stagger": 1.0, "move": 1 },
+  { "id": "attack.hushwing.bite", "windup": 0.25, "active": 0.08, "recovery": 0.35, "range": 2.4, "arcDegrees": 90, "power": 0.45, "knock": 3, "launch": 0, "stagger": 0.2, "move": 0.2, "lunge": 1.5, "cooldown": 1.6 }
+] }

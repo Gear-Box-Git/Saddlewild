@@ -68,6 +68,7 @@ public sealed class StableSystem(MountKits kits) : ISimSystem
             if (Room(ctx, m, from.Feet) is not { } at) return "no room for that mount here";
             m.Place(at, from.Yaw); m.Velocity = from.Velocity; m.Speed = MathF.Min(Angles.Flat(from.Velocity).Length(), m.Kind.RunSpeed); m.Grounded = from.Grounded; m.InWater = from.InWater;
         }
+        if (!from.Grounded && old is { Kind.Wingbeats: > 0 }) m.Wingbeats = Math.Min(m.Wingbeats, old.Wingbeats);             // two owls do not climb twice as high
         if (old is not null) { Put(ctx, old); m.State = old.State == MountState.Returning ? MountState.Returning : MountState.Following; }
         _away.Remove(to.Id); h.Companion = m; ctx.Actors.Add(m);
         if (riding) { m.State = MountState.Ridden; m.Rider = h; h.Riding = m; m.YawRate = old!.YawRate; m.Skidding = false; }

@@ -226,7 +226,8 @@ public sealed partial class HeroSystem : ISimSystem
     /// <summary>A plain step down when standing still; at speed the player leaps with the leap button instead.</summary>
     static void StepDown(SimContext ctx, Hero h)
     {
-        var m = h.Riding!; if (Angles.Flat(m.Velocity).Length() > 4) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "slow down to step off")); return; }
+        var m = h.Riding!; if (m.Doing is MountDoing.Gliding or MountDoing.Dropping) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "land first, or leap off")); return; }
+        if (Angles.Flat(m.Velocity).Length() > 4) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "slow down to step off")); return; }
         h.Riding = null; m.Rider = null; m.State = MountState.Following;
         var side = Angles.Forward(m.Yaw + MathF.PI / 2);
         h.Feet = m.Feet; var r = ctx.World.Move(m.Feet, h.HalfWidth, h.Height, side * 1.2f, 1.05f); h.Feet = r.Feet; h.Velocity = Vector3.Zero; h.Action = default;
