@@ -12,6 +12,8 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     readonly SimContext _ctx = world.Context; uint _stuckAt; Vector3 _was; float _dodgeFor, _side = 1; List<Vector3> _path = []; int _on; Vector3 _aim; public int AnswerDelay = 6; uint _next;
     readonly RescueBot _tamer = new(world, hero); readonly FieldBot _rider = new(world, hero, 0.8f); FieldBot? _fighter;
     public float CameraYaw { get; private set; }
+    /// <summary>No quest has anything for it to do until it gains a level.</summary>
+    public bool Practising { get; private set; }
 
     /// <summary>Whatever the plan is, nobody stands in one spot for fifteen seconds unless they are resting: then it is a walk in some other direction.</summary>
     public InputFrame Next()
@@ -37,7 +39,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         }
         _next = t + (uint)AnswerDelay;
         Enemy? foe = null; float gap = 10; foreach (var a in _ctx.Actors) if (a is Enemy { Alive: true } e && Vector3.Distance(e.Feet, hero.Feet) is var d && d < gap && Clear(e.Centre)) { gap = d; foe = e; }
-        var goal = Aim(); Vector3? to = null; float near = 1.6f;
+        var goal = Aim(); Practising = goal?.Fact == Facts.Level; Vector3? to = null; float near = 1.6f;
         if (goal is not null && (goal.Fact.StartsWith("freed.", StringComparison.Ordinal) || goal.Fact.StartsWith("tamed.", StringComparison.Ordinal))) { var f = _tamer.Next(); CameraYaw = _tamer.CameraYaw; return f; }
         if (goal?.Fact.StartsWith("calmed.", StringComparison.Ordinal) == true && hero.Riding is null)
         {   // worn down far enough to listen: stand still and hum
@@ -55,7 +57,8 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         }
         // Set upon by a pack on the way: fight it properly, on foot, and then go on.
         if (foe is { Pack: > 0 } && hero.Riding is null && goal?.Fact.StartsWith("calmed.", StringComparison.Ordinal) != true && (_chased[foe.Id] = _chased.GetValueOrDefault(foe.Id) + 1) < 2700) { _fighter ??= new(world, hero, 0.8f) { OnFootOnly = true }; _fighter.Pack = foe.Pack; var f = _fighter.Next(); CameraYaw = _fighter.CameraYaw; return f; }
-        if (foe is not null && hero.Riding is not null && (goal?.Fact.StartsWith("killed.", StringComparison.Ordinal) == true || goal?.Fact.StartsWith("calmed.", StringComparison.Ordinal) == true)) { if (t % 60 < 3) held |= Buttons.Whistle; }      // step off and fight
+        _hounded = foe is null || hero.Riding is null ? Math.Max(0, _hounded - 1) : _hounded + 1;      // chased in circles for half a minute: enough
+        if (foe is not null && hero.Riding is not null && (_hounded > 1800 || goal?.Fact.StartsWith("killed.", StringComparison.Ordinal) == true || goal?.Fact.StartsWith("calmed.", StringComparison.Ordinal) == true)) { if (t % 60 < 3) held |= Buttons.Whistle; }      // step off and fight
         else if (foe is not null && hero.Riding is null) { to = foe.Feet; near = 1.4f; if (foe.Attack is { } atk && foe.AttackTime > atk.Windup * .6f && foe.AttackTime < atk.Windup && gap < 4) held |= Buttons.Dodge; else if (gap < 2.6f && t % 12 < 6) held |= Buttons.Attack; }
         else if (hero.Health < hero.MaxHealth / 2) { }       // stand and recover, as a careful player would
         else if (goal is not null) to = prey?.Feet ?? Where(goal);
@@ -82,7 +85,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         return new(t, held, move, CameraYaw, 0);
     }
 
-    bool _detour, _walks; World.RoadMap? _map; List<Vector2> _road = []; int _mile; float _far; Vector3 _bound; Vector3 _step; int _wall; uint _tired, _across, _aimed;
+    int _hounded; uint _barred; Vector3 _shut; bool _detour, _walks; World.RoadMap? _map; List<Vector2> _road = []; int _mile; float _far; Vector3 _bound; Vector3 _step; int _wall; uint _tired, _across, _aimed;
     /// <summary>To somewhere far, the road is the way: a stretch of it at a time. Otherwise the goal itself.</summary>
     Vector3 ByRoad(Vector3 goal)
     {
@@ -105,13 +108,14 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     {
         bool walks = hero.Riding is null; if (_on >= _path.Count || Vector3.Distance(_aim, goal) > 12 || walks != _walks)
         {
-            int look = Vector3.Distance(goal, hero.Feet) > 250 ? 150000 : 80000;
+            bool barred = _ctx.Tick < _barred && Vector3.Distance(_shut, goal) < 12; int look = barred ? 2000 : Vector3.Distance(goal, hero.Feet) > 250 ? 150000 : 80000;
             float wide = hero.Riding?.HalfWidth ?? .3f, tall = hero.Riding is { } m ? m.Height + 1.2f : 1.8f; bool ShutIn() => _path.Count < 4 && Vector3.Distance(_path[^1], goal) > 12;
             List<Vector3> Find(float spare, Vector3 from, float climb = 0) => World.Footpath.Find(_ctx.World, from, goal, wide + spare, tall, look, climb);
             _path = Find(.15f, hero.Feet); if (_path.Count == 1) _path = Find(0, hero.Feet);       // with a shoulder against a wall there is nothing to spare
             // The search goes in steps of two metres, which can miss a doorway. From half a step to one side it may not.
-            for (int k = 0; k < 8 && ShutIn(); k++) { var (x, z) = MathF.SinCos(k * MathF.PI / 4); _path = Find(0, _ctx.World.Move(hero.Feet, wide, tall, new(x * .8f, 0, z * .8f), 0).Feet); }
-            if (walks && _ctx.Tick > _tired && Angles.Flat(_path[^1] - goal).Length() > 12) _path = Find(.15f, hero.Feet, 7);
+            for (int k = 0; k < 8 && !barred && ShutIn(); k++) { var (x, z) = MathF.SinCos(k * MathF.PI / 4); _path = Find(0, _ctx.World.Move(hero.Feet, wide, tall, new(x * .8f, 0, z * .8f), 0).Feet); }
+            if (walks && !barred && _ctx.Tick > _tired && Angles.Flat(_path[^1] - goal).Length() > 12) _path = Find(.15f, hero.Feet, 7);
+            if (!barred && Vector3.Distance(_path[^1], goal) > 12) (_barred, _shut) = (_ctx.Tick + 600, goal);        // no way there: ten seconds before the next long look
             _on = 0; _aim = goal; _walks = walks; if (_road.Count == 0 && Angles.Flat(_path[^1] - goal).Length() > 12) _detour = true;      // cannot be got to from here: back to the road and in by the front
         }
         while (_on < _path.Count - 1 && Angles.Flat(_path[_on] - hero.Feet).Length() < (walks ? 1.6f : Clear(_path[_on + 1] + Vector3.UnitY) ? 5 : 2) && _path[_on].Y - hero.Feet.Y is > -2 and var rise && rise < (walks ? 1.3f : 2)) _on++;
@@ -133,7 +137,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     PackDef? Den(FactGoal g) => g.Fact == Facts.Level ? Practice() : QuestLog.Den(_ctx.Content, g.Fact, null, hero.Facts) is { } d && !(_empty.TryGetValue(d, out uint at) && _ctx.Tick - at < 7200) ? d : null;
     PackDef? _practice; bool _round; uint _chosen, _walk; readonly HashSet<PackDef> _tried = [];
     /// <summary>Told only to get stronger: the nearest pack not yet beaten that is no match for the hero. One that takes more than two and a half minutes to get at is left for later.</summary>
-    IEnumerable<PackDef> Open() => _ctx.Content.All<PackDef>().Where(d => _ctx.Content.Get<World.LocationDef>(d.Location) is { Kind: not World.LocationKind.Dungeon } l && l.Region == Region);
+    IEnumerable<PackDef> Open() => _ctx.Content.All<PackDef>().Where(d => _ctx.Content.Get<World.LocationDef>(d.Location) is { Kind: not World.LocationKind.Dungeon } l && l.Region == Region && !d.Members.Any(m => _ctx.Content.Get<EnemyDef>(new(m)).Rank == EnemyRank.Boss));
     PackDef? Practice()
     {
         // Once everything has been beaten it is round again, so then a pack is done with when nobody is left in it.
