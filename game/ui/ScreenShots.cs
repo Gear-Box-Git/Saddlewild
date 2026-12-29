@@ -66,7 +66,8 @@ public sealed partial class ScreenShots : Node
     public override void _Ready()
     {
         var a = OS.GetCmdlineUserArgs(); _folder = a.Length > 1 ? a[1] : "."; _test = _folder == "test"; int k = 2; if (a.Length > 2 && float.TryParse(a[2], CultureInfo.InvariantCulture, out float s)) { UiKit.Scale = s; k++; } foreach (string n in a.Length > k ? a[k..] : All) _left.Enqueue(n);
-        AddChild(_input = new()); AddChild(_layer = new()); if (_test) { SetProcess(false); try { Test(); } catch (Exception e) { GD.PrintErr(e); GD.Print("SCREENS FAILED"); GetTree().Quit(1); } } else Next();
+        AddChild(_input = new()); AddChild(_layer = new()); if (_test) { GetWindow().ContentScaleAspect = Window.ContentScaleAspectEnum.Ignore;     // without a screen the window is square, and everything would fit in it
+            SetProcess(false); try { Test(); } catch (Exception e) { GD.PrintErr(e); GD.Print("SCREENS FAILED"); GetTree().Quit(1); } } else Next();
     }
     static Friends Sample() => new() { IsOpen = true, Riders = () => [new(new(8), "Wren", 6, true, true), new(new(9), "Bartholomew Pin", 11, false, false), new(new(10), "Odd", 30, true, false)], Invite = () => new("A700-00G2-DRMN-4N3Q-RMBG-7K2M-Q8VW", "4EA5-EFG", "It works from anywhere.") };
     static Saddlewild.Sim.Items.TradeTable SampleTable(IBook b)

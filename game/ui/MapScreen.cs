@@ -88,7 +88,7 @@ public sealed partial class MapScreen : Screen
     {
         var some = _facts.Places.Where(p => p.Region == f.Region).ToList(); float wide = some.Max(p => p.Centre.X) - some.Min(p => p.Centre.X), deep = some.Max(p => p.Centre.Y) - some.Min(p => p.Centre.Y); float open = Size.X - Side - 44; float across = MathF.Max(700, MathF.Max(wide * 1.3f, deep * 1.7f)) * Size.X / open;
         // The panel covers the left of the picture, so the middle of the region belongs right of the middle.
-        _land!.Look(f.Middle - new Spot(across * (Side + 44) / Size.X / 2, 0), across, now);
+        _land!.Look(f.Middle - new Spot(across * (Side + 44) / Size.X / 2, deep * .07f), across, now);
         Card? first = null; foreach (var p in some)
         {
             bool found = _facts.Found(p), known = found || p.Kind is LocationKind.Town or LocationKind.Dungeon; var c = new Card(new(46, 46), found ? UiKit.Indigo : UiKit.Dim, 6, 23); c.Body.AddChild(UiKit.Icon(known ? Sign(p.Kind) : "unknown", 34, found ? 1 : .8f)); c.Name = "place" + p.Id.Value.Replace('.', '_'); c.Size = new(46, 46);
