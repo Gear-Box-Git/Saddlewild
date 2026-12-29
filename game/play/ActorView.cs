@@ -58,10 +58,15 @@ public sealed partial class ActorView : Node3D
     }
 
     /// <summary>Thins out a mount that stands in front of the lens or between it and the hero.</summary>
-    public void KeepClearOf(Vector3 lens, Vector3 hero, float delta)
+    /// <param name="foe">A boss no bigger than a hero, who would be lost behind it too.</param>
+    public void KeepClearOf(Vector3 lens, Vector3 hero, Vector3? foe, float delta)
     {
-        var middle = Feet + Vector3.Up * 1.1f; var line = hero - lens; float along = Mathf.Clamp((middle - lens).Dot(line) / MathF.Max(.01f, line.LengthSquared()), 0, 1);
-        float off = middle.DistanceTo(lens + line * along), want = along > .85f ? 0 : Mathf.Clamp((1.9f - off) / .8f, 0, 1) * .8f;
+        float Hides(Vector3 what, float near)
+        {
+            var middle = Feet + Vector3.Up * 1.1f; var line = what - lens; float along = Mathf.Clamp((middle - lens).Dot(line) / MathF.Max(.01f, line.LengthSquared()), 0, 1);
+            return along > near ? 0 : Mathf.Clamp((1.9f - middle.DistanceTo(lens + line * along)) / .8f, 0, 1) * .8f;
+        }
+        float want = MathF.Max(Hides(hero, .85f), foe is { } f ? Hides(f, .99f) * .75f : 0);
         _thin = Mathf.MoveToward(_thin, want, delta * 5); Model.SetFade(MathF.Max(_faded, MathF.Round(_thin * 16) / 16));
     }
     float _thin, _airFor;

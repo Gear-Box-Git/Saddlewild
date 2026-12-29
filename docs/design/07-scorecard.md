@@ -1,6 +1,6 @@
 # Scorecard
 
-How close the game is to the concept pictures and the brief, on 2026-12-29. Every score is one opinion, Claude's, out of 10. 8 means "a player would not notice anything missing". The scores are of the exported Linux build with this pull request in it.
+How close the game is to the concept pictures and the brief, on 2026-12-29. Every score is one opinion, Claude's, out of 10. 8 means "a player would not notice anything missing". The scores are of the exported Linux build. This is the second round, played after every region had more to do: a fresh save, chapters 5, 10, 13, 16 and 19, and the new packs.
 
 **What a score rests on**
 - **S**: pictures of the running game, set beside the concept picture where there is one. Taken with software drawing (Vulkan, Forward+, 1600 x 900).
@@ -28,8 +28,8 @@ A few pictures of things that did not change afterwards come from slightly earli
 ## Other screens
 | Screen | Score | Basis |
 |---|---|---|
-| Bag, Craft, Journal, Friends, Trade, Toll, Settings, Menu | 8 | S, T: thousands of random presses, at each text size |
-| Boss bar and boss scenes: Mother Snapper, Bramble Bully, Old Quarry, Tidemaw, Pale Antler, Castellan Vane, Hollow Toll | 8.5 | S, P. Vane is the size of a hero and is easily hidden behind your own mount |
+| Bag, Craft, Journal, Friends, Trade, Toll, Settings, Menu | 8.5 | S, T: thousands of random presses, at each text size. Was 8: at large text one title ran under the tabs |
+| Boss bar and boss scenes: Mother Snapper, Bramble Bully, Old Quarry, Tidemaw, Pale Antler, Castellan Vane, Hollow Toll | 9 | S, P. Was 8.5: Vane is the size of a hero and was lost behind your own mount, which now thins out |
 
 ## Look and world
 | ID | Score | Basis and notes |
@@ -63,9 +63,9 @@ A few pictures of things that did not change afterwards come from slightly earli
 | C4 Slipknife | 8.5 | S, P, T |
 | C5 specialisations | 8 | T, and seen on the Skills screen. Not filmed in use |
 | C6 weight, tells, dodge | Person | Tells are seen and tested; weight is felt |
-| C7 numbers and XP | 9 | S. Was 7, numbers overlapped |
+| C7 numbers and XP | 9 | S. Was 7, numbers overlapped. In the second round six knives on one creature still made a pile; they now count up in one number |
 | C8 kill times | 9 | T |
-| C9 enemies | 8.5 | S for most, T for all: counted, and every attack lands and can be avoided |
+| C9 enemies | 8.5 | S for most, T for all: counted, and every attack lands and can be avoided. Health bars no longer show through rock |
 | C10 calming | 8.5 | P, T |
 | C11 bosses | 8.5 | S, P, T: every class beats each one alone |
 
@@ -92,7 +92,7 @@ A few pictures of things that did not change afterwards come from slightly earli
 | P2 skill points | 9 | S, T |
 | P3 Adventure | 8 | T, glider and climbing on foot |
 | P4 Riding | 8 | S, T |
-| P5 pace | **6** | T. The hours fit the brief, but about 2 in 7 go on beating packs only to gain a level. **Being fixed region by region: #62, #66, #67, #69, #71.** Score again when they are in |
+| P5 pace | 8.5 | T. Was 6. After every region got more to do, 12 of 12 scripted runs reach the ending at level 19 or 20, in an estimated 14 to 16 hours, with at most 10 scripted minutes spent only on gaining levels (#72). **Person** for how long it really takes |
 | P6 loot | 8 | S, T |
 | P7 cubes on weapons | 8.5 | S, T |
 | P8 crafting, cooking, foraging | 8 | S, T |
@@ -105,11 +105,11 @@ A few pictures of things that did not change afterwards come from slightly earli
 | U2 level and health | 9 | S |
 | U3 skill tiles | 9 | S |
 | U4 mount tiles | 9 | S. Was 6 |
-| U5 cards at top right | 8.5 | S |
+| U5 cards at top right | 9 | S. Was 8.5: signs and place names could lie under a long quest |
 | U6 signs over places | 9 | S, T. Was missing |
 | U7 to U11 | | See the concept pictures e1, e3, e10, e9, e11 |
 | U12 wingbeats and trust | 9 | S |
-| U13 prompts | 8 | S. A few stay up longer than they need to |
+| U13 prompts | 8.5 | S. Was 8. "Whistle for your mount" still stays up until it has been used once |
 | U14 bag, journal, settings | 8 | S, T |
 | U15 pad, keys, remapping | 8 | T with made-up presses. **Person** for a real pad |
 
@@ -123,7 +123,7 @@ A few pictures of things that did not change afterwards come from slightly earli
 | S5 two riders | 8.5 | S, P, T |
 | S6 scaling, trade, revive, 150 ms | 8 | T with delay and loss made up |
 | S7 music and voices | Person | Seven regions and seven bosses have themes, and each mount has a voice. Nobody has listened |
-| S8 access | 8 | S, T. **Person** for the people it is for |
+| S8 access | 8.5 | S, T. Was 8: large text hid the names of places behind the cards. **Person** for the people it is for |
 | S9 defeat and rescue | 8.5 | T |
 | S10 saving | 9 | T |
 | S11 quests that survive anything | 9 | T |
@@ -137,6 +137,4 @@ A few pictures of things that did not change afterwards come from slightly earli
 
 ## Known and left alone
 - #68: one crash at a start on Linux, not seen again in about 60 starts.
-- The boss bar shows the lowest level a boss can be, also for a hero of a higher level.
-- "Charge through them" also shows when an Emberjack swims.
-- "Out of breath" can cover a damage number.
+- A wild ram that eats has its head down, so its face is seen less than in the picture.
