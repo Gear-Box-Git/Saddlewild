@@ -18,7 +18,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         if (Vector3.Distance(_spot, hero.Feet) > 3 || hero.Talk.Going || hero.Health < hero.MaxHealth / 2) (_spot, _since) = (hero.Feet, t);
         if (t - _since > 900 && _lost == 0) { _lost = 150; _way += 2; _path.Clear(); _since = t; }
         if (_lost == 0) return f;
-        _lost--; return new(t, _lost % 50 > 40 ? Buttons.Jump : 0, new(MathF.Sin(_way), MathF.Cos(_way)), CameraYaw, 0);
+        _lost--; return new(t, _lost > 146 && hero.Riding is not null ? Buttons.Whistle : _lost % 50 > 40 ? Buttons.Jump : 0, new(MathF.Sin(_way), MathF.Cos(_way)), CameraYaw, 0);
     }
     /// <summary>Ticks spent after each creature. One that cannot be got at in 45 seconds, behind a tree perhaps, is left alone.</summary>
     readonly Dictionary<EntityId, int> _chased = [];
@@ -48,6 +48,8 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         else if (foe is not null && hero.Riding is null) { to = foe.Feet; near = 1.4f; if (foe.Attack is { } atk && foe.AttackTime > atk.Windup * .6f && foe.AttackTime < atk.Windup && gap < 4) held |= Buttons.Dodge; else if (gap < 2.6f && t % 12 < 6) held |= Buttons.Attack; }
         else if (hero.Health < hero.MaxHealth / 2) { }       // stand and recover, as a careful player would
         else if (goal is not null) to = prey?.Feet ?? Where(goal);
+        // A galloping mount circles whoever is waiting, so step off a little way short.
+        if (hero.Riding is not null && goal is not null && to is { } person && Vector3.Distance(person, hero.Feet) < 9 && QuestLog.Teller(_ctx.Content, goal.Fact) is not null && t % 60 < 3) held |= Buttons.Whistle;
         if (goal?.Fact.StartsWith("foraged.", StringComparison.Ordinal) == true && foe is null && t % 30 == 0) held |= Buttons.Interact;
         if ((foe is null || hero.Riding is not null) && goal is not null && world.Quests.Talk.Near(_ctx, hero) is { } n && Tells(n, goal.Fact) && t % 30 == 0) held |= Buttons.Interact;
         if (to is { } at)
