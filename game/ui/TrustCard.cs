@@ -51,6 +51,9 @@ public sealed partial class TrustCard : Control
             _ => has ? $"Walk up slowly. Offer {Article(food)}." : $"It is hungry. Find {food}s.",
         };
     }
+    bool _beside;
+    /// <summary>How much of the top right corner the facts take up, for whatever else is drawn there.</summary>
+    public float Covers => Visible && _beside ? 194 * Hud.TextScale * _alpha : 0;
     static string Article(string s) => ("aeiou".Contains(s[0]) ? "an " : "a ") + s;
 
     public override void _Draw()
@@ -71,7 +74,7 @@ public sealed partial class TrustCard : Control
         Say(-wide / 2, 125, status, 24, White, wide);
 
         // On a narrow or enlarged screen the facts go under the card instead of beside it.
-        string food = FoodName(World, m); bool beside = Size.X / 2 - wide * k / 2 - 40 > 420 * k; DrawSetTransform(beside ? new(Size.X - 40 - 400 * k, 36) : new(Size.X / 2 - 200 * k, 36 + 158 * k), 0, Vector2.One * k);
+        string food = FoodName(World, m); bool beside = Size.X / 2 - wide * k / 2 - 40 > 420 * k; _beside = beside; DrawSetTransform(beside ? new(Size.X - 40 - 400 * k, 36) : new(Size.X / 2 - 200 * k, 36 + 158 * k), 0, Vector2.One * k);
         Panel(new(0, 0, 400, 180), Indigo, 16); Say(24, 44, name, 28, Gold);
         void Fact(float y, string label, string value) { Say(24, y, label, 24, Teal); Say(24 + _bold.GetStringSize(label, HorizontalAlignment.Left, -1, 24).X + 14, y, value, 24, White); }
         Fact(82, "Kind", Words(World.Content.Get<TamingDef>(m.Def).KindKey)); Fact(119, "Eats", char.ToUpperInvariant(food[0]) + food[1..]); Fact(156, "Saddle skill", Words(m.Kind.SaddleSkill.Value));

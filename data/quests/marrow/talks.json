@@ -1,0 +1,30 @@
+{ "kind": "talk", "items": [
+  {"id": "talk.juniper", "npc": "npc.juniper", "nodes": [
+    {"name": "clear", "open": true, "when": [{"fact": "told.juniper.hello"}, {"fact": "killed.enemy.snapper", "atLeast": 3}, {"fact": "told.juniper.clear", "atLeast": 0, "below": 1}],
+      "lines": ["talk.juniper.clear.1", "talk.juniper.clear.2", "talk.juniper.clear.3"], "facts": ["told.juniper.clear"]},
+    {"name": "hello", "open": true, "when": [{"fact": "told.juniper.hello", "atLeast": 0, "below": 1}],
+      "lines": ["talk.juniper.hello.1", "talk.juniper.hello.2"], "facts": ["told.juniper.hello"],
+      "choices": [{"textKey": "talk.juniper.ask.bell", "go": "bell"}, {"textKey": "talk.juniper.ask.snappers", "go": "snappers"}]},
+    {"name": "bell", "lines": ["talk.juniper.bell.1", "talk.juniper.bell.2"], "then": "snappers"},
+    {"name": "snappers", "lines": ["talk.juniper.snappers.1", "talk.juniper.snappers.2"]},
+    {"name": "ember", "open": true, "when": [{"fact": "told.juniper.clear"}, {"fact": "tamed.emberjack"}, {"fact": "told.juniper.ember", "atLeast": 0, "below": 1}],
+      "lines": ["talk.juniper.ember.1", "talk.juniper.ember.2", "talk.juniper.ember.3"], "facts": ["told.juniper.ember"]},
+    {"name": "snare", "open": true, "when": [{"fact": "told.juniper.clear"}, {"fact": "tamed.emberjack", "atLeast": 0, "below": 1}],
+      "lines": ["talk.juniper.snare.1"], "choices": [{"textKey": "talk.juniper.ask.tame", "go": "tame"}, {"textKey": "talk.bye"}]},
+    {"name": "tame", "lines": ["talk.juniper.tame.1", "talk.juniper.tame.2"]},
+    {"name": "waiting", "open": true, "when": [{"fact": "told.juniper.clear", "atLeast": 0, "below": 1}], "lines": ["talk.juniper.waiting.1"]},
+    {"name": "idle", "open": true, "lines": ["talk.juniper.idle.1"], "choices": [{"textKey": "talk.juniper.ask.bell", "go": "bell2"}, {"textKey": "talk.bye"}]},
+    {"name": "bell2", "lines": ["talk.juniper.bell.1", "talk.juniper.bell.2"]}
+  ]},
+  {"id": "talk.wick", "npc": "npc.wick", "nodes": [
+    {"name": "found", "open": true, "when": [{"fact": "quest.started.quest.marrow.rope"}, {"fact": "visited.location.orchard_ruin"}, {"fact": "visited.location.old_mill"}, {"fact": "told.wick.rope", "atLeast": 0, "below": 1}],
+      "lines": ["talk.wick.found.1", "talk.wick.found.2", "talk.wick.found.3"], "facts": ["told.wick.rope"]},
+    {"name": "waiting", "open": true, "when": [{"fact": "quest.started.quest.marrow.rope"}, {"fact": "told.wick.rope", "atLeast": 0, "below": 1}], "lines": ["talk.wick.waiting.1"]},
+    {"name": "offer", "open": true, "when": [{"fact": "quest.done.quest.main.01"}, {"fact": "quest.started.quest.marrow.rope", "atLeast": 0, "below": 1}],
+      "lines": ["talk.wick.offer.1", "talk.wick.offer.2", "talk.wick.offer.3"], "choices": [{"textKey": "talk.wick.yes", "go": "yes"}, {"textKey": "talk.wick.later", "go": "later"}]},
+    {"name": "yes", "lines": ["talk.wick.yes.1", "talk.wick.yes.2"], "starts": "quest.marrow.rope"},
+    {"name": "later", "lines": ["talk.wick.later.1"]},
+    {"name": "after", "open": true, "when": [{"fact": "told.wick.rope"}], "lines": ["talk.wick.after.1"]},
+    {"name": "early", "open": true, "lines": ["talk.wick.early.1"]}
+  ]}
+] }

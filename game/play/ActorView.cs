@@ -4,6 +4,7 @@ using Saddlewild.Game.Models;
 using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
+using Saddlewild.Sim.Items;
 using Saddlewild.Sim.Mounts;
 using Saddlewild.Sim.World;
 
@@ -27,9 +28,18 @@ public sealed partial class ActorView : Node3D
     {
         var v = new ActorView { Actor = a, _land = land, Name = $"actor{a.Id.Value}" };
         v.Model = a is Mount { Wild: not null } ? BoxModel.Create(a.Def.Value, null, "tack") : BoxModel.Create(a.Def.Value); v.Model.AutoAdvance = false; v.AddChild(v.Model);
-        if (a is Hero) { v.Model.Attach(BoxModel.Create("weapon.mace"), "hand_r"); v.Model.Attach(BoxModel.Create("weapon.shield"), "shield"); }
+        if (a is Hero h) { v.Arm(h.Look); v.Model.Attach(BoxModel.Create("weapon.shield"), "shield"); }
         OffTheGround(v.Model); v._lastTickY = a.Feet.Y; return v;
     }
+
+    /// <summary>Puts the hero's own weapon in their hand, with its colours and cubes.</summary>
+    void Arm(WeaponLook? look)
+    {
+        _look = look; if (_weapon is not null) { Model.Detach(_weapon); _weapon.QueueFree(); }
+        _weapon = look is null ? BoxModel.Create("weapon.mace") : ItemLooks.Build(Content.Get<ItemDef>(look.Weapon), look.Cubes);
+        Model.Attach(_weapon, "hand_r"); OffTheGround(_weapon);
+    }
+    WeaponLook? _look; BoxModel? _weapon; static readonly IContentDb Content = ContentDb.Load();
 
     /// <summary>Puts a model on its own drawing layer, so ground warnings paint the ground and not the creatures on it.</summary>
     static void OffTheGround(Node n) { if (n is VisualInstance3D v) v.Layers = 2; foreach (var c in n.GetChildren(true)) OffTheGround(c); }
@@ -68,6 +78,7 @@ public sealed partial class ActorView : Node3D
 
     void DrawHero(Hero h)
     {
+        if (h.Look is not null && !ReferenceEquals(h.Look, _look)) Arm(h.Look);
         if (h.Riding is { } m)
         {
             Anim.SetLocomotion(m.Charging || m.ChargeWindup > 0 ? "ride_charge" : !m.Grounded ? "ride_air" : SpeedNow > 6 ? "ride_run" : SpeedNow > .7f ? "ride_walk" : "ride_idle");
@@ -122,7 +133,7 @@ public sealed partial class ActorView : Node3D
             case Hero h:
                 if (h.Action.Def is not { } d) return;
                 string clip = action switch { "attack.mace.1" => "mace_1", "attack.mace.2" => "mace_2", "attack.mace.3" => "mace_3", "attack.mace.mounted" => ++_swing % 2 == 0 ? "mace_2" : "mace_1", "skill.leap_off" => "leap_land", _ => action["skill.".Length..] };
-                if (clip == "brace") Anim.PlayAction(clip); else Anim.PlayAction(clip, MathF.Max(.02f, d.Windup), d.Active, d.Recovery); break;
+                if (clip == "brace") Anim.PlayAction(clip); else Anim.PlayAction(clip, MathF.Max(.02f, windup), action.StartsWith("skill.", StringComparison.Ordinal) ? d.Active : d.Active / h.Pace, d.Recovery / h.Pace); break;
             case Mount: Anim.PlayAction("bite", windup, .08f, .35f); break;
             case Enemy { Attack: { Style: AttackStyle.Rush } a }: Anim.PlayAction(a.PoseKey, a.Windup, .02f, .15f); break;
             case Enemy { Attack: { } a }: Anim.PlayAction(a.PoseKey, a.Windup, a.Active, a.Recovery); break;

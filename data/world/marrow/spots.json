@@ -1,7 +1,7 @@
 { "kind": "spot", "items": [
   {"id": "spot.marrow_ford.campfire", "location": "location.marrow_ford", "kind": "Campfire", "centre": [-158.5, -2.5], "yaw": 0},
   {"id": "spot.clover_rest.campfire", "location": "location.clover_rest", "kind": "Campfire", "centre": [-2.4, 2.5], "yaw": 0},
-  {"id": "spot.reedbank_camp.campfire", "location": "location.reedbank_camp", "kind": "Campfire", "centre": [-15, 214], "yaw": 0},
+  {"id": "spot.reedbank_camp.campfire", "location": "location.reedbank_camp", "kind": "Campfire", "centre": [-22.4, 217.5], "yaw": 0},
   {"id": "spot.snapper_hollow.campfire", "location": "location.snapper_hollow", "kind": "Campfire", "centre": [29, -289], "yaw": 0},
   {"id": "spot.marrow_ford.smithy", "location": "location.marrow_ford", "kind": "Smith", "centre": [-130.5, 10], "yaw": 90},
   {"id": "spot.marrow_ford.stable", "location": "location.marrow_ford", "kind": "Stable", "centre": [-167, 20], "yaw": 0},
@@ -14,7 +14,7 @@
   {"id": "spot.marrow_ford.garden", "location": "location.marrow_ford", "kind": "Person", "centre": [-172, -10.5], "yaw": 180},
   {"id": "spot.marrow_ford.paddock", "location": "location.marrow_ford", "kind": "Person", "centre": [-165, 30.8], "yaw": 0},
   {"id": "spot.marrow_ford.south_house", "location": "location.marrow_ford", "kind": "Person", "centre": [-147.5, 33], "yaw": 0},
-  {"id": "spot.marrow_ford.north_gate", "location": "location.marrow_ford", "kind": "Person", "centre": [-153, -46], "yaw": 0},
+  {"id": "spot.marrow_ford.north_gate", "location": "location.marrow_ford", "kind": "Person", "centre": [-153, -44.8], "yaw": 0},
   {"id": "spot.odiles_tower.door", "location": "location.odiles_tower", "kind": "Person", "centre": [-47, 139.5], "yaw": 180},
   {"id": "spot.old_mill.door", "location": "location.old_mill", "kind": "Person", "centre": [-297, 61], "yaw": 0},
   {"id": "spot.snapper_hollow.eggs", "location": "location.snapper_hollow", "kind": "Chest", "centre": [52, -353], "yaw": 90},

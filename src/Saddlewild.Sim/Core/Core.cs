@@ -60,6 +60,8 @@ public sealed class SimContext
     public required World.IVoxelWorld World { get; init; }
     public required Content.IContentDb Content { get; init; }
     public SimRandom Random;                    // field on purpose: SimRandom is a mutable struct
+    /// <summary>Kept apart from Random, so that a roll for loot never changes how a creature moves.</summary>
+    public SimRandom Loot;
     public List<ISimEvent> Events { get; } = [];
     public List<Actors.Actor> Actors { get; } = [];
     public List<Actors.Projectile> Projectiles { get; } = [];

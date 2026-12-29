@@ -1,0 +1,69 @@
+using Saddlewild.Sim.Content;
+using Saddlewild.Sim.Core;
+namespace Saddlewild.Sim.Quests;
+
+/// <summary>Locked = an earlier quest comes first; Offered = someone will give it to you; a quest without a giver starts by itself.</summary>
+public enum QuestState : byte { Locked, Offered, Active, Done }
+public readonly record struct GoalView(FactGoal Goal, int Have) { public bool Met => Have >= Goal.Count; }
+/// <param name="Step">The first step not yet complete, or the number of steps when all are.</param>
+/// <param name="Goals">Of that step. Empty when the quest is done.</param>
+public sealed record QuestView(QuestDef Def, QuestState State, int Step, IReadOnlyList<GoalView> Goals)
+{
+    public QuestStepDef? Now => Step < Def.Steps.Count ? Def.Steps[Step] : null;
+}
+
+/// <summary>Names of the facts the engine itself writes. Content may use any other name.</summary>
+public static class Facts
+{
+    public const string Level = "level";
+    public static string Started(ContentId quest) => "quest.started." + quest.Value;
+    public static string Done(ContentId quest) => "quest.done." + quest.Value;
+    /// <summary>How many steps the player has been told are complete. Only for announcing; progress itself is always worked out afresh.</summary>
+    public static string Told(ContentId quest) => "quest.steps." + quest.Value;
+}
+
+/// <summary>Works out where every quest stands from facts alone. Nothing here is stored, so there is no quest state to break.</summary>
+public static class QuestLog
+{
+    public static QuestState StateOf(QuestDef q, IFactStore f)
+    {
+        if (f.Get(Facts.Done(q.Id)) > 0) return QuestState.Done;
+        if (f.Get(Facts.Started(q.Id)) > 0) return QuestState.Active;
+        foreach (var need in q.NeedsQuests) if (f.Get(Facts.Done(need)) == 0) return QuestState.Locked;
+        return QuestState.Offered;
+    }
+    public static bool Complete(QuestStepDef s, IFactStore f)
+    {
+        foreach (var g in s.Goals) if (f.Get(g.Fact) >= g.Count == s.AnyGoal) return s.AnyGoal;
+        return !s.AnyGoal;
+    }
+    public static int StepOf(QuestDef q, IFactStore f)
+    {
+        for (int i = 0; i < q.Steps.Count; i++) if (!Complete(q.Steps[i], f)) return i;
+        return q.Steps.Count;
+    }
+    public static QuestView View(QuestDef q, IFactStore f)
+    {
+        var state = StateOf(q, f); int step = state == QuestState.Done ? q.Steps.Count : StepOf(q, f);
+        return new(q, state, step, step >= q.Steps.Count ? [] : [.. q.Steps[step].Goals.Select(g => new GoalView(g, Math.Min(g.Count, f.Get(g.Fact))))]);
+    }
+    /// <summary>Main quests first, then by level.</summary>
+    public static IReadOnlyList<QuestView> All(IContentDb content, IFactStore f) =>
+        [.. content.All<QuestDef>().OrderBy(q => !q.Main).ThenBy(q => q.Level).ThenBy(q => q.Id.Value, StringComparer.Ordinal).Select(q => View(q, f))];
+
+    /// <summary>The quest to show on screen: the one the player pinned while it is active, otherwise the first active one.</summary>
+    public static QuestView? Tracked(IContentDb content, IFactStore f, string pinned)
+    {
+        var active = All(content, f).Where(v => v.State == QuestState.Active).ToList();
+        return active.Find(v => v.Def.Id.Value == pinned) ?? active.FirstOrDefault();
+    }
+}
+
+public static class Words
+{
+    /// <summary>The wording for a key, or the key itself so that a gap can be seen. A test finds gaps in quests and conversations.</summary>
+    public static string Of(IContentDb content, string key)
+    {
+        try { return content.Get<TextDef>(new(key)).Text; } catch (KeyNotFoundException) { return key; }
+    }
+}

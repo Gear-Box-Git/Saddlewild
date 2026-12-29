@@ -57,7 +57,7 @@ public static class EventCodec
         if (ListOf(t) is { } item) { var list = (System.Collections.IList)v; w.Var((ulong)list.Count); foreach (var o in list) Value(w, item, o!); return; }
         switch (v)
         {
-            case uint x: w.Var(x); break; case int x: w.Signed(x); break; case long x: w.Signed(x); break; case byte x: w.U8(x); break;
+            case uint x: w.Var(x); break; case int x: w.Signed(x); break; case long x: w.Signed(x); break; case byte x: w.U8(x); break; case sbyte x: w.I8(x); break;
             case float x: w.F32(x); break; case bool x: w.Bool(x); break; case string x: w.Text(x); break;
             case EntityId x: w.Id(x); break; case ContentId x: w.Text(x.Value); break; case Vector3 x: w.Exact(x); break;
             case Guid x: { Span<byte> b = stackalloc byte[16]; x.TryWriteBytes(b); w.Raw(b); break; }
@@ -72,6 +72,7 @@ public static class EventCodec
         if (t == typeof(int)) return checked((int)Math.Clamp(r.Signed(), int.MinValue, int.MaxValue));
         if (t == typeof(long)) return r.Signed();
         if (t == typeof(byte)) return r.U8();
+        if (t == typeof(sbyte)) return r.I8();
         if (t == typeof(float)) return r.F32();
         if (t == typeof(bool)) return r.Bool();
         if (t == typeof(string)) return r.Text();

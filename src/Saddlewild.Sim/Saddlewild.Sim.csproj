@@ -1,4 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup><InternalsVisibleTo Include="Saddlewild.Net.Tests"/><InternalsVisibleTo Include="Saddlewild.Sim.Tests"/></ItemGroup>
   <ItemGroup><EmbeddedResource Include="../../data/**/*.json" LogicalName="data/%(RecursiveDir)%(Filename)%(Extension)"/></ItemGroup>
+  <!-- The rules read the drawn weapons, so what looks free on the bench is free. -->
+  <ItemGroup><EmbeddedResource Include="../../game/models/weapon.*.json" Exclude="../../game/models/*.anim.json" LogicalName="models/%(Filename)%(Extension)"/></ItemGroup>
 </Project>
