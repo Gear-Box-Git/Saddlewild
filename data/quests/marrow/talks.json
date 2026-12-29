@@ -13,6 +13,10 @@
       "lines": ["talk.juniper.snare.1"], "choices": [{"textKey": "talk.juniper.ask.tame", "go": "tame"}, {"textKey": "talk.bye"}]},
     {"name": "tame", "lines": ["talk.juniper.tame.1", "talk.juniper.tame.2"]},
     {"name": "waiting", "open": true, "when": [{"fact": "told.juniper.clear", "atLeast": 0, "below": 1}], "lines": ["talk.juniper.waiting.1"]},
+    {"name": "peppers_done", "open": true, "when": [{"fact": "quest.started.quest.marrow.peppers"}, {"fact": "foraged.food.ember_pepper", "atLeast": 10}, {"fact": "told.juniper.peppers", "atLeast": 0, "below": 1}], "lines": ["talk.juniper.peppers_done.1", "talk.juniper.peppers_done.2"], "facts": ["told.juniper.peppers"]},
+    {"name": "peppers_offer", "open": true, "when": [{"fact": "told.juniper.ember"}, {"fact": "quest.started.quest.marrow.peppers", "atLeast": 0, "below": 1}], "lines": ["talk.juniper.peppers_offer.1", "talk.juniper.peppers_offer.2"], "choices": [{"textKey": "talk.juniper.peppers_yes", "go": "peppers_go"}, {"textKey": "talk.juniper.peppers_no"}]},
+    {"name": "peppers_go", "lines": ["talk.juniper.peppers_go.1"], "starts": "quest.marrow.peppers"},
+    {"name": "peppers_wait", "open": true, "when": [{"fact": "quest.started.quest.marrow.peppers"}, {"fact": "told.juniper.peppers", "atLeast": 0, "below": 1}], "lines": ["talk.juniper.peppers_wait.1"]},
     {"name": "idle", "open": true, "lines": ["talk.juniper.idle.1"], "choices": [{"textKey": "talk.juniper.ask.bell", "go": "bell2"}, {"textKey": "talk.bye"}]},
     {"name": "bell2", "lines": ["talk.juniper.bell.1", "talk.juniper.bell.2"]}
   ]},
@@ -31,10 +35,15 @@
     {"name": "unset", "open": true, "when": [{"fact": "told.bettany.crate"}, {"fact": "did.place_cube", "atLeast": 0, "below": 1}],
       "lines": ["talk.bettany.unset.1"], "choices": [{"textKey": "talk.bettany.ask.set", "go": "set"}, {"textKey": "talk.bettany.self"}]},
     {"name": "waiting", "open": true, "when": [{"fact": "told.bettany.hello"}, {"fact": "told.bettany.crate", "atLeast": 0, "below": 1}], "lines": ["talk.bettany.where.1"], "choices": [{"textKey": "talk.bettany.ask.cubes", "go": "cubes"}, {"textKey": "talk.bye"}]},
+    {"name": "den_done", "open": true, "when": [{"fact": "quest.started.quest.marrow.den"}, {"fact": "cleared.pack.pinkstripe_den.chief"}, {"fact": "told.bettany.den", "atLeast": 0, "below": 1}], "lines": ["talk.bettany.den_done.1", "talk.bettany.den_done.2"], "facts": ["told.bettany.den"]},
+    {"name": "den_offer", "open": true, "when": [{"fact": "told.bettany.shown"}, {"fact": "quest.started.quest.marrow.den", "atLeast": 0, "below": 1}], "lines": ["talk.bettany.den_offer.1", "talk.bettany.den_offer.2"], "choices": [{"textKey": "talk.bettany.den_yes", "go": "den_go"}, {"textKey": "talk.bettany.den_no"}]},
+    {"name": "den_go", "lines": ["talk.bettany.den_go.1"], "starts": "quest.marrow.den"},
+    {"name": "den_wait", "open": true, "when": [{"fact": "quest.started.quest.marrow.den"}, {"fact": "told.bettany.den", "atLeast": 0, "below": 1}], "lines": ["talk.bettany.den_wait.1"]},
     {"name": "after", "open": true, "when": [{"fact": "told.bettany.shown"}], "lines": ["talk.bettany.after.1"]},
     {"name": "early", "open": true, "lines": ["talk.bettany.early.1"]}
   ]},
   {"id": "talk.wick", "npc": "npc.wick", "nodes": [
+    {"name": "bell", "open": true, "when": [{"fact": "told.penn.hello"}, {"fact": "told.wick.bell", "atLeast": 0, "below": 1}], "lines": ["talk.wick.bell.1", "talk.wick.bell.2", "talk.wick.bell.3", "talk.wick.bell.4"], "facts": ["told.wick.bell"]},
     {"name": "found", "open": true, "when": [{"fact": "quest.started.quest.marrow.rope"}, {"fact": "visited.location.orchard_ruin"}, {"fact": "visited.location.old_mill"}, {"fact": "told.wick.rope", "atLeast": 0, "below": 1}],
       "lines": ["talk.wick.found.1", "talk.wick.found.2", "talk.wick.found.3"], "facts": ["told.wick.rope"]},
     {"name": "waiting", "open": true, "when": [{"fact": "quest.started.quest.marrow.rope"}, {"fact": "told.wick.rope", "atLeast": 0, "below": 1}], "lines": ["talk.wick.waiting.1"]},
@@ -44,5 +53,32 @@
     {"name": "later", "lines": ["talk.wick.later.1"]},
     {"name": "after", "open": true, "when": [{"fact": "told.wick.rope"}], "lines": ["talk.wick.after.1"]},
     {"name": "early", "open": true, "lines": ["talk.wick.early.1"]}
+  ]},
+  {"id": "talk.penn", "npc": "npc.penn", "nodes": [
+    {"name": "mother", "open": true, "when": [{"fact": "quest.done.quest.main.03"}, {"fact": "told.penn.hello"}, {"fact": "killed.enemy.mother_snapper"}, {"fact": "told.penn.mother", "atLeast": 0, "below": 1}], "lines": ["talk.penn.mother.1", "talk.penn.mother.2", "talk.penn.mother.3", "talk.penn.mother.4"], "facts": ["told.penn.mother"]},
+    {"name": "hello", "open": true, "when": [{"fact": "quest.done.quest.main.03"}, {"fact": "told.penn.hello", "atLeast": 0, "below": 1}], "lines": ["talk.penn.hello.1", "talk.penn.hello.2", "talk.penn.hello.3"], "facts": ["told.penn.hello"]},
+    {"name": "survey_done", "open": true, "when": [{"fact": "quest.started.quest.marrow.survey"}, {"fact": "visited.location.millers_rise"}, {"fact": "visited.location.reedbank_camp"}, {"fact": "visited.location.haywain_start"}, {"fact": "told.penn.survey", "atLeast": 0, "below": 1}], "lines": ["talk.penn.survey_done.1", "talk.penn.survey_done.2"], "facts": ["told.penn.survey"]},
+    {"name": "survey_offer", "open": true, "when": [{"fact": "told.penn.hello"}, {"fact": "quest.started.quest.marrow.survey", "atLeast": 0, "below": 1}], "lines": ["talk.penn.survey_offer.1", "talk.penn.survey_offer.2"], "choices": [{"textKey": "talk.penn.survey_yes", "go": "survey_go"}, {"textKey": "talk.penn.survey_no"}]},
+    {"name": "survey_go", "lines": ["talk.penn.survey_go.1"], "starts": "quest.marrow.survey"},
+    {"name": "survey_wait", "open": true, "when": [{"fact": "quest.started.quest.marrow.survey"}, {"fact": "told.penn.survey", "atLeast": 0, "below": 1}], "lines": ["talk.penn.survey_wait.1"]},
+    {"name": "wait", "open": true, "when": [{"fact": "told.penn.hello"}, {"fact": "told.penn.mother", "atLeast": 0, "below": 1}], "lines": ["talk.penn.wait.1"]},
+    {"name": "after", "open": true, "when": [{"fact": "told.penn.mother"}], "lines": ["talk.penn.after.1"]},
+    {"name": "early", "open": true, "lines": ["talk.penn.early.1"]}
+  ]},
+  {"id": "talk.tansy", "npc": "npc.tansy", "nodes": [
+    {"name": "saddle_done", "open": true, "when": [{"fact": "quest.started.quest.marrow.saddle"}, {"fact": "killed.mounted", "atLeast": 8}, {"fact": "did.leap_off"}, {"fact": "told.tansy.saddle", "atLeast": 0, "below": 1}], "lines": ["talk.tansy.saddle_done.1", "talk.tansy.saddle_done.2"], "facts": ["told.tansy.saddle"]},
+    {"name": "saddle_offer", "open": true, "when": [{"fact": "quest.done.quest.main.02"}, {"fact": "quest.started.quest.marrow.saddle", "atLeast": 0, "below": 1}], "lines": ["talk.tansy.saddle_offer.1", "talk.tansy.saddle_offer.2"], "choices": [{"textKey": "talk.tansy.saddle_yes", "go": "saddle_go"}, {"textKey": "talk.tansy.saddle_no"}]},
+    {"name": "saddle_go", "lines": ["talk.tansy.saddle_go.1"], "starts": "quest.marrow.saddle"},
+    {"name": "saddle_wait", "open": true, "when": [{"fact": "quest.started.quest.marrow.saddle"}, {"fact": "told.tansy.saddle", "atLeast": 0, "below": 1}], "lines": ["talk.tansy.saddle_wait.1"]},
+    {"name": "after", "open": true, "when": [{"fact": "told.tansy.saddle"}], "lines": ["talk.tansy.after.1"]},
+    {"name": "early", "open": true, "lines": ["talk.tansy.early.1"]}
+  ]},
+  {"id": "talk.pim", "npc": "npc.pim", "nodes": [
+    {"name": "mill_done", "open": true, "when": [{"fact": "quest.started.quest.marrow.mill"}, {"fact": "cleared.pack.old_mill.1"}, {"fact": "cleared.pack.old_mill.2"}, {"fact": "told.pim.mill", "atLeast": 0, "below": 1}], "lines": ["talk.pim.mill_done.1", "talk.pim.mill_done.2"], "facts": ["told.pim.mill"]},
+    {"name": "mill_offer", "open": true, "when": [{"fact": "quest.done.quest.main.01"}, {"fact": "quest.started.quest.marrow.mill", "atLeast": 0, "below": 1}], "lines": ["talk.pim.mill_offer.1", "talk.pim.mill_offer.2"], "choices": [{"textKey": "talk.pim.mill_yes", "go": "mill_go"}, {"textKey": "talk.pim.mill_no"}]},
+    {"name": "mill_go", "lines": ["talk.pim.mill_go.1"], "starts": "quest.marrow.mill"},
+    {"name": "mill_wait", "open": true, "when": [{"fact": "quest.started.quest.marrow.mill"}, {"fact": "told.pim.mill", "atLeast": 0, "below": 1}], "lines": ["talk.pim.mill_wait.1"]},
+    {"name": "after", "open": true, "when": [{"fact": "told.pim.mill"}], "lines": ["talk.pim.after.1"]},
+    {"name": "early", "open": true, "lines": ["talk.pim.early.1"]}
   ]}
 ] }

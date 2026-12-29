@@ -385,6 +385,7 @@ public sealed class NetClient : ISession
                 e.Mood = (EnemyMood)now.Mood; e.Target = ctx.Find(now.RidingOn) as Hero; e.Tumbling = (now.Flags & ActorFlags.Tumbling) != 0;
                 e.Attack = now.ActionIndex > 0 && now.ActionIndex <= e.Kind.Attacks.Count ? e.Kind.Attacks[now.ActionIndex - 1] : null; if (e.Attack is { } k && acting > k.Windup + k.Active + k.Recovery) e.Attack = null; e.AttackTime = e.Attack is null ? 0 : acting; break;
             case Hero h:
+                (h.DownLeft, h.Help) = now.Mood == 0 ? (0, 0) : (1, (now.Mood - 1) / 200f);          // the time left is only told to the one waiting
                 h.Health = s.Health; h.MaxHealth = s.MaxHealth; h.Level = s.Level; Act(ref h.Action, now, acting); h.Leaping = (now.Flags & ActorFlags.Leaping) != 0; h.DodgeLeft = (now.Flags & ActorFlags.Dodging) != 0 ? 0.1f : 0; h.RallyLeft = (now.Flags & ActorFlags.Rallied) != 0 ? 0.1f : 0;
                 var on = ctx.Find(now.RidingOn) as Mount; if (h.Riding is { } old && old != on && old.Rider == h) old.Rider = null; h.Riding = on; if (on is not null) on.Rider = h; break;
             case Mount m:

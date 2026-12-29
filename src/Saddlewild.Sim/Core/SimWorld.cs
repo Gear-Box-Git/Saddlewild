@@ -29,16 +29,16 @@ public sealed class SimWorld
         Terrain = new VoxelWorld(generator ?? new ReachGenerator(), seed, ReachGenerator.WaterCube * SimConst.CubeSize + 0.35f);
         Context = new() { World = Terrain, Content = content, Random = new(seed), Loot = new(seed ^ 0x100715) };
         var combat = new CombatResolver(); _heroes = new(content, combat, heroTuning);
-        // Order is part of the contract: input and skills, mounts, enemies, taming, treasure, items, loot, rewards, then quests.
-        _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), _taming = new(content), Treasure = new(content), new ItemSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
+        // Order is part of the contract: input and skills, mounts, enemies, friends, taming, treasure, items, loot, rewards, then quests.
+        _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), new FriendSystem(), _taming = new(content), Treasure = new(content), new ItemSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
     }
 
     public void Step()
     {
         Context.Tick++; Context.Events.Clear();
         foreach (var a in Context.Actors) { a.PrevFeet = a.Feet; a.PrevYaw = a.Yaw; }
-        foreach (var s in _systems) s.Step(Context);
-        Context.Commands.Clear(); Fallen(); Respawn(); Campfires();
+        foreach (var s in _systems) { if (s == Quests) Fallen(); s.Step(Context); }       // quests want to hear of a cleared pack in the same tick
+        Context.Commands.Clear(); Respawn(); Campfires();
     }
 
     public Vector3 OnGround(float x, float z) => new(x, Terrain.GroundAt(x, z) + 0.01f, z);
@@ -158,7 +158,7 @@ public sealed class RewardSystem : ISimSystem
         {
             if (ctx.Events[i] is not ActorDefeated d || ctx.Find(d.Actor) is not Enemy e) continue;
             foreach (var a in ctx.Actors)
-                if (a is Hero { Alive: true } h && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, Formulas.EnemyXp(e.Level) * (e.Kind.Rank switch { EnemyRank.Elite => 5, EnemyRank.Boss => 25, _ => 1 }), e.Centre);
+                if (a is Hero h && (h.Alive || h.DownLeft > 0) && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, Formulas.EnemyXp(e.Level) * (e.Kind.Rank switch { EnemyRank.Elite => 5, EnemyRank.Boss => 25, _ => 1 }), e.Centre);
         }
     }
     public static void Grant(SimContext ctx, Hero h, int xp, Vector3 at)
