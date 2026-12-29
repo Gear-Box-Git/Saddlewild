@@ -13,7 +13,8 @@ It needs only Python 3.10 or later. Never edit the JSON by hand.
 |---|---|
 | `boxkit.py` | boxes, bones, sockets, poses, leg placement, gaits |
 | `hero.py` | one skeleton, four class outfits, all hero clips |
-| `emberjack.py`, `snapper.py`, `bruiser.py` | the mount and the first enemies |
+| `emberjack.py`, `snapper.py`, `bruiser.py` | the first mount and the first enemies |
+| `pondback.py` | the swimming turtle, with sockets `saddle` and `saddle2` |
 | `mother.py` | Mother Snapper; a boss may use a larger unit |
 | `weapons.py` | weapons on a whole-cube grid, so hand-placed cubes fit; the bow's own clips |
 | `props.py` | the pepper bush, the snare, food held in the hand |

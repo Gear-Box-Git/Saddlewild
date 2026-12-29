@@ -15,7 +15,7 @@ The OGG files are committed, so the game and CI need none of this. Run `build.py
 |---|---|
 | `dsp.py` | noise, filters, envelopes, reverb, loudness |
 | `instruments.py` | bell, pluck, flute, strings, horn, drum, wooden cube, splash, animal throat |
-| `sfx.py`, `voices.py` | one function per sound, with its bus, loudness, pitch spread, range and caption |
+| `sfx.py`, `voices.py`, `pondback.py` | one function per sound, with its bus, loudness, pitch spread, range and caption |
 | `music.py`, `boss.py` | the score, as chords and notes: the town, and Mother Snapper |
 | `check.py` | clipping, clicks, late hits, loop seams, levels, small speakers, friend against foe |
 
@@ -39,6 +39,8 @@ Add `game/audio/SoundBank.cs` as an autoload. It makes the Music, Sfx, Ui and Am
 | each foot contact | `step.hero.*`, `step.emberjack.*` with `grass`, `stone`, `wood` or `water` |
 | mount | `mount.up`, `mount.leap_off`, `mount.leap_hit`; after a whistle, `emberjack.answer` about 0.9 s later |
 | Emberjack | `.idle` now and then, `.happy`, `.tired` with a low meter, `.hurt`, `.retreat` |
+| Pondback | the same names under `pondback.`, and `step.pondback.*`; `skill.shell_wall` as the wall goes up, `shell.block` per blow it stops, `shell.down` |
+| water | `water.splash` on falling in, `.dive`, `.surface`, `.stroke` on each paddle; loop `amb.underwater` while the camera is under |
 | snappers | `snapper.idle`, `.alert`, `.windup`, `.bite`, `.hurt`, `.defeat`; `spitter.windup`, `.spit`, `.splat`; `bruiser.windup`, `.slam` |
 | Mother Snapper | `mother.idle`, `.alert`, `.roar` on a new phase, `.windup`, `.rear`, `.gurgle`, `.call`, `.bite`, `.ring`, `.splat`, `.hurt`, `.topple`, `.defeat`; theme `mother_snapper`, its fight layer up with each phase |
 | interface | `ui.move`, `.accept`, `.back`, `.xp`, `.level_up`, `.meter_low`, `.skill_ready`, `.loot`, `.quest` |
