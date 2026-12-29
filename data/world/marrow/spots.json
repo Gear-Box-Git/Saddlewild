@@ -5,7 +5,7 @@
   {"id": "spot.snapper_hollow.campfire", "location": "location.snapper_hollow", "kind": "Campfire", "centre": [29, -289], "yaw": 0},
   {"id": "spot.marrow_ford.smithy", "location": "location.marrow_ford", "kind": "Smith", "centre": [-130.5, 10], "yaw": 90},
   {"id": "spot.marrow_ford.stable", "location": "location.marrow_ford", "kind": "Stable", "centre": [-167, 20], "yaw": 0},
-  {"id": "spot.marrow_ford.inn", "location": "location.marrow_ford", "kind": "Inn", "centre": [-133, -7.5], "yaw": 180},
+  {"id": "spot.marrow_ford.inn", "location": "location.marrow_ford", "kind": "Inn", "centre": [-132, -7], "yaw": 180},
   {"id": "spot.marrow_ford.board", "location": "location.marrow_ford", "kind": "Board", "centre": [-158.5, 3.2], "yaw": 90},
   {"id": "spot.marrow_ford.market", "location": "location.marrow_ford", "kind": "Market", "centre": [-142.5, -9.7], "yaw": 180},
   {"id": "spot.marrow_ford.tower_door", "location": "location.marrow_ford", "kind": "Person", "centre": [-164, -7], "yaw": 180},

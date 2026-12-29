@@ -68,6 +68,26 @@ public class PartyTests(ITestOutputHelper say)
         int still = Bitten(false), dodging = Bitten(true); say.WriteLine($"{ping} ms: bitten {still} times standing still, {dodging} dodging"); Assert.True(still >= 6, $"{still}"); Assert.True(dodging <= still / 4, $"{dodging} of {still}");
     }
 
+    /// <summary>The same for a wave along the ground: jumped on your screen is jumped.</summary>
+    [Theory] [InlineData(0)] [InlineData(150)] [InlineData(220)]
+    public void AWaveJumpedOnYourScreenIsJumped(float ping)
+    {
+        int Struck(bool jump)
+        {
+            using var p = new Party(1, ping, packs: false) { Script = _ => default }; p.Run(2); var h = p.OnHost(p.Clients[0]); h.Companion = null; int hurt = 0; var seen = new List<(Vector3 At, float Reach, float Speed)>(); Buttons last = 0;
+            var at = p.World.OnGround(h.Feet.X, h.Feet.Z - 9); var her = p.World.AddEnemy("enemy.mother_snapper", 6, at, 1); her.Mood = EnemyMood.Fight; her.Target = h;
+            p.AfterHost = () => { h.Health = h.MaxHealth; her.AttackWait = 9; if (her.Attack is null) her.Place(at, 0); foreach (var e in p.World.Events) if (e is DamageDealt d && d.Hit.Target == h.Id) hurt++; };
+            p.Script = c =>
+            {
+                for (int i = 0; i < seen.Count; i++) seen[i] = seen[i] with { Reach = seen[i].Reach + seen[i].Speed / 60 }; foreach (var e in c.World?.Context.Events ?? []) if (e is RingLaid r) seen.Add((r.At, r.Reach, r.Speed));
+                Buttons b = 0; foreach (var r in seen) if (jump && last == 0 && (Angles.Flat(c.Me!.Feet - r.At).Length() - r.Reach) / r.Speed is > 0 and < .17f) b = Buttons.Jump; last = b; return new(0, b, default, 0, 0);
+            };
+            for (int k = 0; k < 12; k++) { her.Attack = her.Kind.Attacks.First(a => a.Name == "stomp"); her.AttackTime = 0; her.Sent = 0; her.Struck = false; h.Place(p.World.OnGround(at.X, at.Z + 9), 0); p.Run(3.2f); }
+            return hurt;
+        }
+        int still = Struck(false), jumping = Struck(true); say.WriteLine($"{ping} ms: struck {still} of 12 times standing still, {jumping} jumping"); Assert.True(still >= 10, $"{still}"); Assert.True(jumping <= 1, $"{jumping} of {still}");
+    }
+
     [Fact] public void ALineCutForASecondRecovers()
     {
         using var p = new Party(2, 80, 10, 0.01f); p.Run(10); p.Net.Cut = true; p.Run(1.2f); p.Net.Cut = false; p.Run(6); p.Script = _ => default; p.Run(6);

@@ -134,9 +134,11 @@ public sealed partial class FieldGame : Node3D
         if (_trial) delta = SimConst.Dt;
         if (_bench) { _frameTimes.Add(step * 1000); if (_time > 20) { Report(); return; } }
         if (_paused && _session is NetHost { IsOpen: false }) { _hud.Refresh(delta); return; }          // a shared world does not wait
-        _time += delta; float alpha = 1;
-        // A recording hurries through the ticks before its first picture, then steps one tick a frame for the last second.
-        for (int i = 0; scripted && i < 19 && _frame < _first - 60; i++) { Tick(); _frame++; }
+        float alpha = 1;
+        // A recording hurries through the ticks between pictures, then steps one tick a frame just before each: a second for the first, a fifth after that.
+        int calm = _frame < _first ? 60 : 12, due = _frame < _first ? _first : _first + ((_frame - _first) / _every + 1) * _every;
+        for (int i = 0; scripted && i < 19 && _frame < due - calm; i++) { Tick(); _frame++; if (_frame > _first) delta += SimConst.Dt; }
+        _time += delta;
         if (scripted || _trial) Tick(); else { _left += delta * _session.Rate; int most = 6; while (_left >= SimConst.Dt && most-- > 0) { Tick(); _left -= SimConst.Dt; } if (most < 0) _left = 0; alpha = _left / SimConst.Dt; }
 
         var riding = _hero.Riding; foreach (var v in _views.Values) if (v.Actor is not Hero) v.Draw(alpha, delta);
@@ -287,7 +289,7 @@ public sealed partial class FieldGame : Node3D
         }
         if (v.Actor is not Enemy foe) return;
         bool burn = d.Source == DamageSource.Mount && d.Hit.Damage < _hero.Level * 2 && !d.Hit.Staggered && !d.Hit.Killed, heavy = d.Source is DamageSource.SaddleSkill or DamageSource.LeapOff || foe.Tumbling;
-        v.Flash(burn ? .5f : 1); string word = d.Source switch { DamageSource.SaddleSkill => "charge", DamageSource.LeapOff => "leap", DamageSource.Mount when !burn => "bite", _ => "" };
+        v.Flash(foe.Boss ? .3f : burn ? .5f : 1); string word = d.Source switch { DamageSource.SaddleSkill => "charge", DamageSource.LeapOff => "leap", DamageSource.Mount when !burn => "bite", _ => "" };
         _hud.Pop(at + Vector3.Up * .7f, d.Hit.Damage.ToString(), burn ? "" : word, burn ? new("ff9a56") : new("ffe14f"), (burn ? 24 : heavy ? 64 : 40) * (Mine(d.Hit.Attacker) ? 1 : .6f));
         if (burn) { _cubes.Flames(at, 3, .16f); return; }
         float stop = heavy ? .085f : d.Hit.Killed ? .07f : .045f; v.Freeze(stop); if (d.Source is DamageSource.Basic or DamageSource.ClassSkill) _views.GetValueOrDefault(d.Hit.Attacker)?.Freeze(stop);
