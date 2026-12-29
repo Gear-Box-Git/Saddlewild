@@ -79,7 +79,7 @@ public sealed partial class EnemySystem
             switch (a.Style)
             {
                 case AttackStyle.Rings:
-                    ctx.Rings.Add(new() { At = e.Feet, Speed = a.Speed, Reach = e.HalfWidth, Most = a.Range + e.HalfWidth, Power = Damage(e, a), Knock = a.Knock, From = e.Id }); ctx.Events.Add(new RingLaid(ctx.Tick, e.Feet, e.HalfWidth, a.Speed, a.Range + e.HalfWidth)); break;
+                    float far = a.Range + e.HalfWidth, begins = a.Speed < 0 ? far : e.HalfWidth; ctx.Rings.Add(new() { At = e.Feet, Speed = a.Speed, Reach = begins, Most = a.Speed < 0 ? e.HalfWidth : far, Power = Damage(e, a), Knock = a.Knock, From = e.Id }); ctx.Events.Add(new RingLaid(ctx.Tick, e.Feet, begins, a.Speed, far)); break;
                 case AttackStyle.Volley: Lob(ctx, e, a, t, n); break;
                 case AttackStyle.Call: Answer(ctx, e, a.Calls![n % a.Calls.Count], n, a.Count); break;
             }
@@ -144,10 +144,10 @@ public sealed partial class EnemySystem
         foreach (var o in ctx.Actors.ToArray())
         {
             if (o is not Hero { Alive: true } h || r.Hit.Contains(h.Id) || MathF.Abs(h.Feet.Y - r.At.Y) > 2.5f) continue;
-            float gap = Angles.Flat(h.Feet - r.At).Length(); if (gap > r.Reach || gap < from - 0.3f) continue;
+            float gap = Angles.Flat(h.Feet - r.At).Length(); if (r.Speed < 0 ? gap < r.Reach || gap > from + 0.3f : gap > r.Reach || gap < from - 0.3f) continue;
             if (!(h.Riding?.Grounded ?? h.Grounded)) continue;            // jumped
-            r.Hit.Add(h.Id); combat.Resolve(ctx, new(r.From, h.Id, ctx.NewHit(), ctx.Tick, r.Power, DamageSource.Enemy, Angles.FlatUnit(h.Feet - r.At, h.Forward), r.Knock, 3, 0.25f, new(r.At, r.Reach + 1.5f, true)));
+            r.Hit.Add(h.Id); combat.Resolve(ctx, new(r.From, h.Id, ctx.NewHit(), ctx.Tick, r.Power, DamageSource.Enemy, Angles.FlatUnit((h.Feet - r.At) * r.Speed, h.Forward), r.Knock, 3, 0.25f, new(r.At, r.Reach + 1.5f, true)));
         }
-        return r.Reach >= r.Most;
+        return r.Speed < 0 ? r.Reach <= r.Most : r.Reach >= r.Most;
     }
 }

@@ -16,7 +16,9 @@ Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays th
 - All four mounts exist, so this is all 16 class and mount pairs, plus the 4 classes on foot.
 - Each class has two paths from level 10. `Fighter.Path` picks one, and `fights` prints them side by side: they end the same fight within a fifth of each other.
 - Bramble Bully lasts 3 to 6 minutes at level 12 and is won at least 55% of the time by scripted players of ordinary skill, for every class, on foot and mounted. `BalanceTests` holds this.
-- Mother Snapper is the only boss measured at several levels. Her figures at other levels come from placing her there.
+- Mother Snapper's figures at other levels come from placing her there.
+- Castellan Vane takes 2.9-4.6 minutes and the Hollow Toll 2.9-5.3, alone, for every class on foot and riding. The scripted player wins 83-100% of six fights each. `CopperholdTests` holds both.
+- Copperhold Keep holds about 200 creatures' worth: `dotnet run -c Release --project tools/Balance -- region CopperholdKeep`.
 
 ## Pace
 A scripted player finishes all of Marrow Ford in 25 to 33 minutes. A person reads, looks round, fumbles and opens menus. `Person` in `Sim/Balance/Journey.cs` adds that: reading at 200 words a minute, 2.2 times as long on the way, 1.3 times as long in fights, and so on. **Those are guesses.** Timing one real player would be worth more than any run here.

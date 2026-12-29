@@ -17,7 +17,7 @@ A new creature is a row in `data/enemies/<region>.json`, a model, a voice and a 
 |---|---|---|---|
 | `Strike` | pose | dodge or block | `range`, `arcDegrees`, `lunge` |
 | `Rush` | pose | step aside, or put a wall in its way | `speed`, `wallStun` |
-| `Rings` | pose | jump | `count`, `speed` |
+| `Rings` | pose | jump | `count`, `speed`. A `speed` below 0 starts at the edge and closes in |
 | `Volley` | red rings | leave them | `count`, `radius` |
 | `Line` | a strip with chevrons | step sideways | `range`, `width` |
 | `Leap` | red ring | leave it | `range`, `radius`, `active` is the time in the air |
@@ -30,6 +30,7 @@ A new creature is a row in `data/enemies/<region>.json`, a model, a voice and a 
 - `every`: least seconds between two uses. `weight`: how often it is chosen; at 0 only when something names it.
 - `linger` and `lingerPower`: struck ground of a `Volley`, `Line`, `Leap` or `Burrow` goes on hurting. Drawn as plum cubes, never as a red ring.
 - `fromPhase`, `toPhase`, and `needs`, the part it takes.
+- `says`: a text key. The word stands over the creature for as long as the warning lasts.
 
 ## Shields and parts
 - `guard`: a shield, a shell or thorns. Hits inside its `arc` do little until enough hard ones break it, and blows from the saddle count three times. Leave a way round, or `down` long enough to use. Put a shield that can be seen in the model group `guard`: it is gone while the guard is broken.
@@ -55,3 +56,5 @@ Record with `calm` or `foes` as the last word (see [STATUS.md](../STATUS.md)). `
 
 ## Packs
 `data/world/<region>/packs.json` says who stands where. `level` is the level they wake at. With `upTo` as well, they wake at the level of the hero who comes near, never below `level` or above `upTo`. Use it in the regions that can be played in any order.
+
+`needs` names a fact: the pack wakes only for a hero who has it, for somebody the story brings. `unless` names one that keeps them away for good, for somebody the story has moved on.

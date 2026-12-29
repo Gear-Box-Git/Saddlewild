@@ -121,5 +121,5 @@ public class ReachTests
         foreach (var (cx, cz) in Spots) for (int cy = 0; cy < 6; cy++) { g.FillChunk(7, new(cx, cy, cz), c); foreach (byte b in c) h = (h ^ b) * 1099511628211; }
         Assert.Equal(Known, h);
     }
-    const ulong Known = 13724153052979060692;
+    const ulong Known = 3658043722716318548;
 }
