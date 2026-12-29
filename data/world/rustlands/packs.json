@@ -46,8 +46,8 @@
   {"id": "pack.deepcut_quarry.10", "location": "location.deepcut_quarry", "centre": [-969, -962], "level": 14, "upTo": 17, "members": ["enemy.quarryfolk_foreman", "enemy.quarryfolk_hewer", "enemy.quarryfolk_hewer", "enemy.quarryfolk_hewer", "enemy.quarryfolk_hewer"]},
   {"id": "pack.deepcut_quarry.11", "location": "location.deepcut_quarry", "centre": [-973, -897], "level": 14, "upTo": 17, "members": ["enemy.quarryfolk_foreman", "enemy.quarryfolk_hewer", "enemy.quarryfolk_hewer", "enemy.quarryfolk_slinger", "enemy.quarryfolk_slinger"]},
   {"id": "pack.deepcut_quarry.12", "location": "location.deepcut_quarry", "centre": [-966, -890], "level": 14, "upTo": 17, "members": ["enemy.quarryfolk_hewer", "enemy.quarryfolk_hewer", "enemy.quarryfolk_hewer", "enemy.quarryfolk_slinger"]},
-  {"id": "pack.deepcut_quarry.13", "location": "location.deepcut_quarry", "centre": [-972, -938], "level": 14, "upTo": 17, "members": ["enemy.quarryfolk_foreman", "enemy.quarryfolk_hewer", "enemy.quarryfolk_hewer", "enemy.quarryfolk_hewer"]},
-  {"id": "pack.deepcut_quarry.14", "location": "location.deepcut_quarry", "centre": [-972, -922], "level": 14, "upTo": 17, "members": ["enemy.quarryfolk_foreman", "enemy.quarryfolk_slinger", "enemy.quarryfolk_slinger", "enemy.quarryfolk_slinger"]},
+  {"id": "pack.deepcut_quarry.13", "location": "location.deepcut_quarry", "centre": [-972, -941], "level": 14, "upTo": 17, "members": ["enemy.quarryfolk_foreman", "enemy.quarryfolk_hewer", "enemy.quarryfolk_hewer"]},
+  {"id": "pack.deepcut_quarry.14", "location": "location.deepcut_quarry", "centre": [-972, -919], "level": 14, "upTo": 17, "members": ["enemy.quarryfolk_foreman", "enemy.quarryfolk_slinger", "enemy.quarryfolk_slinger"]},
   {"id": "pack.deepcut_quarry.15", "location": "location.deepcut_quarry", "centre": [-1006, -930], "level": 14, "upTo": 17, "members": ["enemy.quarryfolk_foreman", "enemy.quarryfolk_foreman"]},
   {"id": "pack.quarrys_cradle.boss", "location": "location.quarrys_cradle", "centre": [-967, -1236], "level": 14, "upTo": 18, "members": ["enemy.old_quarry"], "again": 600}
 ] }

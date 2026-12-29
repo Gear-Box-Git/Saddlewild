@@ -112,14 +112,15 @@ public sealed class StoryBot(SimWorld world, Hero hero)
 
     bool Tells(NpcDef n, string fact) => fact.StartsWith("quest.started.", StringComparison.Ordinal) ? _ctx.Content.Get<QuestDef>(new(fact[14..])).Giver == n.Id : fact == "did.place_cube" ? n.Id.Value == "npc.bettany" : _ctx.Content.All<TalkDef>().Any(t => t.Npc == n.Id && t.Nodes.Any(x => x.Facts?.Contains(fact) == true));
     PackDef? Den(FactGoal g) => g.Fact == Facts.Level ? Practice() : QuestLog.Den(_ctx.Content, g.Fact, null);
-    PackDef? _practice; uint _chosen, _walk; readonly HashSet<PackDef> _tried = [];
+    PackDef? _practice; bool _round; uint _chosen, _walk; readonly HashSet<PackDef> _tried = [];
     /// <summary>Told only to get stronger: the nearest pack not yet beaten that is no match for the hero. One that takes more than two and a half minutes to get at is left for later.</summary>
     IEnumerable<PackDef> Open() => _ctx.Content.All<PackDef>().Where(d => _ctx.Content.Get<World.LocationDef>(d.Location) is { Kind: not World.LocationKind.Dungeon } l && l.Region == Region);
     PackDef? Practice()
     {
-        if (_practice is { } p && !hero.Facts.Has("cleared." + p.Id.Value) && _ctx.Tick - _chosen < 9000) return p;
+        // Once everything has been beaten it is round again, so then a pack is done with when nobody is left in it.
+        if (_practice is { } p && _ctx.Tick - _chosen < 9000 && !(_round ? Vector2.Distance(p.Centre, new(hero.Feet.X, hero.Feet.Z)) < 8 && !_ctx.Actors.Any(a => a is Enemy { Alive: true } e && e.Pack == world.PackNumber(p.Id.Value)) : hero.Facts.Has("cleared." + p.Id.Value))) return p;
         if (_practice is { } done) _tried.Add(done); _chosen = _ctx.Tick;
-        var at = new Vector2(hero.Feet.X, hero.Feet.Z); var left = Open().Where(d => !hero.Facts.Has("cleared." + d.Id.Value)).ToList(); if (left.Count == 0) left = [.. Open().Where(d => Vector2.Distance(d.Centre, at) > 60)]; if (left.All(_tried.Contains)) _tried.Clear();
+        var at = new Vector2(hero.Feet.X, hero.Feet.Z); var left = Open().Where(d => !hero.Facts.Has("cleared." + d.Id.Value)).ToList(); if (_round = left.Count == 0) left = [.. Open().Where(d => Vector2.Distance(d.Centre, at) > 60)]; if (left.All(_tried.Contains)) _tried.Clear();
         return _practice = left.Where(d => d.Level <= hero.Level + 1 && !_tried.Contains(d)).MinBy(d => Vector2.Distance(d.Centre, at)) ?? left.Where(d => !_tried.Contains(d)).MinBy(d => d.Level);
     }
     bool Sees(PackDef den) => Clear(world.OnGround(den.Centre.X, den.Centre.Y) + Vector3.UnitY * 1.5f);
