@@ -4,6 +4,8 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Skill points now improve every class skill, up to five ranks each, and the skills menu says what the next rank brings. At level 10 each hero chooses one of two paths, free, and can change it by a campfire: Bulwark or Rockbreaker, Longshot or Harrier, Thunderhead or Rainkeeper, Shade or Dancer.
+- Rally now reaches friends near you, as its card always said.
 - Three more classes, each with its own weapon, four skills on foot and riding, sounds and effects: Fletcher (bow), Stormhand (staff) and Slipknife (twin blades). Choose one on the class screen.
 - Menus for skills, the smithy, the bag, the journal, friends and settings, and a screen to choose who you are. They work with a pad, the keyboard or the mouse.
 - Every key and pad button can be changed, sticks can be swapped, and music and effects have their own loudness.

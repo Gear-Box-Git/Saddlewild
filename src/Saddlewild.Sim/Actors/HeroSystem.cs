@@ -10,12 +10,12 @@ namespace Saddlewild.Sim.Actors;
 public sealed partial class HeroSystem : ISimSystem
 {
     const float Dt = SimConst.Dt, StepUp = 0.55f;
-    readonly CombatResolver _combat; readonly HeroTuning _t; readonly ClassKit[] _kits; readonly ActionDef _leap;
+    readonly CombatResolver _combat; readonly HeroTuning _t; readonly ClassKit[] _kits; readonly ActionDef _leap, _crack;
 
     public HeroSystem(IContentDb content, CombatResolver combat, string tuning = "tuning.hero")
     {
         _combat = combat; _t = content.Get<HeroTuning>(new(tuning));
-        _kits = [.. Enum.GetValues<HeroClass>().Select(c => ClassKit.Load(content, c))]; _leap = content.Get<ActionDef>(new("skill.leap_off"));
+        _kits = [.. Enum.GetValues<HeroClass>().Select(c => ClassKit.Load(content, c))]; _leap = content.Get<ActionDef>(new("skill.leap_off")); _crack = content.Get<ActionDef>(new("skill.crack"));
     }
     public ClassKit Kit(HeroClass c) => _kits[(int)c];
 
@@ -247,7 +247,7 @@ public sealed partial class HeroSystem : ISimSystem
             var def = kit.Skills[s];
             string? no = h.Level < def.UnlockLevel ? "not learned yet" : riding && s >= MountRules.MountedClassSkills(h.SaddleStrike) ? "needs Saddle Strike" : h.Cooldowns[s] > 0 ? "not ready" : !h.Grounded && !riding && def.Id.Value == "skill.quake" ? "needs solid ground" : null;
             if (no is not null) { if (h.Cooldowns[s] is 0 or > 0.16f) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, no)); h.Buffered = 0; } return; }
-            Take(h, button); h.Cooldowns[s] = def.Cooldown / (1 + h.Gear.Handling); Aim(ctx, h, def); Begin(ctx, h, def); return;
+            Take(h, button); h.Cooldowns[s] = def.Cooldown / (1 + h.Gear.Handling + Gain(h, def).Cooldown); Aim(ctx, h, def); Begin(ctx, h, def); return;
         }
         if (!Take(h, Buttons.Attack)) return;
         var swing = riding ? kit.Mounted : kit.Combo[h.Combo];
@@ -293,18 +293,25 @@ public sealed partial class HeroSystem : ISimSystem
         return best;
     }
 
+    /// <summary>What this hero's ranks add to an action. Nothing for plain attacks.</summary>
+    static SkillGain Gain(Hero h, ActionDef def) => h.Skills?.Gain(def.Id.Value) ?? SkillGain.None;
+
+    static SkillGain Path(Hero h, string id) => h.Skills?.Gain(id) ?? SkillGain.None;
+    /// <summary>How fast an action runs: weapon cubes, and a Harrier on the move.</summary>
+    public static float PaceOf(Hero h, ActionDef def) => h.Pace * (def.Shot is not null && (h.Input.Move.LengthSquared() > 0.1f || h.Riding is { } m && Angles.Flat(m.Velocity).LengthSquared() > 4) ? 1 + Path(h, "path.harrier").Cooldown : 1);
+
     static void Begin(SimContext ctx, Hero h, ActionDef def)
     {
         var ids = h.Action.HitIds ?? []; ids.Clear();
         h.Action = new() { Def = def, StartTick = ctx.Tick, HitIds = ids };
-        ctx.Events.Add(new ActionStarted(ctx.Tick, h.Id, def.Id, def.Windup / h.Pace));
+        ctx.Events.Add(new ActionStarted(ctx.Tick, h.Id, def.Id, def.Windup / PaceOf(h, def)));
     }
 
     void RunAction(SimContext ctx, Hero h, Buttons held)
     {
         if (h.Action.Def is not { } def) return;
         // Skysteel hurries whole attacks, but only the wind-up and recovery of a skill, whose active part may carry a dash.
-        h.Action.Time += h.Action.Phase == ActionPhase.Active && def.Id.Value.StartsWith("skill.", StringComparison.Ordinal) ? Dt : Dt * h.Pace;
+        h.Action.Time += h.Action.Phase == ActionPhase.Active && def.Id.Value.StartsWith("skill.", StringComparison.Ordinal) ? Dt : Dt * PaceOf(h, def);
         if (def.Id.Value == "skill.brace" && h.Action.Phase == ActionPhase.Active && (held & Buttons.Skill1) == 0 && h.Action.Time > 0.35f) h.Action.Time = def.Windup + def.Active;
         if (h.Action.Phase == ActionPhase.None) { h.Action = new() { HitIds = h.Action.HitIds }; return; }
         if (def.Far && h.Action.Phase == ActionPhase.Windup && ctx.Find(h.Focus) is { Alive: true } mark) h.Yaw = Angles.Of(mark.Feet - h.Feet);      // keep the bow on a moving target
@@ -321,7 +328,7 @@ public sealed partial class HeroSystem : ISimSystem
     {
         if (def.Power <= 0) return 0;
         int fell = 0; bool any = false; float ambush = Ambush(h, false); if (ambush > 1) source = DamageSource.Ambush;
-        float power = h.HitPower(source) * def.Power * scale * ambush;
+        float power = h.HitPower(source) * def.Power * scale * ambush * (1 + Gain(h, def).Power);
         for (int i = 0; i < ctx.Actors.Count; i++)
         {
             if (ctx.Actors[i] is not Enemy { Alive: true } e || !CombatResolver.InArc(from, yaw, h.Height, e, range, def.ArcDegrees)) continue;
@@ -329,9 +336,9 @@ public sealed partial class HeroSystem : ISimSystem
             float more = 1; any = true;
             if (def.Id.Value == "skill.finish") more += 1.5f * (1 - (float)e.Health / e.MaxHealth);                          // the weaker it is, the harder this lands
             if (h.Class == HeroClass.Slipknife && source != DamageSource.LeapOff && Vector3.Dot(e.Forward, away) > 0.4f) more *= BehindBonus;
-            if (_combat.Resolve(ctx, new(h.Id, e.Id, ctx.NewHit(), ctx.Tick, power * more, source, away, def.Knock, def.Launch, def.Stagger)).Killed) fell++;
+            if (_combat.Resolve(ctx, new(h.Id, e.Id, ctx.NewHit(), ctx.Tick, power * more, source, away, def.Knock, def.Launch, def.Stagger)).Killed) fell++; Danced(h);
         }
-        if (any && ambush > 1) h.HiddenLeft = 0;
+        if (any && ambush > 1) { h.HiddenLeft = 0; if (fell > 0) Vanish(h); }
         return fell;
     }
 

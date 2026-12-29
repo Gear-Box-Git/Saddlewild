@@ -2,6 +2,8 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Ranks and a path together add about 30% damage by level 20.** Rival: bigger ranks, up to 60% in a first try. Creature health grows with level to match, so points should help without being the only thing that counts. Measured with `tools/Trials`, SKILL POINTS, four foes, with the damage path of each class: 23% to 36%. Scripted players barely use skills on a single foe, so that side is not well measured.
+- **2026-12-29. A path costs no points.** Rival: pay for it. A free choice at level 10 is a gift, and nobody arrives there having spent too much.
 - **2026-12-29. Those who shoot aim where the player looks; those who strike aim where the player runs.** A bow has to work while backing away. Gold corners show who the next shot is for, and nobody behind a hill is chosen.
 - **2026-12-29. Each class has one trick of its own.** Fletcher holds creatures to the spot, Stormhand wets them so lightning bites harder, Slipknife hits harder from behind and out of smoke. The Warden keeps the only true block.
 - **2026-12-29. Every defence skill moves or hides the mount too.** It is the one skill everybody has in the saddle, so it must be worth using there.

@@ -2,6 +2,7 @@ using System.Numerics;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
 using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Progression;
 namespace Saddlewild.Sim.Actors;
 
 /// <summary>What each class's skills do when they go off, and the flight of everything a hero shoots.
@@ -9,28 +10,35 @@ namespace Saddlewild.Sim.Actors;
 public sealed partial class HeroSystem
 {
     public const float RainReach = 6.5f, HawkBonus = 1.25f, AmbushBonus = 1.5f, BehindBonus = 1.2f, SoakedBonus = 1.3f;
-    const float ArcJump = 6.5f, ArcFade = 0.85f; const int ArcMost = 5;
+    const float LongshotFar = 22, ArcJump = 6.5f, ArcFade = 0.85f; const int ArcMost = 5;
 
     /// <summary>The moment an action lands. Called once for each of its hits.</summary>
     void Perform(SimContext ctx, Hero h, ActionDef def)
     {
+        var gain = Gain(h, def);
         switch (def.Id.Value)
         {
             case "skill.rally":
-                h.RallyLeft = 6; h.HealLeft = 3; Heal(ctx, h, h.MaxHealth / 10, "rally"); if ((h.Riding ?? h.Companion) is { } pal) pal.Meter = 1; Wave(ctx, h.Feet, 5, def); return;
-            case "skill.quake": Wave(ctx, h.Feet + h.Forward, def.Range, def); break;
+                Wave(ctx, h.Feet, 5, def);
+                foreach (var a in ctx.Actors)
+                    if (a is Hero { Alive: true } o && Vector3.Distance(o.Feet, h.Feet) <= def.Range)
+                    { o.RallyLeft = MathF.Max(o.RallyLeft, 6 * (1 + gain.Time)); o.HealLeft = 3 * (1 + gain.Time); Heal(ctx, o, o.MaxHealth / 10, "rally"); if ((o.Riding ?? o.Companion) is { } pal) pal.Meter = 1; }
+                return;
+            case "skill.quake": Wave(ctx, h.Feet + h.Forward, def.Range * (1 + gain.Reach), def); break;
             case "skill.backspring": Backspring(h); break;
-            case "skill.hawkeye": h.HawkLeft = 8; Wave(ctx, h.Feet, 2.5f, def); return;
+            case "skill.hawkeye": h.HawkLeft = 8 * (1 + gain.Time); Wave(ctx, h.Feet, 2.5f, def); return;
             case "skill.thunderstep": Thunderstep(ctx, h, def); return;
             case "skill.arc": Arc(ctx, h, def); return;
             case "skill.downburst": Downburst(ctx, h, def); return;
-            case "skill.mending_rain": h.RainLeft = 6; Wave(ctx, h.Feet, RainReach, def); return;
+            case "skill.mending_rain": h.RainLeft = 6 * (1 + Path(h, "path.rainkeeper").Time); Wave(ctx, h.Feet, RainReachOf(h), def); return;
             case "skill.smoke_fold": SmokeFold(ctx, h, def); return;
         }
         var source = def.Id.Value.StartsWith("skill.", StringComparison.Ordinal) ? DamageSource.ClassSkill : DamageSource.Basic;
         if (def.Shot is { } shot) { Loose(ctx, h, def, shot, source); return; }
         float scale = 1; if (h.Riding is { } ride) scale += MathF.Min(1, Angles.Flat(ride.Velocity).Length() / 13) * 0.5f;     // riding past makes a swing heavier
-        if (Strike(ctx, h, def, h.Feet, h.Yaw, def.Range, scale, source) > 0 && def.Id.Value == "skill.finish") h.Cooldowns[3] = MathF.Min(h.Cooldowns[3], 2);
+        if (def.Id.Value is "attack.mace.3" or "skill.quake" && Path(h, "path.rockbreaker").Power is > 0 and var crack)
+        { var ahead = h.Feet + h.Forward * (def.Range + 1.4f); Wave(ctx, ahead, _crack.Range, _crack); Strike(ctx, h, _crack, ahead, h.Yaw, _crack.Range, crack, source); }
+        if (Strike(ctx, h, def, h.Feet, h.Yaw, def.Range * (1 + gain.Reach), scale, source) > 0 && def.Id.Value == "skill.finish") h.Cooldowns[3] = MathF.Min(h.Cooldowns[3], 2);
     }
 
     static void Wave(SimContext ctx, in Vector3 at, float radius, ActionDef def) => ctx.Events.Add(new Shockwave(ctx.Tick, at, radius, def.Id.Value));
@@ -62,33 +70,45 @@ public sealed partial class HeroSystem
     readonly List<Enemy> _chain = [];
     void Arc(SimContext ctx, Hero h, ActionDef def)
     {
-        _chain.Clear(); var at = Muzzle(h); var next = ctx.Find(h.Focus) as Enemy; float power = h.HitPower(DamageSource.ClassSkill) * def.Power;
+        _chain.Clear(); var at = Muzzle(h); var next = ctx.Find(h.Focus) as Enemy; var gain = Gain(h, def); float power = h.HitPower(DamageSource.ClassSkill) * def.Power * (1 + gain.Power);
         if (next is not { Alive: true } || Vector3.Distance(next.Feet, h.Feet) > def.Range + 3) { ctx.Events.Add(new Arced(ctx.Tick, h.Id, at, at + h.Forward * 6)); return; }
         while (next is not null)
         {
             _chain.Add(next); var to = next.Centre; ctx.Events.Add(new Arced(ctx.Tick, h.Id, at, to));
             _combat.Resolve(ctx, new(h.Id, next.Id, ctx.NewHit(), ctx.Tick, power * Soaked(ctx, next), DamageSource.ClassSkill, Angles.FlatUnit(to - at, h.Forward), def.Knock, def.Launch, def.Stagger));
-            power *= ArcFade; at = to; next = null; if (_chain.Count >= ArcMost) break;
-            float near = ArcJump;
+            power *= ArcFade; at = to; next = null; if (_chain.Count >= ArcMost + (Path(h, "path.thunderhead").Power > 0 ? 2 : 0)) break;
+            float near = ArcJump * (1 + gain.Reach);
             foreach (var a in ctx.Actors) if (a is Enemy { Alive: true } e && !_chain.Contains(e) && Vector3.Distance(e.Centre, at) - e.HalfWidth is var d && d < near) { near = d; next = e; }
         }
+    }
+    /// <summary>What a landed bolt does for those who chose a path: a Thunderhead's jumps on, a Rainkeeper's mends.</summary>
+    void BoltLanded(SimContext ctx, Hero h, Projectile p, Enemy struck)
+    {
+        if (Path(h, "path.rainkeeper").Power is > 0 and var mend) foreach (var a in ctx.Actors) if (a is Hero o && Vector3.Distance(o.Feet, h.Feet) < RainReachOf(h)) Heal(ctx, o, (int)(o.MaxHealth * mend), "rain");
+        if (Path(h, "path.thunderhead").Power is not (> 0 and var share)) return;
+        Enemy? next = null; float near = ArcJump; foreach (var a in ctx.Actors) if (a is Enemy { Alive: true } e && e != struck && Vector3.Distance(e.Centre, struck.Centre) - e.HalfWidth is var d && d < near) (near, next) = (d, e);
+        if (next is null) return; ctx.Events.Add(new Arced(ctx.Tick, h.Id, struck.Centre, next.Centre));
+        _combat.Resolve(ctx, new(h.Id, next.Id, ctx.NewHit(), ctx.Tick, p.Power * share * Soaked(ctx, next), p.Source, Angles.FlatUnit(next.Feet - struck.Feet, h.Forward), p.Knock, 0, p.Stagger));
     }
     static float Soaked(SimContext ctx, Enemy e) => e.SoakedUntil > ctx.Tick ? SoakedBonus : 1;
 
     void Downburst(SimContext ctx, Hero h, ActionDef def)
     {
-        const float radius = 4.2f; Vector3 at;
+        float radius = 4.2f * (1 + Gain(h, def).Reach); Vector3 at;
         if (ctx.Find(h.Focus) is Enemy { Alive: true } e && Vector3.Distance(e.Feet, h.Feet) < def.Range + 4) at = e.Feet;
         else { at = h.Feet + h.Forward * 7; if (ctx.World.Raycast(at + new Vector3(0, 4, 0), -Vector3.UnitY, 12, out var ground)) at = ground.Point; }
         Wave(ctx, at, radius, def); Strike(ctx, h, def, at, h.Yaw, radius, 1, DamageSource.ClassSkill);
     }
 
+    /// <summary>How far this hero's rain falls.</summary>
+    public static float RainReachOf(Hero h) => RainReach * (1 + Path(h, "path.rainkeeper").Reach);
     void Rain(SimContext ctx, Hero h)
     {
+        float more = 1 + (h.Skills?.Gain("skill.mending_rain").Power ?? 0);
         for (int i = 0; i < ctx.Actors.Count; i++)
         {
-            var a = ctx.Actors[i]; if (!a.Alive || Vector3.Distance(a.Feet, h.Feet) > RainReach) continue;
-            if (a is Hero friend) Heal(ctx, friend, friend.MaxHealth / 32, "rain"); else if (a is Enemy e) e.SoakedUntil = ctx.Tick + 60;
+            var a = ctx.Actors[i]; if (!a.Alive || Vector3.Distance(a.Feet, h.Feet) > RainReachOf(h)) continue;
+            if (a is Hero friend) Heal(ctx, friend, (int)(friend.MaxHealth / 32f * more), "rain"); else if (a is Enemy e) e.SoakedUntil = ctx.Tick + 60;
         }
     }
 
@@ -96,7 +116,7 @@ public sealed partial class HeroSystem
 
     static void SmokeFold(SimContext ctx, Hero h, ActionDef def)
     {
-        Wave(ctx, h.Feet, 2.5f, def); h.HiddenLeft = 2.4f; h.SafeLeft = 0.45f; if (h.Riding is not null) return;
+        Wave(ctx, h.Feet, 2.5f, def); h.HiddenLeft = 2.4f * (1 + Gain(h, def).Time); h.SafeLeft = 0.45f; if (h.Riding is not null) return;
         h.Rush = Wish(h, -h.Forward) * 15; h.RushLeft = 0.24f; h.Yaw = Angles.Of(h.Rush);
     }
 
@@ -118,12 +138,17 @@ public sealed partial class HeroSystem
         {
             if (ctx.Actors[i] is not Enemy { Alive: true } e || hit.Contains(e.Id) || !CombatResolver.InArc(h.Feet, h.Yaw, h.Height, e, 1.3f, 360)) continue;
             hit.Add(e.Id); if (scale > 1) h.HiddenLeft = 0;
-            _combat.Resolve(ctx, new(h.Id, e.Id, ctx.NewHit(), ctx.Tick, h.HitPower(DamageSource.ClassSkill) * def.Power * scale, scale > 1 ? DamageSource.Ambush : DamageSource.ClassSkill, h.Forward, def.Knock, def.Launch, def.Stagger));
+            var cut = _combat.Resolve(ctx, new(h.Id, e.Id, ctx.NewHit(), ctx.Tick, h.HitPower(DamageSource.ClassSkill) * def.Power * scale * (1 + Gain(h, def).Power), scale > 1 ? DamageSource.Ambush : DamageSource.ClassSkill, h.Forward, def.Knock, def.Launch, def.Stagger));
+            Danced(h); if (cut.Killed && scale > 1) Vanish(h);
         }
     }
 
     /// <summary>The first blow out of the smoke is a heavy one, and gives the hero away.</summary>
-    static float Ambush(Hero h, bool spend = true) { if (h.HiddenLeft <= 0) return 1; if (spend) h.HiddenLeft = 0; return AmbushBonus; }
+    static float Ambush(Hero h, bool spend = true) { if (h.HiddenLeft <= 0) return 1; if (spend) h.HiddenLeft = 0; return AmbushBonus * (1 + Path(h, "path.shade").Power); }
+    /// <summary>A Shade who fells something from the smoke is hidden again.</summary>
+    static void Vanish(Hero h) { if (Path(h, "path.shade").Time is > 0 and var share) h.HiddenLeft = 2.4f * share; }
+    /// <summary>Each creature a Dancer strikes brings their skills back sooner.</summary>
+    static void Danced(Hero h) { if (Path(h, "path.dancer").Cooldown is > 0 and var share) for (int i = 0; i < 4; i++) h.Cooldowns[i] *= 1 - share; }
 
     // ---- shots ----
 
@@ -132,7 +157,7 @@ public sealed partial class HeroSystem
     readonly List<(float Score, Enemy Foe)> _marks = [];
     void Loose(SimContext ctx, Hero h, ActionDef def, ShotDef s, DamageSource source)
     {
-        var from = Muzzle(h); bool hawk = h.HawkLeft > 0; float speed = s.Speed * (hawk ? 1.35f : 1), range = def.Range * (hawk ? 1.3f : 1), scale = Ambush(h);
+        var from = Muzzle(h); bool hawk = h.HawkLeft > 0; float speed = s.Speed * (hawk ? 1.35f : 1), range = def.Range * (hawk ? 1.3f : 1), scale = Ambush(h); var gain = Gain(h, def);
         _marks.Clear(); if (ctx.Find(h.Focus) is Enemy { Alive: true } first) _marks.Add((-1, first));
         if (s.Count > 1)
             foreach (var a in ctx.Actors)
@@ -154,7 +179,7 @@ public sealed partial class HeroSystem
             ctx.Projectiles.Add(new()
             {
                 Id = ctx.NewId(), From = h.Id, ByHero = true, Kind = s.Kind, At = from, Previous = from, Velocity = way, Radius = s.Radius, Life = range / speed, Fall = s.Fall, Seek = s.Seek, Mark = mark?.Id ?? EntityId.None,
-                Power = h.HitPower(source) * def.Power * scale, Knock = def.Knock, Launch = def.Launch, Stagger = def.Stagger, Burst = s.Burst, Pin = s.Pin, Through = s.Through + (hawk ? 1 : 0), Source = scale > 1 ? DamageSource.Ambush : source,
+                Power = h.HitPower(source) * def.Power * scale * (1 + gain.Power), Knock = def.Knock, Launch = def.Launch, Stagger = def.Stagger, Burst = s.Burst, Pin = s.Pin * (1 + gain.Time), Through = s.Through + (hawk ? 1 : 0), Source = scale > 1 ? DamageSource.Ambush : source,
             });
         }
         ctx.Events.Add(new ShotLoosed(ctx.Tick, h.Id, s.Kind, from, Angles.Forward(h.Yaw)));
@@ -179,8 +204,9 @@ public sealed partial class HeroSystem
             Enemy? foe = null; float best = float.MaxValue;
             foreach (var a in ctx.Actors) if (a is Enemy { Alive: true } e && p.Struck?.Contains(e.Id) != true && Meets(p, step, far, e, out float t) && t < best) { best = t; foe = e; }
             if (foe is null) break;
-            (p.Struck ??= []).Add(foe.Id); var at = p.At + step * best;
-            var result = _combat.Resolve(ctx, new(h.Id, foe.Id, ctx.NewHit(), ctx.Tick, p.Power * (p.Kind == "bolt" ? Soaked(ctx, foe) : 1), p.Source, Angles.FlatUnit(p.Velocity, h.Forward), p.Knock, p.Launch, p.Stagger));
+            (p.Struck ??= []).Add(foe.Id); var at = p.At + step * best; float far0 = Path(h, "path.longshot").Power * MathF.Min(1, Angles.Flat(foe.Feet - h.Feet).Length() / LongshotFar);
+            var result = _combat.Resolve(ctx, new(h.Id, foe.Id, ctx.NewHit(), ctx.Tick, p.Power * (1 + far0) * (p.Kind == "bolt" ? Soaked(ctx, foe) : 1), p.Source, Angles.FlatUnit(p.Velocity, h.Forward), p.Knock, p.Launch, p.Stagger));
+            Danced(h); if (result.Killed && p.Source == DamageSource.Ambush) Vanish(h); if (p.Kind.StartsWith("bolt", StringComparison.Ordinal)) BoltLanded(ctx, h, p, foe);
             if (p.Pin > 0 && !result.Killed && foe.Alive) foe.PinnedUntil = ctx.Tick + (uint)(p.Pin * SimConst.TicksPerSecond * (foe.Kind.Rank switch { EnemyRank.Normal => 1, EnemyRank.Elite => 0.5f, _ => 0.25f }));
             if (p.Through-- > 0) { p.Power *= 0.8f; continue; }
             End(ctx, h, p, at, foe); return true;

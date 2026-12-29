@@ -152,7 +152,7 @@ public sealed partial class ActorView : Node3D
                 string clip = action switch { "attack.mace.1" => "mace_1", "attack.mace.2" => "mace_2", "attack.mace.3" => "mace_3", "attack.mace.mounted" => ++_swing % 2 == 0 ? "mace_2" : "mace_1", "skill.leap_off" => "leap_land",
                     "attack.bow.3" => "pinning_shot", "attack.staff.1" => "staff_1", "attack.staff.2" => "staff_2", "attack.staff.3" => "arc", "attack.staff.mounted" => ++_swing % 2 == 0 ? "staff_2" : "staff_1",
                     "attack.blades.1" => "blades_1", "attack.blades.2" => "blades_2", "attack.blades.3" => "blades_3", "attack.blades.mounted" => ++_swing % 2 == 0 ? "blades_2" : "blades_1", _ when action.StartsWith("attack.bow", StringComparison.Ordinal) => "bow_shot", _ => action["skill.".Length..] };
-                if (clip == "brace") Anim.PlayAction(clip); else Anim.PlayAction(clip, MathF.Max(.02f, windup), action.StartsWith("skill.", StringComparison.Ordinal) ? d.Active : d.Active / h.Pace, d.Recovery / h.Pace); break;
+                if (clip == "brace") Anim.PlayAction(clip); else Anim.PlayAction(clip, MathF.Max(.02f, windup), action.StartsWith("skill.", StringComparison.Ordinal) ? d.Active : d.Active / HeroSystem.PaceOf(h, d), d.Recovery / HeroSystem.PaceOf(h, d)); break;
             case Mount: Anim.PlayAction("bite", windup, .08f, .35f); break;
             case Enemy { Attack: { Style: AttackStyle.Rush } a }: Anim.PlayAction(a.PoseKey, a.Windup, .02f, .15f); break;
             case Enemy { Attack: { } a }: Anim.PlayAction(a.PoseKey, a.Windup, a.Active, a.Recovery); break;

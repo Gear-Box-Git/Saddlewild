@@ -244,7 +244,7 @@ public sealed partial class FieldGame : Node3D
                 break;
             case XpGained x when Mine(x.Hero): _hud.Pop(Conv.View(x.At) + Vector3.Up * 1.1f, $"+{x.Amount} XP", "", new("ffce4a"), 34); _sound.Play("ui.xp"); break;
             case LootGained l when Mine(l.Hero): Loot(l); break;
-            case LevelledUp l: if (Mine(l.Hero)) { _hud.Banner($"Level {l.Level}", "Stronger, tougher, fully healed"); _sound.Play("ui.level_up"); } _cubes.Ring(_views[l.Hero].Feet, 3, 40, Golden, .9f); _cubes.Sparkle(_views[l.Hero].Feet, 40, Golden); break;
+            case LevelledUp l: if (Mine(l.Hero)) { _hud.Banner($"Level {l.Level}", l.Level == 10 ? "Choose your path in the skills menu" : "Stronger, tougher, fully healed"); _sound.Play("ui.level_up"); } _cubes.Ring(_views[l.Hero].Feet, 3, 40, Golden, .9f); _cubes.Sparkle(_views[l.Hero].Feet, 40, Golden); break;
             case Jumped j when _views.TryGetValue(j.Actor, out var v): _sound.PlayAt("player.jump", v.Feet, v.Actor is Mount ? .6f : 1); _cubes.Puff(v.Feet, Vector3.Zero, 6); break;
             case Landed l when _views.TryGetValue(l.Actor, out var v) && v.Actor is not Enemy: _sound.PlayAt("player.land", v.Feet, Mathf.Clamp(l.Speed / 14, .3f, 1.3f)); _cubes.Puff(v.Feet, Vector3.Zero, (int)Mathf.Clamp(l.Speed, 4, 18), .15f); if (l.Speed > 13 && Mine(l.Actor)) _camera.Jolt(.16f); if (v.Actor is Mount && !v.Actor.Action.Running && v.SpeedNow < 6) v.Anim.PlayAction("land"); break;
             case Dodged d: _views[d.Actor].Anim.PlayAction("dodge"); _sound.PlayAt("player.dodge", _views[d.Actor].Feet); _cubes.Puff(_views[d.Actor].Feet, -Conv.View(_views[d.Actor].Actor.Velocity) * .3f, 9); break;
@@ -300,6 +300,7 @@ public sealed partial class FieldGame : Node3D
         {
             case "skill.leap_off": _cubes.Ring(at, s.Radius, 44, Leafy, 0, .3f); _cubes.Burst(at, Vector3.Up * 3, 18, 5, .24f, Leafy); _sound.PlayAt("mount.leap_hit", at); _camera.Jolt(.5f * near); _camera.Kick(6 * near); break;
             case "skill.quake": _cubes.Ring(at, s.Radius, 64, Leafy, 0, .38f); _cubes.Ring(at, s.Radius * .6f, 24, Golden, .7f, .2f); _camera.Jolt(.6f * near); _camera.Kick(7 * near); break;
+            case "skill.crack": _cubes.Ring(at, s.Radius, 30, Leafy, 0, .34f); _cubes.Burst(at, Vector3.Up * 6, 22, 4, .3f, Golden); _sound.PlayAt("mount.leap_hit", at); _camera.Jolt(.3f * near); break;
             case "skill.rally": _cubes.Ring(at, s.Radius, 40, Golden, .9f, .18f); _cubes.Sparkle(at, 30, Golden); break;
             default: _cubes.Ring(at, s.Radius, 50, Leafy, 0, .34f); _sound.PlayAt("bruiser.slam", at); _camera.Jolt(Mathf.Clamp(1 - at.DistanceTo(Conv.View(_hero.Feet)) / 14, 0, .6f)); break;
         }
