@@ -1,0 +1,219 @@
+using System.Numerics;
+using Saddlewild.Sim.Actors;
+using Saddlewild.Sim.Combat;
+using Saddlewild.Sim.Core;
+namespace Saddlewild.Sim.Net;
+
+/// <summary>Owns the world and lets others in. Solo play is this class with no transport; the console server is this class with no local hero.</summary>
+public sealed class NetHost : ISession
+{
+    const int Ring = 128, FarSeen = 120, FarForgotten = 150, PatienceTicks = 60 * 15;
+    enum Stage : byte { New, Checking, Playing }
+
+    sealed class Peer
+    {
+        public int Id; public Stage Stage; public JoinRequest? Asked; public Hero? Hero; public Mount? Mount; public uint Since;
+        public readonly SentInput[] Inputs = new SentInput[Ring]; public readonly bool[] Has = new bool[Ring];
+        public uint Newest; public SentInput Last; public Buttons Rescue; public int Missed, Margin = NoMargin; public uint UnstuckAt; public float Behind;
+        public readonly Dictionary<EntityId, float> Known = [];
+    }
+    const int NoMargin = 127;
+
+    readonly ITransport? _net; readonly SimWorld _world; readonly Hero? _me; readonly LagPolicy _lag = new(); readonly ActorCodec _codec; readonly WireWriter _w = new(), _one = new();
+    readonly SortedDictionary<int, Peer> _peers = []; readonly List<int> _leaving = []; readonly List<(float Want, Actor Actor)> _order = []; readonly List<EntityId> _gone = [];
+    readonly Func<SimWorld, JoinRequest, (Hero, Mount?)> _spawn; readonly int _seats; ulong _terrain; uint _lastShot;
+
+    public SessionState State { get; private set; } = SessionState.Playing;
+    public string? Ended { get; private set; }
+    public SimWorld World => _world;
+    SimWorld? ISession.World => _world;
+    public Hero? Me => _me;
+    public float Rate => 1;
+    public int PingMs => 0;
+    public Guid WorldId { get; init; } = Guid.NewGuid();
+    public LagPolicy Lag => _lag;
+    /// <summary>One line for each thing the owner of a server would want to know.</summary>
+    public event Action<string>? Log;
+    /// <summary>Ticks for which a player's input had not arrived in time.</summary>
+    public int LateInputs { get; private set; }
+    public IEnumerable<(string Name, int PingMs)> Players => _peers.Values.Where(p => p.Hero is not null).Select(p => (p.Hero!.Name, _net!.PingMs(p.Id)));
+
+    /// <param name="me">The player at this machine, or null for a server without one.</param>
+    /// <param name="spawn">Makes the hero and mount for someone who joins.</param>
+    public NetHost(SimWorld world, Hero? me = null, ITransport? net = null, Func<SimWorld, JoinRequest, (Hero, Mount?)>? spawn = null)
+    {
+        _world = world; _me = me; _net = net; _spawn = spawn ?? DefaultSpawn; _codec = new(world.Context.Content); _seats = SimConst.MaxPlayers - (me is null ? 0 : 1);
+        if (net is null) return;
+        world.Context.Lag = _lag; _terrain = WorldCheck.TerrainHash(world.Terrain.Generator, world.Terrain.Seed); net.PeerChanged += Changed;
+    }
+
+    static (Hero, Mount?) DefaultSpawn(SimWorld w, JoinRequest r)
+    {
+        int n = 0; foreach (var a in w.Context.Actors) if (a is Hero) n++;
+        // Every class fights as a Warden until the others are built.
+        var h = w.AddHero(HeroClass.Warden, FirstField.HeroLevel, w.OnGround(n * 1.6f - 2.4f, 5.5f)); return (h, w.AddMount("mount.emberjack", h, w.OnGround(n * 1.6f - 2.4f, 8.5f)));
+    }
+
+    public void Unstick() { if (_me is not null) HeroSystem.Rescue(_world.Context, _me, "stuck", _me.Campfire); }
+
+    public void Step(in InputFrame input)
+    {
+        if (State == SessionState.Ended) return;
+        var ctx = _world.Context;
+        if (_net is not null) Receive();
+        if (_me is not null) _me.Input = input with { Tick = ctx.Tick + 1 };
+        foreach (var p in _peers.Values) if (p.Hero is not null) Feed(p, ctx.Tick + 1);
+        _lag.BeginTick(); _world.Step(); _lag.EndTick(ctx);
+        if (_net is null) return;
+        foreach (var p in _peers.Values)
+        {
+            if (p.Stage != Stage.Playing) { if (ctx.Tick - p.Since > PatienceTicks) { Refuse(p, "The host waited too long for an answer."); } continue; }
+            Tell(p); if ((ctx.Tick + (uint)p.Id) % Protocol.TicksPerSnapshot == 0) Show(p);
+        }
+        foreach (var s in ctx.Projectiles) _lastShot = Math.Max(_lastShot, s.Id.Value);
+        Clear();
+    }
+
+    // ---- who is here ----
+
+    void Changed(int id, bool joined)
+    {
+        if (joined) _peers[id] = new() { Id = id, Since = _world.Context.Tick };
+        else if (_peers.TryGetValue(id, out var p)) { if (p.Hero is not null) Log?.Invoke($"{p.Hero.Name} left"); Remove(p); }
+    }
+
+    void Remove(Peer p)
+    {
+        _peers.Remove(p.Id); if (p.Hero is not { } h) return;
+        var ctx = _world.Context; _lag.SetDelay(h.Id, 0); h.Health = 0; if (h.Riding is { } m) { m.Rider = null; h.Riding = null; }
+        foreach (var a in ctx.Actors) if (a is Enemy e && e.Target == h) { e.Target = null; e.Attack = null; if (e.Alive) e.Mood = EnemyMood.Return; }
+        ctx.Actors.Remove(h); if (p.Mount is not null) ctx.Actors.Remove(p.Mount); p.Hero = null;
+    }
+
+    void Refuse(Peer p, string why)
+    {
+        _w.Clear(); _w.U8((byte)Msg.Refused); _w.Text(why); _net!.Send(p.Id, Channel.Events, _w.Written); _leaving.Add(p.Id); Log?.Invoke($"Refused a player: {why}");
+    }
+    void Clear() { foreach (int id in _leaving) { _net!.Drop(id); if (_peers.TryGetValue(id, out var p)) Remove(p); } _leaving.Clear(); }
+
+    void Receive()
+    {
+        while (_net!.TryReceive(out int id, out _, out var data))
+        {
+            if (!_peers.TryGetValue(id, out var p) || _leaving.Contains(id)) continue;
+            try { Handle(p, data.Span); }
+            catch (Exception e) when (e is WireException or ArgumentException or OverflowException) { Refuse(p, "The host could not understand your game."); }
+        }
+        Clear();
+    }
+
+    void Handle(Peer p, ReadOnlySpan<byte> data)
+    {
+        var r = new WireReader(data); var ctx = _world.Context;
+        switch ((Msg)r.U8())
+        {
+            case Msg.Hello when p.Stage == Stage.New:
+                {
+                    ushort version = r.U16(); ulong stamp = version == Protocol.Version ? r.U64() : 0;
+                    if (stamp != WorldCheck.BuildStamp) { Refuse(p, "You and the host have different versions of the game."); return; }
+                    if (_peers.Values.Count(o => o.Stage != Stage.New) >= _seats) { Refuse(p, "This world is full."); return; }
+                    string name = Clean(r.Text(Protocol.MaxNameLength * 2)); var kind = (HeroClass)r.U8(); p.Asked = new(name, Enum.IsDefined(kind) ? kind : HeroClass.Warden); p.Stage = Stage.Checking;
+                    _w.Clear(); _w.U8((byte)Msg.Welcome); _w.U16(Protocol.Version); _w.U32(_world.Terrain.Seed); _w.U64(_terrain); _w.U32(ctx.Tick); _w.Signed(p.Id); Span<byte> g = stackalloc byte[16]; WorldId.TryWriteBytes(g); _w.Raw(g);
+                    _net!.Send(p.Id, Channel.Events, _w.Written); break;
+                }
+            case Msg.Ready when p.Stage == Stage.Checking:
+                if (r.U64() != _terrain) { Refuse(p, "Your world came out differently from the host's."); return; }
+                (p.Hero, p.Mount) = _spawn(_world, p.Asked!); p.Hero.Name = p.Asked!.Name; p.Stage = Stage.Playing; p.Newest = ctx.Tick;
+                foreach (var a in ctx.Actors) if (a is Hero or Mount) Introduce(p, a);
+                _w.Clear(); _w.U8((byte)Msg.Spawned); _w.U32(ctx.Tick); _w.Id(p.Hero.Id); _w.Id(p.Mount?.Id ?? EntityId.None); _net!.Send(p.Id, Channel.Events, _w.Written);
+                Log?.Invoke($"{p.Hero.Name} joined"); break;
+            case Msg.Inputs when p.Stage == Stage.Playing: Take(p, ref r, ctx.Tick + 1); break;
+            case Msg.Unstick when p.Hero is { } h && ctx.Tick >= p.UnstuckAt: p.UnstuckAt = ctx.Tick + 600; HeroSystem.Rescue(ctx, h, "stuck", h.Campfire); break;
+        }
+    }
+
+    static string Clean(string name)
+    {
+        var s = new string(name.Where(c => !char.IsControl(c) && !char.IsSurrogate(c) && char.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.Format).ToArray()).Trim(); if (s.Length > Protocol.MaxNameLength) s = s[..Protocol.MaxNameLength];
+        return s.Length == 0 ? "Rider" : s;
+    }
+
+    // ---- input ----
+
+    void Take(Peer p, ref WireReader r, uint next)
+    {
+        uint newest = r.U32(); int n = r.U8(); if (n is 0 or > Protocol.InputRedundancy) throw new WireException("bad input count");
+        p.Margin = Math.Min(p.Margin, (int)Math.Clamp((long)newest - next, -126, 126));
+        for (int i = 0; i < n; i++)
+        {
+            uint tick = newest - (uint)i; var got = SentInput.Read(ref r, tick);
+            if (tick >= next + Ring / 2 || tick + Ring / 2 < next || newest < i) continue;
+            if (tick >= next) { p.Inputs[tick % Ring] = got; p.Has[tick % Ring] = true; }
+            else if (tick > p.Newest) p.Rescue |= got.Frame.Held & ~p.Last.Frame.Held;      // too late for its own tick, but a press is never lost
+        }
+        p.Newest = Math.Max(p.Newest, Math.Min(newest, next + Ring / 2));
+    }
+
+    void Feed(Peer p, uint tick)
+    {
+        uint slot = tick % Ring; var input = p.Last;
+        if (p.Has[slot] && p.Inputs[slot].Frame.Tick == tick) { input = p.Inputs[slot]; p.Missed = 0; }
+        else { LateInputs++; if (++p.Missed > 30) input = input with { Frame = input.Frame with { Held = 0, Move = default } }; }
+        p.Has[slot] = false; p.Last = input; var held = input.Frame.Held | p.Rescue; p.Rescue = 0;
+        p.Hero!.Input = input.Frame with { Tick = tick, Held = held }; p.Behind = MathF.Max(0.5f, input.ViewLag / 2f); _lag.SetDelay(p.Hero.Id, p.Behind);
+    }
+
+    // ---- what each player is told ----
+
+    void Introduce(Peer p, Actor a) { p.Known[a.Id] = 0; _one.Clear(); ActorCodec.WriteAppear(_one, a, _world.Context.Tick); _net!.Send(p.Id, Channel.Events, _one.Written); }
+
+    void Tell(Peer p)
+    {
+        var ctx = _world.Context; var at = p.Hero!.Feet;
+        foreach (var a in ctx.Actors) if (!p.Known.ContainsKey(a.Id) && (a is not Enemy || Vector3.DistanceSquared(a.Feet, at) < FarSeen * FarSeen)) Introduce(p, a);
+        _w.Clear(); _w.U8((byte)Msg.Events); _w.U32(ctx.Tick); int start = _w.Length;
+        for (int i = 0; i < ctx.Events.Count; i++)
+        {
+            var e = ctx.Events[i]; var about = EventCodec.Subject(e); bool mine = _lag.MadeBy(i) == p.Hero.Id;
+            if (e is FireLaid && mine || about != EntityId.None && !p.Known.ContainsKey(about) && ctx.Find(about) is not null) continue;      // they laid it themselves, or it is out of sight
+            _w.U8(mine ? (byte)2 : (byte)1); EventCodec.Write(_w, e);
+        }
+        foreach (var s in ctx.Projectiles) if (s.Id.Value > _lastShot) { _w.U8(3); _w.Id(s.Id); _w.Exact(s.At); _w.Exact(s.Velocity); _w.F32(s.Radius); _w.F32(s.Life); }
+        if (_w.Length > start) { _w.U8(0); _net!.Send(p.Id, Channel.Events, _w.Written); }
+        _gone.Clear(); foreach (var id in p.Known.Keys) if (ctx.Find(id) is not { } a || a is Enemy && Vector3.DistanceSquared(a.Feet, at) > FarForgotten * FarForgotten) _gone.Add(id);
+        if (_gone.Count == 0) return;
+        _w.Clear(); _w.U8((byte)Msg.Gone); _w.U32(ctx.Tick); _w.Var((ulong)_gone.Count); foreach (var id in _gone) { _w.Id(id); p.Known.Remove(id); }
+        _net!.Send(p.Id, Channel.Events, _w.Written);
+    }
+
+    void Show(Peer p)
+    {
+        var ctx = _world.Context; var h = p.Hero!;
+        _w.Clear(); _w.U8((byte)Msg.Snapshot); _w.U32(ctx.Tick); _w.U32(p.Newest); _w.I8((sbyte)p.Margin); p.Margin = NoMargin; _codec.WriteOwner(_w, h, p.Mount);
+        // Whoever has waited longest for their distance goes first, so a crowd costs smoothness far away, not near by.
+        _order.Clear();
+        foreach (var a in ctx.Actors)
+        {
+            if (a == h || a == p.Mount || !p.Known.TryGetValue(a.Id, out float want)) continue;
+            want += a is not Enemy ? 3 : Math.Clamp(40 / (1 + Vector3.Distance(a.Feet, h.Feet)), 0.4f, 2); p.Known[a.Id] = want; _order.Add((want, a));
+        }
+        _order.Sort(static (x, y) => y.Want != x.Want ? y.Want.CompareTo(x.Want) : x.Actor.Id.Value.CompareTo(y.Actor.Id.Value));
+        foreach (var (_, a) in _order)
+        {
+            int before = _w.Length; ActorCodec.Write(_w, _codec.Read(a, ctx.Tick), ctx.Tick);
+            if (_w.Length > Protocol.MaxDatagram) { _w.Rewind(before); break; }
+            p.Known[a.Id] = 0;
+        }
+        _net!.Send(p.Id, Channel.Snapshot, _w.Written);
+    }
+
+    /// <summary>Tells everyone the world is closing, in words they can read.</summary>
+    public void Close(string why = "The host closed the world.")
+    {
+        if (State == SessionState.Ended) return;
+        State = SessionState.Ended; Ended = why; if (_net is null) return;
+        _w.Clear(); _w.U8((byte)Msg.Closing); _w.Text(why); foreach (int id in _peers.Keys) _net.Send(id, Channel.Events, _w.Written);
+        foreach (int id in _peers.Keys.ToArray()) _net.Drop(id);
+    }
+    public void Dispose() { Close(); _net?.Dispose(); }
+}

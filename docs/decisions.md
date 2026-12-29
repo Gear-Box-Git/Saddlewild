@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Hits rewind up to 350 ms, not 200.** At a 150 ms ping a player sees creatures about 300 ms late once drawing delay and jitter are counted. Players never fight each other, so the longer reach costs nobody.
+- **2026-12-29. A creature's hit on a distant player waits until their answer could have arrived.** Otherwise a dodge made in time on screen would still be bitten. The host's own player is judged at once.
+- **2026-12-29. Clients run slightly ahead of the host and send input for a numbered tick.** Input then arrives in time instead of late, and replaying it gives the host's own numbers. Your hits show at once and the host confirms them; only the host may say a creature has fallen.
+- **2026-12-29. Events are sent by their constructor, and both sides must have the same content and event list.** New events work online without network code. Two different builds refuse each other in plain words.
+
 - **2026-12-29. All sound is synthesised by `tools/audio`, and the finished OGG files are committed.** No outside samples means no licences to track, and the game and CI build without the audio tools. Listening is still needed: the checks measure sound, they do not judge it.
 - **2026-12-29. Riding: the animal runs where it faces.** Rival: velocity follows the stick and the body turns to match. Measured by `tools/Trials`: slalom 7.8 s against 9.3 s, a right-angle turn 0.47 s against 0.87 s keeping 82% of the speed against 69%, and the body faces 3.4° off its path against 6.2°. The rival was only quicker off the mark (0.62 s against 0.90 s).
 - **2026-12-29. Left alone, the camera turns to the middle of a fight, and otherwise settles behind the mount.** Rivals: never turn, or always settle behind the mount. In 90 scripted seconds the nearest enemy was in view 65% of mounted fighting time at the gentle setting and 83% at the firm one, against 53% and 50% for the rivals. The cost is more turning (49° a second against 23°), so "Less camera motion" slows it to a third. These are measurements by a scripted player. How it feels needs a person.
