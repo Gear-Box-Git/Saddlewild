@@ -41,10 +41,20 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         var prey = goal?.Fact is "did.saddle_hit" or "did.leap_off" or "killed.mounted" ? _ctx.Actors.OfType<Enemy>().Where(e => e.Alive && _chased.GetValueOrDefault(e.Id) < 2700).MinBy(e => Vector3.Distance(e.Feet, hero.Feet)) : null;
         if (prey is not null) _chased[prey.Id] = _chased.GetValueOrDefault(prey.Id) + 1;
         if (prey is not null && Vector3.Distance(prey.Feet, hero.Feet) < 22 && Clear(prey.Centre)) { var f = _rider.Next(); CameraYaw = _rider.CameraYaw; return f; }
+        if (goal is not null && hero.Riding is null && goal.Fact.StartsWith("calmed.", StringComparison.Ordinal))
+        {   // Humming means standing still. It lets go of a creature that is tired by itself, and fights on when it is hurt too badly to wait.
+            foreach (var a in _ctx.Actors) if (a is Enemy { Soother: { } by } && by == hero) return new(t, 0, default, CameraYaw, 0);
+            if (hero.Health > hero.MaxHealth * .3f && CalmSystem.Near(_ctx, hero) is { } tired && "calmed." + tired.Def.Value == goal.Fact) return new(t, hero.Grounded && t % 12 < 3 ? Buttons.Interact : 0, default, CameraYaw, 0);
+        }
         if (goal is not null && Den(goal) is { } den && Vector2.Distance(den.Centre, new(hero.Feet.X, hero.Feet.Z)) is var off && (off < 15 || off < 40 && _fighter?.Pack == world.PackNumber(den.Id.Value)) && Sees(den))
         {
             _fighter ??= new(world, hero, 0.8f) { OnFootOnly = true }; _fighter.Pack = world.PackNumber(den.Id.Value);
             foreach (var a in _ctx.Actors) if (a is Enemy { Alive: true } e && e.Pack == _fighter.Pack) { var f = _fighter.Next(); CameraYaw = _fighter.CameraYaw; return f; }
+        }
+        // Someone who has learned more than a swing uses it on whatever has picked a fight on the way.
+        if (foe is { Mood: EnemyMood.Fight, Pack: > 0 } && foe.Target == hero && hero.Riding is null && hero.Level > 8)
+        {
+            _fighter ??= new(world, hero, 0.8f) { OnFootOnly = true }; _fighter.Pack = foe.Pack; var f = _fighter.Next(); CameraYaw = _fighter.CameraYaw; return f;
         }
         if (foe is not null && hero.Riding is not null && goal?.Fact.StartsWith("killed.", StringComparison.Ordinal) == true) { if (t % 60 < 3) held |= Buttons.Whistle; }      // step off and fight
         else if (foe is not null && hero.Riding is null) { to = foe.Feet; near = 1.4f; if (foe.Attack is { } atk && foe.AttackTime > atk.Windup * .6f && foe.AttackTime < atk.Windup && gap < 4) held |= Buttons.Dodge; else if (gap < 2.6f && t % 12 < 6) held |= Buttons.Attack; }
@@ -71,23 +81,57 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     /// <summary>The next corner on the way to somewhere far, worked out once and again when stuck.</summary>
     Vector3 Along(Vector3 goal)
     {
-        if (_on >= _path.Count || Vector3.Distance(_aim, goal) > 12) { _path = hero.Riding is { } m ? World.Footpath.Find(_ctx.World, m.Feet, goal, m.HalfWidth + .15f, m.Height + 1.2f) : World.Footpath.Find(_ctx.World, hero.Feet, goal); _on = 0; _aim = goal; }
+        if (_on >= _path.Count || Vector3.Distance(_aim, goal) > 12)
+        {
+            // A cliff can lie across the way with the only pass far off: from then on look much further round for this goal.
+            _on = 0; _aim = goal; _path = Way(goal, Vector3.Distance(_wide, goal) < 12 ? 120000 : 20000);
+            if (Angles.Flat(goal - _path[^1]).Length() > 12 && Angles.Flat(goal - hero.Feet).Length() > 30 && Vector3.Distance(_wide, goal) > 12) { _wide = goal; _path = Way(goal, 120000); }
+            if (_path.Count == 1 && hero.Riding is null && Angles.Flat(goal - hero.Feet).Length() > 30) _path = Unwedge(goal);
+        }
         while (_on < _path.Count - 1 && Angles.Flat(_path[_on] - hero.Feet).Length() < (hero.Riding is null ? 1.6f : 5)) _on++;
         return _on == _path.Count - 1 && Angles.Flat(_path[_on] - hero.Feet).Length() < 2 ? goal : _path[_on];      // boxed in: push on and hop, and look again
     }
+
+    /// <summary>In a crack too narrow to plan from, the way begins at the first open spot beside it.</summary>
+    List<Vector3> Unwedge(Vector3 goal)
+    {
+        for (int i = 0; i < 16; i++)
+        {
+            float a = i * MathF.Tau / 8, r = i < 8 ? 2 : 4; var p = world.OnGround(hero.Feet.X + r * MathF.Sin(a), hero.Feet.Z + r * MathF.Cos(a));
+            if (MathF.Abs(p.Y - hero.Feet.Y) < 4 && World.Footpath.Find(_ctx.World, p, goal, most: 60) is { Count: > 4 }) return World.Footpath.Find(_ctx.World, p, goal, most: 120000);
+        }
+        return _path;
+    }
+    Vector3 _wide = new(1e6f);
+    List<Vector3> Way(Vector3 goal, int most) => hero.Riding is { } m ? World.Footpath.Find(_ctx.World, m.Feet, goal, m.HalfWidth + .15f, m.Height + 1.2f, most) : World.Footpath.Find(_ctx.World, hero.Feet, goal, most: most);
 
     /// <summary>What to do next. When the main quest only asks for a higher level, or there is none, other people's errands come first.</summary>
     FactGoal? Aim()
     {
         var active = QuestLog.All(_ctx.Content, hero.Facts).Where(v => v.State == QuestState.Active && v.Def.Region == Region).ToList(); var main = (active.Find(v => v.Def.Id.Value == hero.Tracked) ?? active.FirstOrDefault())?.Goals.FirstOrDefault(g => !g.Met).Goal; if (main is not null && main.Fact != Facts.Level) return main;
         var other = QuestLog.All(_ctx.Content, hero.Facts).Where(v => !v.Def.Main && v.Def.Region == Region && (v.State == QuestState.Active || v.State == QuestState.Offered && v.Def.Level <= hero.Level)).OrderBy(v => v.Def.Level).FirstOrDefault(v => v.State == QuestState.Active || Offers(v.Def));
-        return other is null ? main : other.State == QuestState.Offered ? new(Facts.Started(other.Def.Id), 1) : other.Goals.First(g => !g.Met).Goal;
+        return other is null ? main ?? new(Facts.Level, hero.Level + 1) : other.State == QuestState.Offered ? new(Facts.Started(other.Def.Id), 1) : other.Goals.First(g => !g.Met).Goal;
     }
     /// <summary>Whether its giver would bring it up now.</summary>
     bool Offers(QuestDef q) => _ctx.Content.All<TalkDef>().Where(t => t.Npc == q.Giver).SelectMany(t => t.Nodes).FirstOrDefault(n => n.Open && When.All(n.When, hero.Facts))?.Choices?.Any(c => c.Go is { } go && TalkSystem.Find(_ctx.Content, q.Giver!.Value, go)?.Starts == q.Id) == true;
 
     bool Tells(NpcDef n, string fact) => fact.StartsWith("quest.started.", StringComparison.Ordinal) ? _ctx.Content.Get<QuestDef>(new(fact[14..])).Giver == n.Id : fact == "did.place_cube" ? n.Id.Value == "npc.bettany" : _ctx.Content.All<TalkDef>().Any(t => t.Npc == n.Id && t.Nodes.Any(x => x.Facts?.Contains(fact) == true));
-    PackDef? Den(FactGoal g) => g.Fact == Facts.Level ? Practice() : QuestLog.Den(_ctx.Content, g.Fact, null);
+    PackDef? Den(FactGoal g)
+    {
+        if (g.Fact == Facts.Level) return Practice();
+        string fact = g.Fact.Replace("calmed.", "killed.", StringComparison.Ordinal); var den = QuestLog.Den(_ctx.Content, fact, null); if (den is null || g.Fact.StartsWith("cleared.", StringComparison.Ordinal) || !Bare(den)) return den;
+        // Nobody home where they usually are: try the next place they live, and start over when all have been seen to.
+        if (_hunt is { } on && on.Members.Contains(fact[7..]) && !Bare(on)) return on;
+        var at = new Vector2(hero.Feet.X, hero.Feet.Z); var homes = _ctx.Content.All<PackDef>().Where(p => p.Members.Contains(fact[7..]) && _ctx.Content.Get<World.LocationDef>(p.Location).Region == Region).ToList();
+        if (homes.All(_bare.Contains)) foreach (var p in homes) if (p != _hunt) _bare.Remove(p);
+        return _hunt = homes.Where(p => !_bare.Contains(p)).MinBy(p => Vector2.Distance(p.Centre, at)) ?? den;
+    }
+    PackDef? _hunt; readonly HashSet<PackDef> _bare = [];
+    bool Bare(PackDef p)
+    {
+        if (!_bare.Contains(p) && Vector2.Distance(p.Centre, new(hero.Feet.X, hero.Feet.Z)) < 8 && !_ctx.Actors.Any(a => a is Enemy { Alive: true, Mood: not EnemyMood.Calm } e && e.Pack == world.PackNumber(p.Id.Value))) _bare.Add(p);
+        return _bare.Contains(p);
+    }
     PackDef? _practice; uint _chosen, _walk; readonly HashSet<PackDef> _tried = [];
     /// <summary>Told only to get stronger: the nearest pack not yet beaten that is no match for the hero. One that takes more than two and a half minutes to get at is left for later.</summary>
     IEnumerable<PackDef> Open() => _ctx.Content.All<PackDef>().Where(d => _ctx.Content.Get<World.LocationDef>(d.Location) is { Kind: not World.LocationKind.Dungeon } l && l.Region == Region);
