@@ -42,6 +42,11 @@ public sealed class Hero : Actor
     public int Combo; public float ComboLeft; public bool Leaping, JumpHeld; public int Potions = 3;
     public Mount? Riding; public Mount? Companion; public float WantsMount;
     public Vector3 Campfire, LastSafe;
+    /// <summary>True for the one tick the Interact button is pressed. Whichever system uses the press sets it back to false.</summary>
+    public bool Interact;
+    /// <summary>Every mount this hero has tamed, at most four.</summary>
+    public readonly List<MountRecord> Stable = [];
+    public readonly Dictionary<ContentId, int> Food = [];
     public EntityId Focus;
     /// <summary>The number of the last command the host has handled.</summary>
     public uint LastCommand;
@@ -50,8 +55,6 @@ public sealed class Hero : Actor
     /// <summary>Which character file this is, and the quest pinned to the screen, or "".</summary>
     public Guid Character; public string Tracked = "";
     public Quests.TalkPlace Talk;
-    /// <summary>True for the one tick the button is pressed. Whichever system uses the press sets it back.</summary>
-    public bool Interact;
     public float DamageBonus => RallyLeft > 0 ? 1.2f : 1f;
     public bool Bracing => Action.Def is { } d && d.Id.Value == "skill.brace" && Action.Phase == ActionPhase.Active;
 }
@@ -62,6 +65,11 @@ public sealed class Mount : Actor
     public MountState State = MountState.Following; public Hero? Owner; public Hero? Rider;
     public float Meter = 1, YawRate, Speed, ChargeWindup, ChargeLeft, FireTimer, RunOn, StuckFor, BiteWait; public bool Skidding, WarnedLow;
     public readonly List<EntityId> ChargeHits = [];
+    public float RetreatLeft, SinceHurt = 99;
+    /// <summary>Which record in the owner's stable this is.</summary>
+    public Guid Record;
+    /// <summary>Null once somebody owns it.</summary>
+    public WildState? Wild;
     public bool Charging => ChargeLeft > 0;
 }
 
@@ -73,6 +81,9 @@ public sealed class Enemy : Actor
     public Hero? Target; public AttackDef? Attack; public float AttackTime, Wait, AttackWait, OrbitSign = 1, GoneFor, BurnTick; public bool Struck, Tumbling;
     public Vector3 AttackDirection;
 }
+
+/// <summary>A bush or the like that can be picked.</summary>
+public sealed class Forage : Actor { public required ForageDef Kind; }
 
 public sealed class Projectile { public EntityId Id, From; public Vector3 At, Previous, Velocity; public float Power, Radius = 0.35f, Life = 4; public float Knock; }
 

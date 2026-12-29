@@ -5,7 +5,11 @@ Newest first. Each entry says what was decided and why.
 - **2026-12-29. Quest state is worked out from facts, not stored.** Only that a quest was started and finished is remembered. So early kills count, order does not matter, and a changed quest cannot leave an old save stuck half-way through a step that no longer exists.
 - **2026-12-29. People are content, not actors.** Each player sees them where their own story puts them, nobody can hurt or block them, and nothing about them is sent.
 - **2026-12-29. Finding a place is worth about three fights.** Riding out to look should help a character grow, not only fighting.
-- **2026-12-29. Prediction is judged over eight players on four networks.** The same limits on one player depended on luck: 2 of 96 seeds failed before quests, 6 of 96 after, always from sword lunges on foot.
+- **2026-12-29. Taming is a test of keeping still, not of luck.** Each of the four trust parts asks something different: let it come closer, let it circle you, do not flinch when it rushes up, let it walk up openly. Moving loses only the part being won. Looking around is free, so nobody is punished for using the camera.
+- **2026-12-29. Freeing a snared mount wins the first trust part.** The rescue then needs three peppers, and six grow within sight.
+- **2026-12-29. A snared mount returns only for a player who has none.** In a party everyone gets their first mount, and nobody can farm them.
+- **2026-12-29. Only a mount without its rider can be hurt.** In the saddle, blows still land on the rider, so riding is as dangerous as before. A beaten mount rests 15 seconds and returns whole.
+- **2026-12-29. Corrections over a poor line are judged over twelve riders, not one.** Whether a single rider stayed under the limit depended on which fight the seed gave them: 3 of 12 went over it before taming was added.
 - **2026-12-29. Each save is a new numbered file, never a rewrite of the old one.** The plan was one file with five backups moved along behind it. With numbered files there is no moment when a crash leaves nothing under the expected name. The newest five are kept, and the last one of each of the three play days before.
 - **2026-12-29. A save from a newer game is refused, not replaced by an older copy.** Falling back would quietly lose what was done in the newer game.
 - **2026-12-29. Removing a character moves its folder aside.** Erasing it could not be undone.

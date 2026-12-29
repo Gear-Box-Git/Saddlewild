@@ -11,7 +11,7 @@ public class PartyTests(ITestOutputHelper say)
     [Theory] [InlineData(150, 0, 0)] [InlineData(150, 20, 0.02f)]
     public void TwoPlayersShareTheFieldAt150Ms(float ping, float jitter, float loss)
     {
-        using var p = new Party(2, ping, jitter, loss); int shown = 0, confirmed = 0, defeated = 0; var apart = new List<float>(); var sizes = new List<float>(); var past = new Dictionary<(uint, EntityId), Vector3>();
+        using var p = new Party(2, ping, jitter, loss); int shown = 0, confirmed = 0, defeated = 0; var apart = new List<float>(); var past = new Dictionary<(uint, EntityId), Vector3>();
         p.AfterHost = () => { foreach (var a in p.World.Context.Actors) if (a is Hero) past[(p.World.Context.Tick, a.Id)] = a.Feet; foreach (var e in p.World.Events) if (e is ActorDefeated d && p.World.Context.Find(d.Actor) is Enemy) defeated++; };
         p.After = c =>
         {   // the other player is drawn exactly where the host had them at that moment
@@ -22,14 +22,18 @@ public class PartyTests(ITestOutputHelper say)
         foreach (var c in p.Clients)
         {
             Assert.Equal(SessionState.Playing, c.State); Assert.Equal(2, c.World!.Context.Actors.Count(a => a is Hero)); Assert.Equal(2, c.World.Context.Actors.Count(a => a is Mount)); var s = c.Stats; shown += s.HitsShown; confirmed += s.HitsConfirmed;
-            say.WriteLine($"{ping}/{jitter}/{loss}: {s.HitsConfirmed} of {s.HitsShown} hits confirmed, corrections 99% {At(s.CorrectionSizes, .99f):0.000} m, largest {s.LargestCorrection:0.0} m, others {s.BehindTicks:0.0} ticks behind");
-            sizes.AddRange(s.CorrectionSizes);
+            say.WriteLine($"{ping}/{jitter}/{loss}: {s.HitsConfirmed} of {s.HitsShown} hits confirmed, corrections 95% {At(s.CorrectionSizes, .95f):0.000} m, 99% {At(s.CorrectionSizes, .99f):0.000} m, largest {s.LargestCorrection:0.0} m, others {s.BehindTicks:0.0} ticks behind");
+            Assert.True(At(s.CorrectionSizes, 0.99f) < 0.6f, "the player's own hero jerks about");
         }
-        // One player's 95% moves with how long they happen to fight on foot, so any change to what is sent could tip it. Eight players over four networks do not.
-        for (ulong seed = 2; seed <= 4; seed++) { using var more = new Party(2, ping, jitter, loss, seed); more.Run(60); foreach (var c in more.Clients) sizes.AddRange(c.Stats.CorrectionSizes); }
-        say.WriteLine($"all players: corrections 95% {At(sizes, .95f):0.000} m, 99% {At(sizes, .99f):0.000} m"); Assert.True(At(sizes, 0.95f) < 0.02f && At(sizes, 0.99f) < 0.6f, "the player's own hero jerks about");
         say.WriteLine($"others drawn within {At(apart, .5f):0.000} m, 99% {At(apart, .99f):0.000} m; {defeated} beaten; largest message {p.Net.LargestUnreliable}, {p.Net.BytesToClients / 1024f / 60 / 2:0.0} KB/s each");
         Assert.True(defeated > 5); Assert.True(shown > 60 && confirmed > shown * 0.75f, $"only {confirmed} of {shown} hits stood"); Assert.True(At(apart, 0.95f) < 0.1f, "the other player is not where they were"); Assert.InRange(p.Net.LargestUnreliable, 1, Protocol.MaxDatagram); Assert.True(p.Net.BytesToClients / 60 / 2 < 32 * 1024);
+    }
+
+    /// <summary>One rider in one fight can be unlucky, so this judges twelve of them together: 19 corrections in 20 must be too small to see.</summary>
+    [Fact] public void CorrectionsAreRarelySeen()
+    {
+        var all = new List<float>(); Parallel.For(1, 7, seed => { using var p = new Party(2, 150, 20, 0.02f, (ulong)seed); p.Run(60); lock (all) foreach (var c in p.Clients) all.AddRange(c.Stats.CorrectionSizes); });
+        say.WriteLine($"95% {At(all, .95f):0.000} m, 99% {At(all, .99f):0.000} m"); Assert.True(At(all, 0.95f) < 0.02f && At(all, 0.99f) < 0.4f, $"{At(all, .95f)} {At(all, .99f)}");
     }
 
     [Fact] public void FourPlayersOnAPoorLineKeepPlaying()

@@ -31,7 +31,7 @@ public sealed class HeroSystem : ISimSystem
     void StepHero(SimContext ctx, Hero h)
     {
         var held = h.Input.Held; var pressed = held & ~h.Previous; h.Previous = held;
-        h.AimYaw = h.Input.AimYaw;
+        h.AimYaw = h.Input.AimYaw; h.Interact = h.Alive && (pressed & Buttons.Interact) != 0;
         Tick(ref h.BufferLeft); Tick(ref h.DodgeWait); Tick(ref h.RallyLeft); Tick(ref h.StaggerLeft); Tick(ref h.SafeLeft); Tick(ref h.WantsMount); Tick(ref h.ComboLeft);
         for (int i = 0; i < 4; i++) Tick(ref h.Cooldowns[i]);
         h.SinceHurt += Dt;
@@ -45,7 +45,6 @@ public sealed class HeroSystem : ISimSystem
         if (h.BufferLeft <= 0) h.Buffered = 0;
         if ((pressed & Buttons.Whistle) != 0) Whistle(ctx, h);
         if ((pressed & Buttons.Potion) != 0) Drink(ctx, h);
-        h.Interact = (pressed & Buttons.Interact) != 0;
 
         if (h.Riding is null) OnFoot(ctx, h, held); else Mounted(ctx, h);
         RunAction(ctx, h, held);
@@ -207,9 +206,10 @@ public sealed class HeroSystem : ISimSystem
         var m = h.Companion;
         ctx.Events.Add(new MountCalled(ctx.Tick, h.Id, m is not null));
         if (m is null) return;
+        if (m.State == MountState.Retreated) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "your mount is resting")); return; }
         h.WantsMount = 6; m.State = MountState.Returning; m.RunOn = 0;
         var gap = Angles.Flat(m.Feet - h.Feet);
-        if (gap.Length() > 45) MountSystem.BringClose(ctx, m, h, 24);
+        if (gap.Length() > 45 && !MountSystem.BringClose(ctx, m, h, 24)) { h.WantsMount = 0; ctx.Events.Add(new Refused(ctx.Tick, h.Id, "no room for your mount here")); }
     }
 
     /// <summary>A plain step down when standing still; at speed the player leaps with the leap button instead.</summary>
