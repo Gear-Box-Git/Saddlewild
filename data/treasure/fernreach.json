@@ -1,0 +1,17 @@
+{ "kind": "treasure", "items": [
+  {"id": "treasure.owl_stair.nest", "spot": "spot.owl_stair.nest", "loot": "loot.treasure"},
+  {"id": "treasure.honeycomb_den.hive", "spot": "spot.honeycomb_den.hive", "loot": "loot.treasure"},
+  {"id": "treasure.mushroom_ring.cap", "spot": "spot.mushroom_ring.cap", "loot": "loot.treasure"},
+  {"id": "treasure.stag_stones.stag", "spot": "spot.stag_stones.stag", "loot": "loot.treasure"},
+  {"id": "treasure.thornworks.beds", "spot": "spot.thornworks.beds", "loot": "loot.treasure"},
+  {"id": "treasure.thornworks.pots", "spot": "spot.thornworks.pots", "loot": "loot.treasure"},
+  {"id": "treasure.thornworks.gallery", "spot": "spot.thornworks.gallery", "loot": "loot.treasure"},
+  {"id": "treasure.thornworks.kilns", "spot": "spot.thornworks.kilns", "loot": "loot.treasure"},
+  {"id": "treasure.thornworks.head", "spot": "spot.thornworks.head", "loot": "loot.treasure_boss", "needs": "killed.enemy.head_gardener"},
+  {"id": "treasure.bramble_court.boss", "spot": "spot.bramble_court.boss", "loot": "loot.treasure_boss", "needs": "killed.enemy.bramble_bully"},
+  {"id": "treasure.fallen_giant", "place": "location.fallen_giant", "offset": [-12, -3], "yaw": 1.6, "loot": "loot.treasure"},
+  {"id": "treasure.hushwing_roost", "place": "location.hushwing_roost", "offset": [-7, -9], "yaw": 0.6, "loot": "loot.treasure"},
+  {"id": "treasure.leafcutter_camp", "place": "location.leafcutter_camp", "offset": [-13, -3], "yaw": 2.2, "loot": "loot.treasure"},
+  {"id": "treasure.cracked_bell", "place": "location.cracked_bell", "offset": [0, 11], "yaw": 0, "loot": "loot.treasure"},
+  {"id": "treasure.odiles_hideaway", "place": "location.odiles_hideaway", "offset": [-4, -9], "yaw": 1.6, "loot": "loot.treasure"}
+] }

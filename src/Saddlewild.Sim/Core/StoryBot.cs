@@ -58,7 +58,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         else if (goal is not null) to = prey?.Feet ?? Where(goal);
         if (to is not null && foe is null && Fire() is { } fire && Vector2.Distance(fire, new(hero.Feet.X, hero.Feet.Z)) < 40) { to = world.OnGround(fire.X + 2.2f, fire.Y + 1.4f); near = .5f; }      // wake up nearer next time
         // A galloping mount circles whoever is waiting, so rein in and step off a little way short.
-        if (hero.Riding is not null && goal is not null && to is { } person && Vector3.Distance(person, hero.Feet) < 9 && QuestLog.Teller(_ctx.Content, goal.Fact) is not null) { to = null; if (t % 60 < 3) held |= Buttons.Whistle; }
+        if (hero.Riding is not null && goal is not null && to is { } person && Vector3.Distance(person, hero.Feet) < 9 && QuestLog.Teller(_ctx.Content, goal.Fact, hero.Facts) is not null) { to = null; if (t % 60 < 3) held |= Buttons.Whistle; }
         // Hemmed in on a mount, between tables perhaps: step off and walk a while. Otherwise ride when it is a long way.
         if (hero.Riding is not null && _path.Count is > 0 and < 4 && to is { } far && Vector3.Distance(far, _path[^1]) > (_path.Count == 1 ? 6 : 12)) { _walk = t + 1200; if (t % 60 < 3) held |= Buttons.Whistle; }
         if (t > _walk && hero is { Riding: null, Companion: not null, WantsMount: <= 0 } && foe is null && to is { } off_ && Vector3.Distance(off_, hero.Feet) > 80 && t % 120 < 3) held |= Buttons.Whistle;
@@ -105,8 +105,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     bool Offers(QuestDef q) => _ctx.Content.All<TalkDef>().Where(t => t.Npc == q.Giver).SelectMany(t => t.Nodes).FirstOrDefault(n => n.Open && When.All(n.When, hero.Facts))?.Choices?.Any(c => c.Go is { } go && TalkSystem.Find(_ctx.Content, q.Giver!.Value, go)?.Starts == q.Id) == true;
 
     bool Tells(NpcDef n, string fact) => fact.StartsWith("quest.started.", StringComparison.Ordinal) ? _ctx.Content.Get<QuestDef>(new(fact[14..])).Giver == n.Id : fact == "did.place_cube" ? n.Id.Value == "npc.bettany" : _ctx.Content.All<TalkDef>().Any(t => t.Npc == n.Id && t.Nodes.Any(x => x.Facts?.Contains(fact) == true));
-    PackDef? Den(FactGoal g) => g.Fact == Facts.Level ? Practice() : QuestLog.Den(_ctx.Content, g.Fact, null) is { } d && !(_empty.TryGetValue(d, out uint at) && _ctx.Tick - at < 7200)
-        && (g.Fact.StartsWith("cleared.", StringComparison.Ordinal) || !hero.Facts.Has("cleared." + d.Id.Value)) ? d : null;       // a beaten pack stays away for a while
+    PackDef? Den(FactGoal g) => g.Fact == Facts.Level ? Practice() : QuestLog.Den(_ctx.Content, g.Fact, null, hero.Facts) is { } d && !(_empty.TryGetValue(d, out uint at) && _ctx.Tick - at < 7200) ? d : null;
     PackDef? _practice; uint _chosen, _walk; readonly HashSet<PackDef> _tried = [];
     /// <summary>Told only to get stronger: the nearest pack not yet beaten that is no match for the hero. One that takes more than two and a half minutes to get at is left for later.</summary>
     IEnumerable<PackDef> Open() => _ctx.Content.All<PackDef>().Where(d => _ctx.Content.Get<World.LocationDef>(d.Location) is { Kind: not World.LocationKind.Dungeon } l && l.Region == Region);
@@ -127,7 +126,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     Vector3? Where(FactGoal g)
     {
         if (Den(g) is { } den) return world.OnGround(den.Centre.X, den.Centre.Y);
-        foreach (var n in _ctx.Content.All<NpcDef>()) if (Tells(n, g.Fact)) return TalkSystem.PlaceOf(_ctx, n);
+        foreach (var n in _ctx.Content.All<NpcDef>()) if (When.All(n.When, hero.Facts) && Tells(n, g.Fact)) return TalkSystem.PlaceOf(_ctx, n);
         if (g.Fact.StartsWith("visited.", StringComparison.Ordinal)) { var c = _ctx.Content.Get<World.LocationDef>(new(g.Fact[8..])).Centre; return world.OnGround(c.X, c.Y); }
         if (g.Fact.StartsWith("foraged.", StringComparison.Ordinal)) return _ctx.Actors.OfType<Forage>().Where(f => "foraged." + f.Kind.Food.Value == g.Fact).MinBy(f => Vector3.Distance(f.Feet, hero.Feet))?.Feet;
         if (Chest(g) is { } chest) return chest;

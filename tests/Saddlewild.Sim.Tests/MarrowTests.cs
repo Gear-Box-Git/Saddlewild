@@ -6,7 +6,7 @@ using Xunit; using Xunit.Abstractions;
 public class MarrowTests
 {
     static readonly ReachPlan Plan = ReachPlan.Default;
-    static LocationDef Place(string id) => Plan.Locations.First(l => l.Id.Value == "location." + id);
+    internal static LocationDef Place(string id) => Plan.Locations.First(l => l.Id.Value == "location." + id);
 
     /// <summary>Every half metre a person could walk to from a point, by the real collision, climbing one cube at a time.</summary>
     internal static HashSet<(int X, int Z)> Walk(SimWorld w, Vector3 from, Vector2 middle, float within)

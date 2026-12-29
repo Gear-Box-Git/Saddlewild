@@ -40,6 +40,7 @@ public sealed partial class ClassEffects : Node3D
             case "spit": n.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = .26f, Height = .52f, RadialSegments = 6, Rings = 3 }, MaterialOverride = Painted("9ad13c", .6f) }); break;
             case "bolt": Box(.26f, "e8f6ff", 2.2f, Vector3.Zero, .6f); Box(.16f, "8f9be8", 1.8f, new(0, 0, .26f), .2f); Box(.1f, "7fd4ff", 1.8f, new(0, 0, .46f), .9f); break;
             case "bolt.great": Box(.46f, "e8f6ff", 2.4f, Vector3.Zero, .6f); Box(.3f, "8f9be8", 2, new(.1f, .1f, .42f), .2f); Box(.2f, "7fd4ff", 2, new(-.1f, 0, .74f), .9f); break;
+            case "burr": Box(.3f, "7a5a86", .3f, Vector3.Zero, .6f); Box(.24f, "e8b04a", .8f, Vector3.Zero, .1f); break;
             case "knife": { var k = BoxModel.Create("weapon.twinblade"); k.Rotation = new(-Mathf.Pi / 2, 0, 0); k.Scale = Vector3.One * .8f; n.AddChild(k); break; }
             default: { var a = BoxModel.Create("weapon.arrow"); a.Scale = Vector3.One * (kind == "arrow" ? 1.1f : 1.5f); n.AddChild(a); break; }
         }
