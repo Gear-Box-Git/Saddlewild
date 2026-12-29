@@ -51,6 +51,8 @@ public sealed class Hero : Actor
     public bool Interact;
     /// <summary>Every mount this hero has tamed, at most four.</summary>
     public readonly List<MountRecord> Stable = [];
+    /// <summary>Seconds left in which a friend can help this fallen hero up, and how far along that is, 0 to 1.</summary>
+    public float DownLeft, Help;
     /// <summary>What is left of a lunge towards a target, or negative without one.</summary>
     public float LungeGap = -1;
     /// <summary>The number of the last command the host has handled.</summary>
@@ -91,6 +93,8 @@ public sealed class Enemy : Actor
 {
     public required EnemyDef Kind; public EnemyMood Mood; public Vector3 Home, WanderTo; public int Pack;
     public Hero? Target; public AttackDef? Attack; public float AttackTime, Wait, AttackWait, OrbitSign = 1, GoneFor, BurnTick; public bool Struck, Tumbling;
+    /// <summary>How many heroes its health allows for, and its health against one.</summary>
+    public int Crowd = 1, HealthAlone;
     public Vector3 AttackDirection;
     public AttackDef? LastAttack; public int Phase = 1, Sent; public float Poise, Roar, SinceCall = 99, Blocked, Detour, Lost;
     public bool Boss => Kind.Rank == EnemyRank.Boss;

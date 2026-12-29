@@ -340,6 +340,7 @@ public sealed class HeroSystem : ISimSystem
     {
         if (h.DefeatedLeft <= 0) { h.DefeatedLeft = 3; h.Action = default; h.Leaping = false; if (h.Riding is { } m) { m.Rider = null; m.State = MountState.Following; h.Riding = null; } }
         MoveBody(ctx, h, Angles.Approach(Angles.Flat(h.Velocity), Vector3.Zero, 20 * Dt), h.Velocity.Y, 25, 1, false, StepUp);
+        if (h.DownLeft > 0) { h.DefeatedLeft = 1; return; }          // a friend may yet come: see FriendSystem
         h.DefeatedLeft -= Dt; if (h.DefeatedLeft > 0) return;
         h.Health = h.MaxHealth; h.Potions = 3; h.DefeatedLeft = 0; h.SafeLeft = 2; Rescue(ctx, h, "defeated", h.Campfire);
     }

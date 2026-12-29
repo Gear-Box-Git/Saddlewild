@@ -67,11 +67,15 @@ public sealed partial class PlayerInput : Node
         var b = _latched; _latched = 0;
         bool both = Map.TapAndHold;
         foreach (var c in ControlMap.All) if (c.Button != 0 && (KeyDown(Map.Code(c.Id, false)) || !(both && c.Button is Buttons.Interact or Buttons.Potion) && PadDown(Map.Code(c.Id, true)))) b |= c.Button;
-        // One pad button for both: a tap interacts, a hold drinks.
-        if (both && PadDown(Map.Code("Interact", true))) { _downHeld += SimConst.Dt; if (_downHeld > 0.35f && !_downUsed) { b |= Buttons.Potion; _downUsed = true; } }
+        // One pad button for both: a tap interacts, a hold drinks. Beside a fallen friend, holding it helps them instead.
+        if (both && HoldInteracts && PadDown(Map.Code("Interact", true))) { b |= Buttons.Interact; _downHeld = SimConst.Dt; _downUsed = true; }
+        else if (both && PadDown(Map.Code("Interact", true))) { _downHeld += SimConst.Dt; if (_downHeld > 0.35f && !_downUsed) { b |= Buttons.Potion; _downUsed = true; } }
         else { if (_downHeld > 0 && !_downUsed) b |= Buttons.Interact; _downHeld = 0; _downUsed = false; }
         return b;
     }
+
+    /// <summary>Set while there is something to hold the Interact button for.</summary>
+    public bool HoldInteracts { get; set; }
 
     /// <summary>Stick or WASD, x right and y back, at most length one.</summary>
     public Vector2 Move()

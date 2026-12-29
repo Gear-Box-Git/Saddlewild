@@ -7,6 +7,7 @@ This project follows [semantic versioning](https://semver.org).
 - Menus for skills, the smithy, the bag, the journal, friends and settings, and a screen to choose who you are. They work with a pad, the keyboard or the mouse.
 - Every key and pad button can be changed, sticks can be swapped, and music and effects have their own loudness.
 - Skill points: spend them in the skills menu and take them back by a campfire. Saddle Strike is the first skill whose ranks do something.
+- With friends: help each other up when one falls, and creatures that last longer against more of you. The console server can remove a player.
 - The fourth main quest, which ends the story of Marrow Ford with Mother Snapper, and five side quests. The reeve, a retired racer and the miller have moved in, and the smith has found her forge.
 - Marrow Ford is a real town: gates, a bell tower, an inn, a smithy, stables, houses, gardens and an orchard. Twenty-seven packs live in its valley, from level 1 by the camp to level 7 by the lake.
 - Snapper Hollow, the first dungeon: a nursery, a spitters' ledge, an egg store and an arena, open to the sky.
