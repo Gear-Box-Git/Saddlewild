@@ -25,7 +25,7 @@
       { "name": "thrust", "windup": 0.55, "active": 0.14, "recovery": 0.6, "range": 2.7, "arcDegrees": 34, "power": 0.1, "poseKey": "thrust", "soundKey": "bandit.windup", "blockable": true, "cooldown": 1.8, "knock": 4 },
       { "name": "sweep", "windup": 0.7, "active": 0.18, "recovery": 0.75, "range": 2.4, "arcDegrees": 190, "power": 0.12, "poseKey": "sweep", "soundKey": "bandit.windup", "blockable": true, "cooldown": 2.2, "knock": 7 },
       { "name": "vault", "windup": 0.75, "active": 0.4, "recovery": 0.9, "range": 1.6, "arcDegrees": 110, "power": 0.15, "poseKey": "vault", "soundKey": "bandit.vault", "blockable": false, "lunge": 5.5, "minRange": 3, "cooldown": 3.0, "knock": 6 } ] },
-  { "id": "enemy.mother_snapper", "nameKey": "enemy.mother_snapper", "region": "MarrowFord", "rank": "Boss", "healthScale": 1.0, "damageScale": 0.6, "moveSpeed": 4.4, "calmable": false, "lootTable": "loot.mother_snapper",
+  { "id": "enemy.mother_snapper", "nameKey": "enemy.mother_snapper", "region": "MarrowFord", "rank": "Boss", "healthScale": 1.0, "damageScale": 0.7, "moveSpeed": 4.4, "calmable": false, "lootTable": "loot.mother_snapper",
     "voice": "mother", "halfWidth": 1.45, "halfLength": 1.2, "height": 2.9, "sight": 17, "leash": 25, "poise": 14, "phases": [0.67, 0.34],
     "attacks": [
       { "name": "snap", "windup": 0.65, "active": 0.16, "recovery": 1.0, "range": 3.0, "arcDegrees": 100, "power": 0.13, "poseKey": "snap", "soundKey": "mother.windup", "blockable": true, "lunge": 3.6, "cooldown": 1.5, "knock": 8, "weight": 1.5 },
