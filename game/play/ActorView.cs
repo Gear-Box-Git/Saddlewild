@@ -64,7 +64,7 @@ public sealed partial class ActorView : Node3D
         float off = middle.DistanceTo(lens + line * along), want = along > .85f ? 0 : Mathf.Clamp((1.9f - off) / .8f, 0, 1) * .8f;
         _thin = Mathf.MoveToward(_thin, want, delta * 5); Model.SetFade(MathF.Max(_faded, MathF.Round(_thin * 16) / 16));
     }
-    float _thin;
+    float _thin, _airFor;
 
     public void Flash(float amount = 1) => _flash = amount;
     float _faded; public void Fade(float amount) { if (amount == _faded) return; _faded = amount; Model.SetFade(MathF.Max(amount, MathF.Round(_thin * 16) / 16)); }
@@ -114,13 +114,15 @@ public sealed partial class ActorView : Node3D
 
     void DrawMount(Mount m, float delta)
     {
-        if (!m.Grounded && MathF.Abs(m.Velocity.Y) > 2) Anim.SetLocomotion(m.Velocity.Y > 0 ? "jump" : "fall");
+        bool wings = m.Kind.Wingbeats > 0, aloft = wings && !m.Grounded && !m.InWater; if (aloft) _airFor += delta; else { if (_airFor > .5f && m.Grounded && Anim.Action is null) Anim.PlayAction("land"); _airFor = 0; }
+        if (aloft) Anim.SetLocomotion(m.Doing == MountDoing.Dropping && m.ChargeWindup <= 0 ? "dive" : "glide", 0, m.Doing == MountDoing.Dropping ? .08f : .2f); else if (wings && m.InWater) Anim.SetLocomotion("swim", SpeedNow);
+        else if (!m.Grounded && MathF.Abs(m.Velocity.Y) > 2) Anim.SetLocomotion(m.Velocity.Y > 0 ? "jump" : "fall");
         else if (m.Charging) Anim.SetLocomotion("charge", SpeedNow, .05f);
         else if (SpeedNow > 7) Anim.SetLocomotion("run", SpeedNow); else if (SpeedNow > 3.4f) Anim.SetLocomotion("trot", SpeedNow); else if (SpeedNow > .4f) Anim.SetLocomotion("walk", SpeedNow); else Anim.SetLocomotion(Resting(m), 0, .2f);
         var f = Angles.Forward(m.Yaw) * .9f; float ahead = _land.GroundAt(m.Feet.X + f.X, m.Feet.Z + f.Z), behind = _land.GroundAt(m.Feet.X - f.X, m.Feet.Z - f.Z);
         float slope = m.Grounded && !m.InWater ? Mathf.Clamp(MathF.Atan2(ahead - behind, 1.8f), -.5f, .5f) : Mathf.Clamp(m.Velocity.Y * .03f, -.3f, .3f);
         _pitch += (slope - _pitch) * (1 - MathF.Exp(-7 * delta));
-        Anim.SetLean(Mathf.Clamp(m.YawRate * SpeedNow * .0095f, -.36f, .36f), _pitch, m.YawRate);
+        Anim.SetLean(Mathf.Clamp(m.YawRate * SpeedNow * (aloft ? .02f : .0095f), aloft ? -.6f : -.36f, aloft ? .6f : .36f), _pitch, m.YawRate);
     }
 
     static string Resting(Mount m) => m.State switch

@@ -11,6 +11,8 @@ public sealed partial class ChaseCamera : Camera3D
     public bool ReducedMotion;
     /// <summary>How firmly the view swings in behind a mount when the player leaves it alone.</summary>
     public float Trail = 2.4f;
+    /// <summary>On the wing: further back, and looking down a little more, so the land below shows.</summary>
+    public bool Aloft; float _aloft;
     public float Yaw, Pitch = -.17f;
     float _distance = 5, _pulled = 5, _alone = 9, _trauma, _kick, _time; Vector3 _pivot; bool _started; float _lookAhead;
 
@@ -26,7 +28,7 @@ public sealed partial class ChaseCamera : Camera3D
     {
         _time += delta; _alone = look.LengthSquared() > 1e-8f ? 0 : _alone + delta;
         Yaw = Mathf.Wrap(Yaw - look.X, -Mathf.Pi, Mathf.Pi); Pitch = Mathf.Clamp(Pitch - look.Y, -1.25f, .75f);
-        float speed = new Vector2(velocity.X, velocity.Z).Length();
+        float speed = new Vector2(velocity.X, velocity.Z).Length(); _aloft += ((Aloft ? 1 : 0) - _aloft) * (1 - MathF.Exp(-1.6f * delta));
         if (fight is { } foes && _alone > .7f)
         {   // in a fight the enemies matter more than the road: keep the middle of them ahead, and let small shifts pass
             var to = foes - feet; float off = Mathf.Wrap(MathF.Atan2(-to.X, -to.Z) - Yaw, -Mathf.Pi, Mathf.Pi), slack = .35f, ease = Smooth((_alone - .7f) / 1.2f) * Mathf.Clamp(new Vector2(to.X, to.Z).Length() / 5, 0, 1);
@@ -37,14 +39,14 @@ public sealed partial class ChaseCamera : Camera3D
         {   // ease round behind; never when the rider turns to face the lens, which would spin the view
             float off = Mathf.Wrap(heading - Yaw, -Mathf.Pi, Mathf.Pi), ease = Smooth((_alone - .7f) / 1.2f) * Mathf.Clamp(speed / 13, 0, 1);
             if (MathF.Abs(off) < 2.3f) Yaw += off * (1 - MathF.Exp(-Trail * ease * delta));
-            Pitch += (-.19f - Pitch) * (1 - MathF.Exp(-.8f * ease * delta));
+            Pitch += (-.19f - .2f * _aloft - Pitch) * (1 - MathF.Exp(-.8f * ease * delta));
         }
         var want = feet + new Vector3(0, riding ? 2.25f : 1.55f, 0);
         if (!_started || _pivot.DistanceTo(want) > 12) { _pivot = want; _started = true; }
         float flat = 1 - MathF.Exp(-(charging ? 13 : 18) * delta), up = 1 - MathF.Exp(-9 * delta);
         _pivot = new(_pivot.X + (want.X - _pivot.X) * flat, _pivot.Y + (want.Y - _pivot.Y) * up, _pivot.Z + (want.Z - _pivot.Z) * flat);
 
-        float target = riding ? 6.6f + speed / 13 * .7f : fight is null ? 5.1f : 6.1f; _distance += (target - _distance) * (1 - MathF.Exp(-3.5f * delta));
+        float target = riding ? 6.6f + speed / 13 * .7f + 2.2f * _aloft : fight is null ? 5.1f : 6.1f; _distance += (target - _distance) * (1 - MathF.Exp(-3.5f * delta));
         // With a wall close behind, climb and look down over the hero instead of pressing into their back.
         float lift = 0, most = 0;
         for (int i = 0; i < 5; i++)
