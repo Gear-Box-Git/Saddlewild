@@ -30,7 +30,7 @@ A scripted player finishes all of Marrow Ford in 53 to 68 minutes and leaves it 
 
 One run swings by half an hour on luck alone, and anything new on the map changes the luck, so judge by a dozen runs, not one.
 
-The second row carries Marrow Ford's measured pace over to regions that do not exist. It is a projection, not a measurement.
+The second row carries Marrow Ford's pace over to the later regions. It is a projection. The whole story as played, below, ends at level 19 or 20 after about 15 hours.
 
 ## After the story
 `Beyond.Play` in `Sim/Balance` plays the Far Reach: every fight is fought, every way between is charged for at a mount's pace with a person's wandering.
@@ -57,19 +57,23 @@ XP is counted in ordinary creatures of the hero's level. All of Marrow Ford, wit
 Fernreach, measured the same way with one run of each class: worth 350 to 375 (fights 285 to 306, quests 41, places 26), 60 to 64 script minutes, about 2.3 hours for a person. A hero who arrives at level 8 leaves at 11. Before the level 10 gate of `quest.main.06` there is always something to do: eight runs from level 8 spent no time only waiting for a level, runs from level 7 about 15 minutes, and from level 6 far more.
 
 ### The whole story, played
-`story` plays all six regions from a new character. These are 12 runs, 4 classes in 3 region orders, at commit `b76f9ba`. 11 reached the ending, all at level 19, after 14.1 to 16.3 estimated hours for a person. In the other, a Fletcher's scripted player rode in circles in Copperhold; it now steps off and fights, but that run has not been repeated.
+`story` plays all six regions from a new character. These are 12 runs, 4 classes in 3 region orders, on the game as of commit `42c419e`. They reach the ending at level 19, one of them at 20, after 14.1 to 15.7 estimated hours for a person, 14.9 on average. At most 10 scripted minutes of a run go on beating packs only to gain levels, where it used to be about 2 hours.
 
-| Region | Level in, out | Hours, person | Script minutes | Of those, waiting for a level |
-|---|---|---|---|---|
-| Marrow Ford | 1, 5.6 | 1.3 | 30 | 3 |
-| Fernreach | 5.6, 10.8 | 3.4 | 96 | 61 |
-| Rustlands first | 10.8, 13 | 2.3 | 61 | 9 |
-| Belltide first | 11, 14 | 3.1 | 89 | 44 |
-| Whitehorn first | 10.5, 15 | 4.0 | 116 | 69 |
-| A second or third shard | | 1.8-2.0 | 48-52 | 0 |
-| Copperhold | 16.6, 19 | 3.4 | 99 | 32 |
+One of the 12, a Stormhand, was played again. The first time the scripted player forgot where frost moss grows, and stood in Last Lantern until time ran out. The moss was on its ledge, so a person would not be stopped. The other 11 were played before that fix to the script.
 
-The length and the last level fit the brief, but about 2 of every 7 scripted hours go on beating packs only to gain levels. (Marrow Ford has since been filled: all 12 runs of `first` leave at level 8, with 0 to 4 minutes of waiting. The table has not been run again.) That time should become things to do, in longer quests, places and dungeons, not more XP for each. Wanted, in creatures' worth: Marrow Ford 190 after level 5 (done), Fernreach 80 before its level 10 gate, Belltide 130, Whitehorn 100, Copperhold 90. Belltide and Whitehorn should also start lower for a hero who comes there first.
+| Region | Level in, out (average) | Hours, person | Most minutes waiting for a level |
+|---|---|---|---|
+| Marrow Ford | 1, 8 | 2.4 | 3 |
+| Fernreach | 8, 11 | 2.3 | 0 |
+| Rustlands first | 11, 13 | 2.2 | 8 |
+| Belltide first | 11, 14 | 2.9 | 0 |
+| Whitehorn first | 11, 13.5 | 2.7 | 0 |
+| Rustlands later | 14.8, 16.4 | 1.9 | 0 |
+| Belltide later | 14, 16.6 | 3.1 | 0 |
+| Whitehorn later | 15, 17 | 2.5 | 0 |
+| Copperhold | 17.7, 19.1 | 2.6 | 0 |
+
+`bosses`, at the same commit: all seven, each at its own level, take a careful player of any class 3.1 to 5.4 minutes on foot or on an Emberjack, and are won at least 83% of the time. The one exception is a mounted Warden against Tidemaw, 2.9 minutes.
 
 **Whitehorn**, one run of each class: from level 10, worth 455 to 500 creatures in 60 to 81 minutes of scripted play, ending at level 13 with no time spent only waiting for a level; from level 15, worth 395 to 405 in 53 to 65 minutes, ending at 17. That is about 2 to 2.8 hours for the person described above. The Pale Antler, at a hero's level of 11, takes 4.0 to 5.7 minutes and is won at least 6 times in 8; at 12, 3.4 to 4.8 minutes, won every time.
 
