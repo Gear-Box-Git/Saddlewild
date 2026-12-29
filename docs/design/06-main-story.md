@@ -83,7 +83,7 @@ For 400, places give about 26, quests 42, the boss 15 and taming 5. **The other 
 |---|---|---|
 | Rustlands | `level` 10-13, `upTo` 16-17 | 13, `upTo` 18 |
 | Belltide | `level` 12-14, `upTo` 17-18 | 14, `upTo` 18 |
-| Whitehorn | `level` 13-15, `upTo` 18-19 | 15, `upTo` 20 |
+| Whitehorn | `level` 12-13, `upTo` 18-19 | 12, `upTo` 20 |
 
 Within a region, give the later places the higher numbers, so it still gets harder as you go.
 

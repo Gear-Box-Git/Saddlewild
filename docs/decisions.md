@@ -2,6 +2,8 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Whitehorn starts at level 11 to 14, not 14 to 16**, so that it can be the first shard region. Its main quests now take in the roads, Ram Stair and all of both dungeons instead of paying more for each creature.
+- **2026-12-29. A creature knocked more than 6 metres down goes home** unless the hero follows it down. One archer under a cliff could keep Snowblind Camp from ever being cleared.
 - **2026-12-29. The Far Reach is part of the same world, over a causeway east of the keep, and never locked.** Rival: a separate map behind a portal. One land means one save, one network and one set of rules, and you can see it from the coast. It has no edge a rider will meet: the land goes on for some thirty kilometres, and creatures gain a level every 400 m.
 - **2026-12-29. What answers in the Far Reach is never explained.** The new bell asks and waits; out there somebody has been doing the same for much longer. Dorrit says there is no last bell, only the next one. An endless place needs a reason that does not promise an ending.
 - **2026-12-29. Bells, hoards and echoes last for as long as the world stays open, and are not saved.** What a hero has done is saved: bells answered, the furthest league, the fire they wake at. Coming back another evening finds the bells silent again, which is what an endless place is for.
@@ -15,7 +17,7 @@ Newest first. Each entry says what was decided and why.
 - **2026-12-29. Places you have not found are question marks with a level; towns and dungeons are always named.** There is something to discover, and nobody rides into a level 18 place unwarned.
 - **2026-12-29. A breed is looks and a home, nothing else.** A breed that ran faster would make three of four wrong. You see which it is before you tame it, and each lives in the region its coat suits, so collecting them means travelling. Breed 0 is the look from before, so mounts in old saves stay as they were.
 - **2026-12-29. Tack is built once and fitted to each mount by its measurements** (`tools/models/tack.py`), so a new piece appears on all four.
-- **2026-12-29. Whitehorn's packs are level 13 to 15 and follow the hero up to 18 or 19**, so the region can come second, third or fourth. An ordinary place there is not easier than its dungeons, only shorter.
+- **2026-12-29. Whitehorn's packs are level 12 or 13 and follow the hero up to 18 or 19**, so the region can come second, third or fourth. An ordinary place there is not easier than its dungeons, only shorter.
 - **2026-12-29. Snow leaves grass showing.** A slope of plain white has no scale; patches of green show which way it runs.
 - **2026-12-29. The tide has gone out in the Belltide Sea, so the story can be walked.** Sandbars join the harbour, the wreck and Tidemaw's pool. Rival: isles that need a Pondback, which would stop anyone who has not tamed one. The outer isles still ask for a swim or a mount.
 - **2026-12-29. Tidemaw is fought in a wading pool, not in deep water.** Every class, on foot or riding, then has all its moves. Scripted players of each class won all their fights both ways, in about 3 to 5 minutes.
