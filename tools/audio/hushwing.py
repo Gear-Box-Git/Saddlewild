@@ -1,4 +1,4 @@
-"""The Hushwing: round, soft hoots on notes of the score, and a harsh cry only when it dives. Its wings are nearly silent, so a beat is a push of air."""
+"""The Hushwing: round, whistled hoots like a scops owl's, on notes of the score and well above any snapper, and a harsh cry only when it dives. Its wings are nearly silent, so a beat is a push of air."""
 from catalog import sound
 from dsp import *
 from instruments import *
@@ -33,7 +33,7 @@ def screech(rng, sec, a, top, b):
 @sound("hushwing.idle", 4, lufs=-26, caption="[Hushwing hoots softly]", **HW)
 def _(rng):
     x = np.zeros(n(1.2))
-    top = hz((69, 66, 69, 74)[int(rng.integers(4))])
+    top = hz((76, 74, 78, 81)[int(rng.integers(4))])
     place(x, hoot(rng, .22, top, top * .98), 0, .6)
     place(x, hoot(rng, .6, top, top * .93), .34 + rng.uniform(0, .06), 1)
     return fade(x)
@@ -42,8 +42,8 @@ def _(rng):
 @sound("hushwing.happy", 3, lufs=-20, caption="[Hushwing trills happily]", **HW)
 def _(rng):
     x = np.zeros(n(.95))
-    place(x, trill(rng, .34, hz(74), hz(78), rng.uniform(15, 19)), 0, .8)
-    place(x, trill(rng, .42, hz(78), hz(81), rng.uniform(18, 22)), .36, 1)
+    place(x, trill(rng, .34, hz(81), hz(86), rng.uniform(15, 19)), 0, .8)
+    place(x, trill(rng, .42, hz(86), hz(90), rng.uniform(18, 22)), .36, 1)
     return fade(x)
 
 
@@ -51,8 +51,8 @@ def _(rng):
 def _(rng):
     """Reply to player.whistle, A then D."""
     x = np.zeros(n(1.2))
-    place(x, hoot(rng, .24, hz(69), hz(69), .12, .2), 0, .8)
-    place(x, hoot(rng, .75, hz(74), hz(73), .10 + rng.uniform(0, .04), .15), .3, 1)
+    place(x, hoot(rng, .24, hz(81), hz(81), .12, .2), 0, .8)
+    place(x, hoot(rng, .75, hz(86), hz(85), .10 + rng.uniform(0, .04), .15), .3, 1)
     return fade(x)
 
 
@@ -67,7 +67,7 @@ def _(rng):
 def _(rng):
     x = np.zeros(n(1.3))
     for i in range(2):
-        place(x, hoot(rng, .4, hz(69 - 3 * i), hz(64 - 3 * i), .3 + rng.uniform(0, .1)), .5 * i, 1 - .25 * i)
+        place(x, hoot(rng, .4, hz(83 - 2 * i), hz(79 - 2 * i), .3 + rng.uniform(0, .1)), .5 * i, 1 - .25 * i)
     return fade(x)
 
 
@@ -79,7 +79,7 @@ def _(rng):
 @sound("hushwing.retreat", 1, lufs=-18, caption="[Hushwing retreats]", **HW)
 def _(rng):
     x = np.zeros(n(1.9))
-    for i, m in enumerate((74, 69, 66)):
+    for i, m in enumerate((90, 86, 81)):
         place(x, hoot(rng, .42 + .1 * i, hz(m), hz(m - 3), .16), .5 * i, 1 - .15 * i)
     return fade(x)
 
