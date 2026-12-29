@@ -107,9 +107,10 @@ public class QuestTests
         Assert.True(State(h, "quest.main.04") == QuestState.Done, $"at {h.Feet} on step {QuestLog.View(Db.Get<QuestDef>(new("quest.main.04")), h.Facts).Step}");
     }
 
-    [Fact] public void TheWholeOfMarrowFordCanBePlayed()
+    [Theory, InlineData(HeroClass.Warden), InlineData(HeroClass.Fletcher), InlineData(HeroClass.Stormhand), InlineData(HeroClass.Slipknife)]
+    public void TheWholeOfMarrowFordCanBePlayed(HeroClass kind)
     {
-        var (w, h) = Story.Create(CharacterSave.Fresh("a", HeroClass.Warden), WorldSave.Fresh("w", FirstField.Seed)); var bot = new StoryBot(w, h); int t = 0, falls = 0;
+        var (w, h) = Story.Create(CharacterSave.Fresh("a", kind), WorldSave.Fresh("w", FirstField.Seed)); var bot = new StoryBot(w, h); int t = 0, falls = 0;
         for (; t < 60 * 5400 && Db.All<QuestDef>().Any(q => State(h, q.Id.Value) != QuestState.Done); t++) { h.Input = bot.Next(); w.Step(); foreach (var e in w.Events) if (e is ActorDefeated d && d.Actor == h.Id) falls++; }
         Assert.True(t < 60 * 5400, $"level {h.Level} at {h.Feet} after {falls} falls: " + string.Join(", ", QuestLog.All(Db, h.Facts).Where(v => v.State != QuestState.Done).Select(v => $"{v.Def.Id} {v.State} step {v.Step}")));
     }
