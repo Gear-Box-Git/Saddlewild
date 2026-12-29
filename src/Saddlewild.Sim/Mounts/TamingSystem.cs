@@ -14,8 +14,11 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
     public const float Reach = 3, OfferRange = 7, CalmPace = 3;
     const float EatSeconds = 1.1f, HandReach = 1.75f, Grace = 0.3f, Roam = 9, BushRegrows = 90;
 
-    sealed class Home { public required MountDef Kind; public Vector3 At; public int Level, Guards; public bool Trapped; public EntityId Now; public float Empty; }
-    sealed class Bush { public required ForageDef Kind; public Vector3 At; public EntityId Now; public float Empty; }
+    sealed class Home { public required MountDef Kind; public Vector3 At; public int Level, Guards; public bool Trapped; public EntityId Now; public float Empty; public Sleep Sleep; }
+    sealed class Bush { public required ForageDef Kind; public Vector3 At; public EntityId Now; public float Empty; public Sleep Sleep; }
+    /// <summary>Those from data are taken away while everyone is far off, so a big world costs nothing.</summary>
+    enum Sleep : byte { Never, Awake, Asleep }
+    const float Wakes = 140, Dozes = 190;
     readonly List<Home> _homes = []; readonly List<Bush> _bushes = []; readonly List<Mount> _won = [];
 
     public Mount AddHome(SimContext ctx, string mount, Vector3 at, int level, bool trapped = false, int guards = 0)
@@ -25,6 +28,24 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
     public Forage AddBush(SimContext ctx, string kind, Vector3 at)
     {
         var b = new Bush { Kind = content.Get<ForageDef>(new(kind)), At = at }; _bushes.Add(b); return Grow(ctx, b);
+    }
+
+    /// <summary>All the wild places in data/mounts. Nothing appears until someone comes near.</summary>
+    public void AddFromData(Func<float, float, Vector3> ground)
+    {
+        foreach (var d in content.All<WildDef>())
+        {
+            foreach (var p in d.Homes) _homes.Add(new() { Kind = content.Get<MountDef>(d.Mount), At = ground(p.X, p.Y), Level = d.Level, Sleep = Sleep.Asleep });
+            foreach (var p in d.Bushes) _bushes.Add(new() { Kind = content.Get<ForageDef>(d.Forage), At = ground(p.X, p.Y), Sleep = Sleep.Asleep });
+        }
+    }
+    /// <summary>True while there is nothing more to do for it, because it is asleep.</summary>
+    static bool Dozing(SimContext ctx, Vector3 at, EntityId now, ref Sleep sleep, out bool wakes)
+    {
+        wakes = false; if (sleep == Sleep.Never) return false;
+        if (sleep == Sleep.Asleep) { if (!Near(ctx, at, Wakes)) return true; sleep = Sleep.Awake; wakes = true; return false; }
+        if (Near(ctx, at, Dozes) || ctx.Find(now) is not { } a) return false;
+        ctx.Actors.Remove(a); sleep = Sleep.Asleep; return true;
     }
 
     Mount Appear(SimContext ctx, Home h)
@@ -200,11 +221,13 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
     {
         foreach (var b in _bushes)
         {
+            if (Dozing(ctx, b.At, b.Now, ref b.Sleep, out bool wakes)) continue; if (wakes) { Grow(ctx, b); continue; }
             if (ctx.Find(b.Now) is not null) continue;
             if ((b.Empty += 1) > BushRegrows || b.Empty > 15 && Wanted(ctx, b.At)) Grow(ctx, b);
         }
         foreach (var h in _homes)
         {
+            if (Dozing(ctx, h.At, h.Now, ref h.Sleep, out bool wakes)) continue; if (wakes) { Appear(ctx, h); continue; }
             if (ctx.Find(h.Now) is not null) continue;
             // A snared one comes back only for someone who still has no mount, so nobody in a party goes without.
             if (h.Trapped ? (h.Empty += 1) > 15 && Wanted(ctx, h.At) : (h.Empty += 1) > 300 && !Near(ctx, h.At, 60)) Appear(ctx, h);

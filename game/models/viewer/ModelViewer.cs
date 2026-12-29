@@ -7,7 +7,7 @@ namespace Saddlewild.Game.Models.Viewer;
 
 /// <summary>Draws models and clips to a picture, for checking art without playing. See tools/models/README.md.
 /// Each row after "--" is subject:clip:frames[:turn]. A subject is a class (warden, fletcher, stormhand, slipknife),
-/// emberjack, wild, a short name below, any model id such as enemy.snapper, or a class riding: warden@emberjack.
+/// emberjack, cragram, wild, a short name below, any model id such as enemy.snapper, or a class riding: warden@emberjack.
 /// With only "test" after "--" it checks every model and clip instead.</summary>
 public sealed partial class ModelViewer : Node3D
 {
@@ -28,7 +28,7 @@ public sealed partial class ModelViewer : Node3D
         var rows = args.Skip(1).DefaultIfEmpty("warden:idle:4").Select(a => a.Split(':')).ToArray();
         var size = GetViewport().GetVisibleRect().Size;
         int most = rows.Max(r => int.Parse(r[2]));
-        bool big = rows.Any(r => r[0] == "enemy.snow_ogre" || r[0].Contains("ember") || r[0].Contains("hush") || r[0].Contains("wild"));
+        bool big = rows.Any(r => r[0] == "enemy.snow_ogre" || r[0].Contains("cragram") || r[0].Contains("ember") || r[0].Contains("hush") || r[0].Contains("wild"));
         float cell = big ? 4.2f : 2.7f, high = big ? 3.4f : 2.6f; if (rows.Any(r => r[0] == "mother")) (cell, high) = (6.6f, 4.6f); if (rows.Any(r => r[0] == "enemy.pale_antler")) (cell, high) = (6.8f, 6.2f);
         var tilt = Basis.FromEuler(new Vector3(-.3f, 0, 0));
         for (int r = 0; r < rows.Length; r++)
@@ -105,7 +105,7 @@ public sealed partial class ModelViewer : Node3D
 
     static void Subject(Node3D stand, string what, string clip, float at)
     {
-        if (what.StartsWith("weapon.", StringComparison.Ordinal))
+        if (what.StartsWith("weapon.", StringComparison.Ordinal) || what.StartsWith("forage.", StringComparison.Ordinal))
         {
             var w = BoxModel.Create(what);
             w.Position = new(0, .85f, 0);
@@ -140,6 +140,7 @@ public sealed partial class ModelViewer : Node3D
         "snapper" => BoxModel.Create("enemy.snapper"),
         "spitter" or "bruiser" => BoxModel.Create("enemy.snapper_" + what),
         "mother" => BoxModel.Create("enemy.mother_snapper"),
+        "cragram" => BoxModel.Create("mount.cragram"), "wild_cragram" => BoxModel.Create("mount.cragram", null, "tack", "barding", "bell"),
         "hushwing" => BoxModel.Create("mount.hushwing"),
         "hare" or "boar" => BoxModel.Create("enemy.fraught_" + what),
         "bandit" => BoxModel.Create("enemy.reed_bandit"),
@@ -164,7 +165,7 @@ public sealed partial class ModelViewer : Node3D
     {
         m.AutoAdvance = false;
         var a = m.Animator!;
-        if (clip.StartsWith("ride", StringComparison.Ordinal) || clip is "idle" or "walk" or "trot" or "run" or "charge" or "back" or "strafe_l" or "strafe_r" or "fall" or "sit" or "rest" or "eat" or "glide" or "dive")
+        if (clip.StartsWith("ride", StringComparison.Ordinal) || clip is "climb" or "cling" or "slide" or "idle" or "walk" or "trot" or "run" or "charge" or "back" or "strafe_l" or "strafe_r" or "fall" or "sit" or "rest" or "eat" or "glide" or "dive")
         {
             a.SetLocomotion(clip, 0, 0);
             a.Seek(at);

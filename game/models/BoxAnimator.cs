@@ -212,11 +212,11 @@ public sealed class BoxAnimator
 
     void Fire(AnimData.Clip c, float from, float to)
     {
-        if (to <= from) return;
+        if (to < from) (from, to) = (to, from); if (to == from) return;          // walking backwards down a cliff
         foreach (var (t, name, foot) in c.Events)
         {
             // A loop is checked a whole length ahead, so an event at the seam fires once.
-            if ((t > from && t <= to) || (from == 0 && t == 0) || (c.Loop && t + c.Length > from && t + c.Length <= to))
+            if ((t > from && t <= to) || (from == 0 && t == 0) || (c.Loop && (t + c.Length > from && t + c.Length <= to || t - c.Length > from && t - c.Length <= to)))
             {
                 if (foot >= 0 && _stepped < _steps.Length) _steps[_stepped++] = foot;
                 Cue?.Invoke(name);

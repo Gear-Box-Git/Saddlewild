@@ -14,6 +14,8 @@ public sealed partial class ChaseCamera : Camera3D
     /// <summary>On the wing: further back, and looking down a little more, so the land below shows.</summary>
     public bool Aloft; float _aloft;
     public float Yaw, Pitch = -.17f;
+    /// <summary>Going up a cliff: look up to where it leads.</summary>
+    public bool Climbing;
     float _distance = 5, _pulled = 5, _alone = 9, _trauma, _kick, _time; Vector3 _pivot; bool _started; float _lookAhead;
 
     public void Jolt(float amount) => _trauma = MathF.Min(1, _trauma + amount);
@@ -41,7 +43,9 @@ public sealed partial class ChaseCamera : Camera3D
             if (MathF.Abs(off) < 2.3f) Yaw += off * (1 - MathF.Exp(-Trail * ease * delta));
             Pitch += (-.19f - .2f * _aloft - Pitch) * (1 - MathF.Exp(-.8f * ease * delta));
         }
+        if (Climbing && _alone > .7f) Pitch += (.24f - Pitch) * (1 - MathF.Exp(-1.3f * Smooth((_alone - .7f) / 1.2f) * delta));
         var want = feet + new Vector3(0, riding ? 2.25f : 1.55f, 0);
+        var clear = Basis.FromEuler(new(0, heading, 0)).Z; _off = Mathf.MoveToward(_off, Climbing ? 1 : 0, delta * 3); want += clear * (1.3f * _off);          // stand off a cliff, or its cubes fill the view
         if (!_started || _pivot.DistanceTo(want) > 12) { _pivot = want; _started = true; }
         float flat = 1 - MathF.Exp(-(charging ? 13 : 18) * delta), up = 1 - MathF.Exp(-9 * delta);
         _pivot = new(_pivot.X + (want.X - _pivot.X) * flat, _pivot.Y + (want.Y - _pivot.Y) * up, _pivot.Z + (want.Z - _pivot.Z) * flat);
@@ -55,8 +59,8 @@ public sealed partial class ChaseCamera : Camera3D
             if (room >= MathF.Min(3.4f, _distance)) break;
         }
         _rise += (lift - _rise) * (1 - MathF.Exp(-(lift > _rise ? 7 : 2.5f) * delta));
-        var basis = Basis.FromEuler(new(Pitch - _rise, Yaw, 0)); var back = basis.Z; var side = basis.X * (riding ? .75f : .55f);
-        float open = Clear(_pivot, side, side.Length()); var from = _pivot + side * (open / side.Length());
+        var basis = Basis.FromEuler(new(Pitch - _rise, Yaw, 0)); var back = basis.Z; _shoulder += ((Climbing && basis.X.Dot(clear) < -.25f ? -1 : 1) - _shoulder) * (1 - MathF.Exp(-4 * delta)); var side = basis.X * ((riding ? .75f : .55f) * _shoulder);
+        float wide = side.Length(); var from = wide < .02f ? _pivot : _pivot + side * (Clear(_pivot, side, wide) / wide);
         float reach = Clear(from, back, _distance);
         _pulled = reach < _pulled ? reach : _pulled + (reach - _pulled) * (1 - MathF.Exp(-5 * delta));     // in at once, out gently
         var at = from + back * _pulled;
@@ -68,7 +72,7 @@ public sealed partial class ChaseCamera : Camera3D
         float fov = 62 + (ReducedMotion ? 0 : Mathf.Clamp((speed - 6) / 7, 0, 1) * 7 + (charging ? 9 : 0) - _kick);
         Fov += (fov - Fov) * (1 - MathF.Exp(-(charging ? 12 : 5) * delta));
     }
-    float _rise;
+    float _rise, _off, _shoulder = 1;
     /// <summary>How far back the camera could stand if it looked this way, up to five metres.</summary>
     public float Room(float yaw) => Clear(_pivot, Basis.FromEuler(new(-.2f, yaw, 0)).Z, 5);
     static float Smooth(float t) { t = Mathf.Clamp(t, 0, 1); return t * t * (3 - 2 * t); }
