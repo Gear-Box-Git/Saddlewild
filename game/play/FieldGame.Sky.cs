@@ -10,7 +10,7 @@ namespace Saddlewild.Game.Play;
 /// <summary>Turns the world's clock and weather into light, rain, sound and thunder round the player.</summary>
 public sealed partial class FieldGame
 {
-    WeatherView _weather = null!; Weather _air; OmniLight3D _lantern = null!; SoundBank.LoopHandle? _rainLoop, _windLoop, _nightLoop; float _thunder = 6, _rumble = -1, _leafy, _skyWait; Region _region; bool _softFlashes;
+    WeatherView _weather = null!; Weather _air; OmniLight3D _lantern = null!; SoundBank.LoopHandle? _rainLoop, _windLoop, _nightLoop; float _thunder = 6, _rumble = -1, _leafy, _skyWait; Region _skyRegion; bool _softFlashes;
 
     void StartSky()
     {
@@ -21,10 +21,10 @@ public sealed partial class FieldGame
     void DrawSky(Vector3 at, float delta)
     {
         double days = SkyView.Forced?.Days ?? _world.Context.Now;
-        if ((_skyWait -= delta) <= 0) { _skyWait = .3f; _region = _world.Terrain.Generator is ReachGenerator r ? r.RegionAt(_world.Terrain.Seed, at.X, at.Z) : Region.MarrowFord; }
+        if ((_skyWait -= delta) <= 0) { _skyWait = .3f; _skyRegion = _world.Terrain.Generator is ReachGenerator r ? r.RegionAt(_world.Terrain.Seed, at.X, at.Z) : Region.MarrowFord; }
         // Crossing into another region's weather takes some seconds, like walking into rain.
-        _air = Weather.Between(_air, SkyView.Forced is { } f ? Weather.Of(f.Kind) : _world.Sky.WeatherAt(days, _region), 1 - MathF.Exp(-.35f * delta)); _leafy = Mathf.MoveToward(_leafy, _region == Region.Fernreach ? 1 : 0, delta * .2f);
-        _sky.Set(days, _air); _weather.Follow(_camera.GlobalPosition, _air, _leafy, _region is Region.MarrowFord or Region.Fernreach ? Mathf.Clamp(_sky.Night * 1.6f - .6f, 0, 1) : 0, MathF.Min(delta, .1f));
+        _air = Weather.Between(_air, SkyView.Forced is { } f ? Weather.Of(f.Kind) : _world.Sky.WeatherAt(days, _skyRegion), 1 - MathF.Exp(-.35f * delta)); _leafy = Mathf.MoveToward(_leafy, _skyRegion == Region.Fernreach ? 1 : 0, delta * .2f);
+        _sky.Set(days, _air); _weather.Follow(_camera.GlobalPosition, _air, _leafy, _skyRegion is Region.MarrowFord or Region.Fernreach ? Mathf.Clamp(_sky.Night * 1.6f - .6f, 0, 1) : 0, MathF.Min(delta, .1f));
         // Every hero carries a little light of their own, so the ground ahead can always be read.
         _lantern.Position = at + Vector3.Up * 2.4f; _lantern.LightEnergy = .85f * _sky.Night; _lantern.Visible = _sky.Night > .03f;
         void Hear(SoundBank.LoopHandle? l, float v) { if (l is not null) l.Volume = v; }
