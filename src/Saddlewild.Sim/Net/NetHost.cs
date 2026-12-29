@@ -17,7 +17,7 @@ public sealed class NetHost : ISession
         public int Id; public Stage Stage; public JoinRequest? Asked; public Hero? Hero; public Mount? Mount; public uint Since;
         public readonly SentInput[] Inputs = new SentInput[Ring]; public readonly bool[] Has = new bool[Ring];
         public uint Newest; public SentInput Last; public Buttons Rescue; public int Missed, Margin = NoMargin; public float Behind;
-        public readonly Dictionary<EntityId, float> Known = []; public readonly Queue<(uint Number, IHeroCommand Command)> Commands = new(); public float Allowance;
+        public readonly Dictionary<EntityId, float> Known = []; public readonly Queue<(uint Number, IHeroCommand Command)> Commands = new(); public float Allowance; public int BagSent = -1, ChestSent = -1;
     }
     const int NoMargin = 127;
 
@@ -87,7 +87,7 @@ public sealed class NetHost : ISession
         foreach (var p in _peers.Values)
         {
             if (p.Stage != Stage.Playing) { if (ctx.Tick - p.Since > PatienceTicks) { Refuse(p, "The host waited too long for an answer."); } continue; }
-            Tell(p); if ((ctx.Tick + (uint)p.Id) % Protocol.TicksPerSnapshot == 0) Show(p);
+            Tell(p); Pack(p); if ((ctx.Tick + (uint)p.Id) % Protocol.TicksPerSnapshot == 0) Show(p);
             if ((ctx.Tick - p.Since) % (Protocol.KeepEverySeconds * SimConst.TicksPerSecond) == 0 && ctx.Tick != p.Since) Return(p, Channel.Bulk);
         }
         foreach (var s in ctx.Projectiles) _lastShot = Math.Max(_lastShot, s.Id.Value);
@@ -228,6 +228,14 @@ public sealed class NetHost : ISession
         if (_gone.Count == 0) return;
         _w.Clear(); _w.U8((byte)Msg.Gone); _w.U32(ctx.Tick); _w.Var((ulong)_gone.Count); foreach (var id in _gone) { _w.Id(id); p.Known.Remove(id); }
         _net!.Send(p.Id, Channel.Events, _w.Written);
+    }
+
+    /// <summary>Their things, whenever those change. Not part of Show, which has to stay small.</summary>
+    void Pack(Peer p)
+    {
+        if (p.Hero!.Items is not { } mine || mine.Version == p.BagSent) return;
+        _w.Clear(); _w.U8((byte)Msg.Bag); _w.U32(p.Hero.LastCommand); BagCodec.Write(_w, mine, mine.ChestVersion != p.ChestSent); p.BagSent = mine.Version; p.ChestSent = mine.ChestVersion;
+        _net!.Send(p.Id, Channel.Bulk, _w.Written);
     }
 
     void Show(Peer p)

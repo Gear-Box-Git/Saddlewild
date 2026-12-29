@@ -49,7 +49,7 @@ public static class Online
         }
         SimWorld world; Sim.Actors.Hero hero;
         if (own is not null) (world, hero) = own(); else { (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create(); if (Character is { } c) HeroSave.Apply(hero, c, world, Home); }
-        hero.Name = Name; var host = new NetHost(world, hero) { WorldId = Home }; if (HostPort is not null) Open(host); return host;
+        hero.Name = Name; world.Context.Loot = new((ulong)DateTime.UtcNow.Ticks); var host = new NetHost(world, hero) { WorldId = Home }; if (HostPort is not null) Open(host); return host;
     }
 
     /// <summary>Ends a session and keeps the character. Takes up to a second, while a friend's host sends the last of it.</summary>

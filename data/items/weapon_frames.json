@@ -1,0 +1,7 @@
+{ "kind": "weaponFrame", "items": [
+  {"id": "weapon.mace", "keepClear": [[-3, -3, -3, 6, 5, 6]]},
+  {"id": "weapon.sword", "keepClear": [[-3, -3, -3, 6, 5, 6]]},
+  {"id": "weapon.staff", "keepClear": [[-3, -3, -3, 6, 6, 6]]},
+  {"id": "weapon.twinblade", "keepClear": [[-3, -2, -3, 6, 3, 6]]},
+  {"id": "weapon.bow", "keepClear": [[-3, -2, -3, 6, 4, 6], [-1, -16, 2, 2, 32, 18], [-2, -2, -20, 4, 4, 40]]}
+] }

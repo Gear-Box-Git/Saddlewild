@@ -1,0 +1,12 @@
+{ "kind": "item", "items": [
+  {"id": "cube.skysteel", "nameKey": "item.cube.skysteel", "kind": "Cube", "stack": 999, "cube": "Skysteel"},
+  {"id": "cube.copper", "nameKey": "item.cube.copper", "kind": "Cube", "stack": 999, "cube": "Copper"},
+  {"id": "cube.oak", "nameKey": "item.cube.oak", "kind": "Cube", "stack": 999, "cube": "Oak"},
+  {"id": "cube.saddle_gold", "nameKey": "item.cube.saddle_gold", "kind": "Cube", "stack": 999, "cube": "SaddleGold"},
+  {"id": "material.scrap", "nameKey": "item.material.scrap", "kind": "Material", "stack": 999},
+  {"id": "potion.red", "nameKey": "item.potion.red", "kind": "Potion", "stack": 999},
+  {"id": "food.ember_pepper", "nameKey": "item.food.ember_pepper", "kind": "Food", "stack": 999},
+  {"id": "food.frost_moss", "nameKey": "item.food.frost_moss", "kind": "Food", "stack": 999},
+  {"id": "food.lantern_lily", "nameKey": "item.food.lantern_lily", "kind": "Food", "stack": 999},
+  {"id": "food.moonmoth", "nameKey": "item.food.moonmoth", "kind": "Food", "stack": 999}
+] }

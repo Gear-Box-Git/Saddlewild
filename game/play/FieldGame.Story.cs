@@ -7,7 +7,7 @@ using Saddlewild.Sim.Save;
 
 namespace Saddlewild.Game.Play;
 
-/// <summary>The real game on top of the field: people, talks, quests and saving. "-- --story" until the opening is complete.</summary>
+/// <summary>The real game on top of the field: people, talks, quests and saving. "-- --field" starts the old practice field instead.</summary>
 public sealed partial class FieldGame
 {
     bool _story; SaveStore? _store; Autosave? _autosave; DialoguePanel _talk = null!; QuestCard _card = null!; PeopleView _people = null!; string? _note; bool _toldTrouble; StoryBot? _reader;
@@ -63,8 +63,8 @@ public sealed partial class FieldGame
 
     void Follow(float delta)
     {
-        if (_reader is not null && _frame % 150 == 0) _talk.Press();
-        _people.Refresh(delta); _card.Refresh(delta); _hud.Visible = !_talk.Open && !_paused; _card.Visible = !_talk.Open;
+        if (_reader is not null && _frame % 50 == 0) _talk.Press();
+        _people.Refresh(delta); _card.Down = _taming.Card.Covers; _card.Refresh(delta); _hud.Visible = !_talk.Open && !_paused; _card.Visible = !_talk.Open;
         if (_store?.Problem is { } why && !_toldTrouble) { _toldTrouble = true; _hud.Banner("Could not save", why); } else if (_store?.Problem is null) _toldTrouble = false;
     }
 

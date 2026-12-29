@@ -36,7 +36,7 @@ public sealed partial class TamingView : Node3D
     void Clear(Dictionary<EntityId, BoxModel> all, Predicate<EntityId> over)
     {
         _gone.Clear(); foreach (var id in all.Keys) if (over(id)) _gone.Add(id);
-        foreach (var id in _gone) { if (IsInstanceValid(all[id])) all[id].QueueFree(); all.Remove(id); if (Views.TryGetValue(id, out var v) && v.Actor is Hero) { v.Offering = false; Hands(v, true); } }
+        foreach (var id in _gone) { var held = Views.TryGetValue(id, out var v) && v.Actor is Hero; if (IsInstanceValid(all[id])) { if (held) v!.Model.Detach(all[id]); all[id].QueueFree(); } all.Remove(id); if (held) { v!.Offering = false; Hands(v, true); } }
     }
     /// <summary>The weapon is put away while food is held out.</summary>
     void Hold(Hero h, Mount m)
@@ -66,7 +66,7 @@ public sealed partial class TamingView : Node3D
     {
         switch (e)
         {
-            case Foraged f: Sound.PlayAt("ui.loot", Conv.View(f.At)); Cubes.Burst(Conv.View(f.At), Vector3.Up * 2, 16, 4, .14f, Leaf); if (f.Player == Hero.Id) Hud.Pop(Conv.View(f.At) + Vector3.Up, $"+{f.Count}", "ember peppers", new("ff9a56"), 34); break;
+            case Foraged f: Sound.PlayAt("ui.loot", Conv.View(f.At)); Cubes.Burst(Conv.View(f.At), Vector3.Up * 2, 16, 4, .14f, Leaf); break;
             case MountFreed f when Views.TryGetValue(f.Mount, out var v): Sound.PlayAt("hit.block", v.Feet); Cubes.Burst(v.Feet + Vector3.Up * .8f, Vector3.Up * 2, 34, 6, .2f, Wood); v.Anim.PlayAction("happy"); break;
             case MountStartled s when Views.TryGetValue(s.Mount, out var v): v.Anim.PlayAction("alert"); Sound.PlayAt("emberjack.tired", v.Feet); Cubes.Puff(v.Feet, Vector3.Zero, 8); if (s.Player == Hero.Id) Hud.Refuse(s.Why); break;
             case FoodOffered o when Views.TryGetValue(o.Mount, out var v): v.Anim.PlayAction("alert"); Sound.PlayAt("emberjack.idle", v.Feet); break;
