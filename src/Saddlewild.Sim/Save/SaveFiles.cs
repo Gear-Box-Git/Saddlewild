@@ -34,8 +34,21 @@ public sealed class SaveFiles<T>(SaveFormat<T> format, string folder, Func<T, Gu
             var copies = Copies(home); int number = copies.Count == 0 ? 1 : copies[0].Number + 1;
             string path = Path.Combine(home, number.ToString("D8", CultureInfo.InvariantCulture) + End), part = path + ".part";
             using (var f = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None)) { f.Write(bytes); f.Flush(flushToDisk: true); }
-            File.Move(part, path); copies.Insert(0, (number, path)); Prune(copies);
+            Name(part, path); copies.Insert(0, (number, path)); Prune(copies);
         }
+    }
+
+    /// <summary>Virus scanners and backup programs may hold a new file for a moment.</summary>
+    static void Name(string part, string path)
+    {
+        for (int tries = 0; ; tries++) try { File.Move(part, path); return; } catch (Exception e) when (e is IOException or UnauthorizedAccessException && tries < 4 && !File.Exists(path)) { Thread.Sleep(40); }
+    }
+
+    /// <summary>Holds this character or world for as long as the result is kept, or null if another running copy of the game has it. The system lets go when the game ends, however it ends.</summary>
+    public IDisposable? Claim(Guid id)
+    {
+        try { string home = Home(id); Directory.CreateDirectory(home); return new FileStream(Path.Combine(home, "playing"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
 
     void Prune(List<(int Number, string Path)> copies)
@@ -111,6 +124,10 @@ public sealed class SaveStore : IDisposable
         Worlds = new(SaveFormats.World, Path.Combine(folder, "worlds"), s => s.Id);
     }
 
+    IDisposable? _mine;
+    /// <summary>Asks to be the one that saves this character. False if another copy of the game is playing it: two would write over each other's progress.</summary>
+    public bool Claim(CharacterSave who) { _mine?.Dispose(); return (_mine = Characters.Claim(who.Id)) is not null; }
+
     public void Put(CharacterSave save) => Put(save.Id, () => Characters.Write(save));
     public void Put(WorldSave save) => Put(save.Id, () => Worlds.Write(save));
     void Put(Guid id, Action write)
@@ -129,5 +146,5 @@ public sealed class SaveStore : IDisposable
     }
     /// <summary>Waits until everything asked for so far is on disk. Call when leaving.</summary>
     public bool Flush(int milliseconds = 10000) { Task t; lock (_gate) t = _worker; return t.Wait(milliseconds) && Problem is null; }
-    public void Dispose() => Flush();
+    public void Dispose() { Flush(); _mine?.Dispose(); _mine = null; }
 }

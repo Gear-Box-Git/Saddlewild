@@ -73,7 +73,7 @@ public sealed class TalkSystem(IContentDb content)
     public static Vector3 PlaceOf(SimContext ctx, NpcDef n)
     {
         var c = n.At(ctx.Content);
-        return new(c.X, (ctx.World as World.VoxelWorld)?.GroundAt(c.X, c.Y) ?? 0, c.Y);
+        return ctx.World is World.VoxelWorld land ? land.StandingAt(c.X, c.Y) : new(c.X, 0, c.Y);
     }
     /// <summary>The nearest person this hero could talk to now, for the prompt and for the button.</summary>
     public NpcDef? Near(SimContext ctx, Hero h)

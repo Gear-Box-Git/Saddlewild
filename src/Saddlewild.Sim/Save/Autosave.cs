@@ -18,7 +18,7 @@ public sealed class Autosave(SaveStore store, CharacterSave character, WorldSave
         if (!_due) for (int i = 0; i < w.Events.Count; i++) if (Matters(w.Events[i], h)) { _due = true; break; }
         if (_since >= Every || _due && _since >= Gap) Now(h);
     }
-    static bool Matters(ISimEvent e, Hero h) => e switch
+    internal static bool Matters(ISimEvent e, Hero h) => e switch
     {
         LevelledUp l => l.Hero == h.Id, QuestStarted q => q.Hero == h.Id, QuestAdvanced q => q.Hero == h.Id, QuestCompleted q => q.Hero == h.Id, PlaceFound p => p.Hero == h.Id,
         MountTamed t => t.Player == h.Id, HeroReturned r => r.Hero == h.Id,
