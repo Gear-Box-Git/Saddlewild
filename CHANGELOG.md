@@ -4,6 +4,10 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Marrow Ford is a real town: gates, a bell tower, an inn, a smithy, stables, houses, gardens and an orchard. Twenty-seven packs live in its valley, from level 1 by the camp to level 7 by the lake.
+- Snapper Hollow, the first dungeon: a nursery, a spitters' ledge, an egg store and an arena, open to the sky.
+- Mother Snapper, the first boss: three phases, waves to jump, marked ground to leave, and a rush that ends badly for her if a pillar is in the way. She has her own voice, music and health bar.
+- Campfires: reach one and you will wake there. Big creatures are solid now, and creatures need to see you before they attack.
 - Loot: creatures drop weapon cubes, scrap, potions and gear in five rarities. Everyone nearby gets their own, and it flies to them.
 - Gear for five slots, a bag of 40 places, and a chest that catches whatever does not fit.
 - Weapon cubes: up to 32 placed by hand on any weapon. They show on it and change speed, damage, handling and mounted power. The screens for this come next.

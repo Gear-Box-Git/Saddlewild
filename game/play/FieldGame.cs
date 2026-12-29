@@ -156,6 +156,7 @@ public sealed partial class FieldGame : Node3D
         if (_story && _talk.Open) look = new(TalkTurn(delta), 0);
         var at = riding is null ? me.Feet : _views[riding.Id].Feet;
         _camera.Follow(at, Conv.View(_hero.Velocity), riding?.Yaw ?? _hero.Yaw, riding is not null, riding is { Charging: true }, look, delta, _frameFights ? Foes() : null);
+        me.Visible = _camera.Reach > 1.5f; if (riding is not null) _views[riding.Id].Visible = me.Visible;          // pressed against a wall, see past yourself
         _terrain.Follow(at); _terrain.OpenLeaves(_camera.Reach); _sky.Follow(at, delta); _cubes.Step(delta); _loot.Step(delta, at + Vector3.Up * 1.1f); Ambient(delta, at); _taming.Refresh(delta); Prompts(); DrawBoss(delta); _hud.Refresh(delta); if (_story) Follow(delta);
         if (scripted) Capture(); if (_trial) Judge(); if (Online.For > 0 && _time > Online.For) Tell();
     }
