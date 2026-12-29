@@ -3,6 +3,8 @@ using System.Numerics;
 using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Content;
+using Saddlewild.Sim.Progression;
 using Saddlewild.Sim.Items;
 
 var north = new Vector2(0, -1);
@@ -38,6 +40,14 @@ foreach (bool foot in new[] { true, false }) foreach (float skill in new[] { 0.3
     var r = Enumerable.Range(0, 16).AsParallel().Select(s => Fight(pack, skill, foot, s, c)).ToArray();
     Console.WriteLine($"{(foot ? "on foot" : "mounted")}, pack {pack} of {r[0].Size}    skill {skill:0.00} {r.Count(x => x.Won) / 16.0,8:0%} {r.Average(x => x.Time),8:0.0} {r.Average(x => x.Lost),12:0%} {r.Average(x => x.Time) / r[0].Size,12:0.0}");
 } }
+
+Console.WriteLine("\nSKILL POINTS, level 20: damage a second against sturdy snappers, compared with no points spent");
+foreach (var c in Enum.GetValues<HeroClass>())
+{
+    float Dps(bool ranks, int path, int foes) => Enumerable.Range(0, 8).AsParallel().Average(s => Output(c, ranks, path, foes, s));
+    float one = Dps(false, -1, 1), four = Dps(false, -1, 4); string Row(bool ranks, int path) => $"{Dps(ranks, path, 1) / one - 1,6:+0%;-0%} /{Dps(ranks, path, 4) / four - 1,5:+0%;-0%}"; var b = new SkillBook(ContentDb.Load(), c); var paths = b.Nodes.Where(n => n.Column == SkillColumn.Path).Select(n => n.Id.Value[5..]).ToArray();
+    Console.WriteLine($"{c,-12} (one foe / four)   all ranks {Row(true, -1)}   {paths[0]} {Row(false, 0)}   {paths[1]} {Row(false, 1)}   ranks and {paths[0]} {Row(true, 0)}   ranks and {paths[1]} {Row(true, 1)}");
+}
 
 Console.WriteLine("\nWEAPON CUBES, 32 of one kind   one snapper, attacks only    pack of 5 on foot    pack of 5 mounted");
 foreach (int kind in new[] { -1, 0, 1, 2, 3 })
@@ -85,6 +95,15 @@ static (int Swings, int Hits, float Time) Duel(string tuning, int seed, int kind
     var bot = new FieldBot(w, h, kind == -2 ? 0.5f : 0.95f, (uint)seed + 1) { OnFootOnly = true, AimError = skills ? 0.3f : 0.7f }; int swings = 0, hits = 0, i = 0;
     for (; i < 60 * 60 && e.Alive; i++) { h.Input = bot.Next(); if (!skills) h.Input = h.Input with { Held = h.Input.Held & (Buttons.Attack | Buttons.Dodge) }; w.Step(); foreach (var x in w.Events) { if (x is ActionStarted a && a.Actor == h.Id) swings++; if (x is DamageDealt d && d.Hit.Target == e.Id) hits++; } }
     return (swings, hits, i / 60f);
+}
+static float Output(HeroClass c, bool ranks, int path, int foes, int seed)
+{
+    var (w, h, m) = FirstField.Create((uint)seed, packs: false, kind: c); w.Context.Actors.Remove(m); h.Companion = null; h.Level = 20; HeroStats.Refresh(h); h.Health = h.MaxHealth; var b = h.Skills!; b.Respec();
+    if (ranks) foreach (var n in b.Nodes.Take(4)) while (b.Raise(n.Id, 20) is null) { } if (path >= 0) b.Raise(b.Nodes.Where(n => n.Column == SkillColumn.Path).ElementAt(path).Id, 20);
+    for (int i = 0; i < foes; i++) { var e = w.AddEnemy("enemy.snapper", 20, w.OnGround(i * 2 - 3, -4 - i % 2), 1); e.MaxHealth = e.Health = 10_000_000; }
+    var bot = new FieldBot(w, h, 0.8f, (uint)seed + 1) { OnFootOnly = true, AimError = 0.3f, Pack = 1 }; long dealt = 0;
+    for (int i = 0; i < 60 * 60; i++) { h.Health = h.MaxHealth; h.Input = bot.Next(); w.Step(); foreach (var x in w.Events) if (x is DamageDealt d && d.Hit.Attacker == h.Id) dealt += d.Hit.Damage; }
+    return dealt / 60f;
 }
 static (bool Won, float Time, double Lost, int Size) Fight(int pack, float skill, bool foot, int seed, HeroClass c = HeroClass.Warden, int kind = -1)
 {

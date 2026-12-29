@@ -44,7 +44,7 @@ A recipe is a row in `data/recipes`: where it is made (`Campfire` or `Smith`), w
 - **Meals** are items with a `meal`: minutes, and shares of health, armour, potion healing and mount recovery. One at a time, never in a fight, and never damage. What is left of a meal is saved.
 - **Gear** comes out at the maker's own level with the rarity and gifts in its row. It must cost more scrap than breaking it down returns; a test checks that.
 - **Ingredients** grow in patches: `data/forage` says what, where and how many. `SimWorld.AddPatchesFromData` finds each plant open, dry ground. They grow back after 90 seconds. A new plant needs a row in `data/mounts/forage.json`, a model `forage.<name>`, an icon, and the texts `forage.<name>` and `forage.<name>.pick`.
-- **Foraging**, in the skills menu, gives a 20% chance per rank of one more each time.
+- **Foraging**, in the skills menu, gives a 15% chance per rank of one more each time.
 
 ## Tack
 

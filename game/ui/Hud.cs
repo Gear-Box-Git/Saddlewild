@@ -108,6 +108,7 @@ public sealed partial class Hud : Control
         DrawSetTransform(new(size.X / 2, y), 0, Vector2.One * k);
         if (_refused > 0) Pill(_refusal, null, 0, MathF.Min(1, _refused * 3), -76);
         if (Prompt is { } p) Pill(p, Prompt2, PromptButton, 1, 0);
+        if (!ride && Hero.Alive && (Hero.Climbing || Hero.Arms < 1)) { Icon("climbing", new(-142, 58, 32, 32)); Bar(new(-100, 68, 200, 12), Hero.Arms, Hero.Arms < .25f ? Gold : Teal); }
         if (Captions && _captionLeft > 0) Pill($"[{_caption}]", null, 0, MathF.Min(1, _captionLeft * 3), -152);
         if (_bannerLeft > 0)
         {

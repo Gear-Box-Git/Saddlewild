@@ -76,7 +76,7 @@ public class CraftTests
         var grown = Db.All<PatchDef>().Select(p => Db.Get<ForageDef>(p.Forage).Food).Append(new("food.ember_pepper")).ToHashSet(); foreach (var r in Db.All<RecipeDef>().Where(r => r.At == Station.Campfire)) Assert.All(r.Needs, n => Assert.Contains(n.Item, grown));
     }
 
-    [Theory] [InlineData(0, 2, 2)] [InlineData(5, 3, 3)] [InlineData(2, 2, 3)]
+    [Theory] [InlineData(0, 2, 2)] [InlineData(5, 2, 3)] [InlineData(2, 2, 3)]
     public void ForagersFindMore(int rank, int least, int most)
     {
         var (w, h) = Cook(10); for (int i = 0; i < rank; i++) Assert.Null(h.Skills!.Raise(new("adventure.foraging"), 10)); var got = new List<int>();

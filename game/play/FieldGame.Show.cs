@@ -33,6 +33,23 @@ public sealed partial class FieldGame
     {
         _hero.Health = _hero.MaxHealth; int t = _frame; return new(_world.Context.Tick, _foes == 1 && t is > 60 and < 64 ? Buttons.Interact : _foes == 2 && t % 40 < 3 ? Buttons.Attack : 0, default, _camera.Yaw, 0);
     }
+    /// <summary>The "travel" recording: up the nearest cliff by hand, then off it with the glider.</summary>
+    bool _travel;
+    void StartTravel()
+    {
+        _travel = true; _show = [75, 110, 150, 190, 250, 330, 450, 560]; _hero.Level = 12; _world.Context.Actors.RemoveAll(a => a is Enemy or Mount); _hero.Companion = null; while (_hero.Skills!.Raise(new("adventure.climbing"), 12) is null) { }
+        for (int ring = 10; ring < 900; ring += 6) for (int i = 0; i < 48; i++)
+        {
+            float x = MathF.Round(ring * MathF.Cos(i * .131f)), z = MathF.Round(ring * MathF.Sin(i * .131f)), low = _world.Terrain.GroundAt(x, z), up = _world.Terrain.GroundAt(x, z - 3) - low;
+            if (low < _world.Terrain.WaterLevel || up is < 5 or > 9 || MathF.Abs(_world.Terrain.GroundAt(x, z - 6) - low - up) > 1 || MathF.Abs(_world.Terrain.GroundAt(x, z + 3) - low) > .6f) continue;
+            GD.Print($"cliff of {up} m at {x}, {z}"); _hero.Place(_world.OnGround(x, z + 1), 0); _camera.Yaw = .5f; return;
+        }
+    }
+    InputFrame Travelling()
+    {
+        int t = _frame; _hero.Health = _hero.MaxHealth; if (t == 400) { _hero.Place(_hero.Feet + new System.Numerics.Vector3(0, 30, 0), 0); _hero.Grounded = false; }
+        Buttons b = t is > 45 and < 90 or > 415 and < 419 ? Buttons.Jump : 0; return new(_world.Context.Tick, b, t < 400 ? new(0, -1) : new(t > 520 ? .7f : 0, -.7f), _camera.Yaw, 0);
+    }
     InputFrame Showing()
     {
         int t = _frame - ShowFrom, i = t / ShowEvery, into = t % ShowEvery; Buttons b = t < 0 ? 0 : i switch { 0 when into % 34 < 3 => Buttons.Attack, 1 when into < 3 => Buttons.Skill1, 2 when into < 3 => _hero.Riding is null ? Buttons.Skill2 : Buttons.AltSkill, 3 when into < 3 => Buttons.Skill3, 4 when into < 3 => Buttons.Skill4, _ => 0 };
