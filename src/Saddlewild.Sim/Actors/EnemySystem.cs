@@ -51,10 +51,11 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
             case EnemyMood.Alert: Face(e, e.Target!.Feet, 9); if (e.Wait <= 0) e.Mood = EnemyMood.Fight; break;
             case EnemyMood.Fight: want = Around(e, e.Boss ? Stalk(ctx, e) : Fight(ctx, e)); break;
             case EnemyMood.Return:
-                want = Angles.FlatUnit(e.Home - e.Feet, Vector3.Zero) * e.Kind.MoveSpeed * 1.2f; e.Health = Math.Min(e.MaxHealth, e.Health + Math.Max(1, e.MaxHealth / 60));
+                bool home = Angles.Flat(e.Home - e.Feet).Length() < 2, over = !e.Boss || e.Lost > GiveUp;
+                want = home ? Vector3.Zero : Angles.FlatUnit(e.Home - e.Feet, Vector3.Zero) * e.Kind.MoveSpeed * 1.2f; if (over) e.Health = Math.Min(e.MaxHealth, e.Health + Math.Max(1, e.MaxHealth / 60));
                 want = Around(e, want); e.Lost += Dt;
-                if (e.Lost > 9) e.Place(e.Home, e.Yaw);                       // something is in the way and nobody is looking
-                if (Angles.Flat(e.Home - e.Feet).Length() < 2) { e.Mood = EnemyMood.Idle; e.Health = e.MaxHealth; e.Lost = 0; Settle(ctx, e); } break;
+                if (e.Lost > 9 && !home) e.Place(e.Home, e.Yaw);                       // something is in the way and nobody is looking
+                if (home && over) { e.Mood = EnemyMood.Idle; e.Health = e.MaxHealth; e.Lost = 0; Settle(ctx, e); } break;
         }
         if (e.PinnedUntil > ctx.Tick && e.Attack is not { Style: AttackStyle.Rush }) want = Vector3.Zero; else want += Apart(ctx, e);
         flat = Angles.Approach(flat, want, (e.Attack is null ? 26 : 700) * Dt); var before = e.Feet;
@@ -77,7 +78,11 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
 
     void Notice(SimContext ctx, Enemy e)
     {
-        if (e.Mood == EnemyMood.Return) return;
+        if (e.Mood == EnemyMood.Return)
+        {   // a boss is slow to believe that it has won
+            if (e.Boss && e.Lost < GiveUp && Other(ctx, e) is { } again) { e.Target = again; e.Mood = EnemyMood.Fight; e.Lost = 0; }
+            return;
+        }
         if (!e.Boss && e.Target is { Alive: false } fallen)
             foreach (var a in ctx.Actors) if (a is Hero { Alive: true } next && next != fallen && Vector3.Distance(next.Feet, e.Feet) < 30) { e.Target = next; e.Attack = null; break; }          // their friend is still fighting
         if (e.Target is { } t && (!t.Alive || Angles.Flat(e.Feet - e.Home).Length() > e.Kind.Leash || Vector3.Distance(t.Feet, e.Feet) > 45 || e.Boss && Angles.Flat(t.Feet - e.Home).Length() > e.Kind.Leash + 1.5f))
@@ -120,7 +125,7 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
         Face(e, t.Feet, 8);
         AttackDef? pick = null;
         foreach (var a in e.Kind.Attacks)
-            if (gap <= a.Range + a.Lunge * 0.8f - 0.2f && gap >= a.MinRange) { pick = a; if (ctx.Random.NextFloat() < 0.5f) break; }
+            if (gap <= Within(e, a) && gap >= a.MinRange) { pick = a; if (ctx.Random.NextFloat() < 0.5f) break; }
         if (pick is not null && e.AttackWait <= 0 && e.Grounded && t.DodgeLeft <= 0 && _sinceAttack > 0.45f && Attackers(ctx, t, out bool boss) < (boss ? 1 : AttackersAtOnce)
             && MathF.Abs(Angles.Wrap(Angles.Of(to) - e.Yaw)) < 0.6f)
         {
@@ -128,14 +133,18 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
             ctx.Events.Add(new ActionStarted(ctx.Tick, e.Id, new(pick.Name), pick.Windup)); return Vector3.Zero;
         }
         bool ranged = e.Kind.Attacks[0].Projectile;
-        float near = ranged ? 8 : e.AttackWait <= 0.4f ? 1.6f : 4.2f, far = ranged ? 12 : near + 1.2f, speed = e.Kind.MoveSpeed;
+        float reach = Within(e, e.Kind.Attacks[0]) - 0.05f; bool ready = e.AttackWait <= 0.4f;       // once ready, it comes close enough for its first attack
+        float near = ranged ? 8 : ready ? MathF.Min(1.6f, reach * 0.8f) : e.Kind.Standoff, far = ranged ? 12 : ready ? MathF.Min(near + 1.2f, reach) : near + 1.2f, speed = e.Kind.MoveSpeed;
         if (ctx.Random.NextFloat() < 0.004f) e.OrbitSign = -e.OrbitSign;
         var side = new Vector3(-toward.Z, 0, toward.X) * e.OrbitSign;
         if (gap > far + 5) return toward * speed * 1.25f;
         if (gap > far) return (toward + side * 0.35f) * speed;
         if (gap < near) return (-toward * (ranged ? 1 : 0.6f) + side * 0.5f) * speed * 0.7f;
-        return side * speed * 0.45f;
+        return side * speed * e.Kind.Circling;
     }
+
+    /// <summary>The widest gap between the two bodies at which this attack is worth starting. A blow without a lunge is measured from the middle of whoever strikes it.</summary>
+    static float Within(Enemy e, AttackDef a) => a.Range + a.Lunge * 0.8f - 0.2f - (a is { Lunge: <= 0, Projectile: false, Style: AttackStyle.Strike } ? e.HalfWidth : 0);
 
     /// <summary>A boss is not counted, but beside one the rest hold back.</summary>
     static int Attackers(SimContext ctx, Hero t, out bool boss)

@@ -7,7 +7,7 @@ namespace Saddlewild.Game.Models.Viewer;
 
 /// <summary>Draws models and clips to a picture, for checking art without playing. See tools/models/README.md.
 /// Each row after "--" is subject:clip:frames[:turn]. A subject is a class (warden, fletcher, stormhand, slipknife),
-/// emberjack, wild, snapper, spitter, bruiser, mother, a weapon id, or a class riding: warden@emberjack.
+/// emberjack, wild, snapper, spitter, bruiser, mother, hare, boar, bandit, a weapon id, or a class riding: warden@emberjack.
 /// With only "test" after "--" it checks every model and clip instead.</summary>
 public sealed partial class ModelViewer : Node3D
 {
@@ -125,7 +125,7 @@ public sealed partial class ModelViewer : Node3D
             if (c.Length > 2) Act(rider, c[2], at);
             return;
         }
-        var m = what is "emberjack" or "wild" or "snapper" or "spitter" or "bruiser" or "mother" ? Beast(what) : Hero(what);
+        var m = what is "emberjack" or "wild" or "snapper" or "spitter" or "bruiser" or "mother" or "hare" or "boar" or "bandit" ? Beast(what) : Hero(what);
         stand.AddChild(m);
         var both = clip.Split('+');
         Show(m, both[0], at);
@@ -137,6 +137,8 @@ public sealed partial class ModelViewer : Node3D
         "snapper" => BoxModel.Create("enemy.snapper"),
         "spitter" or "bruiser" => BoxModel.Create("enemy.snapper_" + what),
         "mother" => BoxModel.Create("enemy.mother_snapper"),
+        "hare" or "boar" => BoxModel.Create("enemy.fraught_" + what),
+        "bandit" => BoxModel.Create("enemy.reed_bandit"),
         "wild" => BoxModel.Create("mount.emberjack", null, "tack"),
         _ => BoxModel.Create("mount.emberjack"),
     };

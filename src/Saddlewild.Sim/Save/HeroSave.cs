@@ -17,7 +17,7 @@ public static class HeroSave
         Facts = new Dictionary<string, int>(h.Facts.All), TrackedQuest = h.Tracked, PlayedSeconds = playedSeconds, SavedAt = DateTime.UtcNow,
         Stable = [.. h.Stable.OrderBy(m => m.Id == h.Companion?.Record ? 0 : 1)],            // the one in use comes first
         // A fall or a fight in progress is not a place to come back to.
-        Place = new(world, h.Alive && h.Grounded && !h.InWater && h.Riding is null ? h.Feet : h.Alive ? h.LastSafe : h.Campfire, h.Yaw, h.Campfire),
+        Place = PlaceOf(h, world),
     };
 
     /// <summary>Puts the saved character into a hero that has just been added to the world. Returns them to where they were, if it is the same world and still free.</summary>
@@ -31,6 +31,9 @@ public static class HeroSave
         h.Place(Free(world, h, p.Feet) ?? h.Campfire, float.IsFinite(p.Yaw) ? p.Yaw : 0); h.AimYaw = h.Yaw; h.LastSafe = h.Feet;
         if (h.Companion is { } m) MountSystem.BringClose(world.Context, m, h, 4);
     }
+
+    /// <summary>Where they will wake: here, or the last safe ground.</summary>
+    public static SavedPlace PlaceOf(Hero h, Guid world) => new(world, h.Alive && h.Grounded && !h.InWater && h.Riding is null ? h.Feet : h.Alive ? h.LastSafe : h.Campfire, h.Yaw, h.Campfire);
 
     /// <summary>The land may have changed since the save. The same spot if it is free, the ground there if that is close, or nothing.</summary>
     static Vector3? Free(SimWorld world, Hero h, Vector3 at)
@@ -50,9 +53,9 @@ public static class HeroSave
         ["DodgeLeft"] = "this moment only", ["DodgeWait"] = "this moment only", ["Coyote"] = "this moment only", ["AimYaw"] = "this moment only", ["RallyLeft"] = "this moment only",
         ["HealLeft"] = "this moment only", ["DefeatedLeft"] = "this moment only", ["SinceHurt"] = "this moment only", ["LeapPower"] = "this moment only", ["DodgeDirection"] = "this moment only",
         ["Rush"] = "this moment only", ["RushLeft"] = "this moment only", ["HiddenLeft"] = "this moment only", ["HawkLeft"] = "this moment only", ["RainLeft"] = "this moment only",
-        ["Combo"] = "this moment only", ["ComboLeft"] = "this moment only", ["Leaping"] = "this moment only", ["JumpHeld"] = "this moment only", ["WantsMount"] = "this moment only", ["DownLeft"] = "this moment only", ["Help"] = "this moment only", ["Focus"] = "this moment only", ["LungeGap"] = "this moment only",
+        ["Combo"] = "this moment only", ["ComboLeft"] = "this moment only", ["Leaping"] = "this moment only", ["JumpHeld"] = "this moment only", ["WantsMount"] = "this moment only", ["PartyLow"] = "this moment only", ["PartyHigh"] = "this moment only", ["DownLeft"] = "this moment only", ["Help"] = "this moment only", ["Focus"] = "this moment only", ["LungeGap"] = "this moment only",
         ["Gear"] = "worked out from the items", ["Look"] = "worked out from the items",
-        ["LastSafe"] = "set from the place", ["Talk"] = "this moment only", ["Interact"] = "this moment only",
+        ["LastSafe"] = "set from the place", ["Talk"] = "this moment only", ["Interact"] = "this moment only", ["Swap"] = "this moment only",
         ["LastCommand"] = "counts from the start of each visit",
     };
     /// <summary>Fields of Hero that Capture and Apply carry.</summary>

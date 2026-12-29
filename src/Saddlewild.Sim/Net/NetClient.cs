@@ -20,7 +20,7 @@ public sealed class NetClient : ISession
     sealed class Wound { public EntityId On; public int Amount; public uint Confirmed, Tick; public DamageSource Source; }
 
     readonly ITransport _net; readonly JoinRequest _ask; readonly Func<uint, SimWorld> _build; readonly WireWriter _w = new();
-    SimWorld? _world; ActorCodec _codec = null!; SimContext _mind = null!; HeroSystem _heroes = null!; MountSystem _mounts = null!; Mount? _mount; Guid _worldId; ulong _hash;
+    SimWorld? _world; ActorCodec _codec = null!; SimContext _mind = null!; HeroSystem _heroes = null!; MountSystem _mounts = null!; Mount? _mount; EntityId? _left; Guid _worldId; ulong _hash;
     readonly SentInput[] _inputs = new SentInput[Ring]; readonly float[] _leads = new float[Ring]; readonly PoseHistory _seen = new();
     readonly Dictionary<EntityId, Track> _tracks = []; readonly Dictionary<EntityId, Ghost> _ghosts = []; readonly List<Guess> _guesses = []; readonly List<Wound> _wounds = [];
     readonly Queue<(uint Tick, object What)> _later = new(); readonly List<(ISimEvent Event, bool Mine)> _now = []; readonly List<EntityId> _done = [];
@@ -51,7 +51,7 @@ public sealed class NetClient : ISession
     void Changed(int peer, bool joined)
     {
         if (!joined) { End(State == SessionState.Connecting ? "Could not reach the host." : "The connection to the host was lost."); return; }
-        _w.Clear(); _w.U8((byte)Msg.Hello); _w.U16(Protocol.Version); _w.U64(WorldCheck.BuildStamp); _w.Text(_ask.Name, Protocol.MaxNameLength); _w.U8((byte)_ask.Class); _net.Send(0, Channel.Events, _w.Written); State = SessionState.Joining;
+        _w.Clear(); _w.U8((byte)Msg.Hello); _w.U16(Protocol.Version); _w.U64(WorldCheck.BuildStamp); _w.Text(_ask.Name, Protocol.MaxNameLength); _w.U8((byte)_ask.Class); _w.U32(_ask.Key); _net.Send(0, Channel.Events, _w.Written); State = SessionState.Joining;
     }
     void End(string why) { if (State == SessionState.Ended) return; State = SessionState.Ended; Ended = why; }
     public uint Do(IHeroCommand command)
@@ -115,7 +115,7 @@ public sealed class NetClient : ISession
                     ushort version = r.U16(); uint seed = r.U32(); ulong hash = r.U64(); r.U32(); r.Signed(); Span<byte> g = stackalloc byte[16]; for (int i = 0; i < 16; i++) g[i] = r.U8(); _worldId = new(g);
                     if (version != Protocol.Version) { End("You and the host have different versions of the game."); return; }
                     _world = _build(seed); _world.Context.Actors.Clear(); var c = _world.Context.Content; _codec = new(c); var combat = new CombatResolver();
-                    _mind = new() { World = _world.Terrain, Content = c, FirstId = MyIds }; _heroes = new(c, combat); _mounts = new(c, combat);
+                    _mind = new() { World = _world.Terrain, Content = c, FirstId = MyIds }; var kits = new Mounts.MountKits(c, combat); _heroes = new(c, combat, kits); _mounts = new(kits, combat);
                     _hash = WorldCheck.TerrainHash(_world.Terrain.Generator, _world.Terrain.Seed); if (_hash != hash) End("Your world came out differently from the host's.");
                     _w.Clear(); _w.U8((byte)Msg.Ready); _w.U64(_hash); var who = Character is { } mine ? SaveFormats.Character.Write(mine) : []; _w.Var((ulong)who.Length); _w.Raw(who); _net.Send(0, Channel.Events, _w.Written); _asked = _clock; break;
                 }
@@ -148,10 +148,13 @@ public sealed class NetClient : ISession
     /// <summary>Your hero has a new mount, just tamed or just changed to. From here on it is yours to move.</summary>
     void Adopt(Mount m)
     {
-        if (_mount is { } old && old != m) { _mind.Actors.Remove(old); if (old.Rider == Me) { old.Rider = null; Me!.Riding = null; } _tracks[old.Id] = new() { Owner = Me!.Id }; }
+        if (_mount is { } old && old != m) { _left = old.Id; _mind.Actors.Remove(old); if (old.Rider == Me) { old.Rider = null; Me!.Riding = null; if (m.State == Mounts.MountState.Ridden) Change(old, m); } }
         _mount = m; Me!.Companion = m; _tracks.Remove(m.Id); _mind.Actors.Add(m); _scratchMount = null; _mountShift = default; _usedTick = _ownerTick;      // what is waiting to be read is about the old one
+        if (_left is { } gone) { _left = null; Forget(gone); }
         foreach (var a in _world!.Context.Actors) if (a is Mount { Wild: { } w } wild && w.Suitor == Me && Vector3.Distance(a.Feet, m.Feet) < 4) { Forget(wild.Id); break; }
     }
+    /// <summary>Changed in the saddle: ride on from where you are on this screen, not from where the host saw you a moment ago.</summary>
+    void Change(Mount old, Mount m) { m.Place(old.Feet, old.Yaw); m.PrevFeet = old.PrevFeet; m.PrevYaw = old.PrevYaw; m.Velocity = old.Velocity; m.Speed = old.Speed; m.YawRate = old.YawRate; m.Grounded = old.Grounded; m.InWater = old.InWater; m.Rider = Me; Me!.Riding = m; }
     void Forget(EntityId id)
     {
         var ctx = _world!.Context; if (id == Me?.Id || id == _mount?.Id) return;
@@ -169,7 +172,7 @@ public sealed class NetClient : ISession
             var e = EventCodec.Read(ref r); bool mine = kind == 2 || AboutMe(e);
             if (e is DamageDealt { Hit: var hit } d && hit.Attacker == Me?.Id) Wounded(d, tick);
             if (e is ActorDefeated f && f.By == Me?.Id) Killed(f, tick);
-            if (e is Mounts.MountTamed { Player: var by } won && by == Me?.Id) Me.Stable.Add(won.Mount);
+            if (e is Mounts.StableTold { Hero: var keeper } told && keeper == Me?.Id) { Me.Stable.Clear(); Me.Stable.AddRange(told.Mounts); }
             if (e is Quests.FactRaised { Hero: var who } fact && who == Me?.Id) Me.Facts.Hear(fact.Fact, fact.Value);
             if (e is Quests.TalkTurned turn && turn.Hero == Me?.Id) { var talk = Quests.TalkSystem.Find(_world!.Context.Content, turn.Npc, turn.Node); Me.Talk = talk is null ? default : new(_world.Context.Content.Get<Quests.NpcDef>(turn.Npc), talk); }
             if (mine) { if (!Expected(e)) _now.Add((e, true)); } else _later.Enqueue((tick, e));
@@ -392,7 +395,7 @@ public sealed class NetClient : ISession
                 h.Health = s.Health; h.MaxHealth = s.MaxHealth; h.Level = s.Level; Act(ref h.Action, now, acting); h.Leaping = (now.Flags & ActorFlags.Leaping) != 0; h.DodgeLeft = (now.Flags & ActorFlags.Dodging) != 0 ? 0.1f : 0; h.RallyLeft = (now.Flags & ActorFlags.Rallied) != 0 ? 0.1f : 0; h.HiddenLeft = (now.Flags & ActorFlags.Hidden) != 0 ? 0.1f : 0; h.HawkLeft = (now.Flags & ActorFlags.Hawk) != 0 ? 0.1f : 0; h.RainLeft = (now.Flags & ActorFlags.Raining) != 0 ? 0.1f : 0;
                 var on = ctx.Find(now.RidingOn) as Mount; if (h.Riding is { } old && old != on && old.Rider == h) old.Rider = null; h.Riding = on; if (on is not null) on.Rider = h; break;
             case Mount m:
-                m.Owner ??= ctx.Find(t.Owner) as Hero; if (m.Owner is { } o) o.Companion ??= m; Act(ref m.Action, now, acting); m.State = (Mounts.MountState)now.Mood; m.Speed = Angles.Flat(speed).Length(); m.YawRate = Angles.Wrap(m.Yaw - m.PrevYaw) / Dt;
+                m.Owner ??= ctx.Find(t.Owner) as Hero; if (m.Owner is { } o) o.Companion ??= m; Act(ref m.Action, now, acting); m.State = (Mounts.MountState)(now.Mood & 15); m.Doing = (Mounts.MountDoing)(now.Mood >> 4); m.Speed = Angles.Flat(speed).Length(); m.YawRate = Angles.Wrap(m.Yaw - m.PrevYaw) / Dt;
                 m.ChargeLeft = (now.Flags & ActorFlags.Charging) != 0 ? 0.1f : 0; m.ChargeWindup = (now.Flags & ActorFlags.ChargeWindup) != 0 ? 0.1f : 0; m.Skidding = (now.Flags & ActorFlags.Skidding) != 0;
                 if ((now.Flags & ActorFlags.Wild) != 0) { var w = m.Wild ??= new(); w.Trust = now.Trust / 50f; w.Mood = (Mounts.WildMood)now.WildMood; w.Suitor = ctx.Find(now.RidingOn) as Hero; }
                 break;

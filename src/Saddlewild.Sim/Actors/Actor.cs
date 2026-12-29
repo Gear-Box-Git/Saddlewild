@@ -53,11 +53,19 @@ public sealed class Hero : Actor
     public Vector3 Campfire, LastSafe;
     /// <summary>True for the one tick the Interact button is pressed. Whichever system uses the press sets it back to false.</summary>
     public bool Interact;
+    /// <summary>1 for the one tick the next mount is asked for, -1 for the last one.</summary>
+    public sbyte Swap;
     /// <summary>Every mount this hero has tamed, at most four.</summary>
     public readonly List<MountRecord> Stable = [];
     public EntityId Focus;
     /// <summary>Seconds left in which a friend can help this fallen hero up, and how far along that is, 0 to 1.</summary>
     public float DownLeft, Help;
+    /// <summary>The lowest and highest level in the company near by, or 0 when nobody is of another level.</summary>
+    public int PartyLow, PartyHigh;
+    /// <summary>The level this hero fights a creature at. Alone it is their own. In mixed company it moves towards the creature's, no further than the company's levels reach.</summary>
+    public int LevelAgainst(int foe) => PartyHigh == 0 ? Level : Math.Clamp(foe, Math.Min(PartyLow, Level), Math.Max(PartyHigh, Level));
+    /// <summary>What a reward from a creature or place of some level is worth to this hero: in mixed company, never far above their own.</summary>
+    public int RewardLevel(int from) => PartyHigh == 0 ? from : Math.Min(from, Level + 3);
     /// <summary>What is left of a lunge towards a target, or negative without one.</summary>
     public float LungeGap = -1;
     public float DamageBonus => (RallyLeft > 0 ? 1.2f : 1f) * (HawkLeft > 0 ? HeroSystem.HawkBonus : 1);
@@ -84,6 +92,9 @@ public sealed class Mount : Actor
     public MountState State = MountState.Following; public Hero? Owner; public Hero? Rider;
     public float Meter = 1, YawRate, Speed, ChargeWindup, ChargeLeft, FireTimer, RunOn, StuckFor, BiteWait; public bool Skidding, WarnedLow;
     public readonly List<EntityId> ChargeHits = [];
+    public MountDoing Doing;
+    /// <summary>A rush moved it this tick.</summary>
+    public bool Rushed;
     public float RetreatLeft, SinceHurt = 99;
     /// <summary>Which record in the owner's stable this is.</summary>
     public Guid Record;

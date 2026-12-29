@@ -1,6 +1,9 @@
 { "kind": "text", "items": [
   {"id": "enemy.snapper", "text": "Snapper"},
   {"id": "enemy.snapper_spitter", "text": "Snapper Spitter"},
+  {"id": "enemy.fraught_hare", "text": "Fraught Hare"},
+  {"id": "enemy.fraught_boar", "text": "Fraught Boar"},
+  {"id": "enemy.reed_bandit", "text": "Reed Bandit"},
   {"id": "enemy.snapper_bruiser", "text": "Snapper Bruiser"},
   {"id": "enemy.mother_snapper", "text": "Mother Snapper"}
 ] }
