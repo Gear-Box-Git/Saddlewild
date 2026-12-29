@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Globalization;
 using Godot;
 using Saddlewild.Game.Audio;
@@ -292,6 +293,7 @@ public sealed partial class FieldGame : Node3D
             case MountCalled c: if (Mine(c.Hero)) { _calls++; _answer = .75f; } _sound.PlayAt("player.whistle", _views[c.Hero].Feet); if (!_views[c.Hero].Actor.Action.Running) _views[c.Hero].Anim.PlayAction("whistle"); break;
             case MountedUp m: _sound.PlayAt("mount.up", _views[m.Hero].Feet); _views[m.Hero].SitOn(_views[m.Mount], _views[m.Hero].Actor is Hero { Seat: 1 }); if (_views[m.Hero].Actor is Hero { Seat: 1 } mate && mate != _hero && m.Mount == _hero.Riding?.Id) _hud.Banner($"{mate.Name} is riding with you", ""); _views[m.Hero].Anim.PlayAction("mount_up"); if (m.Hero == _hero.Id) _seated = _time; _cubes.Puff(_views[m.Mount].Feet, Vector3.Zero, 8); break;
             case Spat s: if (_views.TryGetValue(s.From, out var spitter)) _sound.PlayAt(spitter.Actor is Enemy by && _sound.Has(Voice(by, "shoot")) ? Voice(by, "shoot") : "spitter.spit", spitter.Feet); break;
+            case Splashed { Kind: "stone" } s: _cubes.Burst(Conv.View(s.At), Vector3.Up * 2, 14, 4, .16f, Rubble); _cubes.Puff(Conv.View(s.At), Vector3.Zero, 4, .12f); _sound.PlayAt("folk.stone", Conv.View(s.At)); break;
             case Splashed s: _cubes.Burst(Conv.View(s.At), Vector3.Up * 2, 16, 4, .17f, Splash); _sound.PlayAt("spitter.splat", Conv.View(s.At)); break;
             case Healed h: if (h.Why == "potion") { _sound.PlayAt("player.potion", _views[h.Actor].Feet); _views[h.Actor].Anim.PlayAction("drink"); } _cubes.Sparkle(_views[h.Actor].Feet, h.Why == "potion" ? 26 : 8, Mending); if (h.Amount >= 5) _hud.Pop(_views[h.Actor].Feet + Vector3.Up * 2, $"+{h.Amount}", "", new("8fe39a"), 30); break;
             case HeroReturned r: _views[r.Hero].SitOn(null); _views[r.Hero].Anim.StopAction(); _cubes.Sparkle(Conv.View(_views[r.Hero].Actor.Feet), 30, Golden); if (!Mine(r.Hero)) break; _camera.Snap(); if (r.Why != "defeated") _hud.Banner("Back on solid ground", ""); break;

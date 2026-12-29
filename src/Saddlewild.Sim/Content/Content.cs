@@ -93,7 +93,7 @@ public enum AttackStyle : byte { Strike, Rush, Rings, Volley, Call, Line, Leap, 
 /// <param name="LingerPower">Damage for each half second spent on it, on the same scale as Power.</param>
 /// <param name="Spread">Degrees over which several shots of a Projectile attack fan out. Speed is then how fast they fly, and flat ones do not drop.</param>
 /// <param name="Needs">The part it takes, by name. Once that is broken off the attack is gone.</param>
-/// <param name="Shot">What a shot looks like: "spit", "arrow", "bolt", "knife", "burr".</param>
+/// <param name="Shot">What a shot looks like: "spit", "stone", "arrow", "bolt", "knife", "burr".</param>
 /// <param name="Boost">Share by which a Rouse makes friends hit harder; they also move and strike a little faster.</param>
 /// <param name="Mend">Share of their health a Rouse gives back.</param>
 /// <param name="Seconds">How long a Rouse lasts.</param>

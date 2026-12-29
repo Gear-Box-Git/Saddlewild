@@ -2,7 +2,7 @@
 
 Read this first when picking the work up. Keep it true: change it in the same pull request as the work.
 
-**Milestone:** 0.1 First field. **Playable:** the first field with any of the four classes (start the practice field with `-- --class fletcher`, `stormhand` or `slipknife`), the Emberjack and six snapper packs, standing in the whole 3 x 3 km Reach, and Marrow Ford: the town, a valley of packs for levels 1 to 7, Snapper Hollow and its boss. Fernreach follows for levels 8 to 12: thirteen places, the Thornworks and its boss, Bramble Bully. The Belltide Sea is for levels 12 to 18: isles joined by sandbars, the Long Vesper and Tidemaw. The other regions are there to ride through, but empty of creatures.
+**Milestone:** 0.1 First field. **Playable:** the first field with any of the four classes (start the practice field with `-- --class fletcher`, `stormhand` or `slipknife`), the Emberjack and six snapper packs, standing in the whole 3 x 3 km Reach, and Marrow Ford: the town, a valley of packs for levels 1 to 7, Snapper Hollow and its boss. Fernreach follows for levels 8 to 12: thirteen places, the Thornworks and its boss, Bramble Bully. The Rustlands are for levels 10 to 15: two canyon dungeons and Old Quarry. The Belltide Sea is for levels 12 to 18: isles joined by sandbars, the Long Vesper and Tidemaw. Copperhold Keep, levels 18 to 20, ends the story. Whitehorn is for levels 14 to 20: two dungeons on the snow cliffs and the Pale Antler. Every region can be played to its end.
 
 ## Works
 - Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four classes with four skills each on foot and riding, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
@@ -14,7 +14,8 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - Marrow Ford (`data/world/marrow`, `Sim/World/MarrowBuildings.cs`): `packs.json` says which creatures stand where, asleep until a hero is near; `spots.json` marks doors, people, campfires and chests for other systems to use. Reaching a campfire makes it the place you wake. `SimWorld.AddPacksFromData` places every pack, `PackCleared` says when one is beaten.
 - Whitehorn (`data/*/whitehorn*`, `Sim/World/WhitehornBuildings.cs`): all twelve places, 59 packs, both dungeons, the boss, quests 14 to 16 and six side quests. Quest 14 waits for `quest.main.07`. `WhitehornTests` walks every place from its roads and fights every attack.
 - Fernreach (`data/world/fernreach`, `Sim/World/FernreachBuildings.cs`, `data/enemies/fernreach.json`, `data/quests/fernreach`): 53 packs, seven creatures, the Thornworks with five halls and the Head Gardener, Bramble Bully in Bramble Court, three main quests and six side quests, eight people, and its own music. `quest.main.07` ends its story and opens the three shard regions, so the first quest of each asks for it.
-- Copperhold Keep (`data/world/copperhold`, `data/quests/copperhold`, `Sim/World/CopperholdBuildings.cs`): three ways in, two bosses, the last four main quests and the ending (`game/ui/EndCard.cs`). A place can have floors at different heights: `CopperholdBuildings.KeepFloor`. Spots of kind `Passage` lead to each other (`Actors/PassageSystem.cs`). `quest.main.17` must wait for `quest.main.10`, `.13` and `.16`; a test fails until a region that adds one of them adds it to `needsQuests` as well. The visitors use plain looks, `look.guest_tuff` and so on; when their own regions have proper ones, point `people.json` at those.
+- The Rustlands (`data/world/rustlands`, `Sim/World/RustlandsBuildings.cs`, `data/enemies/rustlands.json`, `data/quests/rustlands`): two dungeons, fifty packs, nine quests and Old Quarry, who loses his arms and the load on his back. All four classes finish it with scripted players, who follow roads by `RoadMap` and climb walls.
+- Copperhold Keep (`data/world/copperhold`, `data/quests/copperhold`, `Sim/World/CopperholdBuildings.cs`): three ways in, two bosses, the last four main quests and the ending (`game/ui/EndCard.cs`). A place can have floors at different heights: `CopperholdBuildings.KeepFloor`. Spots of kind `Passage` lead to each other (`Actors/PassageSystem.cs`). `quest.main.17` must wait for `quest.main.10`, `.13` and `.16`; a test fails until a region that adds one of them adds it to `needsQuests` as well. The visitors use plain looks, `look.guest_ames` and so on; when their own regions have proper ones, point `people.json` at those.
 - Bosses (`EnemySystem.Boss.cs`): phases, ground waves, marked shots, rushes that walls stop, calls for help, and toppling. Each attack is a row in `data/enemies` with a `style`, so a new boss is mostly data plus a model and a voice. Drawn by `FieldGame.Boss.cs` and `BossBar`.
 - The Belltide Sea (`data/*/belltide*`, `Sim/World/BelltideBuildings.cs`): harbour, isles, sandbars (`sandbars.json`: a course and a width, always above the water), the Long Vesper, Tidemaw in a pool (`basin` of a location), nine kinds of creature, three main and six side quests. `BelltideTests` plays the main quests, checks that everyone and every chest can be reached, and fights the boss.
 - Creature toolkit (`EnemySystem.Moves.cs`, `EnemySystem.Tactics.cs`): four ways to move, nine kinds of attack, follow-ups, ground that goes on hurting, shields, parts that break off, and what each boss phase changes, all from data.
@@ -43,7 +44,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - **Regions:** `ReachGenerator.RegionAt` says which region a point is in, for music, creatures and signs.
 - **Network:** draw from an `ISession` (`Sim/Net/Net.cs`). `NetHost` is solo and hosting, `NetClient` is a joined game; both expose a `SimWorld` to read from. Call the session's `Step`, and multiply delta by its `Rate`. See [docs/network.md](docs/network.md).
 - A new field on `Hero`, `Mount` or `Actor` must be sent to its owner in `ActorCodec`. A test fails until it is.
-- **Quests and people:** add to `data/quests` and `data/text/en`; no code is needed. How a person looks is a row of kind `look`: a model, a size and colours to change. Give each quest its `region`: the scripted player (`StoryBot.Region`), `Journey.Play` and the tests take one region at a time. Facts written for you: `killed.<enemy>` (calming counts too), `calmed.<enemy>`, `cleared.<pack>`, `visited.<location>`, `tamed.<kind>`, `talked.<person>`, `did.<action>`, `level`, `quest.done.<quest>`. Conversations set their own, such as `told.juniper.clear`. A step that needs talking must wait for such a fact, not for `talked`. `QuestTests` finds missing words, dead ends and quests that cannot be finished in some order.
+- **Quests and people:** add to `data/quests` and `data/text/en`; no code is needed. How a person looks is a row of kind `look`: a model, a size and colours to change. Give each quest its `region`: the scripted player (`StoryBot.Region`), `Journey.Play` and the tests take one region at a time. Facts written for you: `killed.<enemy>` (calming counts too), `calmed.<enemy>`, `cleared.<pack>`, `visited.<location>`, `tamed.<kind>`, `talked.<person>`, `did.<action>`, `level`, `quest.done.<quest>`. Conversations set their own, such as `told.juniper.clear`. A step that needs talking must wait for such a fact, not for `talked`. `QuestTests` finds missing words, dead ends and quests that cannot be finished in some order. A thing to read, such as a ledger, is a person whose look is `still`.
 - **Saving:** a new field on `Hero` must be carried by `HeroSave` or listed there as not needing it. Changing the shape of a save after a release needs a new version, a migration and a new example file in `tests/Saddlewild.Sim.Tests/saves`.
 - **Items:** see [docs/items.md](docs/items.md). Anything that gives a hero something calls `LootSystem.Give` or `GiveTable`. Anything that hits uses `Hero.HitPower`, so gear counts.
 
@@ -73,6 +74,8 @@ Add `region Fernreach` (or any other) to play one whole region with every class:
 
 `dotnet run -c Release --project tools/Trials` measures handling, kill times and how scripted players fare against each pack and against Mother Snapper.
 
+Add `--chapter 8 --from -560,-506` to a `--story --record` to begin at a later main quest, somewhere else than Clover Rest.
+
 A drawn recording can take a minute or two without a graphics card. Search its output for `SHADER ERROR`: a broken shader still draws, in grey.
 
 ## Making a release
@@ -90,6 +93,7 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 | `tools/audio`, `game/audio` | Music and sound |
 | `Sim/World`, `game/world`, `data/world`, `data/text` | Full game landscape |
 | `data/world/marrow`, `MarrowBuildings.cs`, `data/enemies/marrow_ford.json`, `FieldGame.Boss.cs`, `BossBar.cs` | Marrow Ford and its boss |
+| `data/world/rustlands`, `data/quests/rustlands`, `data/enemies/rustlands.json`, `RustlandsBuildings.cs`, `RoadMap.cs` | The Rustlands |
 | `data/world/fernreach`, `FernreachBuildings.cs`, `data/enemies/fernreach.json`, `data/quests/fernreach`, `data/forage/fernreach.json` | Fernreach and Bramble Bully |
 | `EnemySystem*.cs`, `CalmSystem.cs`, `EnemyDef`, `AttackDef`, `FieldGame.Foes.cs`, `docs/creatures.md` | Enemy and boss behaviour |
 | `Sim/Mounts`, `MountSystem`, `data/mounts`, `game/play/TamingView.cs`, `game/ui/TrustCard.cs` | Mount taming |
@@ -106,10 +110,11 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 - What the access options are like for the people they are for. They were judged from pictures and scripted players only, and nobody has listened to the rain, wind, night and thunder.
 - What rain and night cost on a real graphics card.
 - How long real people take. The hour to level 5 is a scripted player's time with guesses added for reading, looking round and menus, and level 20 is projected from Marrow Ford alone.
+- Whether the Rustlands are fun, and how long they take a person. Scripted players of every class finish them and beat Old Quarry in 3 to 5 minutes; nobody has walked them by hand or listened to their music in play.
 - Whether Mother Snapper is fun. Scripted Wardens of her level win in 2 to 6 minutes when careful and lose when careless. All four classes can win with scripted players; Fletcher and Stormhand find her hardest on foot.
 - Whether Fernreach and Bramble Bully are fun, and what the region's music sounds like: levels and loops were measured, but no person has heard it or played there. Scripted players of every class finish it.
 - Whether calming feels good, or is too easy or too fiddly. Only scripted players have done it.
-- Shields, breakable parts, lines, leaps, digging and rousing in a real fight. They pass tests and have been looked at in recordings, but no creature in the game uses them yet.
+- Shields, breakable parts, lines, leaps, digging and rousing in a real fight. They pass tests and have been looked at in recordings, but only scripted players have met the Rustlands' creatures that use them.
 - How the Cragram feels in the hand. Scripted riders have climbed 49 of 50 cliffs picked at random in the Whitehorn; nobody has steered it yet.
 - Whether the hares, boars and bandits are fun. Scripted Wardens of the right level have beaten their packs, on foot and mounted; nobody has fought them by hand.
 - How taming feels in the hand. Scripted players finish it in 10 to 28 seconds; nobody has judged whether that is tense or slow.
