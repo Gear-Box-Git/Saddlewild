@@ -1,6 +1,10 @@
 shader_type spatial;
 // Vertex colour, a slight tint per cube, a glow for crystal, and the white hit blink.
 instance uniform float flash : hint_range(0.0, 1.0) = 0.0;
+#ifdef FADED
+// How much of the model to leave out, dot by dot, so that what is behind it can be seen.
+instance uniform float fade : hint_range(0.0, 1.0) = 0.0;
+#endif
 varying vec4 rest;
 
 void vertex() { rest = CUSTOM0; }
@@ -12,6 +16,12 @@ float cube_tint(ivec3 c) {
 }
 
 void fragment() {
+#ifdef FADED
+	ivec2 dot = ivec2(FRAGCOORD.xy) & ivec2(3);
+	int even = dot.x ^ dot.y;
+	float order = float(((even & 1) << 3) | ((dot.y & 1) << 2) | (even & 2) | ((dot.y & 2) >> 1));
+	if (!IN_SHADOW_PASS && (order + 0.5) / 16.0 < fade) discard;
+#endif
 	float t = cube_tint(ivec3(floor(rest.xyz / rest.w)));
 	vec3 c = pow(COLOR.rgb, vec3(2.2)) * (0.93 + 0.14 * t);
 	ALBEDO = mix(c, vec3(1.0), flash);

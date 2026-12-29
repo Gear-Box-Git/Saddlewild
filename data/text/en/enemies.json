@@ -1,0 +1,6 @@
+{ "kind": "text", "items": [
+  {"id": "enemy.snapper", "text": "Snapper"},
+  {"id": "enemy.snapper_spitter", "text": "Snapper Spitter"},
+  {"id": "enemy.snapper_bruiser", "text": "Snapper Bruiser"},
+  {"id": "enemy.mother_snapper", "text": "Mother Snapper"}
+] }

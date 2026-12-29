@@ -150,7 +150,12 @@ public sealed class NetHost : ISession
                     if (_me?.Character == brought!.Id || _peers.Values.Any(o => o.Hero?.Character == brought.Id)) { Refuse(p, "Your character is already here. If your connection just dropped, try again in a few seconds."); return; }
                     p.Asked = p.Asked! with { Character = brought, Class = brought.Class };
                 }
-                (p.Hero, p.Mount) = _spawn(_world, p.Asked!); if (p.Asked!.Character is { } c) { HeroSave.Apply(p.Hero, c, _world, WorldId); p.Mount = p.Hero.Companion; }
+                (p.Hero, p.Mount) = _spawn(_world, p.Asked!); if (p.Asked!.Character is { } c) 
+                {   // whoever has not tamed a mount yet does not find one waiting here
+                    HeroSave.Apply(p.Hero, c, _world, WorldId); if (c.Stable.Count == 0 && p.Mount is { } lent) { ctx.Actors.Remove(lent); p.Hero.Companion = null; }
+                    p.Mount = p.Hero.Companion;
+                }
+                
                 p.Hero.Name = p.Asked.Name; p.Since = ctx.Tick; p.Stage = Stage.Playing; p.Newest = ctx.Tick;
                 foreach (var a in ctx.Actors) if (a is Hero or Mount) Introduce(p, a);
                 _w.Clear(); _w.U8((byte)Msg.Spawned); _w.U32(ctx.Tick); _w.Id(p.Hero.Id); _w.Id(p.Mount?.Id ?? EntityId.None); _net!.Send(p.Id, Channel.Events, _w.Written);

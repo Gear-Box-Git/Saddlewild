@@ -82,6 +82,9 @@ void fragment() {
 	else if (kind == 22) { c = hex(0x2f9c98); grain = 0.16; }
 	else if (kind == 23) { c = hex(0xd9632b); grain = 0.16; }
 	else if (kind == 24) { c = hex(0xffd35c); EMISSION = lin(c) * 0.45; }
+	else if (kind == 26) { c = hex(0xf2dfb8); grain = 0.07; }
+	else if (kind == 27) c = cell(cube, 5u) > 0.72 ? hex(0xf08a98) : hex(0xf6ead0);
+	else if (kind == 28) { c = hex(0x7be0c8); EMISSION = lin(c) * 0.55; }
 	else { c = cell(cube, 5u) > 0.5 ? hex(0x3f9f4a) : hex(0x2f8a42); grain = 0.12; }
 	ALBEDO = lin(c * (1.0 + t * grain * (1.0 - far)));
 	ROUGHNESS = 1.0;

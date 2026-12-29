@@ -1,0 +1,99 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Saddlewild.Game.Ui;
+using Saddlewild.Sim.Actors;
+using Saddlewild.Sim.Combat;
+using Saddlewild.Sim.Content;
+using Saddlewild.Sim.Core;
+using Saddlewild.Sim.World;
+
+namespace Saddlewild.Game.Play;
+
+/// <summary>What a boss fight adds to the field: waves along the ground, marked landing spots, its bar, its music. Also the campfires.</summary>
+public sealed partial class FieldGame
+{
+    const int WaveCubes = 84;
+    sealed class Wave_ { public MultiMeshInstance3D Drawn = null!; public Vector3 At; public float Reach, Speed, Most; }
+    sealed class Mark { public Decal Drawn = null!; public float Age, Whole, Radius; }
+    readonly List<Wave_> _waves = []; readonly List<Mark> _marks = []; readonly List<Vector3> _campfires = []; BoxMesh? _waveCube; BossBar _bossBar = null!; Enemy? _boss; string _theme = "marrow_ford";
+    static readonly Color[] Mossy = [new("3a7f4c"), new("54995a"), new("ec7f90"), new("6d5a49"), new("8fae3c")], Earth = [new("9c6f3f"), new("7f5630"), new("b9cf4e"), new("8b7560")];
+
+    /// <summary>Every kind of creature has its own voice: snapper.hurt, mother.hurt.</summary>
+    static string Voice(Enemy e, string call) => e.Kind.Voice + "." + call;
+    static Color[] Skin(Enemy e) => e.Boss ? Mossy : Snapper;
+
+    void Watch(ActorView v)
+    {
+        if (v.Actor is not Enemy { Boss: true } e) return;
+        v.Anim.Footfall += p => { if (v.SpeedNow < .5f) return; float near = Near(p, 22); _sound.PlayAt("bruiser.slam", p, .14f + .2f * near); _cubes.Puff(p, Vector3.Zero, 5, .2f); _camera.Jolt(.07f * near); };
+        v.Anim.Cue += cue =>
+        {
+            if (cue != "hit" || !e.Alive || e.Attack is not { Style: AttackStyle.Strike } a) return;
+            _sound.PlayAt(a.ArcDegrees >= 359 ? "bruiser.slam" : "mother.bite", v.Feet); _camera.Jolt(.22f * Near(v.Feet, 14));
+            if (a.ArcDegrees >= 359) _cubes.Ring(v.Feet, a.Range, 50, Earth, 0, .3f); else _cubes.Burst(v.Feet - v.Basis.Z * 2.6f + Vector3.Up * .3f, Vector3.Up, 14, 5, .2f, Earth);
+        };
+    }
+    float Near(Vector3 at, float within) => Mathf.Clamp(1 - at.DistanceTo(Conv.View(_hero.Feet)) / within, 0, 1);
+
+    /// <summary>True if the event was one of these.</summary>
+    bool SeeBoss(ISimEvent e)
+    {
+        switch (e)
+        {
+            case RingLaid r: LayWave(r); break;
+            case GroundMarked g: MarkGround(g); break;
+            case Burst b: { var at = Conv.View(b.At); _cubes.Burst(at + Vector3.Up * .2f, Vector3.Up * 3, 26, 6, .24f, Goo); _cubes.Ring(at, b.Radius, 18, Goo, .3f, .2f); _sound.PlayAt("mother.splat", at); _camera.Jolt(.16f * Near(at, 9)); break; }
+            case PhaseBegan p when _views.TryGetValue(p.Enemy, out var v): v.Anim.PlayAction("alert"); _sound.PlayAt("mother.roar", v.Feet); _camera.Jolt(.45f * Near(v.Feet, 40)); _cubes.Ring(v.Feet, 5, 50, Earth, 0, .3f); _bossBar.Pulse(); break;
+            case Toppled t when _views.TryGetValue(t.Enemy, out var v): v.Anim.StopAction(); _sound.PlayAt("mother.topple", v.Feet); _camera.Jolt(.4f * Near(v.Feet, 30)); _camera.Kick(4); _cubes.Burst(v.Feet + Vector3.Up, Vector3.Up * 2, 30, 6, .28f, Earth); _hud.Pop(v.Feet + Vector3.Up * 3.4f, "Toppled!", "strike now", Golden[0], 46); break;
+            case CampfireLit c when c.Hero == _hero.Id: _hud.Banner(_world.Context.Content.Get<TextDef>(_world.Context.Content.Get<SpotDef>(c.Spot).Location).Text, "You will wake at this fire"); _cubes.Sparkle(Conv.View(_hero.Feet), 26, Golden); _sound.Play("ui.accept"); break;
+            default: return false;
+        }
+        return true;
+    }
+
+    void LayWave(RingLaid r)
+    {
+        _waveCube ??= new BoxMesh { Size = Vector3.One, Material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 1 } };
+        var m = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = _waveCube, InstanceCount = WaveCubes }; for (int i = 0; i < WaveCubes; i++) m.SetInstanceColor(i, i % 3 == 0 ? new("c98a4a") : i % 3 == 1 ? new("b9cf4e") : new("e6c98a"));
+        var w = new Wave_ { Drawn = new() { Multimesh = m, CustomAabb = new(new(-60, -10, -60), new(120, 20, 120)) }, At = Conv.View(r.At), Reach = r.Reach, Speed = r.Speed, Most = r.Range }; w.Drawn.Position = w.At; AddChild(w.Drawn); _waves.Add(w);
+        _sound.PlayAt("mother.ring", w.At); _camera.Jolt(.5f * Near(w.At, 26)); _camera.Kick(5 * Near(w.At, 20)); _cubes.Burst(w.At + Vector3.Up * .2f, Vector3.Up * 3, 24, 6, .3f, Earth);
+    }
+
+    void MarkGround(GroundMarked g)
+    {
+        var d = new Decal { TextureAlbedo = _ringArt, Size = new(g.Radius * 2, 3, g.Radius * 2), Position = Conv.View(g.At) + Vector3.Up * .4f, AlbedoMix = 1, UpperFade = .1f, LowerFade = .1f, CullMask = 1 }; AddChild(d); _marks.Add(new() { Drawn = d, Whole = g.Seconds, Radius = g.Radius });
+    }
+
+    void DrawBoss(float delta)
+    {
+        for (int k = _waves.Count - 1; k >= 0; k--)
+        {
+            var w = _waves[k]; w.Reach += w.Speed * delta; float left = w.Most - w.Reach; if (left <= 0) { w.Drawn.QueueFree(); _waves.RemoveAt(k); continue; }
+            float high = .62f * Mathf.Clamp(left / 2.5f, 0, 1), wide = Mathf.Tau * w.Reach / WaveCubes * .82f;          // as high as a jump clears easily
+            for (int i = 0; i < WaveCubes; i++)
+            {
+                float a = Mathf.Tau * i / WaveCubes, h = high * (.75f + .25f * MathF.Sin(i * 2.4f)); var at = new Vector3(MathF.Cos(a) * w.Reach, 0, MathF.Sin(a) * w.Reach);
+                at.Y = Mathf.Clamp(_world.Terrain.GroundAt(w.At.X + at.X, w.At.Z + at.Z) - w.At.Y, -1.5f, 1.5f) + h / 2; w.Drawn.Multimesh.SetInstanceTransform(i, new(new Basis(Vector3.Up, -a) * Basis.FromScale(new(.55f, h, wide)), at));
+            }
+            if (_flicker % 2 == 0) { float a = GD.Randf() * Mathf.Tau; var at = w.At + new Vector3(MathF.Cos(a), 0, MathF.Sin(a)) * w.Reach; _cubes.Puff(at, Vector3.Zero, 2, .16f); }
+        }
+        for (int k = _marks.Count - 1; k >= 0; k--)
+        {
+            var m = _marks[k]; m.Age += delta; float t = m.Age / m.Whole; if (t >= 1) { m.Drawn.QueueFree(); _marks.RemoveAt(k); continue; }
+            m.Drawn.Modulate = new(1, 1, 1, .4f + .6f * t); float s = m.Radius * 2 * (.45f + .55f * MathF.Min(1, t * 2.2f)); m.Drawn.Size = new(s, 3, s);
+        }
+        Enemy? boss = null; foreach (var a in _world.Context.Actors) if (a is Enemy { Boss: true, Alive: true, Mood: EnemyMood.Alert or EnemyMood.Fight } b && (b.Feet - _hero.Feet).Length() < 60) boss = b;
+        if (boss is not null) { _boss = boss; _bossBar.Show(boss, _world.Context.Content.Get<TextDef>(new(boss.Kind.NameKey)).Text); } else { if (_boss is { Alive: false }) _bossBar.Fallen(); else _bossBar.Leave(); _boss = null; }
+        string theme = boss is null ? "marrow_ford" : "mother_snapper"; if (theme != _theme) { _theme = theme; _sound.FadeTo(theme); }
+        _bossBar.Refresh(delta);
+    }
+    /// <summary>In a boss fight the music's fight layer follows its phases.</summary>
+    float BossMusic(float otherwise) => _boss is { Alive: true } b ? .25f + .375f * (b.Kind.PhaseAt(b.Health, b.MaxHealth) - 1) : otherwise;
+
+    void Campfires()
+    {
+        foreach (var s in _world.Context.Content.All<SpotDef>()) if (s.Kind == SpotKind.Campfire) Campfire(new(s.Centre.X, 0, s.Centre.Y));
+    }
+}

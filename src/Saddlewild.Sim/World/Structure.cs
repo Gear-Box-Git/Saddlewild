@@ -2,7 +2,7 @@ using Saddlewild.Sim.Core;
 namespace Saddlewild.Sim.World;
 
 /// <summary>A building or landmark made of simple solids, laid over the land in order. Positions are world cubes; the far side is not included.</summary>
-sealed class Structure
+sealed partial class Structure
 {
     public enum Shape : byte { Box, Spire, GableX, GableZ, Crumble, Disc }
     readonly record struct Piece(Shape Shape, Cube Cube, int X0, int Y0, int Z0, int X1, int Y1, int Z1);
@@ -54,13 +54,14 @@ sealed class Structure
     public static Structure[] Build(ReachLayout land)
     {
         var all = new List<Structure>();
-        for (int i = 0; i < land.Pads.Length; i++)
+        for (int i = 0; i < land.Plan.Locations.Count; i++)
         {
             var l = land.Plan.Locations[i]; var pad = land.Pads[i]; var s = new Structure((int)pad.X, Noise.Floor(pad.Height) + 1, (int)pad.Z, land.Seed * 131ul + (ulong)i);
             string id = l.Id.Value["location.".Length..];
             switch (id)
             {
-                case "marrow_ford": s.Town(land); break;
+                case "marrow_ford": s.MarrowFord(); break;
+                case "snapper_hollow": s.SnapperHollow(); break;
                 case "copperhold_keep": s.Keep(); break;
                 case "clover_rest": break;                                   // the campfire is all it needs
                 case "old_mill": s.Mill(); break;
@@ -90,44 +91,6 @@ sealed class Structure
 
     static readonly (float, float)[] Turn16 = [(1, 0), (.92f, .38f), (.71f, .71f), (.38f, .92f), (0, 1), (-.38f, .92f), (-.71f, .71f), (-.92f, .38f), (-1, 0), (-.92f, -.38f), (-.71f, -.71f), (-.38f, -.92f), (0, -1), (.38f, -.92f), (.71f, -.71f), (.92f, -.38f)];
     static (int, int) Round(int k, int of, float radius) { var (a, b) = Turn16[k * 16 / of % 16]; return (Noise.Floor(a * radius + 0.5f), Noise.Floor(b * radius + 0.5f)); }
-
-    void House(int x, int z, int wide, int deep, int tall, Cube roof, bool alongX, int doorX, int doorZ)
-    {
-        int x0 = x - wide / 2, z0 = z - deep / 2, x1 = x0 + wide, z1 = z0 + deep;
-        Box(Cube.Masonry, x0, -4, z0, x1, 2, z1); Box(Cube.Plank, x0, 2, z0, x1, tall, z1); Box(Cube.Air, x0 + 1, 1, z0 + 1, x1 - 1, tall, z1 - 1);
-        foreach (var (a, b) in new[] { (x0, z0), (x1 - 1, z0), (x0, z1 - 1), (x1 - 1, z1 - 1) }) Box(Cube.Wood, a, 0, b, a + 1, tall, b + 1);
-        Add(alongX ? Shape.GableX : Shape.GableZ, roof, x0 - 2, tall, z0 - 2, x1 + 2, tall + (alongX ? deep : wide) / 2 + 2, z1 + 2);
-        for (int k = x0 + 3; k + 2 < x1; k += 5) { Box(Cube.Glow, k, 4, z0, k + 2, 7, z0 + 1); Box(Cube.Glow, k, 4, z1 - 1, k + 2, 7, z1); }
-        for (int k = z0 + 3; k + 2 < z1; k += 5) { Box(Cube.Glow, x0, 4, k, x0 + 1, 7, k + 2); Box(Cube.Glow, x1 - 1, 4, k, x1, 7, k + 2); }
-        // A door towards the middle of the place, wide enough to walk through.
-        int ax = doorX - x, az = doorZ - z; if (Math.Abs(ax) > Math.Abs(az)) { int at = ax > 0 ? x1 - 1 : x0; Box(Cube.Air, at, 1, z - 1, at + 1, 6, z + 2); Box(Cube.Plank, ax > 0 ? x1 : x0 - 1, -1, z - 1, ax > 0 ? x1 + 1 : x0, 1, z + 2); }
-        else { int at = az > 0 ? z1 - 1 : z0; Box(Cube.Air, x - 1, 1, at, x + 2, 6, at + 1); Box(Cube.Plank, x - 1, -1, az > 0 ? z1 : z0 - 1, x + 2, 1, az > 0 ? z1 + 1 : z0); }
-        Box(Cube.Masonry, x1 - 4, tall, z0 + 2, x1 - 1, tall + (alongX ? deep : wide) / 2 + 4, z0 + 5);
-    }
-
-    void Town(ReachLayout land)
-    {
-        Add(Shape.Disc, Cube.Path, -22, -1, -22, 22, 0, 22); Cube[] roofs = [Cube.RoofOrange, Cube.Thatch, Cube.RoofTeal, Cube.RoofOrange, Cube.Thatch];
-        // The well in the square.
-        Add(Shape.Disc, Cube.Masonry, -4, -2, 8, 4, 2, 16); Add(Shape.Disc, Cube.Ice, -2, -2, 10, 2, 1, 14); Box(Cube.Wood, -4, 2, 11, -3, 7, 13); Box(Cube.Wood, 3, 2, 11, 4, 7, 13); Add(Shape.GableX, Cube.RoofTeal, -5, 7, 8, 5, 11, 16);
-        var built = new List<(int X, int Z, int Half)>();
-        bool Free(int x, int z, int half) => land.ClearOfRoads(_x + x, _z + z, half * 1.25f + ReachLayout.RoadHalf) && !built.Exists(b => Math.Abs(b.X - x) < b.Half + half + 4 && Math.Abs(b.Z - z) < b.Half + half + 4);
-        // The bell tower whose bell fell silent.
-        foreach (var (x, z) in new[] { (-30, -26), (30, -26), (-30, 28), (30, 28), (0, -36), (-40, 0) })
-            if (Free(x, z, 8))
-            {
-                Box(Cube.Masonry, x - 7, -4, z - 7, x + 7, 44, z + 7); Box(Cube.Air, x - 5, 34, z - 8, x + 5, 42, z + 8); Box(Cube.Air, x - 8, 34, z - 5, x + 8, 42, z + 5); Box(Cube.Copper, x - 3, 35, z - 3, x + 3, 40, z + 3); Box(Cube.Wood, x - 8, 32, z - 8, x + 8, 34, z + 8);
-                Add(Shape.Spire, Cube.RoofTeal, x - 9, 44, z - 9, x + 9, 62, z + 9); Box(Cube.Glow, x - 2, 20, z + 6, x + 2, 25, z + 7); Box(Cube.Glow, x - 2, 20, z - 7, x + 2, 25, z - 6); Box(Cube.Plank, x - 2, 0, z + 6, x + 2, 6, z + 7);
-                built.Add((x, z, 8)); break;
-            }
-        for (int ring = 0; ring < 3; ring++)
-            for (int k = 0; k < 16; k++)
-            {
-                var (x, z) = Round(k * 7, 16, 38 + ring * 27); int wide = 14 + _r.Range(0, 4) * 2, deep = 12 + _r.Range(0, 3) * 2, half = Math.Max(wide, deep) / 2 + 1;
-                if (built.Count >= 15 || !Free(x, z, half)) continue;
-                House(x, z, wide, deep, 9 + _r.Range(0, 2) * 3, roofs[built.Count % roofs.Length], _r.Range(0, 2) == 0, 0, 0); built.Add((x, z, half));
-            }
-    }
 
     void Keep()
     {

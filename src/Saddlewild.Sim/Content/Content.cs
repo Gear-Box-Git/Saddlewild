@@ -19,13 +19,46 @@ public enum Region : byte { MarrowFord, Fernreach, Rustlands, BelltideSea, White
 public enum EnemyRank : byte { Normal, Elite, Boss }
 
 /// <param name="HealthScale">Multiplies Formulas.EnemyHealth for the rank.</param>
+/// <param name="Voice">Sound ids start with this: "snapper" gives snapper.alert, .hurt, .idle and .defeat.</param>
+/// <param name="HalfWidth">0 takes the usual size for the rank, as does Height.</param>
+/// <param name="HalfLength">How far a long body goes on past its half width, ahead and behind. Only stops people walking into it: blows are measured from the middle.</param>
+/// <param name="Sight">How far off it notices a hero on foot; half as far again for one who rides.</param>
+/// <param name="Leash">How far from home it will fight.</param>
+/// <param name="Poise">Seconds of stagger a boss takes before it topples.</param>
+/// <param name="Phases">Shares of health, falling, at which the next phase of a boss begins.</param>
 public sealed record EnemyDef(ContentId Id, string NameKey, Region Region, EnemyRank Rank, float HealthScale, float DamageScale,
-    float MoveSpeed, bool Calmable, IReadOnlyList<AttackDef> Attacks, ContentId LootTable) : IContentDef;
+    float MoveSpeed, bool Calmable, IReadOnlyList<AttackDef> Attacks, ContentId LootTable, string Voice = "snapper", float HalfWidth = 0, float Height = 0, float HalfLength = 0,
+    float Sight = 13, float Leash = 42, float Poise = 0, IReadOnlyList<float>? Phases = null) : IContentDef
+{
+    public float BodyHalfWidth => HalfWidth > 0 ? HalfWidth : Rank == EnemyRank.Normal ? 0.45f : 0.75f;
+    public float BodyHeight => Height > 0 ? Height : Rank == EnemyRank.Normal ? 0.85f : 1.8f;
+    /// <summary>1 for the first phase. Worked out from health alone, so every machine agrees.</summary>
+    public int PhaseAt(int health, int most)
+    {
+        int n = 1; if (Phases is not null) foreach (float share in Phases) if (health < most * share) n++;
+        return n;
+    }
+}
+
+/// <summary>What an attack does once its wind-up ends. Strike: hits an arc, or whatever a lunge touches. Rush: runs in a line until something stops it.
+/// Rings: waves along the ground that must be jumped. Volley: goo lobbed at marked spots. Call: young ones answer.</summary>
+public enum AttackStyle : byte { Strike, Rush, Rings, Volley, Call }
 
 /// <summary>Every enemy attack must carry a readable pose and a sound. Windup below 0.35 s fails validation.</summary>
+/// <param name="Count">Rings sent or shots lobbed, spread over the active part.</param>
+/// <param name="Speed">Metres a second, of a rush or a ring.</param>
+/// <param name="WallStun">Seconds lost by rushing into something solid.</param>
+/// <param name="Radius">Of each splash.</param>
+/// <param name="Weight">How often it is chosen, against the others that are possible.</param>
 public sealed record AttackDef(string Name, float Windup, float Active, float Recovery, float Range, float ArcDegrees, float Power,
     string PoseKey, string SoundKey, bool Blockable,
-    float Lunge = 0, float Cooldown = 1.5f, float MinRange = 0, bool Projectile = false, float Knock = 5, float Launch = 0);
+    float Lunge = 0, float Cooldown = 1.5f, float MinRange = 0, bool Projectile = false, float Knock = 5, float Launch = 0,
+    AttackStyle Style = AttackStyle.Strike, int Count = 1, float Speed = 0, float WallStun = 0, float Radius = 0, int FromPhase = 1, int ToPhase = 9, float Weight = 1,
+    IReadOnlyList<string>? Calls = null);
+
+/// <summary>Creatures that live together at one spot, and come back some time after they are beaten.</summary>
+/// <param name="Again">Seconds until they return, once nobody is near.</param>
+public sealed record PackDef(ContentId Id, ContentId Location, System.Numerics.Vector2 Centre, int Level, IReadOnlyList<string> Members, float Again = 180) : IContentDef;
 
 /// <summary>One hero or mount action. Times in seconds, Power as a multiple of the attacker's weapon power.</summary>
 /// <param name="Move">Share of normal running speed kept while the action plays.</param>

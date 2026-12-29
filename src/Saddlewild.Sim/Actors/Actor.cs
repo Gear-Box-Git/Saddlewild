@@ -51,7 +51,8 @@ public sealed class Hero : Actor
     public bool Interact;
     /// <summary>Every mount this hero has tamed, at most four.</summary>
     public readonly List<MountRecord> Stable = [];
-    public EntityId Focus;
+    /// <summary>What is left of a lunge towards a target, or negative without one.</summary>
+    public float LungeGap = -1;
     /// <summary>The number of the last command the host has handled.</summary>
     public uint LastCommand;
     /// <summary>Everything this character has ever done that a quest or a conversation may ask about.</summary>
@@ -91,12 +92,19 @@ public sealed class Enemy : Actor
     public required EnemyDef Kind; public EnemyMood Mood; public Vector3 Home, WanderTo; public int Pack;
     public Hero? Target; public AttackDef? Attack; public float AttackTime, Wait, AttackWait, OrbitSign = 1, GoneFor, BurnTick; public bool Struck, Tumbling;
     public Vector3 AttackDirection;
+    public AttackDef? LastAttack; public int Phase = 1, Sent; public float Poise, Roar, SinceCall = 99, Blocked, Detour, Lost;
+    public bool Boss => Kind.Rank == EnemyRank.Boss;
 }
+
+public sealed class Projectile { public EntityId Id, From; public Vector3 At, Previous, Velocity; public float Power, Radius = 0.35f, Life = 4; public float Knock;
+    /// <summary>Metres around the landing that are hit too. 0 hits only what it touches.</summary>
+    public float Blast; }
+
+/// <summary>A wave along the ground, running outwards.</summary>
+public sealed class Ring { public Vector3 At; public float Reach, Speed, Most, Power, Knock; public EntityId From; public readonly List<EntityId> Hit = []; }
 
 /// <summary>A bush or the like that can be picked.</summary>
 public sealed class Forage : Actor { public required ForageDef Kind; }
-
-public sealed class Projectile { public EntityId Id, From; public Vector3 At, Previous, Velocity; public float Power, Radius = 0.35f, Life = 4; public float Knock; }
 
 /// <summary>Burning ground left by a charge.</summary>
 public sealed class Hazard { public Vector3 At; public float Radius = 0.9f, Life = 3, Power; public EntityId From; }

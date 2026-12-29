@@ -29,7 +29,13 @@ public enum Buttons : ushort
 }
 
 /// <summary>One player's intent for one tick. Move is camera-relative, already rotated to world XZ, length 0..1.</summary>
-public readonly record struct InputFrame(uint Tick, Buttons Held, Vector2 Move, float AimYaw, float AimPitch);
+public readonly record struct InputFrame(uint Tick, Buttons Held, Vector2 Move, float AimYaw, float AimPitch)
+{
+    /// <summary>Which way and how far an attack on foot would go on a distant player's own screen. Null leaves the rules to choose.</summary>
+    public Facing? Facing { get; init; }
+}
+/// <param name="Gap">Metres to lunge to stand before the creature aimed at, or negative if there is none.</param>
+public readonly record struct Facing(float Yaw, float Gap);
 
 /// <summary>Seeded random. Use this, never System.Random, in anything the host decides or the world generates.</summary>
 public struct SimRandom(ulong seed)
@@ -66,6 +72,7 @@ public sealed class SimContext
     public List<Actors.Actor> Actors { get; } = [];
     public List<Actors.Projectile> Projectiles { get; } = [];
     public List<Actors.Hazard> Hazards { get; } = [];
+    public List<Actors.Ring> Rings { get; } = [];
     /// <summary>What players have chosen this tick, in order. Cleared when the tick ends.</summary>
     public List<(Actors.Hero Hero, IHeroCommand Command)> Commands { get; } = [];
     /// <summary>Allows for the delay of distant players. Null unless someone has joined over a network.</summary>

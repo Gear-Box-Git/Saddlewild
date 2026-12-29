@@ -59,12 +59,14 @@ def tune(bars, first_bar):
 
 class Mix:
     """A stereo loop. Everything that rings past the end comes round to the start, so there is no seam."""
+    length = LENGTH
+
     def __init__(self, rng):
-        self.rng, self.dry, self.wet = rng, np.zeros((2, n(LENGTH))), np.zeros((2, n(LENGTH)))
+        self.rng, self.dry, self.wet = rng, np.zeros((2, n(self.length))), np.zeros((2, n(self.length)))
 
     def add(self, x, at, gain=1.0, where=0.0, send=0.25, human=0.006):
         x = pan(x, where) if x.ndim == 1 else x
-        at = (at + self.rng.uniform(-human, human)) % LENGTH
+        at = (at + self.rng.uniform(-human, human)) % self.length
         g = gain * self.rng.uniform(.92, 1.06)
         place(self.dry, x, at, g, wrap=True)
         place(self.wet, x, at, g * send, wrap=True)

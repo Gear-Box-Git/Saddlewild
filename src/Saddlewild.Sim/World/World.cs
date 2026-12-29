@@ -6,7 +6,7 @@ namespace Saddlewild.Sim.World;
 public enum Cube : byte { Air = 0, Meadow = 1, Soil = 2, Sand = 3, Stone = 4, Autumn = 5, Rust = 6, Snow = 7, Path = 8, Wood = 9, Plank = 10, Thatch = 11, Masonry = 12, Copper = 13, LeafGreen = 14, LeafAutumn = 15, Pine = 16, Moss = 17, Ice = 18,
     /// <summary>Small raised flowers. Drawn, but nothing collides with them.</summary>
     FlowerWhite = 19, FlowerOrange = 20, FlowerViolet = 21,
-    RoofTeal = 22, RoofOrange = 23, Glow = 24, PalmLeaf = 25, Water = 255 }
+    RoofTeal = 22, RoofOrange = 23, Glow = 24, PalmLeaf = 25, Plaster = 26, Egg = 27, CaveGlow = 28, Water = 255 }
 
 public static class Cubes { public static bool IsSolid(byte cube) => cube != 0 && cube != (byte)Cube.Water && !IsFlower(cube);
     public static bool IsLeaf(byte cube) => cube is >= (byte)Cube.LeafGreen and <= (byte)Cube.Pine or (byte)Cube.PalmLeaf;
@@ -48,6 +48,13 @@ public readonly record struct VoxelHit(Vector3 Point, Vector3 Normal, float Dist
 /// <summary>A named place. Positions of landmarks are fixed; the seed only shapes the terrain between them.</summary>
 /// <param name="Isle">Stands in the sea, so no road leads there.</param>
 /// <param name="Height">Ground height in metres; 0 takes the height of the land around.</param>
+/// <param name="Yard">More level ground beside it, if it needs any.</param>
 public sealed record LocationDef(ContentId Id, string NameKey, Content.Region Region, LocationKind Kind, Vector2 Centre, float FlatRadius,
-    int MinLevel, int MaxLevel, Mounts.MountKind? MountHint, bool Isle = false, float Height = 0) : Content.IContentDef;
+    int MinLevel, int MaxLevel, Mounts.MountKind? MountHint, bool Isle = false, float Height = 0, Yard? Yard = null) : Content.IContentDef;
+/// <summary>A second level area beside a place, at the same height: the ground under a dungeon. Offset from the centre of the place, in metres.</summary>
+public sealed record Yard(Vector2 Offset, float Radius);
+
+/// <summary>A fixed point inside a place where something stands: a campfire, a shop, a chest, a person. Yaw in degrees, 0 facing north.</summary>
+public sealed record SpotDef(ContentId Id, ContentId Location, SpotKind Kind, Vector2 Centre, float Yaw = 0) : Content.IContentDef;
+public enum SpotKind : byte { Campfire, Smith, Stable, Inn, Board, Market, Chest, Person, Nest }
 public enum LocationKind : byte { Town, Camp, Dungeon, Landmark, Den, Shrine, Wreck, Ruin, RaceStart }

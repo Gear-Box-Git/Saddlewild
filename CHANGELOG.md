@@ -7,11 +7,18 @@ This project follows [semantic versioning](https://semver.org).
 - Menus for skills, the smithy, the bag, the journal, friends and settings, and a screen to choose who you are. They work with a pad, the keyboard or the mouse.
 - Every key and pad button can be changed, sticks can be swapped, and music and effects have their own loudness.
 - Skill points: spend them in the skills menu and take them back by a campfire. Saddle Strike is the first skill whose ranks do something.
+- Marrow Ford is a real town: gates, a bell tower, an inn, a smithy, stables, houses, gardens and an orchard. Twenty-seven packs live in its valley, from level 1 by the camp to level 7 by the lake.
+- Snapper Hollow, the first dungeon: a nursery, a spitters' ledge, an egg store and an arena, open to the sky.
+- Mother Snapper, the first boss: three phases, waves to jump, marked ground to leave, and a rush that ends badly for her if a pillar is in the way. She has her own voice, music and health bar.
+- Campfires: reach one and you will wake there. Big creatures are solid now, and creatures need to see you before they attack.
+- The third main quest: win back the smith's crate, and set your first weapon cube. Quests now give items as well as experience, and the quest card points to the person you need to see.
 - Loot: creatures drop weapon cubes, scrap, potions and gear in five rarities. Everyone nearby gets their own, and it flies to them.
 - Gear for five slots, a bag of 40 places, and a chest that catches whatever does not fit.
+- Treasure chests at old places in the valley. Everyone opens each one once, for loot of their own.
 - Weapon cubes: up to 32 placed by hand on any weapon. They show on it and change speed, damage, handling and mounted power.
 - Taming: find the food a wild mount likes, hold it out and keep still while it makes up its mind, in four parts. An Emberjack caught in a snare can be rescued, and wild ones graze at Ember Glade.
 - Mounts can be driven off by a beating and come back rested, and wait near by when they cannot follow.
+- A mount that follows you keeps to your side, out of the picture, and thins out if it does get in front of you.
 - Play together: up to four players, from the pause menu or by address. You bring your own character and keep what they earn. Includes a console server, a client that hides delay, and tools to try a poor connection.
 - The game now begins with the story: people to talk to, the first two main quests, up to riding your own Emberjack, a side quest, a quest card, and saving by itself. `-- --field` still opens the practice field.
 - Save files for characters and worlds, with older copies kept and damage noticed.

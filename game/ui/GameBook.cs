@@ -30,9 +30,9 @@ public sealed class GameBook(ISession session) : IBook
         if (Items.WhyNot(order) is { } no) return char.ToUpperInvariant(no[0]) + no[1..]; if (session is NetClient) session.Do(order); else { Items.Do(order); HeroStats.Refresh(Me); } return null;
     }
     IContentDb Db => session.World!.Context.Content;
-    public string NoPages => session is NetClient ? "Your quests wait in your own world. Here you help your friend." : "People you meet will ask for help. What they ask is kept here, so you can leave it and come back.";
+    public string NoPages => "People you meet will ask for help. What they ask is kept here, so you can leave it and come back.";
     /// <summary>Quests under way, done, or on offer. Steps still to come are not told.</summary>
-    public IReadOnlyList<JournalPage> Pages => session is NetClient ? [] : PagesOf(Db, Me.Facts, Me.Tracked);
+    public IReadOnlyList<JournalPage> Pages => PagesOf(Db, Me.Facts, Me.Tracked);
     public static IReadOnlyList<JournalPage> PagesOf(IContentDb db, IFactStore facts, string pinned)
     {
         var all = new List<JournalPage>(); string? following = QuestLog.Tracked(db, facts, pinned)?.Def.Id.Value;

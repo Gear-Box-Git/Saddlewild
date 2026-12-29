@@ -59,6 +59,7 @@ public sealed class NetClient : ISession
         if (World is null) return 0;
         _w.Clear(); _w.U8((byte)Msg.Command); _w.U32(++_commands); EventCodec.Write(_w, command); _net.Send(0, Channel.Events, _w.Written);
         if (command is Items.ItemOrder order && Me?.Items is { } mine) { _orders.Add((_commands, order)); mine.Do(order); Hold(); }
+        if (command is Quests.TrackQuest pinned) Me!.Tracked = pinned.Quest.Value;
         return _commands;
     }
     uint _commands;
@@ -170,6 +171,7 @@ public sealed class NetClient : ISession
             if (e is ActorDefeated f && f.By == Me?.Id) Killed(f, tick);
             if (e is Mounts.MountTamed { Player: var by } won && by == Me?.Id) Me.Stable.Add(won.Mount);
             if (e is Quests.FactRaised { Hero: var who } fact && who == Me?.Id) Me.Facts.Hear(fact.Fact, fact.Value);
+            if (e is Quests.TalkTurned turn && turn.Hero == Me?.Id) { var talk = Quests.TalkSystem.Find(_world!.Context.Content, turn.Npc, turn.Node); Me.Talk = talk is null ? default : new(_world.Context.Content.Get<Quests.NpcDef>(turn.Npc), talk); }
             if (mine) { if (!Expected(e)) _now.Add((e, true)); } else _later.Enqueue((tick, e));
         }
     }
@@ -262,10 +264,11 @@ public sealed class NetClient : ISession
         if (!live) { _seen.Restore(); _mind.Hazards.Clear(); }
     }
 
+    InputFrame Aimed(in InputFrame input) { var f = SentInput.Round(input); return _heroes.Facing(_mind, Me!, f) is { } to ? f with { Facing = SentInput.RoundFacing(to) } : f; }
     void Predict(in InputFrame input)
     {
         _tick++; _lead = (float)(_tick - _clock); _leads[_tick % Ring] = _lead;
-        _inputs[_tick % Ring] = new(SentInput.Round(input) with { Tick = _tick }, (byte)Math.Clamp(MathF.Round(_hostEarly * 2), 0, 255));
+        _inputs[_tick % Ring] = new(Aimed(input) with { Tick = _tick }, (byte)Math.Clamp(MathF.Round(_hostEarly * 2), 0, 255));
         _w.Clear(); _w.U8((byte)Msg.Inputs); _w.U32(_tick); int n = (int)Math.Min(Protocol.InputRedundancy, _tick); _w.U8((byte)n); for (uint i = 0; i < n; i++) _inputs[(_tick - i) % Ring].Write(_w);
         _net.Send(0, Channel.Input, _w.Written);
 

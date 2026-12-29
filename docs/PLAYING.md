@@ -30,6 +30,6 @@ First choose who you are. The bottom of each menu always shows what the buttons 
 
 Up to four can play in one world. One person opens the menu, then Friends, and chooses "Let friends join". The others go to the same page, type that person's address and choose "Join". On one home network the address looks like 192.168.1.20. Over the internet, the host's router must pass UDP port 28001 to their computer. Only let in people you trust: anyone who has the address can join while the world is open.
 
-You bring your own character: what you earn in a friend's world comes home with you.
+You bring your own character: what you earn in a friend's world comes home with you, and so do the quests you finish there.
 
 Windows may ask whether to allow the game on your network the first time.

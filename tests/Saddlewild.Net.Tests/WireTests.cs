@@ -54,6 +54,11 @@ public class WireTests
             var d = new WireReader(w.Written); Assert.True(Vector3.Distance(p, d.Place()) < 0.005f); Assert.True(MathF.Abs(Angles.Wrap(d.Yaw() - yaw)) < 0.0002f); Assert.Equal(i - 1000, d.Signed()); Assert.Equal((ulong)i << 40, d.Var());
         }
     }
+    [Theory, InlineData(1.2f, 0.7f), InlineData(-3, 0), InlineData(0.4f, -1), InlineData(2, 99)] public void WhereAnAttackWouldGoIsReadAsRounded(float yaw, float gap)
+    {
+        var to = SentInput.RoundFacing(new(yaw, gap)); var w = new WireWriter(); new SentInput(new InputFrame(9, Buttons.Attack, default, 0, 0) { Facing = to }, 3).Write(w); var r = new WireReader(w.Written);
+        Assert.Equal(to, SentInput.Read(ref r, 9).Frame.Facing); Assert.Equal(0, r.Left); Assert.Equal(gap < 0, to.Gap < 0); Assert.True(to.Gap < 11);
+    }
     [Fact] public void RoundedInputIsWhatTheHostReads()
     {
         var r = new SimRandom(9);

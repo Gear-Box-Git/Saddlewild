@@ -35,5 +35,8 @@ Tables are in `data/loot`. Gear always suits the hero who finds it. After three 
 
 The bag and smithy screens are `game/ui/BagScreen.cs` and `game/ui/SmithyScreen.cs`. An icon is found by id: `gear.head.cap` looks for `head`, then `cap`, in `PixelIcons`.
 
+## Treasure chests
+Add a row to `data/treasure`: the place, metres east and south of its centre, which way the front faces, and a loot table. No code is needed. A hero opens each chest once, remembered as the fact `opened.<chest>`, and other players still find it full. Its gear is of the hero's level, within the levels of the place. A test checks that every chest stands in the open. `TreasureSystem` has the rules, `game/play/TreasureView.cs` draws them.
+
 ## Not here yet
-Opening treasure chests in the world, crafting, cooking, trade, and tack for mounts.
+Crafting, cooking, trade, and tack for mounts.

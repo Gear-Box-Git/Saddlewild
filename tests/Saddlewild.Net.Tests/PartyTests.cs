@@ -1,3 +1,4 @@
+using Saddlewild.Sim.Quests;
 using Saddlewild.Sim.Save;
 using System.Diagnostics; using System.Numerics;
 using Saddlewild.Net; using Saddlewild.Sim.Actors; using Saddlewild.Sim.Combat; using Saddlewild.Sim.Core; using Saddlewild.Sim.Items; using Saddlewild.Sim.Net;
@@ -34,7 +35,7 @@ public class PartyTests(ITestOutputHelper say)
     [Fact] public void CorrectionsAreRarelySeen()
     {
         var all = new List<float>(); Parallel.For(1, 7, seed => { using var p = new Party(2, 150, 20, 0.02f, (ulong)seed); p.Run(60); lock (all) foreach (var c in p.Clients) all.AddRange(c.Stats.CorrectionSizes); });
-        say.WriteLine($"95% {At(all, .95f):0.000} m, 99% {At(all, .99f):0.000} m"); Assert.True(At(all, 0.95f) < 0.02f && At(all, 0.99f) < 0.4f, $"{At(all, .95f)} {At(all, .99f)}");
+        say.WriteLine($"95% {At(all, .95f):0.000} m, 99% {At(all, .99f):0.000} m, {all.Count(x => x > .3f)} of {all.Count} over 30 cm, {all.Count(x => x > 1)} over 1 m, largest {all.Max():0.0} m"); Assert.True(At(all, 0.95f) < 0.02f && At(all, 0.99f) < 0.1f, $"{At(all, .95f)} {At(all, .99f)}");
     }
 
     [Fact] public void FourPlayersOnAPoorLineKeepPlaying()
@@ -67,6 +68,26 @@ public class PartyTests(ITestOutputHelper say)
             p.Run(90); return hurt;
         }
         int still = Bitten(false), dodging = Bitten(true); say.WriteLine($"{ping} ms: bitten {still} times standing still, {dodging} dodging"); Assert.True(still >= 6, $"{still}"); Assert.True(dodging <= still / 4, $"{dodging} of {still}");
+    }
+
+    /// <summary>The same for a wave along the ground: jumped on your screen is jumped.</summary>
+    [Theory] [InlineData(0)] [InlineData(150)] [InlineData(220)]
+    public void AWaveJumpedOnYourScreenIsJumped(float ping)
+    {
+        int Struck(bool jump)
+        {
+            using var p = new Party(1, ping, packs: false) { Script = _ => default }; p.Run(2); var h = p.OnHost(p.Clients[0]); h.Companion = null; int hurt = 0; var seen = new List<(Vector3 At, float Reach, float Speed)>(); Buttons last = 0;
+            var at = p.World.OnGround(h.Feet.X, h.Feet.Z - 9); var her = p.World.AddEnemy("enemy.mother_snapper", 6, at, 1); her.Mood = EnemyMood.Fight; her.Target = h;
+            p.AfterHost = () => { h.Health = h.MaxHealth; her.AttackWait = 9; if (her.Attack is null) her.Place(at, 0); foreach (var e in p.World.Events) if (e is DamageDealt d && d.Hit.Target == h.Id) hurt++; };
+            p.Script = c =>
+            {
+                for (int i = 0; i < seen.Count; i++) seen[i] = seen[i] with { Reach = seen[i].Reach + seen[i].Speed / 60 }; foreach (var e in c.World?.Context.Events ?? []) if (e is RingLaid r) seen.Add((r.At, r.Reach, r.Speed));
+                Buttons b = 0; foreach (var r in seen) if (jump && last == 0 && (Angles.Flat(c.Me!.Feet - r.At).Length() - r.Reach) / r.Speed is > 0 and < .17f) b = Buttons.Jump; last = b; return new(0, b, default, 0, 0);
+            };
+            for (int k = 0; k < 12; k++) { her.Attack = her.Kind.Attacks.First(a => a.Name == "stomp"); her.AttackTime = 0; her.Sent = 0; her.Struck = false; h.Place(p.World.OnGround(at.X, at.Z + 9), 0); p.Run(3.2f); }
+            return hurt;
+        }
+        int still = Struck(false), jumping = Struck(true); say.WriteLine($"{ping} ms: struck {still} of 12 times standing still, {jumping} jumping"); Assert.True(still >= 10, $"{still}"); Assert.True(jumping <= 1, $"{jumping} of {still}");
     }
 
     [Fact] public void ALineCutForASecondRecovers()
@@ -117,6 +138,21 @@ public class PartyTests(ITestOutputHelper say)
         }
         finally { Volatile.Write(ref stop, true); elsewhere.Join(); }
         Assert.Equal(SessionState.Ended, c.State); Assert.Equal(99, c.Character!.Xp); NothingLost(c.Character);
+    }
+    /// <summary>A guest with a new character plays the first quest in someone else's story, seeing only what the host sends.</summary>
+    [Fact] public void AGuestCanPlayQuests()
+    {
+        var (world, _) = Story.Create(CharacterSave.Fresh("Host", HeroClass.Warden), WorldSave.Fresh("Theirs", FirstField.Seed)); using var p = new Party(0, 150, 20, 0.02f, world: world);
+        var c = p.Join("Ada", character: CharacterSave.Fresh("Ada", HeroClass.Warden)); StoryBot? bot = null; int talks = 0, finished = 0; const string done = "quest.done.quest.main.01";
+        p.Script = _ =>
+        {
+            if (c.World is not { } w || c.Me is not { } me) return default; bot ??= new(w, me); var next = bot.Next();
+            foreach (var (_, order) in w.Context.Commands) c.Do(order); w.Context.Commands.Clear(); return next;
+        };
+        p.After = _ => { foreach (var e in c.World?.Events ?? []) { if (e is TalkTurned { Node: not "" }) talks++; if (e is QuestCompleted) finished++; } };
+        int seconds = 0; for (; seconds < 240 && c.Me?.Facts.Has(done) != true; seconds += 5) p.Run(5);
+        Assert.True(c.Me!.Facts.Has(done), $"{c.State} {c.Ended}: " + string.Join(", ", c.Me.Facts.All)); Assert.True(p.OnHost(c).Facts.Has(done)); say.WriteLine($"done after {seconds} s and {talks} lines"); Assert.True(talks >= 2); Assert.Equal(1, finished);
+        Assert.Null(c.Me.Companion); c.Leave(); p.Run(2); Assert.Equal(1, c.Character!.Facts[done]);
     }
     [Fact] public void ADamagedCharacterIsRefused()
     {
@@ -183,6 +219,14 @@ public class PartyTests(ITestOutputHelper say)
             Assert.Equal(3, c.World!.Context.Actors.Count(a => a is Hero)); Assert.True(At(c.Stats.CorrectionSizes, .9f) < 0.1f); }          // one bite is a large share of nine seconds; the long runs above are stricter
         host.Close("Done."); var until = clock.Elapsed.TotalSeconds + 2; while (clock.Elapsed.TotalSeconds < until && all.Any(c => c.State != SessionState.Ended)) { relay.Pump(); ears.TryReceive(out _, out _, out _); foreach (var c in all) c.Step(default); Thread.Sleep(2); }
         Assert.All(all, c => Assert.Equal("Done.", c.Ended)); foreach (var c in all) c.Dispose();
+    }
+
+    [Fact] public void AGuestOpensAChestForThemselves()
+    {
+        bool press = false; using var p = new Party(2, 150, 0, 0.02f, packs: false); p.Script = c => new(0, press && c == p.Clients[0] ? Buttons.Interact : 0, default, 0, 0); p.Run(3); var (a, b) = (p.OnHost(p.Clients[0]), p.OnHost(p.Clients[1])); var t = p.World.Treasure.All[0]; var at = TreasureSystem.PlaceOf(p.World.Context, t);
+        a.Place(p.World.OnGround(at.X + 1.2f, at.Z), 0); b.Place(p.World.OnGround(at.X - 1.2f, at.Z), 0); p.Run(1.5f); Assert.NotNull(p.Clients[0].World!.Treasure.Near(p.Clients[0].World!.Context, p.Clients[0].Me!));
+        int had = a.Items!.Bag.Count, others = b.Items!.Bag.Count, heard = 0, told = 0; p.After = c => { foreach (var e in c.World!.Events) if (e is TreasureOpened) { if (c == p.Clients[0]) heard++; else told++; } }; press = true; p.Run(0.1f); press = false; p.Run(1.5f);
+        Assert.Equal((1, 0), (heard, told)); Assert.True(a.Items.Bag.Count > had); Assert.Equal(a.Items.Bag.Count, p.Clients[0].Me!.Items!.Bag.Count); Assert.Equal(others, b.Items.Bag.Count); Assert.False(b.Facts.Has(t.Fact));
     }
 
     /// <summary>Things change on your own screen at once, the host agrees, and the others see the weapon you built.</summary>

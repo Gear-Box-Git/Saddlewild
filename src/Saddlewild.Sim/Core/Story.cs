@@ -9,9 +9,7 @@ public static class Story
     {
         var w = new SimWorld(world.Seed); var h = w.AddHero(character.Class, character.Level, w.OnGround(0, 4)); HeroSave.Apply(h, character, w, world.Id);
         h.Facts.Hear("visited.location.clover_rest", 1);     // you wake there, so it is no discovery
-        // The clover by the camp, where the first fight is. The valley's own packs come with its other creatures.
-        const string s = "enemy.snapper";
-        w.AddPack(6, -26, 1, s, s); w.AddPack(-22, -30, 1, s, s); w.AddPack(38, -34, 2, s, s, s);
+        w.AddPacksFromData();                                // the clover by the camp holds the first fight
         if (h.Stable.Count == 0) { var glade = w.Context.Content.Get<World.LocationDef>(new("location.ember_glade")).Centre; RescueField.Place(w, glade.X, glade.Y, 2); }
         return (w, h);
     }

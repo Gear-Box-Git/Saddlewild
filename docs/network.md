@@ -11,7 +11,7 @@ The last one joins as a scripted player for 30 seconds and reports how it went. 
 From the game: open the menu, Friends, then "Let friends join", or type a friend's address and choose "Join". The same from a command line, after `--`: `--host [port]`, `--join address`, `--name Ada`. For checks, `--bot` lets the scripted player play and `--for seconds [picture.jpg]` reports who was there and stops.
 
 ## Who decides what
-The host runs the only real `SimWorld`. Clients send buttons, never positions, so there is nothing to forge about where they are.
+The host runs the only real `SimWorld`. Clients send buttons, never positions, so there is nothing to forge about where they are. The one addition is `InputFrame.Facing`: which way and how far an attack on foot would lunge on the player's own screen. The host still limits the length. Without it, a creature that had died or been thrown on one side only made the lunge differ, and the player was dragged back.
 
 | | Where it is worked out | What a player sees |
 |---|---|---|
@@ -37,7 +37,9 @@ Players own their characters. A `JoinRequest` may bring a `CharacterSave`; the h
 
 The host sends it back every 15 seconds, when the player asks to leave (`NetClient.Leave`, then keep stepping until the session ends) and when the world closes. `NetClient.Kept` says when, and `NetClient.Character` is the newest. If the connection drops, at most 15 seconds are lost. A host cannot change which character it is, their name, class, or where they stand at home.
 
-In the game, `Online.Character` is who is being played. `Online.Finish` updates it whenever a world is left. A guest brings the character from the save files, and each one the host sends back is written there. Quests do not show for guests yet, but the facts behind them are kept.
+In the game, `Online.Character` is who is being played. `Online.Finish` updates it whenever a world is left. A guest brings the character from the save files, and each one the host sends back is written there.
+
+Quests run on the host only. A guest hears `FactRaised` and `TalkTurned` about their own hero, and their screens work the rest out from the facts. Everyone has their own progress.
 
 ## Joining
 Hello (version, build stamp, name, class), Welcome (seed, terrain hash), Ready (the client's own terrain hash), then the hero appears. A mismatch, or a full world, is refused in plain words.

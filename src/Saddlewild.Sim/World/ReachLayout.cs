@@ -15,6 +15,7 @@ public sealed class ReachLayout
 
     public uint Seed { get; }
     public ReachPlan Plan { get; }
+    /// <summary>One for each place, in the plan's order, then the yards.</summary>
     internal readonly Pad[] Pads; internal readonly Segment[] Rivers, Roads; internal readonly Structure[] Structures;
     readonly int[][] _pads, _rivers, _roads;
 
@@ -45,6 +46,11 @@ public sealed class ReachLayout
             }
             if (!moved) break;
         }
+        // Yards share the height of their place, once that is settled.
+        var yards = new List<Pad>();
+        for (int i = 0; i < Pads.Length; i++)
+            if (plan.Locations[i].Yard is { } y) { float flat = y.Radius * 2, reach = flat * 1.25f + 30; yards.Add(Pads[i] with { X = Pads[i].X + y.Offset.X * 2, Z = Pads[i].Z + y.Offset.Y * 2, Flat2 = flat * flat, Reach2 = reach * reach }); }
+        Pads = [.. Pads, .. yards];
         for (int i = 0; i < Pads.Length; i++) { float r = ReachOf(Pads[i]); Put(_pads, i, Pads[i].X - r, Pads[i].Z - r, Pads[i].X + r, Pads[i].Z + r); }
 
         var made = new List<Segment>();
@@ -90,9 +96,11 @@ public sealed class ReachLayout
     {
         float dx = b.X - a.X, dz = b.Z - a.Z, length = Length(dx, dz); int n = Math.Max(4, (int)(length / 14));
         var at = new (float X, float Z)[n + 1]; var h = new float[n + 1];
+        // Straight inside both places, so that streets and buildings can be planned; winding only outside.
+        float leaveA = RootOf(a.Flat2), leaveB = RootOf(b.Flat2);
         for (int i = 0; i <= n; i++)
         {
-            float t = i / (float)n, sway = 4 * t * (1 - t) * Math.Min(90, length * 0.3f), x = a.X + dx * t, z = a.Z + dz * t;
+            float t = i / (float)n, sway = 4 * t * (1 - t) * Math.Min(90, length * 0.3f) * Noise.Smooth((t * length - leaveA) / 60) * Noise.Smooth(((1 - t) * length - leaveB) / 60), x = a.X + dx * t, z = a.Z + dz * t;
             float off = (Noise.At(x, z, 130, Seed + 45) - 0.5f) * 2 * sway; at[i] = (x - dz / length * off, z + dx / length * off);
             h[i] = Math.Max(Natural(at[i].X, at[i].Z).Height, ReachGenerator.WaterCube - 1);
         }

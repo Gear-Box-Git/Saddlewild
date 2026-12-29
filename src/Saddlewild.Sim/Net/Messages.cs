@@ -24,15 +24,21 @@ public readonly record struct SentInput(InputFrame Frame, byte ViewLag)
         return f with { Move = new(MathF.Truncate(m.X * 127) / 127, MathF.Truncate(m.Y * 127) / 127), AimYaw = Wire.OpenYaw(Wire.PackYaw(f.AimYaw)), AimPitch = MathF.Round(Math.Clamp(float.IsFinite(f.AimPitch) ? f.AimPitch : 0, -1.57f, 1.57f) * 80) / 80 };
     }
     static float Unit(float v) => float.IsFinite(v) ? Math.Clamp(v, -1, 1) : 0;
+    // Gaps go in steps of 4 cm, which covers more than any attack turns towards.
+    const byte Unsaid = 255, Nobody = 254; const float Step = 0.04f;
+    static byte PackGap(float g) => g < 0 ? Nobody : (byte)Math.Min(MathF.Round(g / Step), Nobody - 1);
+    static float OpenGap(byte g) => g == Nobody ? -1 : g * Step;
+    public static Facing RoundFacing(in Facing f) => new(Wire.OpenYaw(Wire.PackYaw(f.Yaw)), OpenGap(PackGap(f.Gap)));
     internal void Write(WireWriter w)
     {
         w.U16((ushort)Frame.Held); w.I8((sbyte)MathF.Round(Frame.Move.X * 127)); w.I8((sbyte)MathF.Round(Frame.Move.Y * 127)); w.Yaw(Frame.AimYaw); w.I8((sbyte)MathF.Round(Frame.AimPitch * 80)); w.U8(ViewLag);
+        if (Frame.Facing is { } f) { w.U8(PackGap(f.Gap)); w.Yaw(f.Yaw); } else w.U8(Unsaid);
     }
     internal static SentInput Read(ref WireReader r, uint tick)
     {
         var held = (Buttons)(r.U16() & 0x7FFF); var move = new Vector2(Math.Max(r.I8(), (sbyte)-127) / 127f, Math.Max(r.I8(), (sbyte)-127) / 127f);
         if (move.LengthSquared() > 1.0001f) move = Vector2.Normalize(move);
-        return new(new(tick, held, move, r.Yaw(), r.I8() / 80f), r.U8());
+        var frame = new InputFrame(tick, held, move, r.Yaw(), r.I8() / 80f); byte lag = r.U8(), gap = r.U8(); return new(gap == Unsaid ? frame : frame with { Facing = new(r.Yaw(), OpenGap(gap)) }, lag);
     }
 }
 
@@ -97,7 +103,7 @@ public sealed class ActorCodec(IContentDb content)
         {
             case 0: { var of = (HeroClass)r.U8(); a = new Hero { Class = of, Name = r.Text(), Skills = new(content, of), Look = BagCodec.Look(ref r) }; break; }
             case 1: owner = r.Id(); a = new Mount { Kind = content.Get<Mounts.MountDef>(def), Tuning = content.Get<RideTuning>(new(r.Text())), HalfWidth = 0.55f, Height = 2.3f, Owner = ctx.Find(owner) as Hero, State = (Mounts.MountState)r.U8(), Wild = owner == EntityId.None ? new() : null }; break;
-            case 2: { var e = content.Get<EnemyDef>(def); bool big = e.Rank != EnemyRank.Normal; a = new Enemy { Kind = e, Side = Side.Beasts, Pack = r.Int(), HalfWidth = big ? 0.75f : 0.45f, Height = big ? 1.8f : 0.85f, Home = feet, WanderTo = feet }; break; }
+            case 2: { var e = content.Get<EnemyDef>(def); a = new Enemy { Kind = e, Side = Side.Beasts, Pack = r.Int(), HalfWidth = e.BodyHalfWidth, Height = e.BodyHeight, Home = feet, WanderTo = feet }; break; }
             case 3: a = new Forage { Kind = content.Get<Mounts.ForageDef>(def), HalfWidth = 0.4f, Height = 0.9f }; break;
             default: throw new WireException("unknown kind of actor");
         }
@@ -113,7 +119,7 @@ public sealed class ActorCodec(IContentDb content)
         Common(w, h);
         w.Var((ulong)h.Level); w.Signed(h.Xp); w.U16((ushort)h.Previous); w.U16((ushort)h.Buffered); w.F32(h.BufferLeft); foreach (float c in h.Cooldowns) w.F32(c);
         w.F32(h.DodgeLeft); w.F32(h.DodgeWait); w.F32(h.Coyote); w.F32(h.AimYaw); w.F32(h.RallyLeft); w.F32(h.HealLeft); w.F32(h.DefeatedLeft); w.F32(h.SinceHurt); w.F32(h.LeapPower); w.Exact(h.DodgeDirection);
-        w.U8((byte)h.Combo); w.F32(h.ComboLeft); w.Bool(h.Leaping); w.Bool(h.JumpHeld); w.Var((ulong)h.Potions); w.F32(h.WantsMount); w.Exact(h.Campfire); w.Exact(h.LastSafe); w.Id(h.Focus); w.Var(h.LastCommand);
+        w.U8((byte)h.Combo); w.F32(h.ComboLeft); w.Bool(h.Leaping); w.Bool(h.JumpHeld); w.Var((ulong)h.Potions); w.F32(h.WantsMount); w.Exact(h.Campfire); w.Exact(h.LastSafe); w.F32(h.LungeGap); w.Var(h.LastCommand);
         var g = h.Gear; w.F32(g.Damage); w.F32(g.Copper); w.F32(g.Speed); w.F32(g.Handling); w.F32(g.Mounted); w.F32(g.Armour); w.F32(g.Health); w.F32(g.Mending); w.F32(g.Breath);
         w.U8((byte)(h.Skills?.Nodes.Count ?? 0)); if (h.Skills is { } book) foreach (var n in book.Nodes) w.U8((byte)book.Rank(n.Id));
         w.U8((byte)((h.Riding is not null ? 1 : 0) | (m is not null ? 2 : 0)));
@@ -127,7 +133,7 @@ public sealed class ActorCodec(IContentDb content)
         Common(ref r, h);
         h.Level = r.Int(); h.Xp = r.Signed(); h.Previous = (Buttons)r.U16(); h.Buffered = (Buttons)r.U16(); h.BufferLeft = r.F32(); for (int i = 0; i < h.Cooldowns.Length; i++) h.Cooldowns[i] = r.F32();
         h.DodgeLeft = r.F32(); h.DodgeWait = r.F32(); h.Coyote = r.F32(); h.AimYaw = r.F32(); h.RallyLeft = r.F32(); h.HealLeft = r.F32(); h.DefeatedLeft = r.F32(); h.SinceHurt = r.F32(); h.LeapPower = r.F32(); h.DodgeDirection = r.Exact();
-        h.Combo = r.U8() % 3; h.ComboLeft = r.F32(); h.Leaping = r.Bool(); h.JumpHeld = r.Bool(); h.Potions = r.Int(); h.WantsMount = r.F32(); h.Campfire = r.Exact(); h.LastSafe = r.Exact(); h.Focus = r.Id(); h.LastCommand = (uint)r.Var();
+        h.Combo = r.U8() % 3; h.ComboLeft = r.F32(); h.Leaping = r.Bool(); h.JumpHeld = r.Bool(); h.Potions = r.Int(); h.WantsMount = r.F32(); h.Campfire = r.Exact(); h.LastSafe = r.Exact(); h.LungeGap = r.F32(); h.LastCommand = (uint)r.Var();
         h.Gear = new(r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32());
         for (int i = 0, n = r.U8(); i < n; i++) { int rank = r.U8(); h.Skills?.Set(i, rank); }
         byte has = r.U8(); h.Riding = null;
