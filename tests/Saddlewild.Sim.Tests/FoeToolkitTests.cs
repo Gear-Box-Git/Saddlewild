@@ -203,4 +203,10 @@ public class CalmingTests : FoeYard
         for (int t = 0; t < 360; t++) { h.Health = h.MaxHealth; e.Health = e.MaxHealth / 3; e.AttackWait = 3; Go(w, h); if (t >= 120 && CalmSystem.Near(w.Context, h) == e) near++; }
         Assert.True(near > 200, $"{near} of 240");
     }
+
+    [Fact] public void APackMeetsItsHeroWithinItsLevels()
+    {
+        var pack = new PackDef(new("pack.test"), new("location.clover_rest"), default, 12, ["enemy.snapper"], UpTo: 17);
+        Assert.Equal([12, 14, 17], new[] { 3, 14, 25 }.Select(pack.LevelFor)); Assert.Equal(12, (pack with { UpTo = 0 }).LevelFor(20));
+    }
 }
