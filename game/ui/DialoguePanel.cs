@@ -15,6 +15,8 @@ public sealed partial class DialoguePanel : Control
     public event Action<string, int>? Answered;
     PanelContainer _box = null!; Label _who = null!, _line = null!, _more = null!; VBoxContainer _choices = null!; TalkNode? _node; int _at; float _shown, _wait;
     public bool Open => Visible;
+    /// <summary>Out of sight and deaf while the pause menu is up.</summary>
+    public bool Paused { get; set { field = value; Modulate = new(1, 1, 1, value ? 0 : 1); foreach (var c in _choices.GetChildren()) if (c is Button b) b.Disabled = value; if (!value && _choices.GetChildCount() > 0) ((Button)_choices.GetChild(0)).GrabFocus(); } }
 
     static StyleBoxFlat Card(string c, int margin, string? edge = null) { var s = new StyleBoxFlat { BgColor = new(c) }; s.SetCornerRadiusAll(18); s.SetContentMarginAll(margin); if (edge is not null) { s.SetBorderWidthAll(4); s.BorderColor = new(edge); } return s; }
 
@@ -58,7 +60,7 @@ public sealed partial class DialoguePanel : Control
 
     public override void _Process(double delta)
     {
-        if (!Visible || _node is null) return;
+        if (!Visible || Paused || _node is null) return;
         _wait -= (float)delta; if (!Typing) return;
         _shown += (float)delta * 55; _line.VisibleCharacters = (int)_shown; if (_shown >= _line.Text.Length) Finished();
     }
@@ -73,7 +75,7 @@ public sealed partial class DialoguePanel : Control
     }
     public override void _Input(InputEvent e)
     {
-        if (!Visible || _choices.GetChildCount() > 0 && !Typing) return;
+        if (!Visible || Paused || _choices.GetChildCount() > 0 && !Typing) return;
         if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } || e.IsActionPressed("ui_accept")) { Press(); GetViewport().SetInputAsHandled(); }
     }
 }

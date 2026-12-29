@@ -11,33 +11,38 @@ public sealed partial class FieldGame
 {
     bool _story; SaveStore? _store; Autosave? _autosave; DialoguePanel _talk = null!; QuestCard _card = null!; PeopleView _people = null!; string? _note; bool _toldTrouble; StoryBot? _reader;
 
-    void Begin()
+    (SimWorld, Sim.Actors.Hero) BeginStory()
     {
         // A recording must not touch, or depend on, anyone's saves.
         CharacterSave character; WorldSave world;
         if (_folder != "") (character, world) = (CharacterSave.Fresh("Rider", Sim.Combat.HeroClass.Warden), WorldSave.Fresh("The Reach", FirstField.Seed));
         else { _store = new(ProjectSettings.GlobalizePath("user://saves")); (character, world) = Story.Continue(_store, out _note); _autosave = new(_store, character, world); }
-        (_world, _hero) = Story.Create(character, world);
+        return Story.Create(character, world);
     }
 
-    void Tell(CanvasLayer layer)
+    void OpenStory(CanvasLayer layer)
     {
         var content = _world.Context.Content;
         AddChild(_people = new() { World = _world, Hero = _hero }); layer.AddChild(_card = new() { Hero = _hero, Content = content, Camera = _camera }); layer.AddChild(_talk = new() { Hero = _hero, Content = content });
         layer.MoveChild(_menu, -1); _menu.Announce();
-        _talk.Answered += (node, choice) => { if (_hero.Talk.Npc is { } n) _world.Quests.Answer(_hero, new(n.Id, node, choice)); };
+        _talk.Answered += (node, choice) => { if (_with is { } n) _session.Do(new AnswerTalk(n.Id, node, choice)); };
         if (_note is not null) _hud.Banner("Save restored", _note);
     }
 
     void Quiet()
     {
+        _with = null;
         if (!_talk.Open) return;
         _talk.Close(); _quiet = .25f; _input.Active = !_paused; if (!_paused) Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
     /// <summary>During a talk the hero stands still, and for a moment after, so that the last click is not also a swing.</summary>
-    float _quiet;
-    void Hold() { if (_quiet > 0) _quiet -= SimConst.Dt; if ((_talk.Open || _quiet > 0) && _reader is null) _hero.Input = _hero.Input with { Held = 0, Move = default }; }
+    float _quiet; NpcDef? _with;
+    InputFrame Hold(in InputFrame input)
+    {
+        if (_quiet > 0) _quiet -= SimConst.Dt;
+        return (_talk.Open || _quiet > 0) && _reader is null ? input with { Held = 0, Move = default } : input;
+    }
 
     void Hear(ISimEvent e)
     {
@@ -46,7 +51,7 @@ public sealed partial class FieldGame
         {
             case TalkTurned t when t.Hero == _hero.Id:
                 if (t.Node == "") { Quiet(); break; }
-                if (_hero.Talk is not { Npc: { } n, Node: { } node }) break;
+                if (TalkSystem.Find(content, t.Npc, t.Node) is not { } node) break; var n = _with = content.Get<NpcDef>(t.Npc);
                 _input.Active = false; Input.MouseMode = Input.MouseModeEnum.Visible; _talk.Show(n, node); _people.Speak(n.Id.Value); _sound.Play("ui.accept"); break;
             case QuestStarted q when q.Hero == _hero.Id: _card.Glow(); _hud.Banner(Words.Of(content, content.Get<QuestDef>(q.Quest).NameKey), "New quest"); break;
             case QuestAdvanced q when q.Hero == _hero.Id: _card.Glow(); _sound.Play("ui.xp"); break;
@@ -65,11 +70,11 @@ public sealed partial class FieldGame
     /// <summary>During a talk the view swings to one side, so the hero does not stand in front of whoever is speaking.</summary>
     float TalkTurn(float delta)
     {
-        if (!_talk.Open || _hero.Talk.Npc is not { } n) return 0;
+        if (!_talk.Open || _with is not { } n) return 0;
         var to = Conv.View(TalkSystem.PlaceOf(_world.Context, n)) - Conv.View(_hero.Feet); float want = Mathf.Atan2(-to.X, -to.Z) + .75f; return Mathf.Wrap(_camera.Yaw - want, -Mathf.Pi, Mathf.Pi) * (1 - Mathf.Exp(-4 * delta));
     }
 
     string? Ask() => _talk.Open ? null : _world.Quests.Talk.Near(_world.Context, _hero) is { } n ? $"Talk to {Words.Of(_world.Context.Content, n.NameKey)}" : null;
 
-    public override void _ExitTree() { if (_autosave is null) return; _autosave.Now(_hero); _store!.Flush(); }
+    void LeaveStory() { if (_autosave is null) return; _autosave.Now(_hero); _store!.Flush(); }
 }

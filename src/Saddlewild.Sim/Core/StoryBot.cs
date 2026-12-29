@@ -14,7 +14,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         uint t = _ctx.Tick; Buttons held = 0; var move = Vector2.Zero;
         if (hero.Talk is { Npc: { } with, Node: { } node })
         {
-            if (t >= _next) { var first = TalkSystem.Choices(node, hero.Facts).FirstOrDefault(); int pick = -1; if (first is not null) for (int i = 0; i < node.Choices!.Count; i++) if (node.Choices[i] == first) pick = i; world.Quests.Answer(hero, new(with.Id, node.Name, pick)); _next = t + (uint)AnswerDelay; }
+            if (t >= _next) { var first = TalkSystem.Choices(node, hero.Facts).FirstOrDefault(); int pick = -1; if (first is not null) for (int i = 0; i < node.Choices!.Count; i++) if (node.Choices[i] == first) pick = i; _ctx.Commands.Add((hero, new AnswerTalk(with.Id, node.Name, pick))); _next = t + (uint)AnswerDelay; }
             return new(t, 0, default, CameraYaw, 0);
         }
         _next = t + (uint)AnswerDelay;

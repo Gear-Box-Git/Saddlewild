@@ -33,11 +33,11 @@ public sealed record TalkNode(string Name, IReadOnlyList<string> Lines, bool Ope
 public sealed record TalkChoice(string TextKey, string? Go = null, IReadOnlyList<When>? When = null);
 
 /// <summary>A person says something. Node is the name in their TalkDef; an empty Node means the talk is over.</summary>
-public sealed record TalkTurned(uint Tick, EntityId Hero, ContentId Npc, string Node) : ISimEvent;
+public sealed record TalkTurned(uint Tick, EntityId Hero, ContentId Npc, string Node) : IPersonalEvent;
 
 /// <param name="Node">The node the player was looking at. If the talk has moved on since, the answer is dropped.</param>
 /// <param name="Choice">Place in the node's full list of choices, or -1 to go on where there is nothing to choose.</param>
-public sealed record AnswerTalk(ContentId Npc, string Node, int Choice);
+public sealed record AnswerTalk(ContentId Npc, string Node, int Choice) : IHeroCommand;
 
 /// <summary>Where a hero is in a talk.</summary>
 public readonly record struct TalkPlace(NpcDef? Npc, TalkNode? Node) { public bool Going => Npc is not null; }
@@ -49,6 +49,11 @@ public sealed class TalkSystem(IContentDb content)
     readonly IReadOnlyList<NpcDef> _people = content.All<NpcDef>();
     readonly Dictionary<ContentId, TalkDef> _talks = content.All<TalkDef>().ToDictionary(t => t.Npc);
 
+    public static TalkNode? Find(IContentDb content, ContentId npc, string node)
+    {
+        foreach (var t in content.All<TalkDef>()) if (t.Npc == npc) foreach (var n in t.Nodes) if (n.Name == node) return n;
+        return null;
+    }
     /// <summary>Where someone stands, on the ground.</summary>
     public static Vector3 PlaceOf(SimContext ctx, NpcDef n)
     {

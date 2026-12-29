@@ -6,12 +6,14 @@ using Saddlewild.Sim.Core;
 using Saddlewild.Sim.Mounts;
 namespace Saddlewild.Sim.Quests;
 
-public sealed record FactRaised(uint Tick, EntityId Hero, string Fact, int Value) : ISimEvent;
-public sealed record QuestStarted(uint Tick, EntityId Hero, ContentId Quest) : ISimEvent;
+public sealed record FactRaised(uint Tick, EntityId Hero, string Fact, int Value) : IPersonalEvent;
+public sealed record QuestStarted(uint Tick, EntityId Hero, ContentId Quest) : IPersonalEvent;
 /// <param name="Step">How many steps are now complete.</param>
-public sealed record QuestAdvanced(uint Tick, EntityId Hero, ContentId Quest, int Step) : ISimEvent;
-public sealed record QuestCompleted(uint Tick, EntityId Hero, ContentId Quest) : ISimEvent;
-public sealed record PlaceFound(uint Tick, EntityId Hero, ContentId Location) : ISimEvent;
+public sealed record QuestAdvanced(uint Tick, EntityId Hero, ContentId Quest, int Step) : IPersonalEvent;
+public sealed record QuestCompleted(uint Tick, EntityId Hero, ContentId Quest) : IPersonalEvent;
+/// <summary>Pins a quest to the screen. Only one in progress can be pinned.</summary>
+public sealed record TrackQuest(ContentId Quest) : IHeroCommand;
+public sealed record PlaceFound(uint Tick, EntityId Hero, ContentId Location) : IPersonalEvent;
 
 /// <summary>Turns what happened into facts, and facts into quest progress. Runs last, so a quest, its reward and the facts behind it are always in the same save.</summary>
 public sealed class QuestSystem : ISimSystem
@@ -27,15 +29,16 @@ public sealed class QuestSystem : ISimSystem
         _killed = content.All<EnemyDef>().ToDictionary(e => e.Id, e => "killed." + e.Id.Value); _visited = _places.ToDictionary(p => p.Id, p => "visited." + p.Id.Value);
     }
     public TalkSystem Talk => _talk;
-    readonly List<(Hero Hero, AnswerTalk Said)> _answers = [];
-    /// <summary>Hands in an answer for the next tick.</summary>
-    public void Answer(Hero h, AnswerTalk said) => _answers.Add((h, said));
 
     public void Step(SimContext ctx)
     {
         int count = ctx.Events.Count; for (int i = 0; i < count; i++) Note(ctx, ctx.Events[i]);
-        foreach (var (h, said) in _answers) if (ctx.Actors.Contains(h)) _talk.Answer(ctx, h, said);
-        _answers.Clear();
+        for (int i = 0; i < ctx.Commands.Count; i++)
+        {
+            var (h, c) = ctx.Commands[i];
+            if (c is AnswerTalk said) _talk.Answer(ctx, h, said);
+            if (c is TrackQuest t) foreach (var q in _quests) if (q.Id == t.Quest && QuestLog.StateOf(q, h.Facts) == QuestState.Active) h.Tracked = q.Id.Value;
+        }
         for (int i = 0; i < ctx.Actors.Count; i++)
         {
             if (ctx.Actors[i] is not Hero h) continue;

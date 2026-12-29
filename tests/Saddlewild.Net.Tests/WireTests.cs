@@ -18,7 +18,7 @@ public class WireTests
         int n = 0; Assert.NotEmpty(EventCodec.All);
         foreach (var t in EventCodec.All)
         {
-            var e = (ISimEvent)Sample(t, ref n); var w = new WireWriter(); EventCodec.Write(w, e); var again = new WireWriter(); var r = new WireReader(w.Written); var back = EventCodec.Read(ref r);
+            var e = Sample(t, ref n); var w = new WireWriter(); EventCodec.Write(w, e); var again = new WireWriter(); var r = new WireReader(w.Written); object back = e is ISimEvent ? EventCodec.Read(ref r) : EventCodec.ReadCommand(ref r);
             Assert.Equal(0, r.Left); Assert.Equal(t, back.GetType()); EventCodec.Write(again, back); Assert.Equal(w.Written.ToArray(), again.Written.ToArray());
         }
     }

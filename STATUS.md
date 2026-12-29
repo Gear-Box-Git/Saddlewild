@@ -7,8 +7,10 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 ## Works
 - Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four Warden skills, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
 - Land (`Sim/World`): `ReachPlan` holds what no seed changes (70 places from `data/world`, roads, rivers), `ReachLayout` what one seed makes of it, `ReachGenerator` the cubes, `Structure` simple buildings. A test checks 1,000 seeds: every road can be walked, no place is flooded, places lie in their regions, the keep shows from the town.
-- Network (`src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`) and console server (`src/Saddlewild.Server`): scripted players share the field at 150 ms with jitter and loss. The game itself cannot join yet.
-- Saves (`src/Saddlewild.Sim/Save`): characters and worlds, with older copies and checks for damage. The game does not call them yet.
+- Network (`src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`) and console server (`src/Saddlewild.Server`): scripted players share the field at 150 ms with jitter and loss. From the pause menu a player can let friends join, or join one by address.
+- Saves (`src/Saddlewild.Sim/Save`): characters and worlds, with older copies and checks for damage. Used by the story start: `Autosave` writes after anything that matters and at least once a minute.
+- Quests (`src/Saddlewild.Sim/Quests`, `data/quests`): a quest is worked out from facts about the character, never stored as a position. `QuestSystem` turns events into facts, `TalkSystem` runs conversations. One main and one side quest are written.
+- The story start: `Story.Create`, seen with `godot --path game -- --story`. The usual start is still the practice field, until the Emberjack can be tamed. Quests do not run in a joined game yet.
 - Drawing (`game/`): `TerrainView` draws full cubes nearby and rings of 1, 2 and 4 m cubes to the horizon; `FieldGame` steps the rules and turns events into sound, cubes and numbers.
 - Every pull request is tested, exported for Windows and started on a Windows machine without graphics.
 
@@ -17,6 +19,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - **Regions:** `ReachGenerator.RegionAt` says which region a point is in, for music, creatures and signs.
 - **Network:** draw from an `ISession` (`Sim/Net/Net.cs`). `NetHost` is solo and hosting, `NetClient` is a joined game; both expose a `SimWorld` to read from. Call the session's `Step`, and multiply delta by its `Rate`. See [docs/network.md](docs/network.md).
 - A new field on `Hero`, `Mount` or `Actor` must be sent to its owner in `ActorCodec`. A test fails until it is.
+- **Quests and people:** add to `data/quests` and `data/text/en`; no code is needed. Facts written for you: `killed.<enemy>`, `visited.<location>`, `tamed.<kind>`, `talked.<person>`, `did.<action>`, `level`, `quest.done.<quest>`. Conversations set their own, such as `told.juniper.clear`. A step that needs talking must wait for such a fact, not for `talked`. `QuestTests` finds missing words, dead ends and quests that cannot be finished in some order.
 - **Saving:** a new field on `Hero` must be carried by `HeroSave` or listed there as not needing it. Changing the shape of a save after a release needs a new version, a migration and a new example file in `tests/Saddlewild.Sim.Tests/saves`.
 
 ## Look at it without a screen
@@ -25,6 +28,7 @@ xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -
 godot --headless --path game -- --bench
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --view /tmp/pictures town:-60,12,2,75,2
 godot --headless --path game -- --ride
+xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --story --record /tmp/pictures 100 2100 400
 ```
 The first saves pictures of the scripted player from tick 60 to 420, every 90. The second times 20 seconds of play. The third saves pictures of the land from any spot (name:x,z,height,yaw,pitch). The fourth crosses 2 km and times the land's share of each frame.
 

@@ -45,7 +45,7 @@ public static class HeroSave
         ["DodgeLeft"] = "this moment only", ["DodgeWait"] = "this moment only", ["Coyote"] = "this moment only", ["AimYaw"] = "this moment only", ["RallyLeft"] = "this moment only",
         ["HealLeft"] = "this moment only", ["DefeatedLeft"] = "this moment only", ["SinceHurt"] = "this moment only", ["LeapPower"] = "this moment only", ["DodgeDirection"] = "this moment only",
         ["Combo"] = "this moment only", ["ComboLeft"] = "this moment only", ["Leaping"] = "this moment only", ["JumpHeld"] = "this moment only", ["WantsMount"] = "this moment only", ["Focus"] = "this moment only", ["Talk"] = "this moment only", ["Interact"] = "this moment only",
-        ["LastSafe"] = "set from the place",
+        ["LastSafe"] = "set from the place", ["LastCommand"] = "counts from the start of each visit",
     };
     /// <summary>Fields of Hero that Capture and Apply carry.</summary>
     public static readonly IReadOnlySet<string> Saved = new HashSet<string> { "Character", "Name", "Class", "Xp", "Potions", "Facts", "Tracked", "Campfire" };

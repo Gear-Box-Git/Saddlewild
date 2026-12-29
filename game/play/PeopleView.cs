@@ -48,7 +48,7 @@ public sealed partial class PeopleView : Node3D
             {
                 var at = Conv.View(TalkSystem.PlaceOf(World.Context, p.Def)); bool here = at.DistanceTo(me) < Seen && When.All(p.Def.When, Hero.Facts);
                 if (here && p.Model is null) Make(p); if (p.Model is null) continue;
-                p.Model.Visible = p.Name!.Visible = p.Mark!.Visible = here; p.Model.Position = at; p.Name.Position = at + Vector3.Up * 2.15f; p.Name.Visible &= at.DistanceTo(me) < 14; p.Mark.Visible &= HasNews(p.Def) && Hero.Talk.Npc != p.Def;
+                p.Model.Visible = p.Name!.Visible = p.Mark!.Visible = here; p.Model.Position = at; p.Name.Position = at + Vector3.Up * 2.15f; p.Name.Visible &= at.DistanceTo(me) < 14; p.Mark.Visible &= HasNews(p.Def);
             }
             if (p.Model is not { Visible: true } m) continue;
             var to = me - m.Position; float want = to.Length() < 6 ? Mathf.Atan2(-to.X, -to.Z) : p.Def.Yaw; p.Yaw = Mathf.LerpAngle(p.Yaw, want, 1 - Mathf.Exp(-6 * delta)); m.Rotation = new(0, p.Yaw, 0);
