@@ -143,14 +143,17 @@ public sealed partial class Hud : Control
         DrawSetTransform(Vector2.Zero);
     }
 
-    /// <summary>For those who shoot: corners round whoever the next shot is for.</summary>
+    /// <summary>For those who shoot, and those on the wing: corners round whoever the next shot or Talon Drop is for.</summary>
     void Target()
     {
-        if (!Hero.Alive || !Skills[1].Far) return; var e = Hero.Action.Def is { Far: true } && World.Context.Find(Hero.Focus) is Enemy { Alive: true } held ? held : HeroSystem.InSight(World.Context, Hero, 26); if (e is null) return;
+        bool wing = Hero.Riding is { Kind.Wingbeats: > 0, Grounded: false, InWater: false }; if (!Hero.Alive || !Skills[1].Far && !wing) return;
+        var e = wing ? Below(Hero.Riding!) : Hero.Action.Def is { Far: true } && World.Context.Find(Hero.Focus) is Enemy { Alive: true } held ? held : HeroSystem.InSight(World.Context, Hero, 26); if (e is null) return;
         var middle = Conv.View(e.PrevFeet) + new Vector3(0, e.Height / 2, 0); if (Camera.IsPositionBehind(middle)) return;
         var at = Camera.UnprojectPosition(middle); float r = MathF.Max(16, Camera.UnprojectPosition(middle + Camera.GlobalBasis.X * MathF.Max(e.HalfWidth, e.Height / 2) * 1.35f).DistanceTo(at)), l = r * .45f;
         for (int i = 0; i < 4; i++) { var s = new Vector2(i % 2 * 2 - 1, i / 2 * 2 - 1); var c = at + s * r; foreach (var (w, col) in new[] { (7f, Indigo), (3.5f, Gold) }) { DrawLine(c, c - new Vector2(s.X * l, 0), col, w); DrawLine(c, c - new Vector2(0, s.Y * l), col, w); } }
     }
+
+    Enemy? Below(Mount m) => World.Kits.Of(m) is not HushwingKit k ? null : World.Context.Find(m.DropMark) as Enemy ?? (k.Ready(m) ? k.Mark(World.Context, m, Hero) : null);
 
     /// <summary>A name and health over each friend, from any distance, so you can find each other.</summary>
     void Friends()

@@ -7,6 +7,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 ## Works
 - Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four classes with four skills each on foot and riding, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
 - Taming (`Sim/Mounts`): wild and snared mounts, bushes, trust, and what a mount does when hurt or stuck. `SimWorld.AddWild`, `AddRescue` and `AddForage` place them; `RescueField` sets up a whole rescue. A new kind of mount needs a row in `data/mounts` in each of `mounts`, `taming` and `forage`, a `tuning.ride` row, and models for the animal, its bush and its food.
+- Flying (`Sim/Mounts/HushwingKit.cs`, `data/tuning/flight.json`): wingbeats, glide, Talon Drop, and an owl that flies to its hero. `FlightField` places the wild owls of Hushwing Roost and sets up a flight, and `FlightBot` flies it. Drawn by `FlightView` and `WingCard`. `-- --fly` starts on an owl over Fernreach.
 - Land (`Sim/World`): `ReachPlan` holds what no seed changes (70 places from `data/world`, roads, rivers), `ReachLayout` what one seed makes of it, `ReachGenerator` the cubes, `Structure` simple buildings. A test checks 1,000 seeds: every road can be walked, no place is flooded, places lie in their regions, the keep shows from the town.
 - Marrow Ford (`data/world/marrow`, `Sim/World/MarrowBuildings.cs`): `packs.json` says which creatures stand where, asleep until a hero is near; `spots.json` marks doors, people, campfires and chests for other systems to use. Reaching a campfire makes it the place you wake. `SimWorld.AddPacksFromData` places every pack, `PackCleared` says when one is beaten.
 - Bosses (`EnemySystem.Boss.cs`): phases, ground waves, marked shots, rushes that walls stop, calls for help, and toppling. Each attack is a row in `data/enemies` with a `style`, so a new boss is mostly data plus a model and a voice. Drawn by `FieldGame.Boss.cs` and `BossBar`.
@@ -83,6 +84,8 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 - Shields, breakable parts, lines, leaps, digging and rousing in a real fight. They pass tests and have been looked at in recordings, but no creature in the game uses them yet.
 - Whether the hares, boars and bandits are fun. Scripted Wardens of the right level have beaten their packs, on foot and mounted; nobody has fought them by hand.
 - How taming feels in the hand. Scripted players finish it in 10 to 28 seconds; nobody has judged whether that is tense or slow.
+- How flying feels in the hand. Scripted riders take off, glide, dive and land, also at 150 ms; nobody has flown by hand.
+- Wild Hushwings should come out at night. There is no night yet, so they are there all day.
 - How the land feels to ride, and whether the change between rings catches the eye in motion. Only still pictures have been looked at.
 - Online play between two houses. It has run between separate programs on one machine, over a relay that delays and drops messages.
 - Frame rate on a real graphics card.
