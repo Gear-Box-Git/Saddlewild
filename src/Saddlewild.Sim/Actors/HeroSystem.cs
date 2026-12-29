@@ -84,7 +84,7 @@ public sealed partial class HeroSystem : ISimSystem
             if (busy) run *= MathF.Min(1, h.Action.Def!.Move * (1 + h.Gear.Handling));
             flat = Angles.Approach(flat, wish * run, (h.Grounded || h.InWater ? _t.Acceleration : _t.AirAcceleration * (h.Leaping ? 0.7f : 1)) * Dt);
             // The lunge replaces walking during the wind-up, then stops short, so it can never add up.
-            if (busy && h.Action.Def!.Lunge > 0) flat = h.Action.Phase == ActionPhase.Windup ? LungeStep(ctx, h) : Angles.Approach(Angles.Flat(h.Velocity), wish * run, 130 * Dt);
+            if (busy && h.Action.Def!.Lunge > 0) flat = h.Action.Phase == ActionPhase.Windup ? LungeStep(h) : Angles.Approach(Angles.Flat(h.Velocity), wish * run, 130 * Dt);
             if (h.Bracing && Nearest(ctx, h, 9, h.Yaw, 1.8f) is { } threat) h.Yaw = Angles.Towards(h.Yaw, Angles.Of(threat.Feet - h.Feet), 6 * Dt);
             if (!busy && wish.LengthSquared() > 0.01f) h.Yaw = Angles.Wrap(h.Yaw + Angles.Wrap(Angles.Of(wish) - h.Yaw) * (1 - MathF.Exp(-_t.TurnRate * Dt)));
         }
@@ -153,15 +153,11 @@ public sealed partial class HeroSystem : ISimSystem
         return false;
     }
 
-    Vector3 LungeStep(SimContext ctx, Hero h)
+    /// <summary>The length is settled when the attack starts, so it does not matter what becomes of the target meanwhile.</summary>
+    static Vector3 LungeStep(Hero h)
     {
-        var def = h.Action.Def!; float reach = def.Lunge / def.Windup * h.Pace;
-        var mark = ctx.Find(h.Focus);
-        if (mark is { Alive: true })
-        {   // close the gap, but never run through the target
-            float gap = Angles.Flat(mark.Feet - h.Feet).Length() - mark.HalfWidth - h.HalfWidth - 0.55f;
-            reach = Math.Clamp(gap / def.Windup * h.Pace, 0, reach * 2.1f);
-        }
+        var def = h.Action.Def!; float reach = def.Lunge / def.Windup;
+        if (h.LungeGap >= 0) { reach = Math.Clamp(h.LungeGap / def.Windup, 0, reach * 2.1f); h.LungeGap -= reach * Dt; }
         return h.Forward * reach;
     }
 
@@ -251,15 +247,24 @@ public sealed partial class HeroSystem : ISimSystem
     {
         if (def.Far)
         {
-            var seen = InSight(ctx, h, def.Range * (h.HawkLeft > 0 ? 1.3f : 1)); h.Focus = seen?.Id ?? EntityId.None; h.Yaw = seen is null ? h.AimYaw : Angles.Of(seen.Feet - h.Feet); return;
+            var seen = InSight(ctx, h, def.Range * (h.HawkLeft > 0 ? 1.3f : 1)); h.LungeGap = -1; h.Focus = seen?.Id ?? EntityId.None; h.Yaw = seen is null ? h.AimYaw : Angles.Of(seen.Feet - h.Feet); return;
         }
-        var wish = new Vector3(h.Input.Move.X, 0, h.Input.Move.Y);
-        float want = wish.LengthSquared() > 0.1f ? Angles.Of(wish) : h.Riding is null ? h.AimYaw : h.Riding.Yaw;
-        float reach = h.Riding is null ? _t.AimReach : def.Range + 1.5f;
-        var mark = Nearest(ctx, h, reach, want, h.Riding is null ? _t.AimCone : 1.9f);
-        h.Focus = mark?.Id ?? EntityId.None;
-        if (h.Riding is null) h.Yaw = mark is null ? want : Angles.Of(mark.Feet - h.Feet);
-        else h.Yaw = mark is null ? h.Riding.Yaw : Angles.Of(mark.Feet - h.Feet);
+        if (h.Riding is null) { h.Focus = Nearest(ctx, h, _t.AimReach, Want(h), _t.AimCone)?.Id ?? EntityId.None; var f = h.Input.Facing ?? Face(ctx, h); (h.Yaw, h.LungeGap) = (f.Yaw, f.Gap); return; }
+        var mark = Nearest(ctx, h, def.Range + 1.5f, Want(h), 1.9f); h.Focus = mark?.Id ?? EntityId.None; h.Yaw = mark is null ? h.Riding.Yaw : Angles.Of(mark.Feet - h.Feet);
+    }
+    Facing Face(SimContext ctx, Hero h)
+    {
+        float want = Want(h); if (Nearest(ctx, h, _t.AimReach, want, _t.AimCone) is not { } mark) return new(want, -1);
+        var to = Angles.Flat(mark.Feet - h.Feet); return new(Angles.Of(to), MathF.Max(0, to.Length() - mark.HalfWidth - h.HalfWidth - 0.55f));      // close the gap, but never run through the target
+    }
+    static float Want(Hero h) { var wish = new Vector3(h.Input.Move.X, 0, h.Input.Move.Y); return wish.LengthSquared() > 0.1f ? Angles.Of(wish) : h.Riding is null ? h.AimYaw : h.Riding.Yaw; }
+
+    /// <summary>Where an attack now would go, for a distant player to tell the host. By the time the host hears of it the creature may be dead or knocked away,
+    /// and a lunge of another length would drag the player about. It gives nothing away: the rules still limit how far a lunge goes.</summary>
+    internal Facing? Facing(SimContext ctx, Hero h, in InputFrame input)
+    {
+        if (h.Riding is not null) return null;
+        (h.Input, h.AimYaw) = (input, input.AimYaw); return Face(ctx, h);
     }
 
     static Enemy? Nearest(SimContext ctx, Hero h, float reach, float yaw, float cone)

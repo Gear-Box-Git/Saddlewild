@@ -53,6 +53,8 @@ public sealed class Hero : Actor
     /// <summary>Every mount this hero has tamed, at most four.</summary>
     public readonly List<MountRecord> Stable = [];
     public EntityId Focus;
+    /// <summary>What is left of a lunge towards a target, or negative without one.</summary>
+    public float LungeGap = -1;
     public float DamageBonus => (RallyLeft > 0 ? 1.2f : 1f) * (HawkLeft > 0 ? HeroSystem.HawkBonus : 1);
     /// <summary>The number of the last command the host has handled.</summary>
     public uint LastCommand;

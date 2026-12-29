@@ -104,7 +104,9 @@ public sealed partial class HeroSystem
     void SlipThrough(SimContext ctx, Hero h, ActionDef def)
     {
         float far = def.Range; var way = h.Forward;
-        if (ctx.Find(h.Focus) is Enemy { Alive: true } e) { var to = Angles.Flat(e.Feet - h.Feet); way = Angles.FlatUnit(to, way); far = MathF.Min(def.Range, to.Length() + e.HalfWidth + 1.4f); }
+        // On foot the player's own screen settled the way and the distance as the skill began, so a poor connection cannot change where the dash ends.
+        if (h.Riding is null) { if (h.LungeGap >= 0) far = MathF.Min(def.Range, h.LungeGap + 2 * (ctx.Find(h.Focus)?.HalfWidth ?? 0.5f) + h.HalfWidth + 1.95f); }
+        else if (ctx.Find(h.Focus) is Enemy { Alive: true } e) { var to = Angles.Flat(e.Feet - h.Feet); way = Angles.FlatUnit(to, way); far = MathF.Min(def.Range, to.Length() + e.HalfWidth + 1.4f); }
         h.Yaw = Angles.Of(way); h.Rush = way * (far / def.Active); h.RushLeft = def.Active; h.SafeLeft = def.Active + 0.12f; h.Action.HitIds?.Clear(); if (h.Riding is { } m) m.Yaw = h.Yaw;
     }
 
