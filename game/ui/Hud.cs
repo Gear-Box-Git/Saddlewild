@@ -21,7 +21,9 @@ public sealed partial class Hud : Control
     public float TextScale = 1;
     public string? Prompt; public Buttons PromptButton; public string? Prompt2; public Buttons PromptButton2;
     Font _font = null!, _bold = null!; readonly StyleBoxFlat _panel = new(), _bar = new();
-    sealed class Number { public Vector3 At; public string Text = "", Under = ""; public float Age, Size; public Color Colour; public Vector2 Drift; public bool Used; }
+    sealed class Number { public Vector3 At; public string Text = "", Under = ""; public float Age, Size; public Color Colour; public Vector2 Drift; public bool Used; public int Lane; }
+    /// <summary>Where numbers go when several land on one creature at nearly the same time, so that each can be read. In widths and heights of the text.</summary>
+    static readonly Vector2[] Lanes = [new(0, 0), new(1, -.35f), new(-1, -.35f), new(.5f, -1.4f), new(-.5f, -1.4f), new(1.5f, -1.75f), new(-1.5f, -1.75f)];
     readonly Number[] _numbers = new Number[40]; int _nextNumber;
     float _shownHealth = 1, _hurt, _dark, _refused; string _refusal = ""; string _banner = "", _bannerUnder = ""; float _bannerLeft; readonly float[] _ready = new float[4];
     sealed class Heard { public string Text = ""; public Vector3? At; public float Left; }
@@ -47,8 +49,16 @@ public sealed partial class Hud : Control
     public void Pop(Vector3 at, string text, string under, Color colour, float size)
     {
         var n = _numbers[_nextNumber]; _nextNumber = (_nextNumber + 1) % _numbers.Length; float a = _nextNumber * 2.4f;
-        n.At = at; n.Text = text; n.Under = under; n.Age = 0; n.Size = size; n.Colour = colour; n.Drift = new(MathF.Cos(a) * 26, -46 - MathF.Sin(a) * 10); n.Used = true;
+        n.At = at; n.Text = text; n.Under = under; n.Age = 0; n.Size = size; n.Colour = colour; n.Drift = new(MathF.Cos(a) * 26, -46 - MathF.Sin(a) * 10); n.Lane = LaneFor(n); n.Used = true;
     }
+    int LaneFor(Number n)
+    {
+        if (!char.IsDigit(n.Text[0])) return 0;
+        for (int lane = 0; lane < Lanes.Length; lane++) if (!Array.Exists(_numbers, o => o != n && o.Used && o.Lane == lane && o.Age < .7f && char.IsDigit(o.Text[0]) && o.At.DistanceTo(n.At) < 1.2f)) return lane;
+        return 0;
+    }
+    /// <summary>Big words are across the picture, so signs step back.</summary>
+    public bool Announcing => _bannerLeft > 0;
     public void Banner(string text, string under) { _banner = text; _bannerUnder = under; _bannerLeft = 2.8f; }
     public void Refuse(string why) { _refusal = char.ToUpperInvariant(why[0]) + why[1..]; _refused = 1.2f; }
     public void Hurt() => _hurt = 1;
@@ -107,7 +117,7 @@ public sealed partial class Hud : Control
 
         // With large text both groups do not fit side by side, so the mounts stand above the skills.
         float skills = x - 12, raised = 40 + (x - 12) * k + 24 > size.X - 40 - 546 * k ? 126 * k : 0; DrawSetTransform(new(size.X - 40 - 546 * k, size.Y - 36 - 94 * k - raised), 0, Vector2.One * k);
-        if (Hero.Stable.Count > 1) Say(_bold, new(6, -12), $"{Input.Label(Buttons.SwapPrev)}  {Input.Label(Buttons.SwapNext)}   Change mount", 19, new(White, .85f));
+        if (Hero.Stable.Count > 1) { string swap = $"{Input.Label(Buttons.SwapPrev)}  {Input.Label(Buttons.SwapNext)}   Change mount"; DrawStringOutline(_bold, new(6, -12), swap, HorizontalAlignment.Left, -1, 19, 9, Indigo); Say(_bold, new(6, -12), swap, 19, White); }
         // Each kind keeps its place in the row, so that a tile is always where you last saw it. Kinds you have none of are shown faintly while there is room.
         x = Hero.Companion is { } with && Hero.Stable.Exists(r => r.Id == with.Record) ? 0 : 164; int spare = MountRules.StableSize - Hero.Stable.Count;
         foreach (var kind in Kinds)
@@ -211,7 +221,7 @@ public sealed partial class Hud : Control
         foreach (var n in _numbers)
         {
             if (!n.Used || Camera.IsPositionBehind(n.At)) continue;
-            float t = n.Age, pop = t < .1f ? .5f + t * 8 : MathF.Max(1, 1.3f - (t - .1f) * 3), fade = Mathf.Clamp((1.15f - t) * 3.5f, 0, 1); if (UiKit.Calm) pop = 1; var at = Camera.UnprojectPosition(n.At) + n.Drift * (UiKit.Calm ? .4f : 1) * (1 - MathF.Exp(-4 * t)); int size = (int)(n.Size * TextScale);
+            float t = n.Age, pop = t < .1f ? .5f + t * 8 : MathF.Max(1, 1.3f - (t - .1f) * 3), fade = Mathf.Clamp((1.15f - t) * 3.5f, 0, 1); if (UiKit.Calm) pop = 1; var at = Camera.UnprojectPosition(n.At) + n.Drift * (UiKit.Calm ? .4f : 1) * (1 - MathF.Exp(-4 * t)); int size = (int)(n.Size * TextScale); at += Lanes[n.Lane] * new Vector2(Math.Max(size * 1.5f, 72 * TextScale), Math.Max(size, 40 * TextScale));
             DrawSetTransform(at, 0, Vector2.One * pop); Outline(_bold, new(-300, 0), n.Text, size, new(n.Colour, fade), Math.Max(8, size / 4), 600, fade);
             if (n.Under != "") Outline(_bold, new(-300, size * .5f), n.Under, Math.Max(18, size * 9 / 20), new(White, fade), 8, 600, fade);
         }
@@ -251,7 +261,7 @@ public sealed partial class Hud : Control
             Panel(new(p.X - w / 2 - 4, p.Y - 4, w + 8, h + 8), Indigo, elite ? Gold : null, 5, 2); Bar(new(p.X - w / 2, p.Y, w, h), (float)e.Health / e.MaxHealth, Red);
             if (e.Kind.Calmable) DrawRect(new(p.X - w / 2 + w * CalmSystem.Tired - 1.5f, p.Y - 3, 3, h + 6), CalmSystem.Listens(e) ? Gold : White);          // below this mark it will listen
             if (e.Calm > 0) { Panel(new(p.X - w / 2 - 4, p.Y - 20, w + 8, 14), Indigo, null, 5, 2); Bar(new(p.X - w / 2, p.Y - 16, w, 6), e.Calm, Teal); }
-            if (elite) Say(_bold, new(p.X - w / 2, p.Y - 10), $"Level {e.Level}", 18, White, HorizontalAlignment.Center, w);
+            if (elite) Outline(_bold, new(p.X - 80, p.Y - (e.Calm > 0 ? 28 : 12)), $"Level {e.Level}", (int)(20 * TextScale), White, 8, 160, 1);
         }
     }
 }

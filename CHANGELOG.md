@@ -5,6 +5,12 @@ This project follows [semantic versioning](https://semver.org).
 ## Unreleased
 
 - Marrow Ford has twice as much to do. Somebody has been selling Mother Snapper's eggs: the fourth main quest now follows the frightened hares to Bandit Weir and the reed captain before it goes down into Snapper Hollow, which has two more rooms. Bettany's tongs and Penn's map take you further too, and 26 more packs live in the valley from level 5 on. You should reach Fernreach at level 8 without having to go looking for fights.
+- Your stable is now the inside of a barn.
+- The Pondback is a broad domed turtle with room for two, and the Hushwing has a wider span. How they swim, fly and fight has not changed.
+- Signs over places step back while big words are on the screen, and the reminder of the buttons that change mounts can be read over water and snow.
+- When several blows land at once, their numbers spread out instead of lying on top of each other.
+- The level of an elite creature can be read against any ground, and grows with the text size.
+- The start of a race is clear to read: the names of your rivals appear once you are off, and wild animals by the road wait until you are done.
 - The Belltide Sea is longer, and suits a hero who goes there first: its creatures start at level 11, the main quests lead along every sandbar, and the side quests take in Crab Flats, the wreck of the Magpie and Turtle Strand. Nobody has to wait for a level there.
 - If the line to a friend's world drops, what you did there is already at home: quests, levels, places and good finds are sent within about two seconds, no longer up to fifteen. Very large collections of gear travel too.
 - Opening the game twice with the same character can no longer mix up its saves. The second window says that it is not saving.

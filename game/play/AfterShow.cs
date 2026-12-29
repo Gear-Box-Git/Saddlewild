@@ -139,7 +139,7 @@ public sealed partial class AfterShow : Node3D
         r.Yaw = Mathf.LerpAngle(r.Yaw, yaw, 1 - MathF.Exp(-7 * delta)); r.Mount.Position = p; r.Mount.Rotation = new(0, r.Yaw, 0); var a = r.Mount.Animator!; string move = aloft ? "glide" : wet && a.Has("swim_fast") ? r.Speed > 1 ? "swim_fast" : "tread" : wet && a.Has("swim") ? "swim" : r.Speed > 7 ? "run" : r.Speed > 3.4f ? "trot" : r.Speed > .4f ? "walk" : "idle";
         a.SetLocomotion(move, aloft || wet ? 0 : r.Speed, .15f); r.Rider.Animator!.SetLocomotion(aloft ? "ride_air" : r.Speed > 6 ? "ride_run" : r.Speed > .7f ? "ride_walk" : "ride_idle"); a.Advance(delta); r.Rider.Animator.Advance(delta);
         var me = Conv.View(Hero.Feet); float near = p.DistanceTo(me), fade = near < 3.5f ? .8f : .45f; if (t > c.SecondsFor(r.Medal) + 1.5f) fade = 1; fade = MathF.Round(fade * 16) / 16; if (fade != r.Fade) { r.Fade = fade; r.Mount.Visible = r.Tag.Visible = fade < 1; r.Mount.SetFade(fade); r.Rider.SetFade(fade); }
-        r.Tag.Position = p + Vector3.Up * 3.5f; r.Tag.Modulate = new(Metal[(int)r.Medal], Mathf.Clamp(near / 4 - .5f, 0, 1));
+        r.Tag.Position = p + Vector3.Up * 3.5f; r.Tag.Modulate = new(Metal[(int)r.Medal], Mathf.Clamp(near / 4 - .5f, 0, 1) * Mathf.Clamp(t * 1.5f, 0, 1)); r.Tag.OutlineModulate = new(r.Tag.OutlineModulate, r.Tag.Modulate.A);          // three side by side at the start would only cover each other
         bool ahead = c.GateAlong[Math.Min(_passed < 0 ? 0 : _passed, c.GateAlong.Count - 1)] < c.Length * Math.Clamp(t / c.SecondsFor(r.Medal), 0, 1); if (ahead != r.Ahead) { r.Ahead = ahead; if (near < 14 && t > 3) Sound.PlayAt("race.rival", p); }
     }
 

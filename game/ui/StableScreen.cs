@@ -27,7 +27,7 @@ public sealed partial class StableScreen : Screen
 
     public override void Build()
     {
-        _shown = State(); AddChild(UiKit.Backdrop()); Stalls(); AddChild(UiKit.Title("Stable").At(44, 36));
+        _shown = State(); AddChild(UiKit.Backdrop()); Stalls(); AddChild(UiKit.Title("Your stable", 56, true).At(44, 36));
         _at = Book.Mounts.Any(m => m.Id == _last) ? _last : Book.WithMe; if (At is null && Book.Mounts.Count > 0) _at = Book.Mounts[0].Id;
         float tall = 132 * MathF.Max(1, UiKit.Scale), each = (Wide - 3 * 14) / 4; var row = UiKit.Row(14).At(44, Size.Y - 116 - tall); AddChild(row);
         for (int i = 0; i < MountRules.StableSize; i++) row.AddChild(i < Book.Mounts.Count ? Stall(Book.Mounts[i], each, tall) : Empty(each, tall));
@@ -124,7 +124,10 @@ public sealed partial class StableScreen : Screen
     void Stalls()
     {
         var s = new Stage(); AddChild(s); s.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); s.Look(new(0, 3.6f, -16.4f), new(0, 1.25f, 0), 32, -2.32f); s.View.AddChild(_stalls = new()); const float gap = 2.75f; int n = MountRules.StableSize; Color wood = new("8a5a30"), dark = new("6b4424"), straw = new("e0c060");
-        _stalls.AddChild(Stage.Block(new(gap * n + .5f, .25f, 4.6f), new(0, -.125f, .2f), new("b98f5a"))); _stalls.AddChild(Stage.Block(new(gap * n + .5f, 3.4f, .25f), new(0, 1.7f, 2.4f), wood)); _stalls.AddChild(Stage.Block(new(gap * n + .9f, .3f, 1.1f), new(0, 3.5f, 2.1f), dark));
+        // The inside of a barn, larger than the picture at any shape of window: a boarded floor, a boarded wall and the posts that hold it.
+        for (int i = -10; i < 10; i++) _stalls.AddChild(Stage.Block(new(1.98f, .25f, 22), new(i * 2 + 1, -.125f, -8.4f), i % 2 == 0 ? new("b0743c") : new("a56a35"), .5f, .05f));
+        for (int i = 0; i < 11; i++) _stalls.AddChild(Stage.Block(new(40, .98f, .25f), new(0, i + .5f, 2.4f), i % 2 == 0 ? new("c08a4c") : new("b57f43"), .5f, .05f)); _stalls.AddChild(Stage.Block(new(40, 11, .1f), new(0, 5.5f, 2.5f), dark)); _stalls.AddChild(Stage.Block(new(40, .1f, 22), new(0, -.2f, -8.4f), dark));
+        for (int i = -7; i <= 7; i++) _stalls.AddChild(Stage.Block(new(.34f, 11, .3f), new((i - n / 2f) * gap, 5.5f, 2.15f), dark));
         for (int i = 0; i <= n; i++) { float x = (i - n / 2f) * gap; _stalls.AddChild(Stage.Block(new(.22f, 1.35f, 3), new(x, .67f, .9f), wood)); _stalls.AddChild(Stage.Block(new(.32f, 1.9f, .32f), new(x, .95f, -.6f), dark)); }
         for (int i = 0; i < n; i++)
         {
