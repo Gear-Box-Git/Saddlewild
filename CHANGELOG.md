@@ -5,7 +5,7 @@ This project follows [semantic versioning](https://semver.org).
 ## Unreleased
 
 - The Pondback, a giant turtle to tame on the beaches of Belltide with lantern lilies. It swims, and it dives for twenty seconds on one breath: look up or down to steer, jump to rise, and come up fast to leap from the sea.
-- Shell Wall, the Pondback's saddle skill: hold it to block everything from the front for both riders. Raised at the last moment it turns a blow back on whoever struck it.
+- Shell Wall, the Pondback's saddle skill: hold it to block everything from the front for both riders. Raised at the last moment it throws back whoever struck. A boss is too heavy for that, and each of its blows costs breath.
 - A second seat: a friend can climb on behind you, fight from there and hop off whenever they like. The turtle carries them even if you leave the saddle.
 - The sea from below, with bubbles, moving light and muffled sound, and rings round whatever swims at the top.
 - Every region and boss can have music and sounds of its own.
