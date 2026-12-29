@@ -1,7 +1,7 @@
 using Saddlewild.Sim.Core;
 namespace Saddlewild.Sim.World;
 
-/// <summary>The first field: rolling meadow, a river and woods. The terrain thread replaces it with the full Reach behind the same interface.
+/// <summary>A small rolling field, kept for tests that need land which never changes. The game uses ReachGenerator.
 /// Pure and thread-safe. Heights use only arithmetic and integer hashing, so every machine builds the same land.</summary>
 public sealed class FieldGenerator : IWorldGenerator
 {

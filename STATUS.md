@@ -2,23 +2,27 @@
 
 Read this first when picking the work up. Keep it true: change it in the same pull request as the work.
 
-**Milestone:** 0.1 First field. **Playable:** one meadow with the Warden, the Emberjack and six snapper packs.
+**Milestone:** 0.1 First field. **Playable:** the first field with the Warden, the Emberjack and six snapper packs, standing in the whole 3 x 3 km Reach. Beyond the field the land is there to ride through, but empty of creatures.
 
 ## Works
 - Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four Warden skills, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
-- Drawing (`game/`): `TerrainView` streams chunks from any `IWorldGenerator`; `FieldGame` steps the rules and turns events into sound, cubes and numbers.
+- Land (`Sim/World`): `ReachPlan` holds what no seed changes (70 places from `data/world`, roads, rivers), `ReachLayout` what one seed makes of it, `ReachGenerator` the cubes, `Structure` simple buildings. A test checks 1,000 seeds: every road can be walked, no place is flooded, places lie in their regions, the keep shows from the town.
+- Drawing (`game/`): `TerrainView` draws full cubes nearby and rings of 1, 2 and 4 m cubes to the horizon; `FieldGame` steps the rules and turns events into sound, cubes and numbers.
 - Every pull request is tested, exported for Windows and started on a Windows machine without graphics.
 
 ## Where to join in
-- **Terrain:** replace `FieldGenerator` behind `IWorldGenerator`. `FirstField` still needs a calm clearing at the origin.
+- **Places:** each is a level pad with a simple stand-in building from `Structure`. Region work replaces those one by one; `data/world/<region>` holds the places, `data/text/en` their names. Folders ending in a language, such as `x.en.json`, are not built in: .NET takes them for translations.
+- **Regions:** `ReachGenerator.RegionAt` says which region a point is in, for music, creatures and signs.
 - **Network:** `SimWorld.Step` takes each hero's `Input`; `CombatResolver` is where the rewind check goes. The same inputs give the same world, and a test holds that.
 
 ## Look at it without a screen
 ```
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --record /tmp/pictures 60 420 90
 godot --headless --path game -- --bench
+xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --view /tmp/pictures town:-60,12,2,75,2
+godot --headless --path game -- --ride
 ```
-The first saves pictures of the scripted player from tick 60 to 420, every 90. The second times 20 seconds of play.
+The first saves pictures of the scripted player from tick 60 to 420, every 90. The second times 20 seconds of play. The third saves pictures of the land from any spot (name:x,z,height,yaw,pitch). The fourth crosses 2 km and times the land's share of each frame.
 
 ## Next
 1. Compare rival riding, camera and combat versions and keep the best.
@@ -29,8 +33,10 @@ The first saves pictures of the scripted player from tick 60 to 420, every 90. T
 |---|---|
 | `tools/models`, `game/models` | Models and animations |
 | `tools/audio`, `game/audio` | Music and sound |
+| `Sim/World`, `game/world`, `data/world`, `data/text` | Full game landscape |
 | Everything else | First playable field, until this table says otherwise |
 
 ## Not proven
+- How the land feels to ride, and whether the change between rings catches the eye in motion. Only still pictures have been looked at.
 - Frame rate on a real graphics card.
 - Play on a real Windows desktop.

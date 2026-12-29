@@ -36,7 +36,7 @@ public sealed partial class FieldGame : Node3D
         AddChild(_sky = new()); _sky.Start(_world.Terrain.Seed, _world.Terrain.WaterLevel);
         AddChild(_terrain = new()); _terrain.Start(_world.Terrain.Generator, _world.Terrain.Seed);
         AddChild(_cubes = new()); _cubes.Start(_world.Terrain);
-        AddChild(_input = new()); AddChild(_camera = new() { Terrain = _world.Terrain, Near = .1f, Far = 1400, Fov = 62 }); _camera.MakeCurrent();
+        AddChild(_input = new()); AddChild(_camera = new() { Terrain = _world.Terrain, Near = .1f, Far = 2600, Fov = 62 }); _camera.MakeCurrent();
         AddChild(_sound = new SoundBank()); _sound.PlayTheme("marrow_ford"); _wind = _sound.StartLoop("wind.ride"); _meadow = _sound.StartLoop("amb.meadow"); _river = _sound.StartLoop("amb.river"); _fire = _sound.StartLoop("fire.trail");
         var layer = new CanvasLayer(); AddChild(layer);
         layer.AddChild(_hud = new() { Hero = _hero, Input = _input, Camera = _camera, World = _world, Skills = _world.ClassSkills });

@@ -9,6 +9,9 @@ public interface IContentDb
 }
 public interface IContentDef { ContentId Id { get; } }
 
+/// <summary>English wording for a name key.</summary>
+public sealed record TextDef(ContentId Id, string Text) : IContentDef;
+
 public enum Region : byte { MarrowFord, Fernreach, Rustlands, BelltideSea, Whitehorn, CopperholdKeep, FarReach }
 public enum EnemyRank : byte { Normal, Elite, Boss }
 
