@@ -1,0 +1,83 @@
+using System.Numerics;
+using Saddlewild.Sim.Combat;
+using Saddlewild.Sim.Content;
+using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Mounts;
+namespace Saddlewild.Sim.Actors;
+
+public enum Side : byte { Heroes, Beasts }
+
+/// <summary>Live state of anything that moves. Owned by the host's SimWorld; the client only reads it.</summary>
+public abstract class Actor
+{
+    public EntityId Id; public ContentId Def; public Side Side;
+    public int Level = 1, Health = 1, MaxHealth = 1; public float Armour;
+    /// <summary>Feet and Yaw are for this tick, Prev for the last one, so drawing can blend between them.</summary>
+    public Vector3 Feet, PrevFeet, Velocity; public float Yaw, PrevYaw;
+    public float HalfWidth = 0.35f, Height = 1.6f;
+    public bool Grounded, InWater; public float StaggerLeft, SafeLeft;
+    public ActionRun Action;
+
+    public bool Alive => Health > 0;
+    public Vector3 Forward => Angles.Forward(Yaw);
+    public Vector3 Centre => Feet + new Vector3(0, Height * 0.5f, 0);
+    public void Place(Vector3 feet, float yaw) { Feet = PrevFeet = feet; Yaw = PrevYaw = yaw; Velocity = Vector3.Zero; }
+}
+
+/// <summary>An action in progress. Phases run windup, active, recovery.</summary>
+public struct ActionRun
+{
+    public ActionDef? Def; public float Time; public int Struck; public uint StartTick; public bool Released; public List<EntityId>? HitIds;
+    public readonly ActionPhase Phase => Def is null ? ActionPhase.None : Time < Def.Windup ? ActionPhase.Windup
+        : Time < Def.Windup + Def.Active ? ActionPhase.Active : Time < Def.Windup + Def.Active + Def.Recovery ? ActionPhase.Recovery : ActionPhase.None;
+    public readonly bool Running => Def is not null;
+}
+
+public sealed class Hero : Actor
+{
+    public HeroClass Class; public string Name = "Hero"; public long Xp; public int SaddleStrike = 1;
+    public InputFrame Input; public Buttons Previous, Buffered; public float BufferLeft;
+    public readonly float[] Cooldowns = new float[4];
+    public float DodgeLeft, DodgeWait, Coyote, AimYaw, RallyLeft, HealLeft, DefeatedLeft, SinceHurt = 99, LeapPower; public Vector3 DodgeDirection;
+    public int Combo; public float ComboLeft; public bool Leaping, JumpHeld; public int Potions = 3;
+    public Mount? Riding; public Mount? Companion; public float WantsMount;
+    public Vector3 Campfire, LastSafe;
+    public EntityId Focus;
+    public float DamageBonus => RallyLeft > 0 ? 1.2f : 1f;
+    public bool Bracing => Action.Def is { } d && d.Id.Value == "skill.brace" && Action.Phase == ActionPhase.Active;
+}
+
+public sealed class Mount : Actor
+{
+    public required MountDef Kind; public required RideTuning Tuning;
+    public MountState State = MountState.Following; public Hero? Owner; public Hero? Rider;
+    public float Meter = 1, YawRate, Speed, ChargeWindup, ChargeLeft, FireTimer, RunOn, StuckFor, BiteWait; public bool Skidding, WarnedLow;
+    public readonly List<EntityId> ChargeHits = [];
+    public bool Charging => ChargeLeft > 0;
+}
+
+public enum EnemyMood : byte { Idle, Alert, Fight, Return, Defeated }
+
+public sealed class Enemy : Actor
+{
+    public required EnemyDef Kind; public EnemyMood Mood; public Vector3 Home, WanderTo; public int Pack;
+    public Hero? Target; public AttackDef? Attack; public float AttackTime, Wait, AttackWait, OrbitSign = 1, GoneFor, BurnTick; public bool Struck, Tumbling;
+    public Vector3 AttackDirection;
+}
+
+public sealed class Projectile { public EntityId Id, From; public Vector3 At, Previous, Velocity; public float Power, Radius = 0.35f, Life = 4; public float Knock; }
+
+/// <summary>Burning ground left by a charge.</summary>
+public sealed class Hazard { public Vector3 At; public float Radius = 0.9f, Life = 3, Power; public EntityId From; }
+
+public static class Angles
+{
+    public static Vector3 Forward(float yaw) => new(-MathF.Sin(yaw), 0, -MathF.Cos(yaw));
+    public static float Of(in Vector3 d) => MathF.Atan2(-d.X, -d.Z);
+    public static float Wrap(float a) { a = (a + MathF.PI) % MathF.Tau; if (a < 0) a += MathF.Tau; return a - MathF.PI; }
+    public static float Towards(float from, float to, float most) { float d = Wrap(to - from); return Wrap(from + Math.Clamp(d, -most, most)); }
+    public static float Approach(float from, float to, float most) => from + Math.Clamp(to - from, -most, most);
+    public static Vector3 Approach(in Vector3 from, in Vector3 to, float most) { var d = to - from; float l = d.Length(); return l <= most || l < 1e-6f ? to : from + d * (most / l); }
+    public static Vector3 Flat(in Vector3 v) => v with { Y = 0 };
+    public static Vector3 FlatUnit(in Vector3 v, in Vector3 otherwise) { var f = Flat(v); float l = f.Length(); return l < 1e-4f ? otherwise : f / l; }
+}

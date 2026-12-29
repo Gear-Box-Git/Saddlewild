@@ -1,0 +1,317 @@
+using System.Numerics;
+using Saddlewild.Sim.Combat;
+using Saddlewild.Sim.Content;
+using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Mounts;
+using Saddlewild.Sim.Progression;
+namespace Saddlewild.Sim.Actors;
+
+/// <summary>Turns one player's buttons into movement, attacks and skills, on foot and in the saddle.</summary>
+public sealed class HeroSystem : ISimSystem
+{
+    const float Dt = SimConst.Dt, StepUp = 0.55f;
+    readonly CombatResolver _combat; readonly HeroTuning _t; readonly ActionDef[] _combo, _skills; readonly ActionDef _mounted, _leap;
+
+    public HeroSystem(IContentDb content, CombatResolver combat)
+    {
+        ActionDef A(string id) => content.Get<ActionDef>(new(id));
+        _combat = combat; _t = content.Get<HeroTuning>(new("tuning.hero"));
+        _combo = [A("attack.mace.1"), A("attack.mace.2"), A("attack.mace.3")];
+        _skills = [.. ClassSkills.Slots[HeroClass.Warden].Select(A)];
+        _mounted = A("attack.mace.mounted"); _leap = A("skill.leap_off");
+    }
+    public IReadOnlyList<ActionDef> Skills => _skills;
+
+    public void Step(SimContext ctx)
+    {
+        for (int i = 0; i < ctx.Actors.Count; i++) if (ctx.Actors[i] is Hero h) StepHero(ctx, h);
+    }
+
+    void StepHero(SimContext ctx, Hero h)
+    {
+        var held = h.Input.Held; var pressed = held & ~h.Previous; h.Previous = held;
+        h.AimYaw = h.Input.AimYaw;
+        Tick(ref h.BufferLeft); Tick(ref h.DodgeWait); Tick(ref h.RallyLeft); Tick(ref h.StaggerLeft); Tick(ref h.SafeLeft); Tick(ref h.WantsMount); Tick(ref h.ComboLeft);
+        for (int i = 0; i < 4; i++) Tick(ref h.Cooldowns[i]);
+        h.SinceHurt += Dt;
+        if (h.ComboLeft <= 0) h.Combo = 0;
+        if (h.HealLeft > 0) { h.HealLeft -= Dt; if (ctx.Tick % 30 == 0) Heal(ctx, h, h.MaxHealth / 25, "rally"); }
+        else if (h.SinceHurt > 7 && h.Health > 0 && h.Health < h.MaxHealth && ctx.Tick % 30 == 0) h.Health = Math.Min(h.MaxHealth, h.Health + Math.Max(1, h.MaxHealth / 40));
+
+        if (!h.Alive) { Defeated(ctx, h); return; }
+        const Buttons acts = Buttons.Jump | Buttons.Attack | Buttons.Skill1 | Buttons.Skill2 | Buttons.Skill3 | Buttons.Skill4 | Buttons.Dodge | Buttons.AltSkill;
+        if ((pressed & acts) != 0) { h.Buffered = pressed & acts; h.BufferLeft = _t.BufferSeconds; }
+        if (h.BufferLeft <= 0) h.Buffered = 0;
+        if ((pressed & Buttons.Whistle) != 0) Whistle(ctx, h);
+        if ((pressed & Buttons.Potion) != 0) Drink(ctx, h);
+
+        if (h.Riding is null) OnFoot(ctx, h, held); else Mounted(ctx, h);
+        RunAction(ctx, h, held);
+        if (h.Feet.Y < -20 || !float.IsFinite(h.Feet.X + h.Feet.Y + h.Feet.Z)) Rescue(ctx, h, "fell out of the world", h.LastSafe);
+    }
+
+    static void Tick(ref float t) { if (t > 0) t = MathF.Max(0, t - Dt); }
+    bool Take(Hero h, Buttons b) { if ((h.Buffered & b) == 0) return false; h.Buffered = 0; h.BufferLeft = 0; return true; }
+
+    // ---- on foot ----
+
+    void OnFoot(SimContext ctx, Hero h, Buttons held)
+    {
+        var wish = new Vector3(h.Input.Move.X, 0, h.Input.Move.Y); if (wish.LengthSquared() > 1) wish = Vector3.Normalize(wish);
+        bool busy = h.Action.Running, free = h.StaggerLeft <= 0;
+        if (free && h.DodgeWait <= 0 && h.DodgeLeft <= 0 && !h.Leaping && Take(h, Buttons.Dodge))
+        {
+            h.Action = default; h.DodgeLeft = _t.DodgeSeconds; h.DodgeWait = _t.DodgeSeconds + _t.DodgeCooldown; h.SafeLeft = _t.DodgeSafeSeconds;
+            h.DodgeDirection = Angles.FlatUnit(wish, -h.Forward); if (wish.LengthSquared() > 0.01f) h.Yaw = Angles.Of(h.DodgeDirection);
+            ctx.Events.Add(new Dodged(ctx.Tick, h.Id)); busy = false;
+        }
+        if (free && h.DodgeLeft <= 0 && !h.Leaping) StartActions(ctx, h);
+        busy = h.Action.Running;
+
+        var flat = Angles.Flat(h.Velocity);
+        if (h.DodgeLeft > 0)
+        {
+            h.DodgeLeft -= Dt; float k = h.DodgeLeft / _t.DodgeSeconds;
+            flat = h.DodgeDirection * (3.5f + (_t.DodgeSpeed - 3.5f) * k);
+        }
+        else if (h.StaggerLeft > 0) flat = Angles.Approach(flat, Vector3.Zero, 22 * Dt);
+        else
+        {
+            float run = h.InWater ? _t.SwimSpeed : MountRules.OnFootSpeed;
+            if ((held & Buttons.Walk) != 0) run *= 0.4f;
+            if (busy) run *= h.Action.Def!.Move;
+            flat = Angles.Approach(flat, wish * run, (h.Grounded || h.InWater ? _t.Acceleration : _t.AirAcceleration * (h.Leaping ? 0.7f : 1)) * Dt);
+            // The lunge replaces walking during the wind-up, then stops short, so it can never add up.
+            if (busy && h.Action.Def!.Lunge > 0) flat = h.Action.Phase == ActionPhase.Windup ? LungeStep(ctx, h) : Angles.Approach(Angles.Flat(h.Velocity), wish * run, 130 * Dt);
+            if (h.Bracing && Nearest(ctx, h, 9, h.Yaw, 1.8f) is { } threat) h.Yaw = Angles.Towards(h.Yaw, Angles.Of(threat.Feet - h.Feet), 6 * Dt);
+            if (!busy && wish.LengthSquared() > 0.01f) h.Yaw = Angles.Wrap(h.Yaw + Angles.Wrap(Angles.Of(wish) - h.Yaw) * (1 - MathF.Exp(-_t.TurnRate * Dt)));
+        }
+
+        h.Coyote = h.Grounded ? _t.CoyoteSeconds : h.Coyote - Dt;
+        float vy = h.Velocity.Y;
+        bool canJump = (h.Coyote > 0 || h.InWater) && free && h.DodgeLeft <= 0 && !h.Leaping && (!busy || h.Action.Phase == ActionPhase.Recovery);
+        bool jumped = false;
+        if (canJump && Take(h, Buttons.Jump)) { vy = _t.JumpSpeed; h.Coyote = 0; h.Action = default; h.JumpHeld = jumped = true; ctx.Events.Add(new Jumped(ctx.Tick, h.Id)); }
+        if (h.JumpHeld && (held & Buttons.Jump) == 0) { h.JumpHeld = false; if (vy > 3.5f) vy = 3.5f; }
+        MoveBody(ctx, h, flat, vy, _t.Gravity, _t.FallScale, jumped || h.Leaping, StepUp);
+        if (h.Leaping)
+        {
+            if ((h.Buffered & Buttons.Attack) != 0 && h.Velocity.Y < 5) { h.Velocity.Y = MathF.Min(h.Velocity.Y, -14); }
+            if (Nearest(ctx, h, 7, h.Yaw, 1.2f) is { } mark && h.Velocity.Y < 4)
+            {   // bend the fall a little towards a target already in front
+                var to = Angles.Flat(mark.Feet - h.Feet); var v = Angles.Flat(h.Velocity); float speed = v.Length();
+                if (to.Length() > 0.5f && speed > 1) { v = Angles.Approach(v, Vector3.Normalize(to) * speed, 22 * Dt); h.Velocity = v with { Y = h.Velocity.Y }; }
+            }
+            if (h.Grounded || h.InWater) LeapLands(ctx, h);
+        }
+        if (h.Grounded && !h.InWater && ctx.Tick % 30 == 0) h.LastSafe = h.Feet;
+    }
+
+    /// <summary>Shared by heroes and mounts: gravity, floating, stairs up and down, landing.</summary>
+    internal static void MoveBody(SimContext ctx, Actor a, Vector3 flat, float vy, float gravity, float fallScale, bool leaving, float stepUp)
+    {
+        var world = ctx.World; bool was = a.Grounded;
+        float floatLine = world.WaterLevel - a.Height * 0.62f;
+        bool swim = a.Feet.Y < floatLine + 0.05f && !leaving;
+        if (swim) { vy = Math.Clamp((floatLine - a.Feet.Y) * 6, -3, 3); }
+        else vy = MathF.Max(-38, vy - gravity * (vy < 0 ? fallScale : 1) * Dt);
+        var move = world.Move(a.Feet, a.HalfWidth, a.Height, new Vector3(flat.X, vy, flat.Z) * Dt, was || swim ? stepUp : 0.3f);
+        bool grounded = move.Grounded;
+        if (was && !grounded && !leaving && vy <= 0 && !swim)
+        {   // keep to the ground when walking down steps
+            var down = world.Move(move.Feet, a.HalfWidth, a.Height, new(0, -stepUp - 0.05f, 0), 0);
+            if (down.Grounded) { move = move with { Feet = down.Feet }; grounded = true; }
+        }
+        float landing = -vy;
+        a.Feet = move.Feet;
+        if (move.HitWall)
+        {
+            if (move.WallNormal.X != 0) flat.X = 0; else flat.Z = 0;
+        }
+        if (move.HitCeiling && vy > 0) vy = 0;
+        a.InWater = swim; a.Grounded = grounded; if (grounded) vy = 0;
+        a.Velocity = new(flat.X, vy, flat.Z);
+        if (grounded && !was && landing > 4) ctx.Events.Add(new Landed(ctx.Tick, a.Id, landing));
+    }
+
+    Vector3 LungeStep(SimContext ctx, Hero h)
+    {
+        var def = h.Action.Def!; float reach = def.Lunge / def.Windup;
+        var mark = ctx.Find(h.Focus);
+        if (mark is { Alive: true })
+        {   // close the gap, but never run through the target
+            float gap = Angles.Flat(mark.Feet - h.Feet).Length() - mark.HalfWidth - h.HalfWidth - 0.55f;
+            reach = Math.Clamp(gap / def.Windup, 0, reach * 2.1f);
+        }
+        return h.Forward * reach;
+    }
+
+    // ---- riding ----
+
+    void Mounted(SimContext ctx, Hero h)
+    {
+        var m = h.Riding!;
+        h.Grounded = m.Grounded; h.Velocity = m.Velocity; h.InWater = false; h.DodgeLeft = 0;
+        if (h.StaggerLeft <= 0) StartActions(ctx, h);
+        if (h.Riding is null) return;
+        if (Take(h, Buttons.Dodge)) MountSystem.TryCharge(ctx, m, h);
+    }
+
+    void LeapOff(SimContext ctx, Hero h)
+    {
+        var m = h.Riding!; var v = Angles.Flat(m.Velocity);
+        h.Riding = null; m.Rider = null; m.State = MountState.Following; m.RunOn = 0.8f; m.ChargeLeft = m.ChargeWindup = 0;
+        h.Feet = m.Feet + new Vector3(0, 1.0f, 0);
+        if (Overlaps(ctx, h)) h.Feet = m.Feet;
+        float speed = v.Length(); h.Yaw = m.Yaw; h.LeapPower = speed;
+        var push = speed < 2 ? h.Forward * 3.5f : v * 0.72f;
+        h.Velocity = new(push.X, 9.2f, push.Z); h.Grounded = false; h.Leaping = true; h.Action = default; h.SafeLeft = 0.3f; h.WantsMount = 0;
+        ctx.Events.Add(new LeaptOff(ctx.Tick, h.Id, h.Velocity));
+    }
+    static bool Overlaps(SimContext ctx, Actor a) => ctx.World is World.VoxelWorld w && w.Overlaps(a.Feet, a.HalfWidth, a.Height);
+
+    void LeapLands(SimContext ctx, Hero h)
+    {
+        h.Leaping = false; h.JumpHeld = false;
+        float scale = 1 + MathF.Min(1.3f, h.LeapPower / 23f * 1.3f);
+        Begin(ctx, h, _leap); h.Buffered = 0;
+        h.Velocity = Angles.Flat(h.Velocity) * 0.25f;
+        float radius = _leap.Range + h.LeapPower * 0.05f;
+        ctx.Events.Add(new Shockwave(ctx.Tick, h.Feet, radius, "skill.leap_off"));
+        Strike(ctx, h, _leap, h.Feet, h.Yaw, radius, scale, DamageSource.LeapOff);
+        h.Action.Struck = 99;
+    }
+
+    void Whistle(SimContext ctx, Hero h)
+    {
+        if (h.Riding is not null) { StepDown(ctx, h); return; }
+        var m = h.Companion;
+        ctx.Events.Add(new MountCalled(ctx.Tick, h.Id, m is not null));
+        if (m is null) return;
+        h.WantsMount = 6; m.State = MountState.Returning; m.RunOn = 0;
+        var gap = Angles.Flat(m.Feet - h.Feet);
+        if (gap.Length() > 45) MountSystem.BringClose(ctx, m, h, 24);
+    }
+
+    /// <summary>A plain step down when standing still; at speed the player leaps with the leap button instead.</summary>
+    static void StepDown(SimContext ctx, Hero h)
+    {
+        var m = h.Riding!; if (Angles.Flat(m.Velocity).Length() > 4) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "slow down to step off")); return; }
+        h.Riding = null; m.Rider = null; m.State = MountState.Following;
+        var side = Angles.Forward(m.Yaw + MathF.PI / 2);
+        h.Feet = m.Feet; var r = ctx.World.Move(m.Feet, h.HalfWidth, h.Height, side * 1.2f, 1.05f); h.Feet = r.Feet; h.Velocity = Vector3.Zero; h.Action = default;
+    }
+
+    // ---- actions ----
+
+    void StartActions(SimContext ctx, Hero h)
+    {
+        bool riding = h.Riding is not null, busy = h.Action.Running;
+        if (riding && Take(h, Buttons.Skill2)) { LeapOff(ctx, h); return; }
+        if (busy && h.Action.Phase != ActionPhase.Recovery) return;
+        if (h.Buffered == 0) return;
+        for (int s = 0; s < 4; s++)
+        {
+            var button = s switch { 0 => Buttons.Skill1, 1 => riding ? Buttons.AltSkill : Buttons.Skill2, 2 => Buttons.Skill3, _ => Buttons.Skill4 };
+            if ((h.Buffered & button) == 0) continue;
+            var def = _skills[s];
+            string? no = h.Level < def.UnlockLevel ? "not learned yet" : riding && s >= MountRules.MountedClassSkills(h.SaddleStrike) ? "needs Saddle Strike" : h.Cooldowns[s] > 0 ? "not ready" : !h.Grounded && !riding && s == 2 ? "needs solid ground" : null;
+            if (no is not null) { if (h.Cooldowns[s] is 0 or > 0.16f) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, no)); h.Buffered = 0; } return; }
+            Take(h, button); h.Cooldowns[s] = def.Cooldown; Aim(ctx, h, def); Begin(ctx, h, def); return;
+        }
+        if (!Take(h, Buttons.Attack)) return;
+        var swing = riding ? _mounted : _combo[h.Combo];
+        Aim(ctx, h, swing); Begin(ctx, h, swing);
+        h.Combo = (h.Combo + 1) % 3; h.ComboLeft = 0.95f;
+    }
+
+    /// <summary>Face the enemy the player most likely means: near, and close to where they push the stick or look.</summary>
+    void Aim(SimContext ctx, Hero h, ActionDef def)
+    {
+        var wish = new Vector3(h.Input.Move.X, 0, h.Input.Move.Y);
+        float want = wish.LengthSquared() > 0.1f ? Angles.Of(wish) : h.Riding is null ? h.AimYaw : h.Riding.Yaw;
+        float reach = h.Riding is null ? 4.6f : def.Range + 1.5f;
+        var mark = Nearest(ctx, h, reach, want, h.Riding is null ? 1.15f : 1.9f);
+        h.Focus = mark?.Id ?? EntityId.None;
+        if (h.Riding is null) h.Yaw = mark is null ? want : Angles.Of(mark.Feet - h.Feet);
+        else h.Yaw = mark is null ? h.Riding.Yaw : Angles.Of(mark.Feet - h.Feet);
+    }
+
+    static Enemy? Nearest(SimContext ctx, Hero h, float reach, float yaw, float cone)
+    {
+        Enemy? best = null; float score = float.MaxValue;
+        foreach (var a in ctx.Actors)
+        {
+            if (a is not Enemy { Alive: true } e || MathF.Abs(e.Feet.Y - h.Feet.Y) > 3) continue;
+            var to = Angles.Flat(e.Feet - h.Feet); float gap = to.Length() - e.HalfWidth; if (gap > reach) continue;
+            float off = MathF.Abs(Angles.Wrap(Angles.Of(to) - yaw)); if (off > cone && gap > 1.2f) continue;
+            float s = gap + off * 1.8f; if (s < score) { score = s; best = e; }
+        }
+        return best;
+    }
+
+    static void Begin(SimContext ctx, Hero h, ActionDef def)
+    {
+        var ids = h.Action.HitIds ?? []; ids.Clear();
+        h.Action = new() { Def = def, StartTick = ctx.Tick, HitIds = ids };
+        ctx.Events.Add(new ActionStarted(ctx.Tick, h.Id, def.Id, def.Windup));
+    }
+
+    void RunAction(SimContext ctx, Hero h, Buttons held)
+    {
+        if (h.Action.Def is not { } def) return;
+        h.Action.Time += Dt;
+        if (def.Id.Value == "skill.brace" && h.Action.Phase == ActionPhase.Active && (held & Buttons.Skill1) == 0 && h.Action.Time > 0.35f) h.Action.Time = def.Windup + def.Active;
+        if (h.Action.Phase == ActionPhase.None) { h.Action = new() { HitIds = h.Action.HitIds }; return; }
+        if (h.Action.Phase != ActionPhase.Active || def.Id.Value == "skill.brace") return;
+        int due = def.Hits == 1 ? 1 : 1 + (int)((h.Action.Time - def.Windup) / def.Active * def.Hits); due = Math.Min(due, def.Hits);
+        if (h.Action.Struck >= due) return;
+        h.Action.Struck = due;
+        if (def.Id.Value == "skill.rally") { h.RallyLeft = 6; h.HealLeft = 3; Heal(ctx, h, h.MaxHealth / 10, "rally"); var pal = h.Riding ?? h.Companion; if (pal is not null) pal.Meter = 1; ctx.Events.Add(new Shockwave(ctx.Tick, h.Feet, 5, "skill.rally")); return; }
+        if (def.Id.Value == "skill.quake") ctx.Events.Add(new Shockwave(ctx.Tick, h.Feet + h.Forward, def.Range, "skill.quake"));
+        float scale = 1; var source = def.Id.Value.StartsWith("skill.", StringComparison.Ordinal) ? DamageSource.ClassSkill : DamageSource.Basic;
+        if (h.Riding is { } ride) scale += MathF.Min(1, Angles.Flat(ride.Velocity).Length() / 13) * 0.5f;     // riding past makes a swing heavier
+        Strike(ctx, h, def, h.Feet, h.Yaw, def.Range, scale, source);
+    }
+
+    void Strike(SimContext ctx, Hero h, ActionDef def, Vector3 from, float yaw, float range, float scale, DamageSource source)
+    {
+        float power = (float)Formulas.WeaponPower(h.Level) * def.Power * scale;
+        for (int i = 0; i < ctx.Actors.Count; i++)
+        {
+            if (ctx.Actors[i] is not Enemy { Alive: true } e || !CombatResolver.InArc(from, yaw, h.Height, e, range, def.ArcDegrees)) continue;
+            var away = Angles.FlatUnit(e.Feet - from, h.Forward);
+            _combat.Resolve(ctx, new(h.Id, e.Id, ctx.NewHit(), ctx.Tick, power, source, away, def.Knock, def.Launch, def.Stagger));
+        }
+    }
+
+    // ---- care ----
+
+    static void Heal(SimContext ctx, Hero h, int amount, string why)
+    {
+        if (!h.Alive || h.Health >= h.MaxHealth) return;
+        amount = Math.Min(Math.Max(1, amount), h.MaxHealth - h.Health); h.Health += amount; ctx.Events.Add(new Healed(ctx.Tick, h.Id, amount, why));
+    }
+    static void Drink(SimContext ctx, Hero h)
+    {
+        if (h.Potions <= 0 || h.Health >= h.MaxHealth) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, h.Potions <= 0 ? "no potions left" : "already healthy")); return; }
+        h.Potions--; Heal(ctx, h, h.MaxHealth * 2 / 5, "potion");
+    }
+
+    static void Defeated(SimContext ctx, Hero h)
+    {
+        if (h.DefeatedLeft <= 0) { h.DefeatedLeft = 3; h.Action = default; h.Leaping = false; if (h.Riding is { } m) { m.Rider = null; m.State = MountState.Following; h.Riding = null; } }
+        MoveBody(ctx, h, Angles.Approach(Angles.Flat(h.Velocity), Vector3.Zero, 20 * Dt), h.Velocity.Y, 25, 1, false, StepUp);
+        h.DefeatedLeft -= Dt; if (h.DefeatedLeft > 0) return;
+        h.Health = h.MaxHealth; h.Potions = 3; h.DefeatedLeft = 0; h.SafeLeft = 2; Rescue(ctx, h, "defeated", h.Campfire);
+    }
+
+    /// <summary>Back to safe ground with nothing lost.</summary>
+    public static void Rescue(SimContext ctx, Hero h, string why, Vector3 to)
+    {
+        if (h.Riding is { } m) { m.Rider = null; m.State = MountState.Following; h.Riding = null; }
+        h.Place(to, float.IsFinite(h.Yaw) ? h.Yaw : 0); h.Action = default; h.Leaping = false; h.StaggerLeft = 0; h.WantsMount = 0;
+        if (h.Companion is { } c) MountSystem.BringClose(ctx, c, h, 4);
+        ctx.Events.Add(new HeroReturned(ctx.Tick, h.Id, why));
+    }
+}

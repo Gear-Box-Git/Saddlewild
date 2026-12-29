@@ -1,0 +1,66 @@
+using System.Numerics;
+using Saddlewild.Sim.Actors;
+using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Progression;
+namespace Saddlewild.Sim.Combat;
+
+/// <summary>The only place health goes down. Networked play will add the rewind check here.</summary>
+public sealed class CombatResolver : ICombatResolver
+{
+    public const float PerfectBrace = 0.2f;
+
+    public HitResult Resolve(SimContext ctx, in HitRequest r)
+    {
+        var target = ctx.Find(r.Target); var attacker = ctx.Find(r.Attacker);
+        if (target is null || !target.Alive || target.SafeLeft > 0) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
+        if (target is Mount { Rider: { } rider }) return Resolve(ctx, r with { Target = rider.Id });
+        if (target is Mount) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
+
+        double damage = Formulas.Mitigate(r.Power, target.Armour);
+        if (attacker is Hero h) damage *= h.DamageBonus;
+        bool blocked = false; float knock = r.Knock, launch = r.Launch, stagger = r.Stagger;
+        if (target is Hero hero && hero.Bracing && Vector3.Dot(hero.Riding?.Forward ?? hero.Forward, -Angles.FlatUnit(r.Direction, -hero.Forward)) > 0.05f)
+        {
+            blocked = true; damage = 0; knock *= 0.25f; launch = 0; stagger = 0;
+            bool perfect = hero.Action.Time - hero.Action.Def!.Windup <= PerfectBrace;
+            if (perfect && attacker is Enemy e && Vector3.Distance(e.Feet, hero.Feet) < 5) { Interrupt(e, 1.6f); e.Velocity += Angles.FlatUnit(e.Feet - hero.Feet, hero.Forward) * 5; hero.Cooldowns[0] = 0; }
+        }
+        int dealt = blocked ? 0 : Math.Max(1, (int)Math.Round(damage));
+        target.Health = Math.Max(0, target.Health - dealt);
+        bool killed = target.Health == 0;
+        if (target is Hero hurt) { hurt.SinceHurt = 0; if (hurt.Riding is not null) knock = launch = stagger = 0; if (hurt.Leaping) stagger = 0; stagger = MathF.Min(stagger, 0.35f); }
+        if (target is Enemy foe)
+        {
+            bool elite = foe.Kind.Rank != Content.EnemyRank.Normal;
+            if (elite && !killed) { knock *= 0.25f; launch = 0; stagger = stagger >= 0.9f ? stagger * 0.5f : 0; }
+            // A creature that has committed to an attack finishes it unless the hit is a heavy one.
+            if (stagger >= (foe.Attack is not null ? 0.5f : 0.01f) || killed) Interrupt(foe, stagger); else stagger = 0;
+            if (killed) { launch = MathF.Max(launch, 5); knock = MathF.Max(knock, 6); }
+            foe.Tumbling |= launch >= 6 || killed;
+        }
+        else if (stagger > 0) { target.StaggerLeft = MathF.Max(target.StaggerLeft, stagger); target.Action = default; }
+        if (knock > 0 || launch > 0)
+        {
+            var push = Angles.FlatUnit(r.Direction, target.Forward * -1) * knock;
+            target.Velocity = new(push.X, launch > 0 ? launch : target.Velocity.Y, push.Z);
+            if (launch > 0) target.Grounded = false;
+        }
+        var result = new HitResult(r.Attacker, r.Target, r.HitId, dealt, blocked, killed, stagger > 0);
+        ctx.Events.Add(new DamageDealt(ctx.Tick, result, r.Source, target.Centre));
+        if (killed) ctx.Events.Add(new ActorDefeated(ctx.Tick, r.Target, r.Attacker));
+        return result;
+    }
+
+    static void Interrupt(Enemy e, float stagger) { e.Attack = null; e.AttackTime = 0; e.StaggerLeft = MathF.Max(e.StaggerLeft, stagger); e.AttackWait = MathF.Max(e.AttackWait, 0.4f); }
+
+    /// <summary>True if any part of the target is inside a flat arc in front of the attacker.</summary>
+    public static bool InArc(in Vector3 from, float yaw, float height, Actor target, float range, float arcDegrees)
+    {
+        var to = Angles.Flat(target.Feet - from); float gap = to.Length();
+        if (gap - target.HalfWidth > range) return false;
+        if (target.Feet.Y > from.Y + height + 1.0f || target.Feet.Y + target.Height < from.Y - 1.0f) return false;
+        if (arcDegrees >= 359 || gap < target.HalfWidth + 0.3f) return true;
+        float slack = MathF.Asin(MathF.Min(1, target.HalfWidth / gap));
+        return MathF.Abs(Angles.Wrap(Angles.Of(to) - yaw)) <= arcDegrees * MathF.PI / 360 + slack;
+    }
+}

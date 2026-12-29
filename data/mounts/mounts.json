@@ -1,0 +1,3 @@
+{ "kind": "mount", "items": [
+  { "id": "mount.emberjack", "kind": "Emberjack", "nameKey": "mount.emberjack", "runSpeed": 13, "swimSpeed": 4, "meterSeconds": 9, "wingbeats": 0, "seats": 1, "saddleSkill": "skill.charge", "food": "food.ember_pepper" }
+] }

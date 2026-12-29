@@ -18,4 +18,20 @@ public sealed record EnemyDef(ContentId Id, string NameKey, Region Region, Enemy
 
 /// <summary>Every enemy attack must carry a readable pose and a sound. Windup below 0.35 s fails validation.</summary>
 public sealed record AttackDef(string Name, float Windup, float Active, float Recovery, float Range, float ArcDegrees, float Power,
-    string PoseKey, string SoundKey, bool Blockable);
+    string PoseKey, string SoundKey, bool Blockable,
+    float Lunge = 0, float Cooldown = 1.5f, float MinRange = 0, bool Projectile = false, float Knock = 5, float Launch = 0);
+
+/// <summary>One hero or mount action. Times in seconds, Power as a multiple of the attacker's weapon power.</summary>
+/// <param name="Move">Share of normal running speed kept while the action plays.</param>
+/// <param name="Hits">How many times the active part strikes, evenly spaced.</param>
+public sealed record ActionDef(ContentId Id, float Windup, float Active, float Recovery, float Range, float ArcDegrees, float Power,
+    float Knock, float Launch, float Stagger, float Move = 0.35f, float Lunge = 0, int Hits = 1, float Cooldown = 0, int UnlockLevel = 1) : IContentDef;
+
+/// <summary>How the hero moves on foot.</summary>
+public sealed record HeroTuning(ContentId Id, float Acceleration, float AirAcceleration, float Gravity, float JumpSpeed, float FallScale, float TurnRate,
+    float DodgeSpeed, float DodgeSeconds, float DodgeSafeSeconds, float DodgeCooldown, float CoyoteSeconds, float BufferSeconds, float SwimSpeed) : IContentDef;
+
+/// <summary>How a mount handles under a rider. Turn rates are radians a second, at rest and at full speed.</summary>
+public sealed record RideTuning(ContentId Id, string Model, float Acceleration, float Coast, float Brake, float TurnSlow, float TurnFast, float TurnSnap, float Grip,
+    float Gravity, float JumpSpeed, float ChargeSpeed, float ChargeSeconds, float ChargeWindup, float ChargeTurn, float ChargeCost, float MeterRefill,
+    float CallSpeed) : IContentDef;

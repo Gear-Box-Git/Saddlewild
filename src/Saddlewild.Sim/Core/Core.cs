@@ -55,4 +55,15 @@ public sealed class SimContext
     public required Content.IContentDb Content { get; init; }
     public SimRandom Random;                    // field on purpose: SimRandom is a mutable struct
     public List<ISimEvent> Events { get; } = [];
+    public List<Actors.Actor> Actors { get; } = [];
+    public List<Actors.Projectile> Projectiles { get; } = [];
+    public List<Actors.Hazard> Hazards { get; } = [];
+    uint _nextId = 1, _nextHit = 1;
+    public EntityId NewId() => new(_nextId++);
+    public uint NewHit() => _nextHit++;
+    public Actors.Actor? Find(EntityId id)
+    {
+        foreach (var a in Actors) if (a.Id == id) return a;
+        return null;
+    }
 }

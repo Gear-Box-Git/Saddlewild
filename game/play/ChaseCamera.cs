@@ -1,0 +1,70 @@
+using System;
+using Godot;
+using Saddlewild.Sim.World;
+
+namespace Saddlewild.Game.Play;
+
+/// <summary>Third-person camera. The player always owns the view; while riding it drifts in behind when left alone.</summary>
+public sealed partial class ChaseCamera : Camera3D
+{
+    public VoxelWorld Terrain = null!;
+    public bool ReducedMotion;
+    public float Yaw, Pitch = -.17f;
+    float _distance = 5, _pulled = 5, _alone = 9, _trauma, _kick, _time; Vector3 _pivot; bool _started; float _lookAhead;
+
+    public void Jolt(float amount) => _trauma = MathF.Min(1, _trauma + amount);
+    public void Kick(float degrees) => _kick = MathF.Max(_kick, degrees);
+    public void Snap() => _started = false;
+
+    /// <param name="feet">Smoothed feet of whoever is being followed.</param>
+    /// <param name="heading">Way the mount faces, used only while riding.</param>
+    public void Follow(Vector3 feet, Vector3 velocity, float heading, bool riding, bool charging, Vector2 look, float delta)
+    {
+        _time += delta; _alone = look.LengthSquared() > 1e-8f ? 0 : _alone + delta;
+        Yaw = Mathf.Wrap(Yaw - look.X, -Mathf.Pi, Mathf.Pi); Pitch = Mathf.Clamp(Pitch - look.Y, -1.25f, .75f);
+        float speed = new Vector2(velocity.X, velocity.Z).Length();
+        if (riding && _alone > .7f && speed > 4)
+        {   // ease round behind; never when the rider turns to face the lens, which would spin the view
+            float off = Mathf.Wrap(heading - Yaw, -Mathf.Pi, Mathf.Pi), ease = Smooth((_alone - .7f) / 1.2f) * Mathf.Clamp(speed / 13, 0, 1);
+            if (MathF.Abs(off) < 2.3f) Yaw += off * (1 - MathF.Exp(-1.7f * ease * delta));
+            Pitch += (-.19f - Pitch) * (1 - MathF.Exp(-.8f * ease * delta));
+        }
+        var want = feet + new Vector3(0, riding ? 2.25f : 1.55f, 0);
+        if (!_started || _pivot.DistanceTo(want) > 12) { _pivot = want; _started = true; }
+        float flat = 1 - MathF.Exp(-(charging ? 13 : 18) * delta), up = 1 - MathF.Exp(-9 * delta);
+        _pivot = new(_pivot.X + (want.X - _pivot.X) * flat, _pivot.Y + (want.Y - _pivot.Y) * up, _pivot.Z + (want.Z - _pivot.Z) * flat);
+
+        float target = riding ? 6.6f + speed / 13 * .7f : 5.1f; _distance += (target - _distance) * (1 - MathF.Exp(-3.5f * delta));
+        var basis = Basis.FromEuler(new(Pitch, Yaw, 0)); var back = basis.Z; var side = basis.X * (riding ? .75f : .55f);
+        float open = Clear(_pivot, side, side.Length()); var from = _pivot + side * (open / side.Length());
+        float reach = Clear(from, back, _distance);
+        _pulled = reach < _pulled ? reach : _pulled + (reach - _pulled) * (1 - MathF.Exp(-5 * delta));     // in at once, out gently
+        var at = from + back * _pulled;
+
+        _trauma = MathF.Max(0, _trauma - delta * 1.9f); _kick *= MathF.Exp(-9 * delta);
+        float shake = ReducedMotion ? 0 : _trauma * _trauma;
+        var jitter = new Vector3(MathF.Sin(_time * 61) + MathF.Sin(_time * 37), MathF.Sin(_time * 53 + 1) + MathF.Sin(_time * 41), 0) * shake * .011f;
+        Transform = new(basis * Basis.FromEuler(jitter), at);
+        float fov = 62 + (ReducedMotion ? 0 : Mathf.Clamp((speed - 6) / 7, 0, 1) * 7 + (charging ? 9 : 0) - _kick);
+        Fov += (fov - Fov) * (1 - MathF.Exp(-(charging ? 12 : 5) * delta));
+    }
+    static float Smooth(float t) { t = Mathf.Clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+
+    float Clear(Vector3 from, Vector3 dir, float far)
+    {
+        // Five rays make a small box, so the view never clips a corner. Leaves are looked through: they part near the lens.
+        float best = far; var x = Basis.X * .28f; var y = Vector3.Up * .24f;
+        for (int i = 0; i < 5; i++)
+        {
+            var o = i switch { 0 => Vector3.Zero, 1 => x + y, 2 => x - y, 3 => -x + y, _ => -x - y };
+            if (Terrain.Raycast(Conv.Sim(from + o * .5f), Conv.Sim(dir), far + .3f, out var hit)) best = MathF.Min(best, MathF.Max(.35f, hit.Distance - .3f));
+        }
+        return best;
+    }
+}
+
+public static class Conv
+{
+    public static System.Numerics.Vector3 Sim(Vector3 v) => new(v.X, v.Y, v.Z);
+    public static Vector3 View(System.Numerics.Vector3 v) => new(v.X, v.Y, v.Z);
+}
