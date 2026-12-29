@@ -232,3 +232,6 @@ def clips(m):
     for c in out:
         c.raise_tail()
     return out
+
+
+MODELS = [(pondback, clips)]

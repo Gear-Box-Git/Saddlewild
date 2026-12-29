@@ -18,11 +18,12 @@ public sealed partial class FieldGame
     sealed class Wave_ { public MultiMeshInstance3D Drawn = null!; public Vector3 At; public float Reach, Speed, Most; }
     sealed class Mark { public Decal Drawn = null!; public float Age, Whole, Radius; }
     readonly List<Wave_> _waves = []; readonly List<Mark> _marks = []; readonly List<Vector3> _campfires = []; BoxMesh? _waveCube; BossBar _bossBar = null!; Enemy? _boss; string _theme = "marrow_ford";
-    static readonly Color[] Mossy = [new("3a7f4c"), new("54995a"), new("ec7f90"), new("6d5a49"), new("8fae3c")], Earth = [new("9c6f3f"), new("7f5630"), new("b9cf4e"), new("8b7560")];
+    static readonly Color[] Earth = [new("9c6f3f"), new("7f5630"), new("b9cf4e"), new("8b7560")];
 
     /// <summary>Every kind of creature has its own voice: snapper.hurt, mother.hurt.</summary>
     static string Voice(Enemy e, string call) => e.Kind.Voice + "." + call;
-    static Color[] Skin(Enemy e) => e.Boss ? Mossy : e.Kind.Voice switch { "hare" => Hare, "boar" => Boar, "bandit" => Bandit, _ => Snapper };
+    /// <summary>What flies off a creature is made of its own colours.</summary>
+    Color[] Skin(Enemy e) => _views.TryGetValue(e.Id, out var v) ? v.Model.Chips : Earth;
     /// <summary>A sound of the boss's own, such as tidemaw.roar, or Mother Snapper's where it has none.</summary>
     string Boss(Enemy? e, string call) => e is not null && _sound.Has(Voice(e, call)) ? Voice(e, call) : "mother." + call;
     /// <summary>What a splash or a lobbed shot is made of.</summary>
@@ -36,7 +37,6 @@ public sealed partial class FieldGame
         return _sound.HasTheme(here) ? here : "marrow_ford";
     }
     int _heardIn; Region _region;
-    static readonly Color[] Hare = [new("b98d5e"), new("f0e2c6"), new("8f6942"), new("7a4390")], Boar = [new("6b4632"), new("4a2f24"), new("a07a58"), new("7a4390")], Bandit = [new("5f7a4a"), new("d9bf74"), new("a8433a"), new("43583a")];
 
     void Watch(ActorView v)
     {

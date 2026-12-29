@@ -4,6 +4,19 @@ namespace Saddlewild.Sim.World;
 /// Lengths in cubes from the middle of the place; y 0 is the first cube above the ground; z grows to the south.</summary>
 sealed partial class Structure
 {
+    /// <summary>True if the place was built here.</summary>
+    bool InMarrow(string id)
+    {
+        switch (id)
+        {
+            case "marrow_ford": MarrowFord(); return true;
+            case "snapper_hollow": SnapperHollow(); return true;
+            case "old_mill": Mill(); return true;
+            case "clover_rest": return true;                                 // the campfire is all it needs
+            default: return false;
+        }
+    }
+
     // ---- Marrow Ford ----
     // Roads leave the square to the east, the north, the west-south-west and the south-east. Nothing may stand within 7 cubes of those lines; a test checks.
 
@@ -198,4 +211,11 @@ sealed partial class Structure
         foreach (var (x, z, t) in new[] { (-6, -46, 3), (5, -58, 2), (-24, -106, 3), (22, -106, 2), (-32, -114, 2), (30, -119, 3), (-38, -152, 3), (29, -156, 2), (39, -153, 3), (-28, -159, 2), (-22, -92, 3), (71, -128, 3), (-70, -122, 3) }) { Box(Cube.Plaster, x, 0, z, x + 1, t, z + 1); Box(Cube.CaveGlow, x - 1, t, z - 1, x + 2, t + 1, z + 2); }
     }
     internal static readonly (int X, int Z)[] Pillars = [(-21, -176), (21, -176), (-21, -216), (21, -216)];
+
+    void Mill()
+    {
+        for (int y = 0; y < 26; y += 5) Add(Shape.Disc, Cube.Masonry, -9 + y / 7, y == 0 ? -4 : y, 6 + y / 7, 9 - y / 7, y + 5, 24 - y / 7);
+        Add(Shape.Spire, Cube.RoofOrange, -8, 28, 7, 8, 40, 23); Box(Cube.Plank, -2, 0, 5, 2, 6, 8); Box(Cube.Wood, -1, 23, 2, 1, 25, 8);
+        for (int k = 2; k < 17; k++) { Box(Cube.Wood, k, 23 + k / 2, 2, k + 1, 25 + k / 2, 3); Box(Cube.Thatch, k, 25 + k / 2, 2, k + 1, 28 + k / 2, 3); Box(Cube.Wood, -k - 1, 23 - k / 2, 2, -k, 25 - k / 2, 3); Box(Cube.Thatch, -k - 1, 20 - k / 2, 2, -k, 23 - k / 2, 3); Box(Cube.Wood, -k / 2 - 1, 24 + k, 2, -k / 2 + 1, 25 + k, 3); Box(Cube.Thatch, -k / 2 - 4, 24 + k, 2, -k / 2 - 1, 25 + k, 3); Box(Cube.Wood, k / 2 - 1, 23 - k, 2, k / 2 + 1, 24 - k, 3); Box(Cube.Thatch, k / 2 + 1, 23 - k, 2, k / 2 + 4, 24 - k, 3); }
+    }
 }

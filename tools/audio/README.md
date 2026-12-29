@@ -21,6 +21,8 @@ The OGG files are committed, so the game and CI need none of this. Run `build.py
 | `music.py`, `boss.py` | the score, as chords and notes: the town, and Mother Snapper |
 | `check.py` | clipping, clicks, late hits, loop seams, levels, small speakers, friend against foe |
 
+A new script is picked up by itself: `@sound` adds a sound, and a script with `PARTS`, `MANIFEST`, `LENGTH` and `render` is a theme. The check finds friend and foe voices from the game's own data.
+
 ## In the game
 Add `game/audio/SoundBank.cs` as an autoload. It makes the Music, Sfx, Ui and Ambience buses if the project has none.
 
