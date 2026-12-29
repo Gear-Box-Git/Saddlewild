@@ -1,5 +1,5 @@
 """The Pondback and the water it lives in. Its voice is round and hollow, a slow ocarina with a gulp in it:
-lower than the Emberjack's, but smooth and tuned where every foe is pulsed and rough."""
+lower than the Emberjack's when it hums to itself, but smooth and tuned where every foe is pulsed and rough."""
 from catalog import sound
 from dsp import *
 from instruments import *
@@ -8,9 +8,20 @@ from sfx import make_step, noise
 
 def hoom(rng, sec, a, b, top=None, breath=.08, g=1.0):
     """One hollow note that slides from a to b."""
+    return _hoom(rng, sec, a, b, top, breath, g)
+
+
+def toot(rng, sec, a, b, top=None, breath=.08, g=1.0):
+    """The same an octave up, with the edge of the whistle in it. For whatever it says to its rider, which must stand clear of any threat."""
+    return _hoom(rng, sec, a + 12, b + 12, (top or a) + 12, breath, g, edge=.5)
+
+
+def _hoom(rng, sec, a, b, top, breath, g, edge=0):
     f = curve(sec, (0, hz(a) * .94), (sec * .18, hz(top or a)), (sec * .7, hz(b)), (sec, hz(b) * .985))
     e = curve(sec, (0, 0), (min(.05, sec * .2), 1), (sec * .65, .75), (sec, 0))
     x = throat(sec, f, [(f * 1.0, 150, 1), (f * 2.02, 160, .35), (1250, 260, .22)], rng, e, breath, 0, 60, 1.0, .004)
+    if edge:
+        x = x / np.abs(x).max() + edge * e * (np.sin(2 * phase(f)) + .7 * np.sin(3 * phase(f)))
     return g * fade(x, .003, .03)
 
 
@@ -35,16 +46,16 @@ def _(rng):
 def _(rng):
     x = np.zeros(n(1.15))
     for i, m in enumerate((66, 69, 74)):
-        place(x, hoom(rng, .24 + .07 * i, m - 2, m), .24 * i + rng.uniform(0, .02), .8 + .1 * i)
+        place(x, toot(rng, .24 + .07 * i, m - 2, m), .24 * i + rng.uniform(0, .02), .8 + .1 * i)
     return fade(x)
 
 
 @sound("pondback.answer", 2, lufs=-17, caption="[Pondback answers]", jitter=.01, range=120)
 def _(rng):
-    """Reply to player.whistle: A then D, an octave under the Emberjack."""
+    """Reply to player.whistle: A then D."""
     x = np.zeros(n(1.2))
-    place(x, hoom(rng, .3, 69, 69), 0, .85)
-    place(x, hoom(rng, .75, 71, 74, 74.5), .33)
+    place(x, toot(rng, .3, 69, 69), 0, .85)
+    place(x, toot(rng, .75, 71, 74, 74.5), .33)
     return fade(x)
 
 
@@ -68,14 +79,14 @@ def _(rng):
 
 @sound("pondback.hurt", 3, lufs=-18, caption="[Pondback hurt]", **PB)
 def _(rng):
-    return hoom(rng, rng.uniform(.32, .4), 74 + rng.uniform(-.4, .4), 65, 76, .2)
+    return toot(rng, rng.uniform(.32, .4), 74 + rng.uniform(-.4, .4), 65, 76, .2)
 
 
 @sound("pondback.retreat", 1, lufs=-18, caption="[Pondback retreats]", **PB)
 def _(rng):
     x = np.zeros(n(2.0))
     for i, (a, b) in enumerate(((71, 69), (69, 66), (66, 61))):
-        place(x, hoom(rng, .42 + .12 * i, a, b, None, .14), .48 * i + .04 * i * i, 1 - .14 * i)
+        place(x, toot(rng, .42 + .12 * i, a, b, None, .14), .48 * i + .04 * i * i, 1 - .14 * i)
     return fade(x)
 
 

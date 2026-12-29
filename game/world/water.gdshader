@@ -33,6 +33,9 @@ void fragment() {
 		ALBEDO = vec3(0.0); EMISSION = c * daylight; ALPHA = 1.0; ROUGHNESS = 1.0; SPECULAR = 0.0;
 	} else {
 		float d = texture(depth_image, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		d = d * 2.0 - 1.0;          // OpenGL keeps depth from -1 to 1
+#endif
 		vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, d, 1.0);
 		float depth = clamp((VERTEX.z - v.z / v.w) / 4.0, 0.0, 1.0);
 		// White flecks: thin dashes that appear, drift and fade.
