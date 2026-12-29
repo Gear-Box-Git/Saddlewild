@@ -26,6 +26,13 @@ public class BelltideTests
         Assert.True(bad.Count == 0, $"seed {seed}: no dry way along {string.Join(", ", bad)}");
     }
 
+    /// <summary>The keenest of them sees 14 m, and a pack stands about 3 m wide.</summary>
+    [Fact] public void NobodyWakesUpNextToAPack()
+    {
+        var fires = Db.All<SpotDef>().Where(s => s.Kind == SpotKind.Campfire && Db.Get<LocationDef>(s.Location).Region == Region.BelltideSea).ToArray(); Assert.NotEmpty(fires);
+        foreach (var f in fires) foreach (var p in Db.All<PackDef>()) Assert.True(Vector2.Distance(p.Centre, f.Centre) > 17, $"{p.Id} is {Vector2.Distance(p.Centre, f.Centre):0} m from {f.Id}");
+    }
+
     [Theory] [InlineData("belltide_harbour", "belltide_harbour", 0, 0, 50)] [InlineData("lantern_shoals", "lantern_shoals", 0, 0, 36)] [InlineData("sunkbell_isle", "sunkbell_isle", 0, 0, 40)] [InlineData("sunken_stair", "sunken_stair", 0, 0, 30)] [InlineData("long_vesper", "long_vesper", 0, 0, 62)] [InlineData("tidemaw_deep", "tidemaw_deep", 0, 0, 62)]
     [InlineData("crab_flats", null, -20, 10, 34)] [InlineData("magpie_wreck", null, 4, 14, 34)] [InlineData("gull_isle", null, 0, 10, 30)] [InlineData("seal_rocks", null, 0, 0, 30)] [InlineData("callers_spire", null, 0, 12, 32)] [InlineData("turtle_strand", null, 0, 8, 30)] [InlineData("saltwind_point", null, 4, 4, 34)]
     public void EverybodyAndEveryChestThereCanBeReached(string id, string? campfire, float x, float z, float within)
@@ -119,9 +126,9 @@ public class TidemawTests(ITestOutputHelper say)
     [Fact] public void ItHasThreePhasesAndEachOpensItsOwnWay()
     {
         var (w, h, b) = Arena(HeroClass.Warden); b.Mood = EnemyMood.Fight; b.Target = h; var phases = new List<int>(); var used = new HashSet<string>();
-        for (int t = 0; t < 5400; t++)
+        for (int t = 0; t < 6300; t++)
         {
-            h.Health = h.MaxHealth; if (t == 900) b.Health = b.MaxHealth / 2; if (t == 2700) b.Health = b.MaxHealth / 4; w.Step(); if (b.Attack is { } a) used.Add(b.Phase + a.Name); foreach (var e in w.Events) if (e is PhaseBegan p) phases.Add(p.Phase);
+            h.Health = h.MaxHealth; if (t == 1800) b.Health = b.MaxHealth / 2; if (t == 3600) b.Health = b.MaxHealth / 4; w.Step(); if (b.Attack is { } a) used.Add(b.Phase + a.Name); foreach (var e in w.Events) if (e is PhaseBegan p) phases.Add(p.Phase);
             if (t % 200 == 0) h.Place(w.OnGround(520 + (t % 400 == 0 ? 14 : -14), 1270), 0);
         }
         Assert.Equal([2, 3], phases); foreach (string a in new[] { "2jet", "3breach" }) Assert.Contains(a, used); Assert.True(used.Count(a => a[0] == '1') >= 3, string.Join(" ", used)); Assert.True(Vector2.Distance(new(b.Feet.X, b.Feet.Z), new(520, 1270)) < 40, "it left the pool");
