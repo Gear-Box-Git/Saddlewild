@@ -123,11 +123,12 @@ public sealed partial class ActorView : Node3D
         {   // tumble away and shrink into the grass
             if (_ground) { _ground = false; Anim.StopAction(); Anim.SetLocomotion("defeated"); }
             if (!e.Grounded) _tumble += delta * 9; else _tumble = Mathf.Lerp(_tumble, MathF.Round(_tumble / Mathf.Tau) * Mathf.Tau, 1 - MathF.Exp(-12 * delta));
-            _fade = MathF.Max(0, e.GoneFor - 1.1f) * 2; Pivot(e.Height); Model.Scale = Vector3.One * MathF.Max(.02f, 1 - _fade); return;
+            if (e.Boss) _tumble = 0; _fade = MathF.Max(0, e.GoneFor - (e.Boss ? 3.2f : 1.1f)) * (e.Boss ? 1.25f : 2); Pivot(e.Height); Model.Scale = Vector3.One * MathF.Max(.02f, 1 - _fade); return;
         }
         if (e.Tumbling && !e.Grounded) { _tumble += delta * 8; Pivot(e.Height); Anim.SetLocomotion("stagger"); return; }
         if (_tumble != 0) { _tumble = 0; Model.Transform = Transform3D.Identity; }
         if (e.StaggerLeft > .35f) Anim.SetLocomotion("stagger");
+        else if (e.Attack is { Style: AttackStyle.Rush } r && e.AttackTime >= r.Windup && e.AttackTime < r.Windup + r.Active) Anim.SetLocomotion("charge", SpeedNow, .05f);
         else if (SpeedNow > 3) Anim.SetLocomotion("run", SpeedNow); else if (SpeedNow > .25f) Anim.SetLocomotion("walk", SpeedNow); else Anim.SetLocomotion("idle", 0, .15f);
         if (e.Attack is { } a && e.AttackTime < a.Windup && e.AttackTime > a.Windup * .72f) Model.SetFlash(.35f);          // the moment it commits
         else if (_flash <= 0) Model.SetFlash(0);
@@ -143,6 +144,7 @@ public sealed partial class ActorView : Node3D
                 string clip = action switch { "attack.mace.1" => "mace_1", "attack.mace.2" => "mace_2", "attack.mace.3" => "mace_3", "attack.mace.mounted" => ++_swing % 2 == 0 ? "mace_2" : "mace_1", "skill.leap_off" => "leap_land", _ => action["skill.".Length..] };
                 if (clip == "brace") Anim.PlayAction(clip); else Anim.PlayAction(clip, MathF.Max(.02f, windup), action.StartsWith("skill.", StringComparison.Ordinal) ? d.Active : d.Active / h.Pace, d.Recovery / h.Pace); break;
             case Mount: Anim.PlayAction("bite", windup, .08f, .35f); break;
+            case Enemy { Attack: { Style: AttackStyle.Rush } a }: Anim.PlayAction(a.PoseKey, a.Windup, .02f, .15f); break;
             case Enemy { Attack: { } a }: Anim.PlayAction(a.PoseKey, a.Windup, a.Active, a.Recovery); break;
         }
     }

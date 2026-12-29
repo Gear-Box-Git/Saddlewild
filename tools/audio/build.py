@@ -11,10 +11,11 @@ for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 sys.path.insert(0, str(Path(__file__).parent))
 import numpy as np
-import sfx, voices, music
+import sfx, voices, music, boss
 from catalog import SOUNDS
 from dsp import SR, level
 
+THEMES = (music, boss)
 OUT = Path(__file__).resolve().parents[2] / "game" / "audio"
 
 
@@ -36,7 +37,7 @@ def render(job):
     id, i = job
     start = time.time()
     if id.startswith("music."):
-        encode(music.render(id[6:], seed(id)), OUT / f"music/{id[6:]}.ogg", 5)
+        encode(next(t for t in THEMES if id[6:] in t.PARTS).render(id[6:], seed(id)), OUT / f"music/{id[6:]}.ogg", 5)
     else:
         s = SOUNDS[id]
         encode(level(s.make(seed(f"{id}/{i}")), s.lufs), OUT / file_of(id, i), 5)
@@ -48,14 +49,14 @@ def manifest():
         "version": 1,
         "sounds": {s.id: {"files": [file_of(s.id, i) for i in range(s.variants)], "bus": s.bus, "jitter": s.jitter, "range": s.range,
                           "loop": s.loop, "tell": s.tell, "caption": s.caption} for s in sorted(SOUNDS.values(), key=lambda s: s.id)},
-        "music": music.MANIFEST,
+        "music": {k: v for t in THEMES for k, v in t.MANIFEST.items()},
     }
 
 
 if __name__ == "__main__":
     want = sys.argv[1:]
     # Longest jobs first keeps all cores busy to the end.
-    jobs = [(f"music.{p}", 0) for p in music.PARTS] + [(s.id, i) for s in SOUNDS.values() for i in range(s.variants)]
+    jobs = [(f"music.{p}", 0) for t in THEMES for p in t.PARTS] + [(s.id, i) for s in SOUNDS.values() for i in range(s.variants)]
     jobs = [j for j in jobs if not want or j[0].startswith(tuple(want))]
     with ProcessPoolExecutor() as pool:
         slow = sorted(pool.map(render, jobs), key=lambda r: -r[1])[:5]

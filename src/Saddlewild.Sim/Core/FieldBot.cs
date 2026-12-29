@@ -20,13 +20,13 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
         const float dt = SimConst.Dt; _think -= dt; Buttons b = 0; var move = Vector3.Zero; var h = hero;
         Enemy? foe = null; float gap = float.MaxValue;
         foreach (var a in world.Context.Actors)
-            if (a is Enemy { Alive: true } e && (Pack == 0 || e.Pack == Pack)) { float d = Vector3.Distance(e.Feet, h.Feet); if (d < gap) { gap = d; foe = e; } }
+            if (a is Enemy { Alive: true } e && (Pack == 0 || e.Pack == Pack)) { float d = Vector3.Distance(e.Feet, h.Feet) - MathF.Max(0, e.HalfWidth - 0.75f + e.Kind.HalfLength * 0.5f); if (d < gap) { gap = d; foe = e; } }
         if (!h.Alive || foe is null) return Frame(0, Vector3.Zero);
         var to = Angles.FlatUnit(foe.Feet - h.Feet, h.Forward);
         float turn = h.Riding is null ? 2.2f : 3f; _camera = Angles.Wrap(_camera + Angles.Wrap(Angles.Of(to) - _camera) * MathF.Min(1, turn * dt));
 
         Enemy? danger = null;
-        foreach (var a in world.Context.Actors) if (a is Enemy { Attack: { } atk } e && e.Target == h && e.AttackTime < atk.Windup && Vector3.Distance(e.Feet, h.Feet) < atk.Range + atk.Lunge + 1.5f) danger = e;
+        foreach (var a in world.Context.Actors) if (a is Enemy { Attack: { } atk } e && e.Target == h && atk.Style == Content.AttackStyle.Strike && e.AttackTime < atk.Windup && Vector3.Distance(e.Feet, h.Feet) < e.HalfWidth + atk.Range + atk.Lunge + 1.5f) danger = e;
         if (danger is null) _judged = EntityId.None; else if (_judged != danger.Id) { _judged = danger.Id; _willReact = _r.NextFloat() < skill; }
 
         if (h.Riding is { } m)
@@ -44,7 +44,7 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
             bool far = gap > 16 || h.Health < h.MaxHealth * 0.35f && gap > 4;
             if (!OnFootOnly && far && h.Companion is not null && h.WantsMount <= 0) { b |= Buttons.Whistle; _style = _r.Range(0, 3); }
             if (h.Health < h.MaxHealth * 0.35f && h.Potions > 0) b |= Buttons.Potion;
-            if (danger is not null && _willReact && danger.Attack!.Windup - danger.AttackTime < 0.24f)
+            if (danger is not null && _willReact && danger.Attack!.Windup - danger.AttackTime < (danger.Boss ? 0.1f : 0.24f))
             {
                 if (danger.Attack.Blockable && h.Cooldowns[0] <= 0 && !h.Action.Running) b |= Buttons.Skill1; else { b |= Buttons.Dodge; move = -Angles.FlatUnit(danger.Feet - h.Feet, h.Forward) + h.Forward * 0.2f; }
             }
@@ -57,8 +57,38 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
             }
             else move = to * 0.3f;
         }
+        if (Avoid(out var away, out var act)) { if (away != Vector3.Zero) move = away; if (act != 0) b = act; else if (h.Riding is null) b &= Buttons.Attack | Buttons.Potion | Buttons.Whistle; }
         return Frame(b, move);
     }
+    readonly Dictionary<object, bool> _noticed = [];
+    /// <summary>Rolled once for each danger, so a careless player misses some altogether.</summary>
+    bool Notices(object what) { if (!_noticed.TryGetValue(what, out bool yes)) { if (_noticed.Count > 200) _noticed.Clear(); _noticed[what] = yes = _r.NextFloat() < 0.35f + skill * 0.65f; } return yes; }
+
+    /// <summary>What a boss asks for: jump the ring, step off marked ground, get out of the way of a rush.</summary>
+    bool Avoid(out Vector3 move, out Buttons act)
+    {
+        move = Vector3.Zero; act = 0; var h = hero; bool ground = h.Riding?.Grounded ?? h.Grounded;
+        foreach (var r in world.Context.Rings)
+        {
+            float left = (Angles.Flat(h.Feet - r.At).Length() - r.Reach) / r.Speed; if (left is < 0 or > 0.22f || !ground || !Notices(r)) continue;
+            act = Buttons.Jump; return true;
+        }
+        foreach (var p in world.Context.Projectiles)
+        {
+            if (p.Blast <= 0 || !Notices(p)) continue;
+            float fall = (p.Velocity.Y + MathF.Sqrt(MathF.Max(0, p.Velocity.Y * p.Velocity.Y + 24 * (p.At.Y - h.Feet.Y)))) / 12; var spot = p.At + p.Velocity * fall; var off = Angles.Flat(h.Feet - spot);
+            if (off.Length() > p.Blast + 0.9f || fall > 0.95f) continue;
+            move = Angles.FlatUnit(off, h.Forward); if (h.Riding is null && fall < 0.22f) act = Buttons.Dodge; return true;
+        }
+        foreach (var a in world.Context.Actors)
+        {
+            if (a is not Enemy { Alive: true, Attack: { Style: Content.AttackStyle.Rush } rush } e || e.AttackTime < rush.Windup * 0.6f || e.AttackTime > rush.Windup + rush.Active || e.Struck || !Notices((e.Id, e.AttackTime < 0 ? 0u : (uint)(world.Context.Tick - e.AttackTime * 60 + 2) / 8))) continue;
+            var to = Angles.Flat(h.Feet - e.Feet); float ahead = Vector3.Dot(to, e.AttackDirection); if (ahead < 0) continue; var side = to - e.AttackDirection * ahead; if (side.Length() > 4) continue;
+            move = Angles.FlatUnit(side, new(-e.AttackDirection.Z, 0, e.AttackDirection.X)); if (h.Riding is null && e.AttackTime > rush.Windup && ahead < 6) act = Buttons.Dodge; return true;
+        }
+        return false;
+    }
+
     InputFrame Frame(Buttons b, Vector3 move)
     {
         if (b != Buttons.Skill1) { var again = b & _last; b &= ~again; }        // let go between presses, as a person must
