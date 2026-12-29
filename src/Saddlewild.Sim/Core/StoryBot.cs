@@ -7,6 +7,7 @@ namespace Saddlewild.Sim.Core;
 public sealed class StoryBot(SimWorld world, Hero hero)
 {
     readonly SimContext _ctx = world.Context; uint _stuckAt; Vector3 _was; float _dodgeFor; public int AnswerDelay = 6; uint _next;
+    readonly RescueBot _tamer = new(world, hero); readonly FieldBot _rider = new(world, hero, 0.8f);
     public float CameraYaw { get; private set; }
 
     public InputFrame Next()
@@ -20,10 +21,12 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         _next = t + (uint)AnswerDelay;
         Enemy? foe = null; float gap = 10; foreach (var a in _ctx.Actors) if (a is Enemy { Alive: true } e && Vector3.Distance(e.Feet, hero.Feet) is var d && d < gap) { gap = d; foe = e; }
         var goal = QuestLog.Tracked(_ctx.Content, hero.Facts, hero.Tracked)?.Goals.FirstOrDefault(g => !g.Met).Goal; Vector3? to = null; float near = 1.6f;
-        if (foe is not null) { to = foe.Feet; near = 1.4f; if (foe.Attack is { } atk && foe.AttackTime > atk.Windup * .6f && foe.AttackTime < atk.Windup && gap < 4) held |= Buttons.Dodge; else if (gap < 2.6f && t % 12 < 6) held |= Buttons.Attack; }
+        if (goal is not null && (goal.Fact.StartsWith("freed.", StringComparison.Ordinal) || goal.Fact.StartsWith("tamed.", StringComparison.Ordinal))) { var f = _tamer.Next(); CameraYaw = _tamer.CameraYaw; return f; }
+        if (goal?.Fact == "did.saddle_hit") { var f = _rider.Next(); CameraYaw = _rider.CameraYaw; return f; }
+        if (foe is not null && hero.Riding is null) { to = foe.Feet; near = 1.4f; if (foe.Attack is { } atk && foe.AttackTime > atk.Windup * .6f && foe.AttackTime < atk.Windup && gap < 4) held |= Buttons.Dodge; else if (gap < 2.6f && t % 12 < 6) held |= Buttons.Attack; }
         else if (hero.Health < hero.MaxHealth / 2) { }       // stand and recover, as a careful player would
         else if (goal is not null) to = Where(goal);
-        if (foe is null && goal is not null && world.Quests.Talk.Near(_ctx, hero) is { } n && Tells(n, goal.Fact) && t % 30 == 0) held |= Buttons.Interact;
+        if ((foe is null || hero.Riding is not null) && goal is not null && world.Quests.Talk.Near(_ctx, hero) is { } n && Tells(n, goal.Fact) && t % 30 == 0) held |= Buttons.Interact;
         if (to is { } at)
         {
             var way = Angles.Flat(at - hero.Feet); CameraYaw = Angles.Towards(CameraYaw, Angles.Of(way), .05f); if (way.Length() > near) { var u = Vector3.Normalize(way); move = new(u.X, u.Z); }
