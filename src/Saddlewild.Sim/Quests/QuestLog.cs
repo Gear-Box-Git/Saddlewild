@@ -51,6 +51,19 @@ public static class QuestLog
     public static IReadOnlyList<QuestView> All(IContentDb content, IFactStore f) =>
         [.. content.All<QuestDef>().OrderBy(q => !q.Main).ThenBy(q => q.Level).ThenBy(q => q.Id.Value, StringComparer.Ordinal).Select(q => View(q, f))];
 
+    /// <summary>Where the present step sends the player, east and south in metres: to the person who has to be spoken to, or else to the place it names.</summary>
+    public static System.Numerics.Vector2? Where(IContentDb content, QuestView v)
+    {
+        foreach (var g in v.Goals) if (!g.Met && Teller(content, g.Goal.Fact) is { } n) return content.Get<World.LocationDef>(n.Place).Centre + n.Offset;
+        return v.Now?.MapLocation is { } l ? content.Get<World.LocationDef>(l).Centre : null;
+    }
+    /// <summary>The person whose words make this fact true, if anyone's do.</summary>
+    public static NpcDef? Teller(IContentDb content, string fact)
+    {
+        foreach (var t in content.All<TalkDef>()) foreach (var n in t.Nodes) if (n.Facts?.Contains(fact) == true) return content.Get<NpcDef>(t.Npc);
+        return null;
+    }
+
     /// <summary>The quest to show on screen: the one the player pinned while it is active, otherwise the first active one.</summary>
     public static QuestView? Tracked(IContentDb content, IFactStore f, string pinned)
     {

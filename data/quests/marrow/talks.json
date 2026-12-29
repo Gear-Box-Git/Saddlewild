@@ -16,6 +16,24 @@
     {"name": "idle", "open": true, "lines": ["talk.juniper.idle.1"], "choices": [{"textKey": "talk.juniper.ask.bell", "go": "bell2"}, {"textKey": "talk.bye"}]},
     {"name": "bell2", "lines": ["talk.juniper.bell.1", "talk.juniper.bell.2"]}
   ]},
+  {"id": "talk.bettany", "npc": "npc.bettany", "nodes": [
+    {"name": "hello", "open": true, "when": [{"fact": "quest.done.quest.main.02"}, {"fact": "told.bettany.hello", "atLeast": 0, "below": 1}],
+      "lines": ["talk.bettany.hello.1", "talk.bettany.hello.2", "talk.bettany.hello.3"], "facts": ["told.bettany.hello"],
+      "choices": [{"textKey": "talk.bettany.ask.cubes", "go": "cubes"}, {"textKey": "talk.bettany.ask.where", "go": "where"}]},
+    {"name": "cubes", "lines": ["talk.bettany.cubes.1", "talk.bettany.cubes.2"], "then": "where"},
+    {"name": "where", "lines": ["talk.bettany.where.1"]},
+    {"name": "crate", "open": true, "when": [{"fact": "told.bettany.hello"}, {"fact": "killed.enemy.snapper_bruiser"}, {"fact": "told.bettany.crate", "atLeast": 0, "below": 1}],
+      "lines": ["talk.bettany.crate.1", "talk.bettany.crate.2", "talk.bettany.crate.3"], "facts": ["told.bettany.crate"], "gives": [{"item": "cube.copper", "count": 4}, {"item": "cube.saddle_gold", "count": 2}],
+      "choices": [{"textKey": "talk.bettany.ask.set", "go": "set", "when": [{"fact": "did.place_cube", "atLeast": 0, "below": 1}]}, {"textKey": "talk.bettany.self"}]},
+    {"name": "set", "lines": ["talk.bettany.set.1"], "setsCube": true},
+    {"name": "shown", "open": true, "when": [{"fact": "told.bettany.crate"}, {"fact": "did.place_cube"}, {"fact": "told.bettany.shown", "atLeast": 0, "below": 1}],
+      "lines": ["talk.bettany.shown.1", "talk.bettany.shown.2", "talk.bettany.shown.3"], "facts": ["told.bettany.shown"]},
+    {"name": "unset", "open": true, "when": [{"fact": "told.bettany.crate"}, {"fact": "did.place_cube", "atLeast": 0, "below": 1}],
+      "lines": ["talk.bettany.unset.1"], "choices": [{"textKey": "talk.bettany.ask.set", "go": "set"}, {"textKey": "talk.bettany.self"}]},
+    {"name": "waiting", "open": true, "when": [{"fact": "told.bettany.hello"}, {"fact": "told.bettany.crate", "atLeast": 0, "below": 1}], "lines": ["talk.bettany.where.1"], "choices": [{"textKey": "talk.bettany.ask.cubes", "go": "cubes"}, {"textKey": "talk.bye"}]},
+    {"name": "after", "open": true, "when": [{"fact": "told.bettany.shown"}], "lines": ["talk.bettany.after.1"]},
+    {"name": "early", "open": true, "lines": ["talk.bettany.early.1"]}
+  ]},
   {"id": "talk.wick", "npc": "npc.wick", "nodes": [
     {"name": "found", "open": true, "when": [{"fact": "quest.started.quest.marrow.rope"}, {"fact": "visited.location.orchard_ruin"}, {"fact": "visited.location.old_mill"}, {"fact": "told.wick.rope", "atLeast": 0, "below": 1}],
       "lines": ["talk.wick.found.1", "talk.wick.found.2", "talk.wick.found.3"], "facts": ["told.wick.rope"]},
