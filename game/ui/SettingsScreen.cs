@@ -29,7 +29,7 @@ public sealed partial class SettingsScreen : Screen
         switch (page)
         {
             case 0: Controls(); break;
-            case 1: Slide("Mouse speed", "look", .3f, 2.5f); Slide("Stick speed", "stick", .3f, 2.5f); Switch("Look up is down", "invert"); Switch("Swap the sticks", "sticks"); Switch("Full screen", "full"); Switch("Smooth out tearing", "vsync"); break;
+            case 1: Slide("Mouse speed", "look", .3f, 2.5f); Slide("Stick speed", "stick", .3f, 2.5f); Switch("Look up is down", "invert"); Switch("Swap the sticks", "sticks"); Switch("Signs over places", "signs"); Switch("Full screen", "full"); Switch("Smooth out tearing", "vsync"); break;
             case 2: Slide("Everything", "volume", 0, 1); Slide("Music", "music", 0, 1); Slide("Effects", "effects", 0, 1); break;
             case 3: Slide("Text size", "text", .85f, 1.4f); Switch("Captions for sounds", "captions"); Switch("Bolder warning signs", "marks"); Slide("Brighter nights", "nights", 0, 1); Slide("Rain, mist and dust", "haze", .2f, 1); break;
             case 4: Switch("Less camera motion", "calm"); Slide("Camera shake", "shake", 0, 1); Switch("Softer flashes", "soft"); break;
