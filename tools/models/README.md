@@ -19,7 +19,9 @@ It needs only Python 3.10 or later. Never edit the JSON by hand.
 | `mother.py` | Mother Snapper; a boss may use a larger unit |
 | `weapons.py` | weapons on a whole-cube grid, so hand-placed cubes fit; the bow's own clips |
 | `props.py` | the pepper bush, the snare, food held in the hand |
-| `build.py` | the list of models, and the checks |
+| `build.py` | writes the files, and the checks |
+
+A new script is picked up by itself. End it with `MODELS = [(model, clips)]`, with `None` for a model that uses another one's clips, or `ALL = [prop, prop]` for things that stand still.
 
 ## Conventions
 - One unit is 5 cm. X is right, Y is up, and a model faces -Z with its feet at y = 0.

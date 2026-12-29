@@ -27,6 +27,9 @@ public sealed partial class BoxModel : Node3D
     /// <summary>Set false to drive <see cref="BoxAnimator.Advance"/> yourself.</summary>
     public bool AutoAdvance { get; set; } = true;
 
+    /// <summary>The colours this model shows most of, for bits that fly off it. Each comes as often as it is seen.</summary>
+    public Color[] Chips => Data.Chips;
+
     /// <param name="id">File name without .json, such as "hero.warden" or "mount.emberjack".</param>
     /// <param name="colours">Replaces palette colours by name: a breed's coat, a hero's skin.</param>
     /// <param name="hide">Box groups to leave out, such as "tack" on a wild mount.</param>
@@ -217,6 +220,17 @@ public sealed class ModelData
     public required string? Blink { get; init; }
     public required string[] Upper { get; init; }
     public required string[] Drag { get; init; }
+
+    Color[]? _chips;
+    /// <summary>Eight colours, shared out by how much of the model each one covers.</summary>
+    public Color[] Chips => _chips ??= MakeChips();
+    Color[] MakeChips()
+    {
+        var skin = new float[Palette.Length]; foreach (var b in Boxes) skin[b.Colour] += b.Size.X * b.Size.Y + b.Size.Y * b.Size.Z + b.Size.Z * b.Size.X;
+        var chips = new Color[8];
+        for (int i = 0; i < chips.Length; i++) { int most = Array.IndexOf(skin, skin.Max()); chips[i] = Palette[most].Colour; skin[most] *= .5f; }
+        return chips;
+    }
 
     public static ModelData Load(string id)
     {

@@ -19,6 +19,8 @@ public class QuestTests
     }
     static QuestState State(Hero h, string q) => QuestLog.StateOf(Db.Get<QuestDef>(new(q)), h.Facts);
 
+    [Fact] public void EveryPersonHasALook() { foreach (var n in Db.All<NpcDef>()) Assert.True(Db.Has<LookDef>(new("look." + n.Look)), $"{n.Id} looks like {n.Look}, which is nothing"); }
+
     [Fact] public void TheFirstQuestPlaysThrough()
     {
         var (w, h) = Start(); w.Step(); Assert.Contains(w.Events, e => e is QuestStarted); Assert.Equal("quest.main.01", h.Tracked); Assert.Equal(QuestState.Active, State(h, "quest.main.01"));
