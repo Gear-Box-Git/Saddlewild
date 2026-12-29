@@ -18,12 +18,13 @@ public enum EnemyRank : byte { Normal, Elite, Boss }
 /// <param name="HealthScale">Multiplies Formulas.EnemyHealth for the rank.</param>
 /// <param name="Voice">Sound ids start with this: "snapper" gives snapper.alert, .hurt, .idle and .defeat.</param>
 /// <param name="HalfWidth">0 takes the usual size for the rank, as does Height.</param>
+/// <param name="HalfLength">How far a long body goes on past its half width, ahead and behind. Only stops people walking into it: blows are measured from the middle.</param>
 /// <param name="Sight">How far off it notices a hero on foot; half as far again for one who rides.</param>
 /// <param name="Leash">How far from home it will fight.</param>
 /// <param name="Poise">Seconds of stagger a boss takes before it topples.</param>
 /// <param name="Phases">Shares of health, falling, at which the next phase of a boss begins.</param>
 public sealed record EnemyDef(ContentId Id, string NameKey, Region Region, EnemyRank Rank, float HealthScale, float DamageScale,
-    float MoveSpeed, bool Calmable, IReadOnlyList<AttackDef> Attacks, ContentId LootTable, string Voice = "snapper", float HalfWidth = 0, float Height = 0,
+    float MoveSpeed, bool Calmable, IReadOnlyList<AttackDef> Attacks, ContentId LootTable, string Voice = "snapper", float HalfWidth = 0, float Height = 0, float HalfLength = 0,
     float Sight = 13, float Leash = 42, float Poise = 0, IReadOnlyList<float>? Phases = null) : IContentDef
 {
     public float BodyHalfWidth => HalfWidth > 0 ? HalfWidth : Rank == EnemyRank.Normal ? 0.45f : 0.75f;

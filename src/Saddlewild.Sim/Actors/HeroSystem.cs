@@ -24,13 +24,14 @@ public sealed class HeroSystem : ISimSystem
 
     public void Step(SimContext ctx)
     {
+        foreach (var (h, c) in ctx.Commands) if (c is Unstick && h.Alive) Rescue(ctx, h, "stuck", h.Campfire);
         for (int i = 0; i < ctx.Actors.Count; i++) if (ctx.Actors[i] is Hero h) { ctx.Lag?.Enter(ctx, h); StepHero(ctx, h); ctx.Lag?.Leave(ctx, h); }
     }
 
     void StepHero(SimContext ctx, Hero h)
     {
         var held = h.Input.Held; var pressed = held & ~h.Previous; h.Previous = held;
-        h.AimYaw = h.Input.AimYaw;
+        h.AimYaw = h.Input.AimYaw; h.Interact = h.Alive && (pressed & Buttons.Interact) != 0;
         Tick(ref h.BufferLeft); Tick(ref h.DodgeWait); Tick(ref h.RallyLeft); Tick(ref h.StaggerLeft); Tick(ref h.SafeLeft); Tick(ref h.WantsMount); Tick(ref h.ComboLeft);
         for (int i = 0; i < 4; i++) Tick(ref h.Cooldowns[i]);
         h.SinceHurt += Dt;
@@ -142,7 +143,7 @@ public sealed class HeroSystem : ISimSystem
         foreach (var o in ctx.Actors)
         {
             if (o is not Enemy { Alive: true, HalfWidth: > 1 } big || a.Feet.Y > big.Feet.Y + big.Height || a.Feet.Y + a.Height < big.Feet.Y) continue;
-            var d = Angles.Flat(a.Feet - big.Feet); float deep = big.HalfWidth + a.HalfWidth * 0.8f - d.Length(); if (deep <= 0) continue;
+            var d = Angles.Flat(a.Feet - big.Feet); d -= big.Forward * Math.Clamp(Vector3.Dot(d, big.Forward), -big.Kind.HalfLength, big.Kind.HalfLength); float deep = big.HalfWidth + a.HalfWidth * 0.8f - d.Length(); if (deep <= 0) continue;
             a.Feet = ctx.World.Move(a.Feet, a.HalfWidth, a.Height, Angles.FlatUnit(d, -big.Forward) * MathF.Min(deep, 9 * Dt), StepUp).Feet;
         }
     }
@@ -217,9 +218,10 @@ public sealed class HeroSystem : ISimSystem
         var m = h.Companion;
         ctx.Events.Add(new MountCalled(ctx.Tick, h.Id, m is not null));
         if (m is null) return;
+        if (m.State == MountState.Retreated) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "your mount is resting")); return; }
         h.WantsMount = 6; m.State = MountState.Returning; m.RunOn = 0;
         var gap = Angles.Flat(m.Feet - h.Feet);
-        if (gap.Length() > 45) MountSystem.BringClose(ctx, m, h, 24);
+        if (gap.Length() > 45 && !MountSystem.BringClose(ctx, m, h, 24)) { h.WantsMount = 0; ctx.Events.Add(new Refused(ctx.Tick, h.Id, "no room for your mount here")); }
     }
 
     /// <summary>A plain step down when standing still; at speed the player leaps with the leap button instead.</summary>

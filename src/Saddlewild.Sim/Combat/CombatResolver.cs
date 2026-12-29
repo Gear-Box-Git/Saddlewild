@@ -14,7 +14,8 @@ public sealed class CombatResolver : ICombatResolver
         var target = ctx.Find(r.Target); var attacker = ctx.Find(r.Attacker);
         if (target is null || !target.Alive || target.SafeLeft > 0) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
         if (target is Mount { Rider: { } rider }) return Resolve(ctx, r with { Target = rider.Id });
-        if (target is Mount || ctx.Lag?.Hold(ctx, r) == true) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
+        if (target is Mount pet) return MountSystem.Hurt(ctx, pet, r);
+        if (ctx.Lag?.Hold(ctx, r) == true) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
 
         double damage = Formulas.Mitigate(r.Power, target.Armour);
         if (attacker is Hero h) damage *= h.DamageBonus;
@@ -65,7 +66,7 @@ public sealed class CombatResolver : ICombatResolver
     static void Interrupt(Enemy e, float stagger) { e.Attack = null; e.AttackTime = 0; e.StaggerLeft = MathF.Max(e.StaggerLeft, stagger); e.AttackWait = MathF.Max(e.AttackWait, 0.4f); }
 
     /// <summary>How far from its middle a creature's attack reaches. A lunge only hits what it touches.</summary>
-    public static float ReachOf(Enemy e, Content.AttackDef a) => a.Lunge <= 0 && a.Style != Content.AttackStyle.Rush ? a.Range : e.HalfWidth < 0.6f ? 0.85f : e.HalfWidth + 1;
+    public static float ReachOf(Enemy e, Content.AttackDef a) => a.Lunge <= 0 && a.Style != Content.AttackStyle.Rush ? a.Range : e.HalfWidth < 0.6f ? 0.85f : e.HalfWidth + 1 + e.Kind.HalfLength * 0.6f;
 
     /// <summary>True if any part of the target is inside a flat arc in front of the attacker.</summary>
     public static bool InArc(in Vector3 from, float yaw, float height, Actor target, float range, float arcDegrees)

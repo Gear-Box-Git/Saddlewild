@@ -19,6 +19,8 @@ public sealed record Healed(uint Tick, EntityId Actor, int Amount, string Why) :
 public sealed record XpGained(uint Tick, EntityId Hero, int Amount, Vector3 At) : ISimEvent;
 public sealed record LevelledUp(uint Tick, EntityId Hero, int Level) : ISimEvent;
 public sealed record HeroReturned(uint Tick, EntityId Hero, string Why) : ISimEvent;
+/// <summary>Asks to be put back at the campfire.</summary>
+public sealed record Unstick : IHeroCommand;
 public sealed record PackStirred(uint Tick, EntityId Enemy) : ISimEvent;
 /// <summary>The button was understood but nothing could happen, such as a skill still cooling down.</summary>
 public sealed record Refused(uint Tick, EntityId Hero, string Why) : ISimEvent;

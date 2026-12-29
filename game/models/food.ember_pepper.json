@@ -1,0 +1,26 @@
+{
+ "format":1,
+ "kind":"model",
+ "id":"food.ember_pepper",
+ "rig":"food.ember_pepper",
+ "unit":0.05,
+ "grid":false,
+ "palette":[
+  {"name":"pepper","colour":"#ff6a2b","glow":false},
+  {"name":"tip","colour":"#ffce4a","glow":false},
+  {"name":"stalk","colour":"#3f8f3a","glow":false}
+ ],
+ "groups":["base"],
+ "blink":null,
+ "upper":[],
+ "drag":[],
+ "bones":[
+  {"name":"root","parent":-1,"pivot":[0,0,0]}
+ ],
+ "sockets":{},
+ "boxes":[
+  [0,-1,0,-1,2,3,2,0,0],
+  [0,-0.8,-1.2,-0.8,1.6,1.2,1.6,1,0],
+  [0,-0.5,3,-0.5,1,0.8,1,2,0]
+ ]
+}

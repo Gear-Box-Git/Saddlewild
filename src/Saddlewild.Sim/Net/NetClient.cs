@@ -30,7 +30,7 @@ public sealed class NetClient : ISession
 
     public SessionState State { get; private set; } = SessionState.Connecting;
     public string? Ended { get; private set; }
-    public SimWorld? World => State == SessionState.Playing ? _world : null;
+    public SimWorld? World => State == SessionState.Playing && _running ? _world : null;
     public Hero? Me { get; private set; }
     public float Rate { get; private set; } = 1;
     public int PingMs => _net.PingMs(0);
@@ -53,7 +53,12 @@ public sealed class NetClient : ISession
         _w.Clear(); _w.U8((byte)Msg.Hello); _w.U16(Protocol.Version); _w.U64(WorldCheck.BuildStamp); _w.Text(_ask.Name, Protocol.MaxNameLength); _w.U8((byte)_ask.Class); _net.Send(0, Channel.Events, _w.Written); State = SessionState.Joining;
     }
     void End(string why) { if (State == SessionState.Ended) return; State = SessionState.Ended; Ended = why; }
-    public void Unstick() { _w.Clear(); _w.U8((byte)Msg.Unstick); _net.Send(0, Channel.Events, _w.Written); }
+    public uint Do(IHeroCommand command)
+    {
+        if (World is null) return 0;
+        _w.Clear(); _w.U8((byte)Msg.Command); _w.U32(++_commands); EventCodec.Write(_w, command); _net.Send(0, Channel.Events, _w.Written); return _commands;
+    }
+    uint _commands;
     public void Dispose() { End("You left."); _net.Dispose(); }
 
     public void Step(in InputFrame input)
@@ -103,7 +108,14 @@ public sealed class NetClient : ISession
     void Appear(ref WireReader r)
     {
         r.U32(); var ctx = _world!.Context; var a = _codec.ReadAppear(ref r, ctx, out var owner); if (ctx.Find(a.Id) is not null) Forget(a.Id);
-        ctx.Actors.Add(a); _tracks[a.Id] = new() { Owner = owner }; if (a is Enemy) _mind.Actors.Add(a); if (a is Mount { Owner: { } o } m) o.Companion = m;
+        ctx.Actors.Add(a); _tracks[a.Id] = new() { Owner = owner }; if (a is Enemy) _mind.Actors.Add(a); if (a is Mount { Owner: { } o } m) { if (o == Me) Adopt(m); else o.Companion = m; }
+    }
+    /// <summary>Your hero has a new mount, just tamed or just changed to. From here on it is yours to move.</summary>
+    void Adopt(Mount m)
+    {
+        if (_mount is { } old && old != m) { _mind.Actors.Remove(old); if (old.Rider == Me) { old.Rider = null; Me!.Riding = null; } _tracks[old.Id] = new() { Owner = Me!.Id }; }
+        _mount = m; Me!.Companion = m; _tracks.Remove(m.Id); _mind.Actors.Add(m); _scratchMount = null; _mountShift = default; _usedTick = _ownerTick;      // what is waiting to be read is about the old one
+        foreach (var a in _world!.Context.Actors) if (a is Mount { Wild: { } w } wild && w.Suitor == Me && Vector3.Distance(a.Feet, m.Feet) < 4) { Forget(wild.Id); break; }
     }
     void Forget(EntityId id)
     {
@@ -122,6 +134,7 @@ public sealed class NetClient : ISession
             var e = EventCodec.Read(ref r); bool mine = kind == 2 || AboutMe(e);
             if (e is DamageDealt { Hit: var hit } d && hit.Attacker == Me?.Id) Wounded(d, tick);
             if (e is ActorDefeated f && f.By == Me?.Id) Killed(f, tick);
+            if (e is Mounts.MountTamed { Player: var by } won && by == Me?.Id) Me.Stable.Add(won.Mount);
             if (mine) { if (!Expected(e)) _now.Add((e, true)); } else _later.Enqueue((tick, e));
         }
     }
@@ -130,11 +143,13 @@ public sealed class NetClient : ISession
     void See(ref WireReader r, ReadOnlySpan<byte> data)
     {
         uint tick = r.U32(); if (tick <= _ownerTick) return;
+        var ahead = r; ahead.U32(); ahead.I8(); _scratchMount ??= new() { Kind = _codec.AnyMount, Tuning = _codec.AnyRide };
+        if (_codec.ReadOwner(ref ahead, _scratchHero, _scratchMount) is var about && about != EntityId.None && about != _mount?.Id) return;       // about a mount not met yet; word of it is on the way
         uint heard = r.U32(); int margin = r.I8(); Stats.Snapshots++;
         if (margin != 127 && _running && heard + Ring > _tick && heard <= _tick) Sample(_margins, margin - _leads[heard % Ring], 120);
         Sample(_arrivals, (float)(tick - _clock), 90);
         // The start is this player's own state, kept until the next step replays from it.
-        _ownerTick = _newest = tick; _owner = data[1..].ToArray(); _codec.ReadOwner(ref r, _scratchHero, _mount is null ? null : _scratchMount ??= new() { Kind = _mount.Kind, Tuning = _mount.Tuning });
+        _ownerTick = _newest = tick; _owner = data[1..].ToArray(); _codec.ReadOwner(ref r, _scratchHero, _scratchMount);
         while (r.Left > 0)
         {
             var s = ActorCodec.Read(ref r, tick); if (!_tracks.TryGetValue(s.Id, out var t)) continue;
@@ -336,7 +351,9 @@ public sealed class NetClient : ISession
                 var on = ctx.Find(now.RidingOn) as Mount; if (h.Riding is { } old && old != on && old.Rider == h) old.Rider = null; h.Riding = on; if (on is not null) on.Rider = h; break;
             case Mount m:
                 m.Owner ??= ctx.Find(t.Owner) as Hero; if (m.Owner is { } o) o.Companion ??= m; Act(ref m.Action, now, acting); m.State = (Mounts.MountState)now.Mood; m.Speed = Angles.Flat(speed).Length(); m.YawRate = Angles.Wrap(m.Yaw - m.PrevYaw) / Dt;
-                m.ChargeLeft = (now.Flags & ActorFlags.Charging) != 0 ? 0.1f : 0; m.ChargeWindup = (now.Flags & ActorFlags.ChargeWindup) != 0 ? 0.1f : 0; m.Skidding = (now.Flags & ActorFlags.Skidding) != 0; break;
+                m.ChargeLeft = (now.Flags & ActorFlags.Charging) != 0 ? 0.1f : 0; m.ChargeWindup = (now.Flags & ActorFlags.ChargeWindup) != 0 ? 0.1f : 0; m.Skidding = (now.Flags & ActorFlags.Skidding) != 0;
+                if ((now.Flags & ActorFlags.Wild) != 0) { var w = m.Wild ??= new(); w.Trust = now.Trust / 50f; w.Mood = (Mounts.WildMood)now.WildMood; w.Suitor = ctx.Find(now.RidingOn) as Hero; }
+                break;
         }
     }
 

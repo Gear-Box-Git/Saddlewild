@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Taming is a test of keeping still, not of luck.** Each of the four trust parts asks something different: let it come closer, let it circle you, do not flinch when it rushes up, let it walk up openly. Moving loses only the part being won. Looking around is free, so nobody is punished for using the camera.
+- **2026-12-29. Freeing a snared mount wins the first trust part.** The rescue then needs three peppers, and six grow within sight.
+- **2026-12-29. A snared mount returns only for a player who has none.** In a party everyone gets their first mount, and nobody can farm them.
+- **2026-12-29. Only a mount without its rider can be hurt.** In the saddle, blows still land on the rider, so riding is as dangerous as before. A beaten mount rests 15 seconds and returns whole.
+- **2026-12-29. Corrections over a poor line are judged over twelve riders, not one.** Whether a single rider stayed under the limit depended on which fight the seed gave them: 3 of 12 went over it before taming was added.
 - **2026-12-29. Each save is a new numbered file, never a rewrite of the old one.** The plan was one file with five backups moved along behind it. With numbered files there is no moment when a crash leaves nothing under the expected name. The newest five are kept, and the last one of each of the three play days before.
 - **2026-12-29. A save from a newer game is refused, not replaced by an older copy.** Falling back would quietly lose what was done in the newer game.
 - **2026-12-29. Removing a character moves its folder aside.** Erasing it could not be undone.

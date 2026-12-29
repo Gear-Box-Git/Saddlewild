@@ -1,0 +1,52 @@
+using System;
+using System.Globalization;
+using Godot;
+using Saddlewild.Net;
+using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Net;
+
+namespace Saddlewild.Game.Play;
+
+/// <summary>What the next world should be: alone, open to friends, or someone else's. Kept while the scene is reloaded.
+/// Options after "--": "--host [port]", "--join address", "--name Ada", and for checks "--bot" and "--for seconds [picture.jpg]".</summary>
+public static class Online
+{
+    public static string? Join { get; set; }
+    public static int? HostPort { get; set; }
+    /// <summary>What friends see. Chosen in the menu, never taken from the computer's account.</summary>
+    public static string Name { get; set; } = "Rider";
+    /// <summary>Something to tell the player once the next world opens.</summary>
+    public static string? Notice { get; set; }
+    public static bool Bot { get; private set; }
+    public static float For { get; private set; }
+    public static string? Picture { get; private set; }
+    /// <summary>Start without a mount, beside a snared Emberjack: "--rescue", or a recording called "rescue".</summary>
+    public static bool Rescue { get; private set; }
+    static bool _read;
+
+    public static void ReadArguments()
+    {
+        if (_read) return;
+        _read = true; var a = OS.GetCmdlineUserArgs(); string? After(string key, int skip = 1) { int i = Array.IndexOf(a, key); return i >= 0 && i + skip < a.Length && !a[i + skip].StartsWith("--", StringComparison.Ordinal) ? a[i + skip] : null; }
+        Join = After("--join"); var kept = new ConfigFile(); kept.Load("user://options.cfg"); Name = After("--name") ?? (kept.GetValue("online", "name", "").AsString().Trim() is { Length: > 0 } n ? n : Name); Bot = Array.IndexOf(a, "--bot") >= 0; Rescue = Array.IndexOf(a, "--rescue") >= 0 || Array.IndexOf(a, "rescue") >= 0;
+        if (Array.IndexOf(a, "--host") >= 0) HostPort = int.TryParse(After("--host"), out int p) ? p : Protocol.DefaultPort;
+        if (float.TryParse(After("--for"), CultureInfo.InvariantCulture, out float s)) { For = s; Picture = After("--for", 2); }
+    }
+
+    /// <summary>The session to play, or null with a notice if someone else's world could not be reached.</summary>
+    public static ISession Start()
+    {
+        if (Join is { } address)
+        {
+            Join = null;
+            try { return new NetClient(UdpTransport.Join(address), new(Name, default)); } catch (System.IO.IOException e) { Notice = e.Message; }
+        }
+        var (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create(); hero.Name = Name; var host = new NetHost(world, hero); if (HostPort is not null) Open(host); return host;
+    }
+
+    /// <summary>Lets friends into the world being played. False with a notice if the port is taken.</summary>
+    public static bool Open(NetHost host)
+    {
+        try { host.Open(UdpTransport.Listen(HostPort ??= Protocol.DefaultPort)); return true; } catch (System.IO.IOException e) { Notice = e.Message; HostPort = null; return false; }
+    }
+}

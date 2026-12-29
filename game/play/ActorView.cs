@@ -4,6 +4,7 @@ using Saddlewild.Game.Models;
 using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
+using Saddlewild.Sim.Mounts;
 using Saddlewild.Sim.World;
 
 namespace Saddlewild.Game.Play;
@@ -17,13 +18,15 @@ public sealed partial class ActorView : Node3D
     /// <summary>Where the feet are drawn, after softening.</summary>
     public Vector3 Feet { get; private set; }
     public float SpeedNow { get; private set; }
+    /// <summary>Holding food out to a wild mount.</summary>
+    public bool Offering { get; set; }
     float _lift, _lastTickY, _flash, _freeze, _pitch, _shownYaw, _tumble, _fade; bool _wasGrounded = true, _yawSet, _ground = true; Node3D? _seat;
     VoxelWorld _land = null!; int _swing;
 
     public static ActorView Create(Actor a, VoxelWorld land)
     {
         var v = new ActorView { Actor = a, _land = land, Name = $"actor{a.Id.Value}" };
-        v.Model = BoxModel.Create(a.Def.Value); v.Model.AutoAdvance = false; v.AddChild(v.Model);
+        v.Model = a is Mount { Wild: not null } ? BoxModel.Create(a.Def.Value, null, "tack") : BoxModel.Create(a.Def.Value); v.Model.AutoAdvance = false; v.AddChild(v.Model);
         if (a is Hero) { v.Model.Attach(BoxModel.Create("weapon.mace"), "hand_r"); v.Model.Attach(BoxModel.Create("weapon.shield"), "shield"); }
         OffTheGround(v.Model); v._lastTickY = a.Feet.Y; return v;
     }
@@ -74,19 +77,25 @@ public sealed partial class ActorView : Node3D
         if (!h.Alive) { if (Anim.Locomotion != "defeated") { Anim.StopAction(); Anim.SetLocomotion("defeated"); } return; }
         if (h.InWater) Anim.SetLocomotion(SpeedNow > .5f ? "swim" : "tread", SpeedNow);
         else if (!h.Grounded && (h.Velocity.Y > 1 || h.Velocity.Y < -3)) Anim.SetLocomotion(h.Velocity.Y > 1 ? "jump" : "fall");
-        else if (SpeedNow > 3.2f) Anim.SetLocomotion("run", SpeedNow); else if (SpeedNow > .3f) Anim.SetLocomotion("walk", SpeedNow); else Anim.SetLocomotion("idle", 0, .16f);
+        else if (SpeedNow > 3.2f) Anim.SetLocomotion("run", SpeedNow); else if (SpeedNow > .3f) Anim.SetLocomotion("walk", SpeedNow); else Anim.SetLocomotion(Offering ? "offer" : "idle", 0, .16f);
     }
 
     void DrawMount(Mount m, float delta)
     {
         if (!m.Grounded && MathF.Abs(m.Velocity.Y) > 2) Anim.SetLocomotion(m.Velocity.Y > 0 ? "jump" : "fall");
         else if (m.Charging) Anim.SetLocomotion("charge", SpeedNow, .05f);
-        else if (SpeedNow > 7) Anim.SetLocomotion("run", SpeedNow); else if (SpeedNow > 3.4f) Anim.SetLocomotion("trot", SpeedNow); else if (SpeedNow > .4f) Anim.SetLocomotion("walk", SpeedNow); else Anim.SetLocomotion("idle", 0, .2f);
+        else if (SpeedNow > 7) Anim.SetLocomotion("run", SpeedNow); else if (SpeedNow > 3.4f) Anim.SetLocomotion("trot", SpeedNow); else if (SpeedNow > .4f) Anim.SetLocomotion("walk", SpeedNow); else Anim.SetLocomotion(Resting(m), 0, .2f);
         var f = Angles.Forward(m.Yaw) * .9f; float ahead = _land.GroundAt(m.Feet.X + f.X, m.Feet.Z + f.Z), behind = _land.GroundAt(m.Feet.X - f.X, m.Feet.Z - f.Z);
         float slope = m.Grounded && !m.InWater ? Mathf.Clamp(MathF.Atan2(ahead - behind, 1.8f), -.5f, .5f) : Mathf.Clamp(m.Velocity.Y * .03f, -.3f, .3f);
         _pitch += (slope - _pitch) * (1 - MathF.Exp(-7 * delta));
         Anim.SetLean(Mathf.Clamp(m.YawRate * SpeedNow * .0095f, -.36f, .36f), _pitch, m.YawRate);
     }
+
+    static string Resting(Mount m) => m.State switch
+    {
+        MountState.Trapped or MountState.Waiting => "sit", MountState.Retreated => "rest",
+        MountState.Wild when m.Wild is { Mood: WildMood.Eating or WildMood.Grazing } => "eat", _ => "idle",
+    };
 
     void DrawEnemy(Enemy e, float delta)
     {

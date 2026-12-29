@@ -13,6 +13,7 @@ public static class HeroSave
     {
         Version = SaveVersions.Character, Name = h.Name, Class = h.Class, Level = h.Level, Xp = h.Xp, Potions = h.Potions,
         Facts = new Dictionary<string, int>(h.Facts.All), TrackedQuest = h.Tracked, PlayedSeconds = playedSeconds, SavedAt = DateTime.UtcNow,
+        Stable = [.. h.Stable.OrderBy(m => m.Id == h.Companion?.Record ? 0 : 1)],            // the one in use comes first
         // A fall or a fight in progress is not a place to come back to.
         Place = new(world, h.Alive && h.Grounded && !h.InWater && h.Riding is null ? h.Feet : h.Alive ? h.LastSafe : h.Campfire, h.Yaw, h.Campfire),
     };
@@ -22,9 +23,11 @@ public static class HeroSave
     {
         h.Character = s.Id; h.Name = s.Name; h.Level = s.Level; h.Xp = s.Xp; h.Potions = s.Potions; h.Tracked = s.TrackedQuest; h.Facts.Restore(s.Facts);
         h.MaxHealth = h.Health = Formulas.PlayerHealth(s.Level);
+        h.Stable.Clear(); h.Stable.AddRange(s.Stable.Take(Mounts.MountRules.StableSize)); if (h.Stable.Count > 0) world.BringOut(h, h.Stable[0]);
         if (s.Place is not { } p || p.World != worldId) return;
         if (Free(world, h, p.Campfire) is { } fire) h.Campfire = fire;
         h.Place(Free(world, h, p.Feet) ?? h.Campfire, float.IsFinite(p.Yaw) ? p.Yaw : 0); h.AimYaw = h.Yaw; h.LastSafe = h.Feet;
+        if (h.Companion is { } m) MountSystem.BringClose(world.Context, m, h, 4);
     }
 
     /// <summary>The land may have changed since the save. The same spot if it is free, the ground there if that is close, or nothing.</summary>
@@ -45,8 +48,9 @@ public static class HeroSave
         ["DodgeLeft"] = "this moment only", ["DodgeWait"] = "this moment only", ["Coyote"] = "this moment only", ["AimYaw"] = "this moment only", ["RallyLeft"] = "this moment only",
         ["HealLeft"] = "this moment only", ["DefeatedLeft"] = "this moment only", ["SinceHurt"] = "this moment only", ["LeapPower"] = "this moment only", ["DodgeDirection"] = "this moment only",
         ["Combo"] = "this moment only", ["ComboLeft"] = "this moment only", ["Leaping"] = "this moment only", ["JumpHeld"] = "this moment only", ["WantsMount"] = "this moment only", ["Focus"] = "this moment only",
-        ["LastSafe"] = "set from the place",
+        ["LastSafe"] = "set from the place", ["Interact"] = "this moment only", ["Food"] = "a stand-in until the bag holds it",
+        ["LastCommand"] = "counts from the start of each visit",
     };
     /// <summary>Fields of Hero that Capture and Apply carry.</summary>
-    public static readonly IReadOnlySet<string> Saved = new HashSet<string> { "Character", "Name", "Class", "Xp", "Potions", "Facts", "Tracked", "Campfire" };
+    public static readonly IReadOnlySet<string> Saved = new HashSet<string> { "Character", "Name", "Class", "Xp", "Potions", "Facts", "Tracked", "Campfire", "Stable" };
 }

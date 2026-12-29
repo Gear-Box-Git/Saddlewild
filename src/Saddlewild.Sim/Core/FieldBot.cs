@@ -20,7 +20,7 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
         const float dt = SimConst.Dt; _think -= dt; Buttons b = 0; var move = Vector3.Zero; var h = hero;
         Enemy? foe = null; float gap = float.MaxValue;
         foreach (var a in world.Context.Actors)
-            if (a is Enemy { Alive: true } e && (Pack == 0 || e.Pack == Pack)) { float d = Vector3.Distance(e.Feet, h.Feet) - MathF.Max(0, e.HalfWidth - 0.75f); if (d < gap) { gap = d; foe = e; } }
+            if (a is Enemy { Alive: true } e && (Pack == 0 || e.Pack == Pack)) { float d = Vector3.Distance(e.Feet, h.Feet) - MathF.Max(0, e.HalfWidth - 0.75f + e.Kind.HalfLength * 0.5f); if (d < gap) { gap = d; foe = e; } }
         if (!h.Alive || foe is null) return Frame(0, Vector3.Zero);
         var to = Angles.FlatUnit(foe.Feet - h.Feet, h.Forward);
         float turn = h.Riding is null ? 2.2f : 3f; _camera = Angles.Wrap(_camera + Angles.Wrap(Angles.Of(to) - _camera) * MathF.Min(1, turn * dt));

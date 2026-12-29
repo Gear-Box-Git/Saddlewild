@@ -8,6 +8,8 @@ dotnet run -c Release --project src/Saddlewild.Server -- --join 127.0.0.1:28002 
 ```
 The last one joins as a scripted player for 30 seconds and reports how it went. Type `players` or `stop` at the host. To host for people elsewhere, let UDP port 28001 through your router and firewall.
 
+From the game: pause, then "Let friends join", or type a friend's address and choose "Join". The same from a command line, after `--`: `--host [port]`, `--join address`, `--name Ada`. For checks, `--bot` lets the scripted player play and `--for seconds [picture.jpg]` reports who was there and stops.
+
 ## Who decides what
 The host runs the only real `SimWorld`. Clients send buttons, never positions, so there is nothing to forge about where they are.
 
@@ -26,6 +28,9 @@ The host runs the only real `SimWorld`. Clients send buttons, never positions, s
 
 ## Messages
 Little-endian, first byte is the kind (`Messages.cs`). Input goes unreliably with the last three repeated. Snapshots go unreliably, newest wins, under 980 bytes; if a crowd does not fit, near ones are sent more often. Everything that happens goes reliably and in order. Anything malformed drops the sender.
+
+## Choices
+Anything buttons cannot say, such as equipping an item, is an `IHeroCommand` record sent with `ISession.Do`. Systems read them from `SimContext.Commands` and must check them, because they come from another person's machine. At most 30 a second are handled. An `IPersonalEvent` is told only to the hero it is about; the host's own world still lists everyone's, so check whose it is before showing one.
 
 ## Joining
 Hello (version, build stamp, name, class), Welcome (seed, terrain hash), Ready (the client's own terrain hash), then the hero appears. A mismatch, or a full world, is refused in plain words.

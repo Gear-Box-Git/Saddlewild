@@ -42,7 +42,14 @@ public sealed class Hero : Actor
     public int Combo; public float ComboLeft; public bool Leaping, JumpHeld; public int Potions = 3;
     public Mount? Riding; public Mount? Companion; public float WantsMount;
     public Vector3 Campfire, LastSafe;
+    /// <summary>True for the one tick the Interact button is pressed. Whichever system uses the press sets it back to false.</summary>
+    public bool Interact;
+    /// <summary>Every mount this hero has tamed, at most four.</summary>
+    public readonly List<MountRecord> Stable = [];
+    public readonly Dictionary<ContentId, int> Food = [];
     public EntityId Focus;
+    /// <summary>The number of the last command the host has handled.</summary>
+    public uint LastCommand;
     /// <summary>Everything this character has ever done that a quest or a conversation may ask about.</summary>
     public readonly Quests.FactBook Facts = new();
     /// <summary>Which character file this is, and the quest pinned to the screen, or "".</summary>
@@ -57,6 +64,11 @@ public sealed class Mount : Actor
     public MountState State = MountState.Following; public Hero? Owner; public Hero? Rider;
     public float Meter = 1, YawRate, Speed, ChargeWindup, ChargeLeft, FireTimer, RunOn, StuckFor, BiteWait; public bool Skidding, WarnedLow;
     public readonly List<EntityId> ChargeHits = [];
+    public float RetreatLeft, SinceHurt = 99;
+    /// <summary>Which record in the owner's stable this is.</summary>
+    public Guid Record;
+    /// <summary>Null once somebody owns it.</summary>
+    public WildState? Wild;
     public bool Charging => ChargeLeft > 0;
 }
 
@@ -77,6 +89,9 @@ public sealed class Projectile { public EntityId Id, From; public Vector3 At, Pr
 
 /// <summary>A wave along the ground, running outwards.</summary>
 public sealed class Ring { public Vector3 At; public float Reach, Speed, Most, Power, Knock; public EntityId From; public readonly List<EntityId> Hit = []; }
+
+/// <summary>A bush or the like that can be picked.</summary>
+public sealed class Forage : Actor { public required ForageDef Kind; }
 
 /// <summary>Burning ground left by a charge.</summary>
 public sealed class Hazard { public Vector3 At; public float Radius = 0.9f, Life = 3, Power; public EntityId From; }

@@ -156,7 +156,7 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
                 if (a.ArcDegrees >= 359) ctx.Events.Add(new Shockwave(ctx.Tick, e.Feet, a.Range, a.Name));
                 float reach = CombatResolver.ReachOf(e, a);
                 foreach (var o in ctx.Actors.ToArray())
-                    if (o is Hero { Alive: true } h && CombatResolver.InArc(e.Feet, e.Yaw, e.Height, h, reach, a.ArcDegrees))
+                    if (o is Hero { Alive: true } or Mount { Owner: not null, Rider: null, State: not Mounts.MountState.Retreated } && o is var h && CombatResolver.InArc(e.Feet, e.Yaw, e.Height, h, reach, a.ArcDegrees))
                     {
                         e.Struck = true;
                         combat.Resolve(ctx, new(e.Id, h.Id, ctx.NewHit(), ctx.Tick, Damage(e, a), DamageSource.Enemy, a.ArcDegrees >= 359 ? Angles.FlatUnit(h.Feet - e.Feet, e.Forward) : e.Forward, a.Knock, a.Launch, 0.25f));

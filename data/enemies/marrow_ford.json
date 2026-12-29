@@ -10,7 +10,7 @@
       { "name": "slam", "windup": 0.9, "active": 0.12, "recovery": 1.2, "range": 3.4, "arcDegrees": 360, "power": 0.22, "poseKey": "slam", "soundKey": "bruiser.windup", "blockable": false, "cooldown": 3.2, "knock": 9, "launch": 5 },
       { "name": "sweep", "windup": 0.65, "active": 0.15, "recovery": 0.8, "range": 3.0, "arcDegrees": 150, "power": 0.15, "poseKey": "sweep", "soundKey": "bruiser.windup", "blockable": true, "lunge": 1.5, "cooldown": 2.2, "knock": 7 } ] },
   { "id": "enemy.mother_snapper", "nameKey": "enemy.mother_snapper", "region": "MarrowFord", "rank": "Boss", "healthScale": 0.75, "damageScale": 1.0, "moveSpeed": 4.4, "calmable": false, "lootTable": "loot.mother_snapper",
-    "voice": "mother", "halfWidth": 1.45, "height": 2.9, "sight": 17, "leash": 20, "poise": 14, "phases": [0.67, 0.34],
+    "voice": "mother", "halfWidth": 1.45, "halfLength": 1.2, "height": 2.9, "sight": 17, "leash": 20, "poise": 14, "phases": [0.67, 0.34],
     "attacks": [
       { "name": "snap", "windup": 0.65, "active": 0.16, "recovery": 1.0, "range": 3.0, "arcDegrees": 100, "power": 0.13, "poseKey": "snap", "soundKey": "mother.windup", "blockable": true, "lunge": 3.6, "cooldown": 1.5, "knock": 8, "weight": 1.5 },
       { "name": "tail", "windup": 0.8, "active": 0.25, "recovery": 0.8, "range": 4.6, "arcDegrees": 360, "power": 0.12, "poseKey": "tail", "soundKey": "mother.windup", "blockable": true, "cooldown": 1.4, "knock": 11, "launch": 3 },
