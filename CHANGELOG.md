@@ -4,6 +4,11 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- If the line to a friend's world drops, what you did there is already at home: quests, levels, places and good finds are sent within about two seconds, no longer up to fifteen. Very large collections of gear travel too.
+- Opening the game twice with the same character can no longer mix up its saves. The second window says that it is not saving.
+- A lost or damaged world file is made again from its own seed, and you still wake where you were.
+- Swimming or flying past the edge of the world brings you back.
+- Campfires, people and creatures always have room to stand, whatever the seed. Ila Renn no longer stands inside a rock.
 - Eleven places that were still plain huts are now themselves: Odile's Tower with a red stair you can climb, Pinkstripe Den, Miller's Rise and its duck, Reedbank Camp, Bandit Weir, Haywain Start, Hare Warren, the Orchard Ruin, Ember Glade, Southwater Landing and Saltwind Point. Clover Rest, where you wake, has Juniper's cart, a shelter and a signpost.
 - The whole story has been read as one and put right: dates agree in every region, directions point the right way, and no two people share a name.
 - The Far Reach: ride the causeway east of Copperhold Keep to a land with no end. Ring its old bells, hold out until each is answered, and follow the light to the next. Hoards with keepers, echoes of old enemies, and creatures that grow stronger with every league. It carries you from level 20 to 30, and on from there. A quest from Dorrit, and music of its own.

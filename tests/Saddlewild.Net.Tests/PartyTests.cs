@@ -133,10 +133,18 @@ public class PartyTests(ITestOutputHelper say)
         Assert.Equal(was.Stable[0].Id, h.Companion!.Record); Assert.Equal(h.Companion.Id, c.Me.Companion!.Id); Assert.Single(c.World!.Context.Actors, a => a is Mount);      // their own mount, and only that one
         Assert.Contains(h.Facts.All, f => f.Key.StartsWith("visited.", StringComparison.Ordinal)); Assert.Equal(h.Facts.All.OrderBy(f => f.Key), c.Me.Facts.All.OrderBy(f => f.Key));      // what was learned here is known on both sides
         var twin = p.Join("Ada again", character: was); p.Run(2); Assert.Contains("already here", twin.Ended);
-        h.Xp = 190; p.Run(14); Assert.Equal(1, kept); Assert.Equal(190, c.Character!.Xp);                          // every 15 seconds
+        h.Xp = 190; p.Run(14); Assert.Equal(2, kept); Assert.Equal(190, c.Character!.Xp);                          // soon after finding a place, then every 15 seconds
         h.Xp = 195; h.Potions = 1; if (hostCloses) p.Host.Close(); else c.Leave(); p.Run(2); Assert.Equal(SessionState.Ended, c.State);
         var now = c.Character; Assert.Equal((was.Id, "Ada", 4, 195L, 1, was.Place), (now.Id, now.Name, now.Level, now.Xp, now.Potions, now.Place)); NothingLost(now); Assert.InRange(now.PlayedSeconds, 116, 123); Assert.Equal("Cinder", Assert.Single(now.Stable).Name);
         if (!hostCloses) Assert.DoesNotContain(p.World.Context.Actors, a => a is Hero or Mount);
+    }
+    /// <summary>In the middle of a quest the line goes dead, with no goodbye. What the quest gave is already at home, and so is a big chest of things.</summary>
+    [Theory, InlineData(500, 4), InlineData(6000, 20)] public void ALineThatDiesMidQuestCostsNothingThatMattered(int things, float after)
+    {
+        using var p = new Party(0, 150, 30, 0.05f, packs: false) { Script = _ => default }; var was = Traveller() with { Bag = [], OverflowChest = [.. Enumerable.Range(0, things).Select(_ => new ItemInstance(Guid.NewGuid(), new("gear.body.coat"), 9, Rarity.Rare, 1, [], [ItemTrait.Hearty]))] };
+        var c = p.Join("Ada", character: was); p.Run(MathF.Max(6, after)); Assert.Equal(SessionState.Playing, c.State); var h = p.OnHost(c); h.Facts.Add("told.test", 1); var quest = new Saddlewild.Sim.Core.ContentId("quest.main.02"); bool once = false;
+        h.Facts.Add(Facts.Started(quest), 1); h.Xp = 191; p.AfterHost = () => { if (!once) { once = true; RewardSystem.Grant(p.World.Context, h, 5000, h.Feet); c.Do(new Unstick()); } }; int level = h.Level; p.Run(after);
+        Assert.True(h.Level > level); p.Net.Cut = true; c.Dispose(); var home = c.Character!; Assert.Equal(h.Level, home.Level); Assert.Equal((1, 1), (home.Facts.GetValueOrDefault("told.test"), home.Facts.GetValueOrDefault(Facts.Started(quest)))); Assert.Equal(things, home.Bag.Concat(home.OverflowChest).Count(i => i.Def.Value == "gear.body.coat"));
     }
     /// <summary>The host's program ends straight after closing, over real sockets and a poor line. The player and the line run on their own thread, as on another machine.</summary>
     [Fact] public void AHostThatQuitsStillSendsEveryoneHome()
