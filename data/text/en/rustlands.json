@@ -1,0 +1,8 @@
+{ "kind": "text", "items": [
+  {"id": "enemy.quarryfolk_hewer", "text": "Quarryfolk Hewer"},
+  {"id": "enemy.quarryfolk_slinger", "text": "Quarryfolk Slinger"},
+  {"id": "enemy.quarryfolk_foreman", "text": "Quarryfolk Foreman"},
+  {"id": "enemy.dust_skitter", "text": "Dust Skitter"},
+  {"id": "enemy.fraught_lizard", "text": "Fraught Lizard"},
+  {"id": "enemy.old_quarry", "text": "Old Quarry"}
+] }
