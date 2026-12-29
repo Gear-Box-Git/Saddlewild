@@ -4,6 +4,11 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Fernreach, the autumn forest, for levels 8 to 12: Amberfall and twelve more places to find, seven new creatures in 53 packs, plants to gather, chests, and music of its own.
+- The Thornworks, a dungeon of five halls that ends with the Head Gardener.
+- Bramble Bully, the second boss: a hedge with horns who can be made to run into his own gateposts. Three phases and his own music.
+- Three main quests and six side quests in Fernreach, with eight people to meet.
+- On older graphics cards, rivers and lakes are blue again instead of white. Bright gaps no longer show when the camera backs into a hedge or a wall.
 - Copperhold Keep, for levels 18 to 20, and the end of the story. Get in by the gate, by the old drain or by the watchers' winch; face Castellan Vane in his court and the Hollow Toll in its pit; then take the pieces home to Marrow Ford and ring the new bell, once. Four main quests, eleven side quests, closing pages with the credits, and the Reach stays open afterwards.
 - The copper keepguard: spears, crossbows, ringers who keep the rest in step, and captains behind their shields. Break the bell on the belt and they sit down and ask what day it is.
 - Bosses can say what they are about to do, and a wave can close in as well as spread. "Go" and "come" are jumped; "stay" is not.

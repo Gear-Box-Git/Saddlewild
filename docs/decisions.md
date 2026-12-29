@@ -2,6 +2,9 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Fernreach asks for level 10 before the Thornworks.** Scripted heroes who went at level 8 fell again and again. The side quests and packs on the way carry a hero there without repeating anything.
+- **2026-12-29. Bramble Bully is beaten by where you stand.** His rush topples him on any post of his own court, so every class, on foot or riding, has the same answer to him.
+- **2026-12-29. People stand where the talk camera has room.** The view swings to one side during a talk; in a hollow log or between hives it showed a wall. `--record ... meet.<name> --story` checks it.
 - **2026-12-29. A Pondback is steered under water by looking.** Up and down come from the view, so no extra buttons are needed on a pad, and jump always means "towards the air".
 - **2026-12-29. The Shell Wall and the dive share one meter.** Hiding under water and hiding in the shell cost the same breath, so neither lasts for ever.
 - **2026-12-29. A boss's blow on the Shell Wall costs a quarter of the breath, and the wall cannot topple a boss.** Without that, scripted riders stood behind it and beat Mother Snapper in two minutes, not three to six. On land the breath takes 14 seconds to come back, in the water 7.

@@ -1,0 +1,9 @@
+{ "kind": "look", "items": [
+  {"id": "look.maud", "model": "hero.fletcher", "size": 0.98, "colours": {"cloth": "7d3f4f", "cloth_dark": "5c2c3a", "hair": "d9d6d0", "skin": "c58a63", "skin_shade": "ad7450", "trim": "d9a944"}},
+  {"id": "look.keepguard", "model": "hero.warden", "size": 1.0, "colours": {"cloth": "34506b", "cloth_dark": "253a50", "trim": "c98a4a", "steel": "6d7c88", "steel_dark": "4f5c67", "steel_light": "8c9aa5"}},
+  {"id": "look.red_book", "model": "prop.red_book", "size": 1.0},
+  {"id": "look.beekeeper", "model": "hero.stormhand", "size": 1.0, "colours": {"cloth": "f0e2b8", "cloth_dark": "d0bd88", "trim": "e0a92e"}},
+  {"id": "look.watcher", "model": "hero.slipknife", "size": 0.95, "colours": {"cloth": "55603f", "cloth_dark": "3f482e", "hair": "4a3527", "hair_light": "654a36", "trim": "cdbb8a"}},
+  {"id": "look.logger", "model": "hero.warden", "size": 1.08, "colours": {"cloth": "a8432f", "cloth_dark": "7c2f21", "trim": "e8d9b5", "steel": "6b4a2e", "steel_dark": "4c3420", "steel_light": "86603e", "skin": "8a5638", "skin_shade": "74462c"}},
+  {"id": "look.racer", "model": "hero.fletcher", "size": 1.02, "colours": {"cloth": "e07b2c", "cloth_dark": "b25c1c", "hair": "2f2a2c", "trim": "f4ead2"}}
+] }

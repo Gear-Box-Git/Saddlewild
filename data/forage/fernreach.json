@@ -1,0 +1,22 @@
+{ "kind": "patch", "items": [
+  {"id": "patch.fernreach.amberfall_barley", "forage": "forage.wild_barley", "centre": [-648, 596]},
+  {"id": "patch.fernreach.amberfall_redleaf", "forage": "forage.redleaf", "centre": [-590, 520]},
+  {"id": "patch.fernreach.gate_redleaf", "forage": "forage.redleaf", "centre": [-440, 520]},
+  {"id": "patch.fernreach.stones_berries", "forage": "forage.duskberry", "centre": [-548, 734]},
+  {"id": "patch.fernreach.stones_redleaf", "forage": "forage.redleaf", "centre": [-492, 790]},
+  {"id": "patch.fernreach.ring_caps", "forage": "forage.bell_cap", "centre": [-664, 862]},
+  {"id": "patch.fernreach.ring_caps_west", "forage": "forage.bell_cap", "centre": [-732, 812]},
+  {"id": "patch.fernreach.hive_berries", "forage": "forage.duskberry", "centre": [-452, 992]},
+  {"id": "patch.fernreach.hive_barley", "forage": "forage.wild_barley", "centre": [-512, 930]},
+  {"id": "patch.fernreach.bell_caps", "forage": "forage.bell_cap", "centre": [-884, 728]},
+  {"id": "patch.fernreach.bell_berries", "forage": "forage.duskberry", "centre": [-818, 670]},
+  {"id": "patch.fernreach.stair_redleaf", "forage": "forage.redleaf", "centre": [-728, 1080]},
+  {"id": "patch.fernreach.roost_berries", "forage": "forage.duskberry", "centre": [-900, 452]},
+  {"id": "patch.fernreach.camp_barley", "forage": "forage.wild_barley", "centre": [-950, 1130]},
+  {"id": "patch.fernreach.camp_redleaf", "forage": "forage.redleaf", "centre": [-1012, 1184]},
+  {"id": "patch.fernreach.giant_caps", "forage": "forage.bell_cap", "centre": [-1272, 590]},
+  {"id": "patch.fernreach.giant_berries", "forage": "forage.duskberry", "centre": [-1204, 528]},
+  {"id": "patch.fernreach.hideaway_caps", "forage": "forage.bell_cap", "centre": [-1284, 926]},
+  {"id": "patch.fernreach.works_redleaf", "forage": "forage.redleaf", "centre": [-1040, 920]},
+  {"id": "patch.fernreach.court_berries", "forage": "forage.duskberry", "centre": [-1130, 1050]}
+] }

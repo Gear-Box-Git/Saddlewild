@@ -1,0 +1,10 @@
+{ "kind": "text", "items": [
+  {"id": "enemy.thornling", "text": "Thornling"},
+  {"id": "enemy.thornling_sower", "text": "Thornling Sower"},
+  {"id": "enemy.fraught_stag", "text": "Fraught Stag"},
+  {"id": "enemy.fraught_badger", "text": "Fraught Badger"},
+  {"id": "enemy.mushroom_drummer", "text": "Mushroom Drummer"},
+  {"id": "enemy.bramble_knight", "text": "Bramble Knight"},
+  {"id": "enemy.head_gardener", "text": "The Head Gardener"},
+  {"id": "enemy.bramble_bully", "text": "Bramble Bully"}
+] }
