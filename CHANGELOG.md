@@ -4,6 +4,7 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Fernreach has more to do before the Thornworks: longer quests, four more packs, and three side quests that can be started sooner. Nobody has to wait outside the gate to reach level 10.
 - The Far Reach: ride the causeway east of Copperhold Keep to a land with no end. Ring its old bells, hold out until each is answered, and follow the light to the next. Hoards with keepers, echoes of old enemies, and creatures that grow stronger with every league. It carries you from level 20 to 30, and on from there. A quest from Dorrit, and music of its own.
 - Mount races: five courses, one or more for each kind of mount, over downs, canyons, ledges, sea and through rings in the air. Three rivals to beat, medals, best times, and friends beside you at the start are taken along.
 - Dungeons can be rung awake again by the small bell outside, once you have beaten them: ten tolls, each stronger and richer, with a second prize for being quick.

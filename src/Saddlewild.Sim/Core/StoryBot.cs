@@ -61,7 +61,7 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         else if (goal is not null) to = prey?.Feet ?? Where(goal);
         if (to is not null && foe is null && Fire() is { } fire && Vector2.Distance(fire, new(hero.Feet.X, hero.Feet.Z)) < 40) { to = world.OnGround(fire.X + 2.2f, fire.Y + 1.4f); near = .5f; }      // wake up nearer next time
         // A galloping mount circles whoever is waiting, so rein in and step off a little way short.
-        if (hero.Riding is not null && goal is not null && to is { } person && Vector3.Distance(person, hero.Feet) < 9 && QuestLog.Teller(_ctx.Content, goal.Fact, hero.Facts) is not null) { to = null; if (t % 60 < 3) held |= Buttons.Whistle; }
+        if (hero.Riding is not null && goal is not null && to is { } person && Vector3.Distance(person, hero.Feet) < 9 && _ctx.Content.All<NpcDef>().Any(n => Tells(n, goal.Fact) && When.All(n.When, hero.Facts))) { to = null; if (t % 60 < 3) held |= Buttons.Whistle; }
         // Hemmed in on a mount, between tables perhaps: step off and walk a while. Otherwise ride when it is a long way.
         if (hero.Riding is not null && _path.Count is > 0 and < 4 && to is { } far && Vector3.Distance(far, _path[^1]) > (_path.Count == 1 ? 6 : 12)) { _walk = t + 1200; if (t % 60 < 3) held |= Buttons.Whistle; }
         if (t > _walk && hero is { Riding: null, Companion: not null, WantsMount: <= 0 } && foe is null && to is { } off_ && Vector3.Distance(off_, hero.Feet) > 80 && t % 120 < 3) held |= Buttons.Whistle;

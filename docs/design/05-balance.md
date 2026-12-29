@@ -54,7 +54,7 @@ XP is counted in ordinary creatures of the hero's level. All of Marrow Ford, wit
 | Finding a place | 2 |
 | Side quest, main quest | 4, 6 (`Formulas.QuestXp`; a test allows half either way) |
 
-Fernreach, measured the same way with one run of each class: worth 340 to 440 (fights 276 to 378, quests 42, places 24), 67 to 91 script minutes, about 2.4 to 3.2 hours for a person. A hero who arrives at level 8 leaves at 11, or 10 with less luck.
+Fernreach, measured the same way with one run of each class: worth 350 to 375 (fights 285 to 306, quests 41, places 26), 60 to 64 script minutes, about 2.3 hours for a person. A hero who arrives at level 8 leaves at 11. Before the level 10 gate of `quest.main.06` there is always something to do: eight runs from level 8 spent no time only waiting for a level, runs from level 7 about 15 minutes, and from level 6 far more.
 
 If each later region holds as much as Marrow Ford, the story ends after about 6 hours at level 13, not near 20. It needs about **three times** as much to do per region: longer quests, bigger dungeons and more packs, not more XP for each.
 

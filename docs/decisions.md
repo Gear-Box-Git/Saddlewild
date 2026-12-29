@@ -2,6 +2,7 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Fernreach's level 10 gate stays, and the quests before it are longer.** Runs of the whole story spent an hour beating packs only to pass it. Rival: lower the gate, which sends heroes into the Thornworks too weak.
 - **2026-12-29. The Far Reach is part of the same world, over a causeway east of the keep, and never locked.** Rival: a separate map behind a portal. One land means one save, one network and one set of rules, and you can see it from the coast. It has no edge a rider will meet: the land goes on for some thirty kilometres, and creatures gain a level every 400 m.
 - **2026-12-29. What answers in the Far Reach is never explained.** The new bell asks and waits; out there somebody has been doing the same for much longer. Dorrit says there is no last bell, only the next one. An endless place needs a reason that does not promise an ending.
 - **2026-12-29. Bells, hoards and echoes last for as long as the world stays open, and are not saved.** What a hero has done is saved: bells answered, the furthest league, the fire they wake at. Coming back another evening finds the bells silent again, which is what an endless place is for.
