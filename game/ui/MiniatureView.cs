@@ -71,7 +71,7 @@ public sealed partial class MiniatureView : SubViewportContainer
         var (a, b) = c switch
         {
             Cube.Meadow => ("b9cf4e", "a0c148"), Cube.Soil => ("9c6f3f", "8f6437"), Cube.Sand => ("ecd6a2", "e4c98e"), Cube.Stone => ("9ba48a", "828e80"), Cube.Autumn => ("e0a544", "cf8d38"), Cube.Rust => ("dd8a48", "cf7638"), Cube.Snow => ("f8f7f0", "eceef0"), Cube.Path => ("dcc48e", "d2b67c"),
-            Cube.Moss => ("8fa945", "7f9b3c"), Cube.Ice => ("bfe6f0", "a8dcea"), Cube.Water => ("4fb8d8", "46abd0"), Cube.Plank => ("b98246", "b98246"), _ => ("cdbf9c", "c2b28c"),
+            Cube.Moss => ("8fa945", "7f9b3c"), Cube.Ice => ("bfe6f0", "a8dcea"), Cube.Water => ("3fc0c2", "2fb3b8"), Cube.Plank => ("b98246", "b98246"), _ => ("cdbf9c", "c2b28c"),
         };
         return (new(a), new(b));
     }
@@ -91,7 +91,7 @@ public sealed partial class MiniatureView : SubViewportContainer
                 void Side(float from, float to, Color c) { if (from > to) q.Add(l + Vector3.Up * from, r + Vector3.Up * from, r + Vector3.Up * to, l + Vector3.Up * to, way, c); }
                 if (!edge) { bool steep = h - low > 1.6f; for (float y = h; y > low; y -= 1.5f) Side(y, MathF.Max(low, y - 1.5f), Tint(steep && kind is Cube.Meadow or Cube.Moss ? Inks(Cube.Stone).B : kind == Cube.Rust && ((int)y & 3) < 2 ? new("c0632f") : b, .9f + .08f * Dice(x + (int)y, z, 4))); continue; }
                 // The cut edge: water or turf, a little earth, then rock in bands that hangs down unevenly.
-                float turf = wet ? 2 : 1, deep = 5 + 5 * Dice((x + 40) / 5, (z + 40) / 5, 5) + 2.5f * Dice(x / 2, z / 2, 6); Side(h, h - turf, wet ? new("3d9cc6") : b); Side(h - turf, -2, Tint(new("9c6f3f"), .92f + .1f * Dice(x, z, 7)));
+                float turf = wet ? 2 : 1, deep = 5 + 5 * Dice((x + 40) / 5, (z + 40) / 5, 5) + 2.5f * Dice(x / 2, z / 2, 6); Side(h, h - turf, wet ? new("23929a") : b); Side(h - turf, -2, Tint(new("9c6f3f"), .92f + .1f * Dice(x, z, 7)));
                 for (float y = MathF.Min(-2, h - turf); y > -deep; y -= 1.5f) Side(y, MathF.Max(-deep, y - 1.5f), Tint(((int)(-y / 1.5f) + (Dice(x / 4, z / 4, 8) > .6f ? 1 : 0)) % 3 == 0 ? new("8d8fa6") : new("a4a5b8"), (.9f + .1f * Dice(x, z + (int)y, 9)) * (1 + y * .018f)));
             }
         }

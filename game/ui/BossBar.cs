@@ -30,6 +30,8 @@ public sealed partial class BossBar : Control
     bool Under => Size.X / 2 - (Wide / 2 + 22) * TextScale() < 40 + 402 * TextScale() + 14;
     float Top => (Under ? 56 + 120 * TextScale() : 46) - 90 * (1 - _seen);
     /// <summary>How far down the left of the screen the bar reaches, or 0 when it is not there.</summary>
+    /// <summary>Whether there is a boss to watch.</summary>
+    public bool Showing => _boss is not null && _seen > 0;
     public float LeftTaken => _boss is not null && _seen > 0 && Under ? Top + 70 * TextScale() : 0;
 
     public override void _Draw()

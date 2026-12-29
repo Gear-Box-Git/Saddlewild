@@ -29,6 +29,8 @@ public sealed record MountRecord(Guid Id, MountKind Kind, byte Breed, string Nam
 
 public static class MountRules
 {
+    /// <summary>The order mounts stand in on screen and are swapped through: by kind, then by when they joined.</summary>
+    public static IEnumerable<MountRecord> InOrder(IEnumerable<MountRecord> stable) => stable.OrderBy(r => r.Kind);
     public const int StableSize = 4, BreedsPerKind = 4, TrustParts = 4, HushwingBeats = 5;
     public const float RetreatSeconds = 15;
     public const float EmberjackSpeed = 13f, OnFootSpeed = 6f, CragramGripSeconds = 12f;

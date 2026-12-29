@@ -141,3 +141,4 @@ Newest first. Each entry says what was decided and why.
 - **2026-12-29. Tuff's shard is told, not carried.** The Rustlands end by setting the fact `told.tuff.shard`, so the ending can count shards won in any order.
 - **2026-12-29. Anyone placed in the world uses `VoxelWorld.StandingAt`, not the plain ground height.** One column of ground says nothing about the slope or tree beside it, so people and heroes could start inside a cube.
 - **2026-12-29. A guest's character goes home soon after anything that matters.** At least two seconds apart, and longer for a very large one, so that copies never queue up on a slow line.
+- **2026-12-29. Signs over places are chosen by the rules library and placed by the game.** At most three show at once, towns and dungeons first, never over the cards of the display. Only towns and dungeons are named before they are found, so looking is still worth it.
