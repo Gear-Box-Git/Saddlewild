@@ -4,7 +4,7 @@ using Saddlewild.Sim.Core;
 using Saddlewild.Sim.Progression;
 namespace Saddlewild.Sim.Combat;
 
-/// <summary>The only place health goes down. Networked play will add the rewind check here.</summary>
+/// <summary>The only place health goes down. A distant player's own hits are judged against what they saw, and hits on them may be held: see SimContext.Lag.</summary>
 public sealed class CombatResolver : ICombatResolver
 {
     public const float PerfectBrace = 0.2f;
@@ -14,7 +14,7 @@ public sealed class CombatResolver : ICombatResolver
         var target = ctx.Find(r.Target); var attacker = ctx.Find(r.Attacker);
         if (target is null || !target.Alive || target.SafeLeft > 0) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
         if (target is Mount { Rider: { } rider }) return Resolve(ctx, r with { Target = rider.Id });
-        if (target is Mount) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
+        if (target is Mount || ctx.Lag?.Hold(ctx, r) == true) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
 
         double damage = Formulas.Mitigate(r.Power, target.Armour);
         if (attacker is Hero h) damage *= h.DamageBonus;

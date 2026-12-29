@@ -24,7 +24,7 @@ public sealed class HeroSystem : ISimSystem
 
     public void Step(SimContext ctx)
     {
-        for (int i = 0; i < ctx.Actors.Count; i++) if (ctx.Actors[i] is Hero h) StepHero(ctx, h);
+        for (int i = 0; i < ctx.Actors.Count; i++) if (ctx.Actors[i] is Hero h) { ctx.Lag?.Enter(ctx, h); StepHero(ctx, h); ctx.Lag?.Leave(ctx, h); }
     }
 
     void StepHero(SimContext ctx, Hero h)

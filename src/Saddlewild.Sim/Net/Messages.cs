@@ -1,0 +1,182 @@
+using System.Numerics;
+using Saddlewild.Sim.Actors;
+using Saddlewild.Sim.Combat;
+using Saddlewild.Sim.Content;
+using Saddlewild.Sim.Core;
+using Saddlewild.Sim.World;
+namespace Saddlewild.Sim.Net;
+
+enum Msg : byte
+{
+    // client to host
+    Hello = 1, Ready, Inputs, Unstick,
+    // host to client
+    Welcome = 32, Refused, Spawned, Appear, Gone, Events, Snapshot, Closing,
+}
+
+/// <summary>One tick of input as sent, with how far in the past the player saw everyone else, in half ticks.</summary>
+public readonly record struct SentInput(InputFrame Frame, byte ViewLag)
+{
+    /// <summary>Rounds to what the wire can carry, so the client predicts with exactly what the host will use.</summary>
+    public static InputFrame Round(in InputFrame f)
+    {
+        var m = new Vector2(Unit(f.Move.X), Unit(f.Move.Y)); if (m.LengthSquared() > 1) m = Vector2.Normalize(m);
+        return f with { Move = new(MathF.Truncate(m.X * 127) / 127, MathF.Truncate(m.Y * 127) / 127), AimYaw = Wire.OpenYaw(Wire.PackYaw(f.AimYaw)), AimPitch = MathF.Round(Math.Clamp(float.IsFinite(f.AimPitch) ? f.AimPitch : 0, -1.57f, 1.57f) * 80) / 80 };
+    }
+    static float Unit(float v) => float.IsFinite(v) ? Math.Clamp(v, -1, 1) : 0;
+    internal void Write(WireWriter w)
+    {
+        w.U16((ushort)Frame.Held); w.I8((sbyte)MathF.Round(Frame.Move.X * 127)); w.I8((sbyte)MathF.Round(Frame.Move.Y * 127)); w.Yaw(Frame.AimYaw); w.I8((sbyte)MathF.Round(Frame.AimPitch * 80)); w.U8(ViewLag);
+    }
+    internal static SentInput Read(ref WireReader r, uint tick)
+    {
+        var held = (Buttons)(r.U16() & 0x7FFF); var move = new Vector2(Math.Max(r.I8(), (sbyte)-127) / 127f, Math.Max(r.I8(), (sbyte)-127) / 127f);
+        if (move.LengthSquared() > 1.0001f) move = Vector2.Normalize(move);
+        return new(new(tick, held, move, r.Yaw(), r.I8() / 80f), r.U8());
+    }
+}
+
+/// <summary>Turns live actors into messages and back.</summary>
+public sealed class ActorCodec(IContentDb content)
+{
+    readonly IReadOnlyList<ActionDef> _actions = content.All<ActionDef>();
+    readonly Dictionary<ContentId, int> _index = content.All<ActionDef>().Select((a, i) => (a.Id, i)).ToDictionary(p => p.Id, p => p.i);
+
+    public ushort IndexOf(ActionDef? d) => d is null ? (ushort)0 : (ushort)(_index[d.Id] + 1);
+    public ActionDef? Action(int index) => index <= 0 || index > _actions.Count ? null : _actions[index - 1];
+
+    // ---- what others see ----
+
+    public ActorState Read(Actor a, uint tick)
+    {
+        ActorFlags f = 0; ushort action = 0; float time = 0; var other = EntityId.None; byte mood = 0;
+        if (a.Grounded) f |= ActorFlags.Grounded; if (a.InWater) f |= ActorFlags.InWater;
+        if (a.StaggerLeft > 0) f |= ActorFlags.Staggered; if (a.StaggerLeft > 0.35f) f |= ActorFlags.Reeling;
+        if (a.Action.Def is { } d) { action = IndexOf(d); time = a.Action.Time; }
+        switch (a)
+        {
+            case Hero h: other = h.Riding?.Id ?? EntityId.None; if (h.Leaping) f |= ActorFlags.Leaping; if (h.DodgeLeft > 0) f |= ActorFlags.Dodging; if (h.RallyLeft > 0) f |= ActorFlags.Rallied; break;
+            case Mount m: if (m.Charging) f |= ActorFlags.Charging; if (m.ChargeWindup > 0) f |= ActorFlags.ChargeWindup; if (m.Skidding) f |= ActorFlags.Skidding; mood = (byte)m.State; break;
+            case Enemy e:
+                other = e.Target?.Id ?? EntityId.None; mood = (byte)e.Mood; if (e.Tumbling) f |= ActorFlags.Tumbling;
+                if (e.Attack is { } atk) { for (int i = 0; i < e.Kind.Attacks.Count; i++) if (ReferenceEquals(e.Kind.Attacks[i], atk)) action = (ushort)(i + 1); time = e.AttackTime; }
+                break;
+        }
+        uint started = tick - Math.Min(tick, (uint)MathF.Round(time * SimConst.TicksPerSecond));
+        return new(a.Id, a.Def, a.Feet, a.Velocity, a.Yaw, a.Health, a.MaxHealth, action, started, other, 0) { Flags = f, Mood = mood, Level = (byte)a.Level };
+    }
+
+    public static void Write(WireWriter w, in ActorState s, uint tick)
+    {
+        w.Id(s.Id); w.U16((ushort)s.Flags); w.Place(s.Feet); w.Speed(s.Velocity); w.Yaw(s.Yaw); w.Var((ulong)s.Health); w.Var((ulong)s.MaxHealth); w.U8(s.Level); w.U8(s.Mood); w.Id(s.RidingOn);
+        w.Var(s.ActionIndex); if (s.ActionIndex != 0) w.Var(tick - s.ActionTick);
+    }
+    public static ActorState Read(ref WireReader r, uint tick)
+    {
+        var id = r.Id(); var flags = (ActorFlags)r.U16(); var feet = r.Place(); var speed = r.Speed(); float yaw = r.Yaw(); int health = r.Int(), most = r.Int(); byte level = r.U8(), mood = r.U8(); var other = r.Id();
+        ushort action = (ushort)r.Count(ushort.MaxValue); uint started = action == 0 ? 0 : tick - (uint)Math.Min(r.Var(), tick);
+        return new(id, default, feet, speed, yaw, health, most, action, started, other, 0) { Flags = flags, Mood = mood, Level = level };
+    }
+
+    // ---- first sight ----
+
+    public static void WriteAppear(WireWriter w, Actor a, uint tick)
+    {
+        w.U8((byte)Msg.Appear); w.U32(tick); w.Id(a.Id); w.U8(a switch { Hero => 0, Mount => 1, _ => 2 }); w.Text(a.Def.Value); w.Var((ulong)a.Level); w.Var((ulong)a.Health); w.Var((ulong)a.MaxHealth); w.Place(a.Feet); w.Yaw(a.Yaw);
+        switch (a) { case Hero h: w.U8((byte)h.Class); w.Text(h.Name); break; case Mount m: w.Id(m.Owner?.Id ?? EntityId.None); w.Text(m.Tuning.Id.Value); break; case Enemy e: w.Var((ulong)e.Pack); break; }
+    }
+    public Actor ReadAppear(ref WireReader r, SimContext ctx, out EntityId owner)
+    {
+        owner = EntityId.None; var id = r.Id(); byte kind = r.U8(); var def = new ContentId(r.Text()); int level = r.Int(), health = r.Int(), most = r.Int(); var feet = r.Place(); float yaw = r.Yaw(); Actor a;
+        switch (kind)
+        {
+            case 0: a = new Hero { Class = (HeroClass)r.U8(), Name = r.Text() }; break;
+            case 1: owner = r.Id(); a = new Mount { Kind = content.Get<Mounts.MountDef>(def), Tuning = content.Get<RideTuning>(new(r.Text())), HalfWidth = 0.55f, Height = 2.3f, Owner = ctx.Find(owner) as Hero }; break;
+            case 2: { var e = content.Get<EnemyDef>(def); bool big = e.Rank != EnemyRank.Normal; a = new Enemy { Kind = e, Side = Side.Beasts, Pack = r.Int(), HalfWidth = big ? 0.75f : 0.45f, Height = big ? 1.8f : 0.85f, Home = feet, WanderTo = feet }; break; }
+            default: throw new WireException("unknown kind of actor");
+        }
+        a.Id = id; a.Def = def; a.Level = level; a.Health = health; a.MaxHealth = most; a.Place(feet, yaw); a.Grounded = true; return a;
+    }
+
+    // ---- everything the owner needs to carry on from ----
+    // Exact, not rounded: replaying the same inputs from here must give the host's own numbers.
+    // A field added to Hero, Mount or Actor belongs here or in OwnerFields.NotSent, and a test says so.
+
+    public void WriteOwner(WireWriter w, Hero h, Mount? m)
+    {
+        Common(w, h);
+        w.Var((ulong)h.Level); w.Signed(h.Xp); w.Var((ulong)h.SaddleStrike); w.U16((ushort)h.Previous); w.U16((ushort)h.Buffered); w.F32(h.BufferLeft); foreach (float c in h.Cooldowns) w.F32(c);
+        w.F32(h.DodgeLeft); w.F32(h.DodgeWait); w.F32(h.Coyote); w.F32(h.AimYaw); w.F32(h.RallyLeft); w.F32(h.HealLeft); w.F32(h.DefeatedLeft); w.F32(h.SinceHurt); w.F32(h.LeapPower); w.Exact(h.DodgeDirection);
+        w.U8((byte)h.Combo); w.F32(h.ComboLeft); w.Bool(h.Leaping); w.Bool(h.JumpHeld); w.Var((ulong)h.Potions); w.F32(h.WantsMount); w.Exact(h.Campfire); w.Exact(h.LastSafe); w.Id(h.Focus);
+        w.U8((byte)((h.Riding is not null ? 1 : 0) | (m is not null ? 2 : 0)));
+        if (m is null) return;
+        Common(w, m); w.Var((ulong)m.Level); w.U8((byte)m.State);
+        w.F32(m.Meter); w.F32(m.YawRate); w.F32(m.Speed); w.F32(m.ChargeWindup); w.F32(m.ChargeLeft); w.F32(m.FireTimer); w.F32(m.RunOn); w.F32(m.StuckFor); w.F32(m.BiteWait); w.Bool(m.Skidding); w.Bool(m.WarnedLow);
+    }
+    public void ReadOwner(ref WireReader r, Hero h, Mount? m)
+    {
+        Common(ref r, h);
+        h.Level = r.Int(); h.Xp = r.Signed(); h.SaddleStrike = r.Int(); h.Previous = (Buttons)r.U16(); h.Buffered = (Buttons)r.U16(); h.BufferLeft = r.F32(); for (int i = 0; i < h.Cooldowns.Length; i++) h.Cooldowns[i] = r.F32();
+        h.DodgeLeft = r.F32(); h.DodgeWait = r.F32(); h.Coyote = r.F32(); h.AimYaw = r.F32(); h.RallyLeft = r.F32(); h.HealLeft = r.F32(); h.DefeatedLeft = r.F32(); h.SinceHurt = r.F32(); h.LeapPower = r.F32(); h.DodgeDirection = r.Exact();
+        h.Combo = r.U8() % 3; h.ComboLeft = r.F32(); h.Leaping = r.Bool(); h.JumpHeld = r.Bool(); h.Potions = r.Int(); h.WantsMount = r.F32(); h.Campfire = r.Exact(); h.LastSafe = r.Exact(); h.Focus = r.Id();
+        byte has = r.U8(); h.Riding = null;
+        if ((has & 2) == 0) return;
+        if (m is null) throw new WireException("state for a mount that has not appeared");
+        Common(ref r, m); m.Level = r.Int(); m.State = (Mounts.MountState)r.U8(); m.Rider = (has & 1) != 0 ? h : null; h.Riding = (has & 1) != 0 ? m : null;
+        m.Meter = r.F32(); m.YawRate = r.F32(); m.Speed = r.F32(); m.ChargeWindup = r.F32(); m.ChargeLeft = r.F32(); m.FireTimer = r.F32(); m.RunOn = r.F32(); m.StuckFor = r.F32(); m.BiteWait = r.F32(); m.Skidding = r.Bool(); m.WarnedLow = r.Bool();
+    }
+    void Common(WireWriter w, Actor a)
+    {
+        w.Var((ulong)a.Health); w.Var((ulong)a.MaxHealth); w.F32(a.Armour); w.Exact(a.Feet); w.Exact(a.Velocity); w.F32(a.Yaw); w.Bool(a.Grounded); w.Bool(a.InWater); w.F32(a.StaggerLeft); w.F32(a.SafeLeft);
+        w.Var(IndexOf(a.Action.Def)); if (a.Action.Def is null) return;
+        w.F32(a.Action.Time); w.Signed(a.Action.Struck); w.U32(a.Action.StartTick); w.Bool(a.Action.Released);
+    }
+    void Common(ref WireReader r, Actor a)
+    {
+        a.Health = r.Int(); a.MaxHealth = r.Int(); a.Armour = r.F32(); a.Feet = r.Exact(); a.Velocity = r.Exact(); a.Yaw = r.F32(); a.Grounded = r.Bool(); a.InWater = r.Bool(); a.StaggerLeft = r.F32(); a.SafeLeft = r.F32();
+        var def = Action(r.Count(ushort.MaxValue)); var ids = a.Action.HitIds; a.Action = new() { HitIds = ids }; if (def is null) return;
+        a.Action = new() { Def = def, Time = r.F32(), Struck = (int)r.Signed(), StartTick = r.U32(), Released = r.Bool(), HitIds = ids };
+    }
+}
+
+/// <summary>Movement fields that are deliberately not sent to their owner, with the reason.</summary>
+public static class OwnerFields
+{
+    public static readonly IReadOnlyDictionary<string, string> NotSent = new Dictionary<string, string>
+    {
+        ["Id"] = "sent once, on first sight", ["Def"] = "sent once", ["Side"] = "never changes", ["HalfWidth"] = "set from the kind", ["Height"] = "set from the kind",
+        ["PrevFeet"] = "only for drawing", ["PrevYaw"] = "only for drawing", ["Class"] = "sent once", ["Name"] = "sent once", ["Input"] = "the client made it",
+        ["Kind"] = "sent once", ["Tuning"] = "sent once", ["Owner"] = "sent once", ["Companion"] = "sent once", ["Riding"] = "sent as a flag", ["Rider"] = "sent as a flag",
+        ["ChargeHits"] = "the client keeps its own, so a replay never strikes twice",
+    };
+}
+
+/// <summary>Checks that both machines have the same game and grow the same land.</summary>
+public static class WorldCheck
+{
+    const ulong Start = 14695981039346656037, Prime = 1099511628211;
+    /// <summary>Covers the content files and the event list.</summary>
+    public static ulong BuildStamp { get; } = Stamp();
+    static ulong Stamp()
+    {
+        ulong h = Start; var from = typeof(WorldCheck).Assembly;
+        foreach (string name in from.GetManifestResourceNames().Where(n => n.StartsWith("data/", StringComparison.Ordinal)).Order(StringComparer.Ordinal))
+        {
+            // Compare the text, not the line endings a checkout may have changed.
+            using var s = new StreamReader(from.GetManifestResourceStream(name)!); foreach (char c in name) h = (h ^ c) * Prime; foreach (char c in s.ReadToEnd()) if (c != '\r') h = (h ^ c) * Prime;
+        }
+        foreach (char c in EventCodec.Signature) h = (h ^ c) * Prime;
+        return h;
+    }
+    /// <summary>Hashes chunks from the middle of the world out to its edge.</summary>
+    public static ulong TerrainHash(IWorldGenerator g, uint seed)
+    {
+        const int P = SimConst.ChunkCubes + 2; var cubes = new byte[P * P * P]; ulong h = Start; var r = new SimRandom(seed ^ 0x5add1e);
+        for (int i = 0; i < 64; i++)
+        {
+            int reach = i < 16 ? 4 : SimConst.WorldMetres / 32; int x = r.Range(-reach, reach), z = r.Range(-reach, reach), y = g.SurfaceCube(seed, x * 32 + 16, z * 32 + 16) >> 5;
+            g.FillChunk(seed, new(x, y, z), cubes); foreach (byte b in cubes) h = (h ^ b) * Prime;
+        }
+        return h;
+    }
+}

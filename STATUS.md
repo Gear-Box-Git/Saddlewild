@@ -7,13 +7,15 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 ## Works
 - Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four Warden skills, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
 - Land (`Sim/World`): `ReachPlan` holds what no seed changes (70 places from `data/world`, roads, rivers), `ReachLayout` what one seed makes of it, `ReachGenerator` the cubes, `Structure` simple buildings. A test checks 1,000 seeds: every road can be walked, no place is flooded, places lie in their regions, the keep shows from the town.
+- Network (`src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`) and console server (`src/Saddlewild.Server`): scripted players share the field at 150 ms with jitter and loss. The game itself cannot join yet.
 - Drawing (`game/`): `TerrainView` draws full cubes nearby and rings of 1, 2 and 4 m cubes to the horizon; `FieldGame` steps the rules and turns events into sound, cubes and numbers.
 - Every pull request is tested, exported for Windows and started on a Windows machine without graphics.
 
 ## Where to join in
 - **Places:** each is a level pad with a simple stand-in building from `Structure`. Region work replaces those one by one; `data/world/<region>` holds the places, `data/text/en` their names. Folders ending in a language, such as `x.en.json`, are not built in: .NET takes them for translations.
 - **Regions:** `ReachGenerator.RegionAt` says which region a point is in, for music, creatures and signs.
-- **Network:** `SimWorld.Step` takes each hero's `Input`; `CombatResolver` is where the rewind check goes. The same inputs give the same world, and a test holds that.
+- **Network:** draw from an `ISession` (`Sim/Net/Net.cs`). `NetHost` is solo and hosting, `NetClient` is a joined game; both expose a `SimWorld` to read from. Call the session's `Step`, and multiply delta by its `Rate`. See [docs/network.md](docs/network.md).
+- A new field on `Hero`, `Mount` or `Actor` must be sent to its owner in `ActorCodec`. A test fails until it is.
 
 ## Look at it without a screen
 ```
@@ -42,9 +44,11 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 | `tools/models`, `game/models` | Models and animations |
 | `tools/audio`, `game/audio` | Music and sound |
 | `Sim/World`, `game/world`, `data/world`, `data/text` | Full game landscape |
+| `src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`, `src/Saddlewild.Server` | Online co-op |
 | Everything else | First playable field, until this table says otherwise |
 
 ## Not proven
 - How the land feels to ride, and whether the change between rings catches the eye in motion. Only still pictures have been looked at.
+- Online play between two houses. It has run between separate programs on one machine, over a relay that delays and drops messages.
 - Frame rate on a real graphics card.
 - Play on a real Windows desktop.
