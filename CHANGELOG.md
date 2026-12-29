@@ -4,6 +4,7 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The fourth main quest, which ends the story of Marrow Ford with Mother Snapper, and five side quests. The reeve, a retired racer and the miller have moved in, and the smith has found her forge.
 - Marrow Ford is a real town: gates, a bell tower, an inn, a smithy, stables, houses, gardens and an orchard. Twenty-seven packs live in its valley, from level 1 by the camp to level 7 by the lake.
 - Snapper Hollow, the first dungeon: a nursery, a spitters' ledge, an egg store and an arena, open to the sky.
 - Mother Snapper, the first boss: three phases, waves to jump, marked ground to leave, and a rush that ends badly for her if a pillar is in the way. She has her own voice, music and health bar.

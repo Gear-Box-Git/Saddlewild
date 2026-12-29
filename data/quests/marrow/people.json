@@ -1,5 +1,8 @@
 { "kind": "person", "items": [
   {"id": "npc.juniper", "nameKey": "npc.juniper", "place": "location.clover_rest", "offset": [-3, -4.5], "yaw": 2.6, "look": "stablehand"},
-  {"id": "npc.wick", "nameKey": "npc.wick", "place": "location.odiles_tower", "offset": [3, 9.5], "yaw": 0.4, "look": "apprentice"},
-  {"id": "npc.bettany", "nameKey": "npc.bettany", "place": "location.marrow_ford", "offset": [38, 8], "yaw": -1.2, "look": "smith"}
+  {"id": "npc.wick", "nameKey": "npc.wick", "spot": "spot.odiles_tower.door", "look": "apprentice"},
+  {"id": "npc.bettany", "nameKey": "npc.bettany", "spot": "spot.marrow_ford.smithy", "look": "smith"},
+  {"id": "npc.penn", "nameKey": "npc.penn", "spot": "spot.marrow_ford.tower_door", "look": "reeve"},
+  {"id": "npc.tansy", "nameKey": "npc.tansy", "spot": "spot.marrow_ford.paddock", "look": "rider"},
+  {"id": "npc.pim", "nameKey": "npc.pim", "spot": "spot.old_mill.door", "look": "miller"}
 ] }
