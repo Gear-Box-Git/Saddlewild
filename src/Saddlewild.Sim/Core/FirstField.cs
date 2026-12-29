@@ -1,7 +1,7 @@
 using Saddlewild.Sim.Combat;
 namespace Saddlewild.Sim.Core;
 
-/// <summary>Sets up the first playable field: a Warden, an Emberjack and packs of snappers.</summary>
+/// <summary>Sets up the first playable field: a hero, an Emberjack and packs of snappers.</summary>
 public static class FirstField
 {
     public const uint Seed = 7;

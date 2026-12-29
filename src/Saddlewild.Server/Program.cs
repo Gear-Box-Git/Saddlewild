@@ -7,9 +7,10 @@ using Saddlewild.Sim.Core;
 using Saddlewild.Sim.Net;
 
 const string help = """
-    saddlewild-server [--port 28001] [--seed 7] [--address 203.0.113.5]
+    saddlewild-server [--port 28001] [--seed 7] [--address 203.0.113.5] [--key 4EA5-EFG]
         Hosts a world for up to four players and prints an invite for them. Type "players", "remove name" or "stop".
         --address is where friends elsewhere reach this machine. Without it the invite works on the same network only.
+        --key keeps the same key each time, so an invite goes on working. Use one the server made up.
     saddlewild-server --join "invite" [--name Rider] [--seconds 30]
         Joins as a scripted player and reports how the connection behaved.
     saddlewild-server --bad-line 28002 [--port 28001] [--ping 150] [--jitter 20] [--loss 2]
@@ -22,7 +23,7 @@ float Number(string name, float otherwise, float least, float most)
     return float.TryParse(text, CultureInfo.InvariantCulture, out float v) && v >= least && v <= most ? v : throw new FormatException($"{name} must be from {least} to {most}.");
 }
 
-string[] known = ["--port", "--seed", "--address", "--join", "--name", "--seconds", "--bad-line", "--ping", "--jitter", "--loss"];
+string[] known = ["--port", "--seed", "--address", "--key", "--join", "--name", "--seconds", "--bad-line", "--ping", "--jitter", "--loss"];
 for (int i = 0; i < args.Length; i += 2)
     if (!known.Contains(args[i])) { bool asked = args[i] is "--help" or "-h"; (asked ? Console.Out : Console.Error).WriteLine(asked ? help : $"Unknown option {args[i]}\n{help}"); return asked ? 0 : 2; }
 
@@ -54,7 +55,7 @@ int Host(int port)
     var places = new List<System.Net.IPEndPoint>();
     if (Option("--address") is { } told) places.Add(new(System.Net.IPAddress.TryParse(told, out var ip) && ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork ? ip : throw new FormatException("--address must look like 203.0.113.5."), port));
     if (HomeAddress.Local() is { } near && places.All(p => !p.Address.Equals(near))) places.Add(new(near, port));
-    using var host = new NetHost(world, null, UdpTransport.Listen(port)) { Key = Invite.NewKey() }; host.Log += Say;
+    using var host = new NetHost(world, null, UdpTransport.Listen(port)) { Key = Option("--key") is { } kept ? Invite.ReadKey(kept) is not 0 and var k ? k : throw new FormatException("--key must be one the server made up, such as 4EA5-EFG.") : Invite.NewKey() }; host.Log += Say;
     Say($"World {seed} is open on port {port}. Type \"players\", \"remove name\" or \"stop\".");
     if (places.Count > 0) Say($"Invite: {new Invite(places, host.Key)}"); Say($"Or by address, with this key after it: {Invite.KeyText(host.Key)}");
     var typed = new System.Collections.Concurrent.ConcurrentQueue<string>();

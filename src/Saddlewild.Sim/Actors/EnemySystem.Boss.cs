@@ -28,7 +28,7 @@ public sealed partial class EnemySystem
     static Hero? Other(SimContext ctx, Enemy e)
     {
         Hero? best = null; float near = float.MaxValue;
-        foreach (var a in ctx.Actors) if (a is Hero { Alive: true } h && Angles.Flat(h.Feet - e.Home).Length() <= e.Kind.Leash) { float d = Vector3.Distance(h.Feet, e.Feet); if (d < near) { near = d; best = h; } }
+        foreach (var a in ctx.Actors) if (a is Hero { Alive: true, HiddenLeft: <= 0 } h && Angles.Flat(h.Feet - e.Home).Length() <= e.Kind.Leash) { float d = Vector3.Distance(h.Feet, e.Feet); if (d < near) { near = d; best = h; } }
         return best;
     }
 

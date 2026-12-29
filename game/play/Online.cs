@@ -40,6 +40,7 @@ public static class Online
         if (_read) return;
         _read = true; var a = OS.GetCmdlineUserArgs(); string? After(string key, int skip = 1) { int i = Array.IndexOf(a, key); return i >= 0 && i + skip < a.Length && !a[i + skip].StartsWith("--", StringComparison.Ordinal) ? a[i + skip] : null; }
         Join = After("--join"); var kept = new ConfigFile(); kept.Load("user://options.cfg"); Name = After("--name") ?? (kept.GetValue("online", "name", "").AsString().Trim() is { Length: > 0 } n ? n : Name); Bot = Array.IndexOf(a, "--bot") >= 0; Rescue = Array.IndexOf(a, "--rescue") >= 0 || Array.IndexOf(a, "rescue") >= 0;
+        if (Enum.TryParse<Sim.Combat.HeroClass>(After("--class"), true, out var kind)) Kind = kind;
         if (Array.IndexOf(a, "--host") >= 0) { _anyone = Array.IndexOf(a, "--invite") < 0; HostPort = int.TryParse(After("--host"), out int p) ? p : Protocol.DefaultPort; }
         if (float.TryParse(After("--for"), CultureInfo.InvariantCulture, out float s)) { For = s; Picture = After("--for", 2); }
     }

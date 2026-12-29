@@ -78,6 +78,8 @@ public sealed class SimContext
     /// <summary>Allows for the delay of distant players. Null unless someone has joined over a network.</summary>
     public Net.ILagPolicy? Lag { get; set; }
     uint _nextId = 1, _nextHit = 1;
+    /// <summary>Where new ids start. A joined game counts its own guesses from high up, clear of the host's.</summary>
+    public uint FirstId { init => _nextId = value; }
     public EntityId NewId() => new(_nextId++);
     public uint NewHit() => _nextHit++;
     public Actors.Actor? Find(EntityId id)
