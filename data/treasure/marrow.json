@@ -1,0 +1,5 @@
+{ "kind": "treasure", "items": [
+  {"id": "treasure.old_mill", "place": "location.old_mill", "offset": [-9, -8], "yaw": 3.9, "loot": "loot.treasure"},
+  {"id": "treasure.millers_rise", "place": "location.millers_rise", "offset": [4, 2], "yaw": 2.4, "loot": "loot.treasure"},
+  {"id": "treasure.hare_warren", "place": "location.hare_warren", "offset": [0, 0], "yaw": 1.1, "loot": "loot.treasure"}
+] }
