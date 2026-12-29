@@ -96,7 +96,7 @@ public sealed class ActorCodec(IContentDb content)
     public static void WriteAppear(WireWriter w, Actor a, uint tick)
     {
         w.U8((byte)Msg.Appear); w.U32(tick); w.Id(a.Id); w.U8(a switch { Hero => 0, Mount => 1, Forage => 3, _ => 2 }); w.Text(a.Def.Value); w.Var((ulong)a.Level); w.Var((ulong)a.Health); w.Var((ulong)a.MaxHealth); w.Place(a.Feet); w.Yaw(a.Yaw);
-        switch (a) { case Hero h: w.U8((byte)h.Class); w.Text(h.Name); BagCodec.Look(w, h.Look); break; case Mount m: w.Id(m.Owner?.Id ?? EntityId.None); w.Text(m.Tuning.Id.Value); w.U8((byte)m.State); w.Uid(m.Record); break; case Enemy e: w.Var((ulong)e.Pack); w.U8((byte)e.Mood); w.U8(e.Broken); break; }
+        switch (a) { case Hero h: w.U8((byte)h.Class); w.Text(h.Name); BagCodec.Look(w, h.Look); break; case Mount m: w.Id(m.Owner?.Id ?? EntityId.None); w.Text(m.Tuning.Id.Value); w.U8((byte)m.State); w.Uid(m.Record); w.Text(m.Look.Saddle); w.Text(m.Look.Barding); w.Text(m.Look.Bell); break; case Enemy e: w.Var((ulong)e.Pack); w.U8((byte)e.Mood); w.U8(e.Broken); break; }
     }
     public Actor ReadAppear(ref WireReader r, SimContext ctx, out EntityId owner)
     {
@@ -104,7 +104,7 @@ public sealed class ActorCodec(IContentDb content)
         switch (kind)
         {
             case 0: { var of = (HeroClass)r.U8(); a = new Hero { Class = of, Name = r.Text(), Skills = new(content, of), Look = BagCodec.Look(ref r) }; break; }
-            case 1: { owner = r.Id(); var of = content.Get<Mounts.MountDef>(def); a = new Mount { Kind = of, Tuning = content.Get<RideTuning>(new(r.Text())), HalfWidth = of.BodyHalfWidth, Height = of.BodyHeight, Owner = ctx.Find(owner) as Hero, State = (Mounts.MountState)r.U8(), Record = r.Uid(), Wild = owner == EntityId.None ? new() : null }; break; }
+            case 1: { owner = r.Id(); var of = content.Get<Mounts.MountDef>(def); a = new Mount { Kind = of, Tuning = content.Get<RideTuning>(new(r.Text())), HalfWidth = of.BodyHalfWidth, Height = of.BodyHeight, Owner = ctx.Find(owner) as Hero, State = (Mounts.MountState)r.U8(), Record = r.Uid(), Look = new(r.Text(), r.Text(), r.Text()), Wild = owner == EntityId.None ? new() : null }; break; }
             case 2: { var e = content.Get<EnemyDef>(def); a = new Enemy { Kind = e, Side = Side.Beasts, Pack = r.Int(), Mood = (EnemyMood)r.U8(), Broken = r.U8(), HalfWidth = e.BodyHalfWidth, Height = e.BodyHeight, Home = feet, WanderTo = feet }; break; }
             case 3: a = new Forage { Kind = content.Get<Mounts.ForageDef>(def), HalfWidth = 0.4f, Height = 0.9f }; break;
             default: throw new WireException("unknown kind of actor");
@@ -128,7 +128,7 @@ public sealed class ActorCodec(IContentDb content)
         w.U8((byte)((h.Riding is not null ? 1 : 0) | (m is not null ? 2 : 0)));
         if (m is null) return;
         w.Id(m.Id); Common(w, m); w.Var((ulong)m.Level); w.U8((byte)m.State);
-        w.F32(m.Meter); w.F32(m.YawRate); w.F32(m.Speed); w.F32(m.ChargeWindup); w.F32(m.ChargeLeft); w.F32(m.FireTimer); w.F32(m.RunOn); w.F32(m.StuckFor); w.F32(m.BiteWait); w.F32(m.RetreatLeft); w.F32(m.SinceHurt); w.Bool(m.Skidding); w.Bool(m.WarnedLow); w.U8((byte)m.Doing); w.U8((byte)m.Wingbeats); w.F32(m.BeatWait); w.F32(m.FloatFor); w.F32(m.DropFrom); w.Id(m.DropMark);
+        w.F32(m.Meter); w.F32(m.YawRate); w.F32(m.Speed); w.F32(m.ChargeWindup); w.F32(m.ChargeLeft); w.F32(m.FireTimer); w.F32(m.RunOn); w.F32(m.StuckFor); w.F32(m.BiteWait); w.F32(m.RetreatLeft); w.F32(m.SinceHurt); w.Bool(m.Skidding); w.Bool(m.WarnedLow); w.U8((byte)m.Doing); w.U8((byte)m.Wingbeats); w.F32(m.BeatWait); w.F32(m.FloatFor); w.F32(m.DropFrom); w.Id(m.DropMark); m.Gear.Write(w);
     }
     /// <summary>Returns the id of the mount the state is about, or None. The caller must check it is the one it gave.</summary>
     public EntityId ReadOwner(ref WireReader r, Hero h, Mount? m)
@@ -144,7 +144,7 @@ public sealed class ActorCodec(IContentDb content)
         if ((has & 2) == 0) return EntityId.None;
         if (m is null) throw new WireException("state for a mount that has not appeared");
         var id = r.Id(); Common(ref r, m); m.Level = r.Int(); m.State = (Mounts.MountState)r.U8(); m.Rider = (has & 1) != 0 ? h : null; h.Riding = (has & 1) != 0 ? m : null;
-        m.Meter = r.F32(); m.YawRate = r.F32(); m.Speed = r.F32(); m.ChargeWindup = r.F32(); m.ChargeLeft = r.F32(); m.FireTimer = r.F32(); m.RunOn = r.F32(); m.StuckFor = r.F32(); m.BiteWait = r.F32(); m.RetreatLeft = r.F32(); m.SinceHurt = r.F32(); m.Skidding = r.Bool(); m.WarnedLow = r.Bool(); m.Doing = (Mounts.MountDoing)r.U8(); m.Wingbeats = r.U8(); m.BeatWait = r.F32(); m.FloatFor = r.F32(); m.DropFrom = r.F32(); m.DropMark = r.Id(); return id;
+        m.Meter = r.F32(); m.YawRate = r.F32(); m.Speed = r.F32(); m.ChargeWindup = r.F32(); m.ChargeLeft = r.F32(); m.FireTimer = r.F32(); m.RunOn = r.F32(); m.StuckFor = r.F32(); m.BiteWait = r.F32(); m.RetreatLeft = r.F32(); m.SinceHurt = r.F32(); m.Skidding = r.Bool(); m.WarnedLow = r.Bool(); m.Doing = (Mounts.MountDoing)r.U8(); m.Wingbeats = r.U8(); m.BeatWait = r.F32(); m.FloatFor = r.F32(); m.DropFrom = r.F32(); m.DropMark = r.Id(); m.Gear = Mounts.MountGear.Read(ref r); return id;
     }
     void Common(WireWriter w, Actor a)
     {

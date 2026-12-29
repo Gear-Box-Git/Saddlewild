@@ -100,6 +100,12 @@ public sealed class Mount : Actor
     public int Wingbeats; public float BeatWait, FloatFor, DropFrom; public EntityId DropMark;
     public readonly List<EntityId> ChargeHits = [];
     public MountDoing Doing;
+    /// <summary>What bond, tack and skills add. Kits use Gear.Rush for their skill.</summary>
+    public MountGear Gear;
+    /// <summary>The tack it is drawn with.</summary>
+    public TackLook Look = TackLook.Plain;
+    internal TackLook? LookTold;
+    public float RunSpeed => Kind.RunSpeed * (1 + Gear.Speed);
     /// <summary>A rush moved it this tick.</summary>
     public bool Rushed;
     public float RetreatLeft, SinceHurt = 99;
