@@ -18,6 +18,7 @@ public sealed class SimWorld
     /// <summary>What happened in the last tick. Cleared at the start of the next.</summary>
     public IReadOnlyList<ISimEvent> Events => Context.Events;
     public Saddlewild.Sim.Quests.QuestSystem Quests { get; }
+    public TreasureSystem Treasure { get; }
     public IReadOnlyList<ActionDef> ClassSkills => _heroes.Skills;
 
     sealed class PackSpawn { public Vector3 At; public int Level; public IReadOnlyList<string> Members = []; public float Empty, Again = 40; public int Id; public PackDef? Def; public bool Asleep; }
@@ -28,8 +29,8 @@ public sealed class SimWorld
         Terrain = new VoxelWorld(generator ?? new ReachGenerator(), seed, ReachGenerator.WaterCube * SimConst.CubeSize + 0.35f);
         Context = new() { World = Terrain, Content = content, Random = new(seed), Loot = new(seed ^ 0x100715) };
         var combat = new CombatResolver(); _heroes = new(content, combat, heroTuning);
-        // Order is part of the contract: input and skills, mounts, enemies, taming, items, loot, rewards, then quests.
-        _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), _taming = new(content), new ItemSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
+        // Order is part of the contract: input and skills, mounts, enemies, taming, treasure, items, loot, rewards, then quests.
+        _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), _taming = new(content), Treasure = new(content), new ItemSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
     }
 
     public void Step()
