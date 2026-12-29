@@ -52,6 +52,14 @@ public sealed class SimWorld
         var record = new MountRecord(MountRules.NewGuid(ref Context.Random), m.Kind.Kind, 0, "", owner.Level, 0, 0, []); m.Record = record.Id; owner.Stable.Add(record); return m;
     }
 
+    /// <summary>Puts a mount from the hero's stable beside them, in place of any they have out.</summary>
+    public Mount? BringOut(Hero h, MountRecord record)
+    {
+        MountDef? kind = null; foreach (var k in Context.Content.All<MountDef>()) if (k.Kind == record.Kind) kind = k; if (kind is null) return null;
+        if (h.Companion is { } old) { if (old.Rider is not null) return null; Context.Actors.Remove(old); }
+        var m = MountRules.Create(Context, kind.Id, h.Level, h.Feet, h.Yaw); m.Owner = h; m.Record = record.Id; h.Companion = m; Context.Actors.Add(m); MountSystem.BringClose(Context, m, h, 4); return m;
+    }
+
     /// <summary>A wild mount that roams around a place and can be tamed.</summary>
     public Mount AddWild(string mount, float x, float z, int level) => _taming.AddHome(Context, mount, OnGround(x, z), level);
     /// <summary>A mount caught in a snare. Its guards must be beaten before it can be freed.</summary>

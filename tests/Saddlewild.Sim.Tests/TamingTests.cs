@@ -43,6 +43,13 @@ public class TamingTests
     [Fact] public void RunningOutOfFoodKeepsTheTrust()
     { var (w, h, m) = Meadow(1); string why = ""; Press(w, h); Run(w, h, 9, see: e => { if (e is OfferEnded o) why = o.Why; }); Assert.Equal("it wants more", why); Assert.Equal(1, m.Wild!.Trust); Pantry.Give(w.Context, h, m.Kind.Food, 1, default); Press(w, h); Run(w, h, 9); Assert.Equal(2, m.Wild.Trust); }
 
+    [Fact] public void ATamedMountIsThereAfterLoading()
+    {
+        var (w, h, _) = Meadow(); Press(w, h); Run(w, h, 30); Assert.NotNull(h.Companion); var id = h.Companion.Record; h.Stable.Insert(0, new(Guid.NewGuid(), MountKind.Emberjack, 0, "Spare", 1, 0, 0, []));
+        var save = Saddlewild.Sim.Save.HeroSave.Capture(h, Saddlewild.Sim.Save.CharacterSave.Fresh("Wren", HeroClass.Warden), Guid.Empty, 0); var other = new SimWorld(7); var k = other.AddHero(HeroClass.Warden, 1, other.OnGround(0, 4)); Saddlewild.Sim.Save.HeroSave.Apply(k, save, other, Guid.Empty);
+        Assert.Equal(2, k.Stable.Count); Assert.Equal(id, k.Companion!.Record); Run(other, k, 0.1f, default, Buttons.Whistle); Run(other, k, 4); Assert.NotNull(k.Riding);
+    }
+
     [Fact] public void AFullStableIsNotOverfilled()
     { var (w, h, m) = Meadow(); for (int i = 0; i < 4; i++) h.Stable.Add(new(Guid.NewGuid(), MountKind.Emberjack, 0, "", 1, 0, 0, [])); string why = ""; Press(w, h, e => { if (e is Refused r) why = r.Why; }); Assert.Contains("full", why); Assert.False(m.Wild!.Offering); }
 
