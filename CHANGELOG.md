@@ -6,6 +6,11 @@ This project follows [semantic versioning](https://semver.org).
 
 - Eleven places that were still plain huts are now themselves: Odile's Tower with a red stair you can climb, Pinkstripe Den, Miller's Rise and its duck, Reedbank Camp, Bandit Weir, Haywain Start, Hare Warren, the Orchard Ruin, Ember Glade, Southwater Landing and Saltwind Point. Clover Rest, where you wake, has Juniper's cart, a shelter and a signpost.
 - The whole story has been read as one and put right: dates agree in every region, directions point the right way, and no two people share a name.
+- The Far Reach: ride the causeway east of Copperhold Keep to a land with no end. Ring its old bells, hold out until each is answered, and follow the light to the next. Hoards with keepers, echoes of old enemies, and creatures that grow stronger with every league. It carries you from level 20 to 30, and on from there. A quest from Dorrit, and music of its own.
+- Mount races: five courses, one or more for each kind of mount, over downs, canyons, ledges, sea and through rings in the air. Three rivals to beat, medals, best times, and friends beside you at the start are taken along.
+- Dungeons can be rung awake again by the small bell outside, once you have beaten them: ten tolls, each stronger and richer, with a second prize for being quick.
+- The journal keeps your records: medals and best times, tolls, bells and leagues.
+- Saving no longer waits behind other work in the background, so leaving is quick on a busy computer.
 - The map (M, or a page of the menu): the whole Reach as a small model, made from the real land of your world. Each region shows its levels and which mount to bring. Look closer to see the places you have found, those still to find, the dungeons, your friends, the quest you follow, and which wild mounts live there.
 - Four breeds of each mount, sixteen in all, each with its own colours and shape and a home in the wild. A breed changes how a mount looks, never what it can do.
 - Saddles, barding and bells now look like what they are, on every mount, and have pictures of their own in the bag and the stable.

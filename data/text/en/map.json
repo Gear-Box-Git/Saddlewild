@@ -13,7 +13,7 @@
   {"id": "region.copperholdkeep", "text": "Copperhold Keep"},
   {"id": "region.copperholdkeep.about", "text": "Castellan Vane's great keep. The gates are shut, but the sky is open."},
   {"id": "region.farreach", "text": "The Far Reach"},
-  {"id": "region.farreach.about", "text": "Beyond the edge of every older map."},
+  {"id": "region.farreach.about", "text": "Beyond the edge of every older map. The further you ride, the stronger they are."},
   {"id": "map.hint.emberjack", "text": "Bring a runner"},
   {"id": "map.hint.cragram", "text": "Bring a climber"},
   {"id": "map.hint.pondback", "text": "Bring a swimmer"},

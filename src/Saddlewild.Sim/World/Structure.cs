@@ -71,6 +71,7 @@ sealed partial class Structure
                 }
             if (s._pieces.Count > 0) all.Add(s);
         }
+        if (land.Far is not null) all.Add(BuildLanding(land, land.Pads[^1]));
         return [.. all];
     }
 

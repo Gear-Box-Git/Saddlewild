@@ -41,6 +41,7 @@ public sealed class ReachGenerator(ReachPlan? plan = null) : IWorldGenerator
     /// <summary>The region a place in the world belongs to, in metres.</summary>
     public Region RegionAt(uint seed, float x, float z)
     {
+        if (FarLand.Holds(x)) return Region.FarReach;
         var keep = new System.Numerics.Vector2(x - 750, z - 50); if (keep.LengthSquared() < 330 * 330) return Region.CopperholdKeep;
         var c = Layout(seed).At(Noise.Floor(x * 2), Noise.Floor(z * 2));
         if (c.White > 0.5f) return Region.Whitehorn; if (c.Rust > 0.5f) return Region.Rustlands; if (c.Fern > 0.5f) return Region.Fernreach;
@@ -85,9 +86,11 @@ public sealed class ReachGenerator(ReachPlan? plan = null) : IWorldGenerator
                     if (s.Count == s.Trees.Length) Array.Resize(ref s.Trees, s.Count * 2);
                     s.Trees[s.Count++] = t; s.High = Math.Max(s.High, (t.Ground + TreeTall) / size);
                 }
-        foreach (var b in l.Structures) if (b.Touches(x0, z0, x0 + span, z0 + span)) { s.High = Math.Max(s.High, b.Top / size + 1); s.Low = Math.Min(s.Low, b.Bottom / size - 1); }
+        foreach (var b in Buildings(l, x0, z0, span)) if (b.Touches(x0, z0, x0 + span, z0 + span)) { s.High = Math.Max(s.High, b.Top / size + 1); s.Low = Math.Min(s.Low, b.Bottom / size - 1); }
         return s;
     }
+
+    static Structure[] Buildings(ReachLayout l, int x, int z, int span) => x + span >= FarLand.FirstX && l.Far is { } far ? far.BuildingsNear(x, z, x + span, z + span) : l.Structures;
 
     /// <summary>The tree rooted in one square of the planting grid, if it has one.</summary>
     static bool Grow(ReachLayout l, int cellX, int cellZ, out Tree t)
@@ -140,7 +143,7 @@ public sealed class ReachGenerator(ReachPlan? plan = null) : IWorldGenerator
             { uint f = Noise.Hash(ox + x, oz + z, seed + 31); if (above >= 0 && above < P && f % 420 == 0) cubes[i + above * P * P] = (byte)((byte)Cube.FlowerWhite + (f >> 12) % 3); }
         }
         for (int i = 0; i < s.Count; i++) Plant(cubes, seed, s.Trees[i], ox, oy, oz, detail);
-        foreach (var b in l.Structures) if (b.Touches(ox, oz, ox + P * size, oz + P * size)) b.Fill(cubes, ox, oy * size, oz, detail);
+        foreach (var b in Buildings(l, ox, oz, P * size)) if (b.Touches(ox, oz, ox + P * size, oz + P * size)) b.Fill(cubes, ox, oy * size, oz, detail);
         return true;
     }
 

@@ -249,7 +249,7 @@ sealed partial class Structure
     {
         Canvas(13, 29, true, Cube.RoofTeal); Crates(21, 27); Box(Cube.Wood, 9, 0, 20, 15, 2, 22);
         // Her handcart, with the last of the oats.
-        Box(Cube.Plank, 22, 2, 17, 31, 3, 23); Box(Cube.Plank, 22, 3, 17, 31, 4, 18); Box(Cube.Plank, 22, 3, 22, 31, 4, 23); Box(Cube.Thatch, 23, 3, 18, 29, 5, 22); foreach (int b in new[] { 16, 23 }) { Box(Cube.Wood, 25, 0, b, 29, 4, b + 1); Box(Cube.Copper, 26, 1, b, 28, 3, b + 1); }
+        Box(Cube.Plank, 27, 2, 18, 36, 3, 24); Box(Cube.Plank, 27, 3, 18, 36, 4, 19); Box(Cube.Plank, 27, 3, 23, 36, 4, 24); Box(Cube.Thatch, 28, 3, 19, 34, 5, 23); foreach (int b in new[] { 17, 24 }) { Box(Cube.Wood, 30, 0, b, 34, 4, b + 1); Box(Cube.Copper, 31, 1, b, 33, 3, b + 1); }
         // Which way is which: the town, the tower and the glade.
         Box(Cube.Wood, 23, -2, -15, 24, 9, -14); Box(Cube.Plank, 17, 6, -15, 23, 8, -14); Box(Cube.Plank, 24, 4, -15, 30, 6, -14); Box(Cube.RoofOrange, 23, 9, -15, 24, 10, -14);
         for (int k = 0; k < 90; k++) { int x = _r.Range(-34, 34), z = _r.Range(-34, 34); if (x * x + z * z is > 60 and < 1100) Box(k % 5 == 0 ? Cube.FlowerViolet : Cube.FlowerWhite, x, 0, z, x + 1, 1, z + 1); }

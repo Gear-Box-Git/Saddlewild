@@ -65,12 +65,18 @@ public sealed partial class TerrainView : Node3D
         float size = TileMetres * (1 << k.Detail), x = Mathf.Max(0, Mathf.Abs((k.X + .5f) * size - _at.X) - size / 2), z = Mathf.Max(0, Mathf.Abs((k.Z + .5f) * size - _at.Y) - size / 2);
         return Mathf.Sqrt(x * x + z * z);
     }
-    static int Land(int detail) => (SimConst.WorldMetres / 2 + (int)TileMetres * (1 << detail) - 1) / ((int)TileMetres * (1 << detail));
+    /// <summary>The largest tiles around the point that hold land: the Reach is a square, and past the eastern sea it goes on.</summary>
+    IEnumerable<Key> Roots()
+    {
+        const int Size = (int)TileMetres << Coarsest, N = (SimConst.WorldMetres / 2 + Size - 1) / Size, East = FarLand.West / 2 / Size;
+        int x0 = Mathf.FloorToInt((_at.X - _far) / Size), x1 = Mathf.FloorToInt((_at.X + _far) / Size), z0 = Mathf.FloorToInt((_at.Y - _far) / Size), z1 = Mathf.FloorToInt((_at.Y + _far) / Size);
+        for (int z = z0; z <= z1; z++) for (int x = Math.Max(x0, -N); x <= x1; x++) if (x >= East || x < N && z >= -N && z < N) { var k = new Key(Coarsest, x, z); if (Gap(k) < _far) yield return k; }
+    }
 
     void Plan()
     {
-        _split.Clear(); _wanted.Clear(); _queue.Clear(); _next = 0; int n = Land(Coarsest);
-        for (int z = -n; z < n; z++) for (int x = -n; x < n; x++) { var k = new Key(Coarsest, x, z); if (Gap(k) < _far) Want(k); }
+        _split.Clear(); _wanted.Clear(); _queue.Clear(); _next = 0;
+        foreach (var k in Roots()) Want(k);
         foreach (var k in _wanted) if (!_tiles.ContainsKey(k) && !_busy.Contains(k)) _queue.Add(k);
         _queue.Sort((a, b) => Gap(a).CompareTo(Gap(b)));
     }
@@ -84,8 +90,8 @@ public sealed partial class TerrainView : Node3D
 
     void Choose()
     {
-        _stamp++; int n = Land(Coarsest);
-        for (int z = -n; z < n; z++) for (int x = -n; x < n; x++) Pick(new(Coarsest, x, z));
+        _stamp++;
+        foreach (var k in Roots()) Pick(k);
         _leaving.Clear();
         foreach (var (k, t) in _tiles)
         {
