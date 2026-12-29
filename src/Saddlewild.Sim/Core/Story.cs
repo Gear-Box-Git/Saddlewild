@@ -9,11 +9,18 @@ public static class Story
     {
         var w = new SimWorld(world.Seed); var h = w.AddHero(character.Class, character.Level, w.OnGround(0, 4)); HeroSave.Apply(h, character, w, world.Id);
         h.Facts.Hear("visited.location.clover_rest", 1);     // you wake there, so it is no discovery
+        Fill(w, h.Stable.Count == 0); return (w, h);
+    }
+
+    /// <summary>The same world with nobody in it, for a server.</summary>
+    public static SimWorld Open(uint seed) { var w = new SimWorld(seed); Fill(w, true); return w; }
+
+    static void Fill(SimWorld w, bool snare)
+    {
         w.AddPacksFromData();                                // the clover by the camp holds the first fight
-        if (h.Stable.Count == 0) { var glade = w.Context.Content.Get<World.LocationDef>(new("location.ember_glade")).Centre; RescueField.Place(w, glade.X, glade.Y, 2); }
+        if (snare) { var glade = w.Context.Content.Get<World.LocationDef>(new("location.ember_glade")).Centre; RescueField.Place(w, glade.X, glade.Y, 2); }
         else { w.AddForage("forage.ember_pepper", 199, 63); w.AddForage("forage.ember_pepper", 182, 66); w.AddForage("forage.ember_pepper", 193, 50); }     // peppers grow there whether or not anyone is in a snare
         w.AddForage("forage.ember_pepper", 206, 74); w.AddForage("forage.ember_pepper", 176, 44); FlightField.Place(w);
-        return (w, h);
     }
 
     /// <summary>The character of that class played last and their world, or a new pair. With no class, whoever was played last. Damaged or newer saves are left alone and reported in <paramref name="note"/>.</summary>

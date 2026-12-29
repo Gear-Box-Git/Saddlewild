@@ -33,6 +33,7 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
         {
             move = to; float off = MathF.Abs(Angles.Wrap(Angles.Of(to) - m.Yaw));
             if (foe.Mood == EnemyMood.Idle && gap > 24) { }
+            else if (m.Kind.Wingbeats > 0 && (m.Charging || m.ChargeWindup > 0 || gap < 28 && m.Meter >= m.Tuning.ChargeCost)) { b |= Wings(m, foe); return Frame(b, to); }
             else if (gap is < 15 and > 6 && off < 0.25f && m.Meter >= m.Tuning.ChargeCost && _style != 2) b |= Buttons.Dodge;
             else if (m.Charging && gap > 3) { }
             else if (_shoots && gap < 22 && _style == 1)
@@ -71,6 +72,14 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
         }
         if (Avoid(out var away, out var act)) { if (away != Vector3.Zero) move = away; if (act != 0) b = act; else if (h.Riding is null) b &= Buttons.Attack | Buttons.Potion | Buttons.Whistle; }
         return Frame(b, move);
+    }
+    /// <summary>On an owl: up a few beats, then a Talon Drop.</summary>
+    static Buttons Wings(Mount m, Enemy foe)
+    {
+        if (m.Charging || m.ChargeWindup > 0) return 0;
+        float far = Angles.Flat(foe.Feet - m.Feet).Length(), over = m.Feet.Y - foe.Feet.Y; bool up = !m.Grounded && !m.InWater;
+        if (up && far < 14 && (over > 9 || m.Wingbeats == 0)) return Buttons.Dodge;
+        return m.Wingbeats > 0 && m.Velocity.Y < 1 && over < 12 ? Buttons.Jump : !up && far < 14 ? Buttons.Dodge : 0;
     }
     bool Ready(Hero h, int skill) => h.Cooldowns[skill] <= 0 && h.Level >= world.SkillsOf(h.Class)[skill].UnlockLevel;
     /// <summary>The best skill for the moment, or a plain attack.</summary>

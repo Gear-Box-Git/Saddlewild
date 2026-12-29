@@ -113,6 +113,18 @@ public class HushwingTests
         Assert.True(w.Terrain.GroundAt(x, z) <= w.Terrain.WaterLevel - 5, "no deep water found"); return (w, w.AddHero(HeroClass.Warden, 9, new(x, w.Terrain.WaterLevel - 1, z)));
     }
 
+    [Fact] public void TheScriptedPlayerBeatsAPackWithTalonDrop()
+    {
+        int won = 0, drops = 0;
+        for (uint s = 1; s <= 6; s++)
+        {
+            var (w, h, m) = Saddled(); w.AddPack(h.Feet.X, h.Feet.Z - 40, 8, "enemy.snapper", "enemy.snapper", "enemy.snapper"); h.Companion = m; var bot = new FieldBot(w, h, 0.8f, s);
+            for (int i = 0; i < 60 * 60 && w.Context.Actors.Any(a => a is Enemy { Alive: true }); i++) { h.Input = bot.Next(); w.Step(); drops += w.Events.Count(e => e is DropBegan); }
+            if (h.Alive && !w.Context.Actors.Any(a => a is Enemy { Alive: true })) won++;
+        }
+        Assert.True(won >= 5, $"won {won} of 6"); Assert.True(drops >= 6, $"{drops} drops");
+    }
+
     [Fact] public void RandomButtonsOverFernreachNeverBreakTheRules()
     {
         Parallel.For(0, 12, s =>
