@@ -115,7 +115,7 @@ public sealed class NetClient : ISession
                     ushort version = r.U16(); uint seed = r.U32(); ulong hash = r.U64(); r.U32(); r.Signed(); Span<byte> g = stackalloc byte[16]; for (int i = 0; i < 16; i++) g[i] = r.U8(); _worldId = new(g);
                     if (version != Protocol.Version) { End("You and the host have different versions of the game."); return; }
                     _world = _build(seed); _world.Context.Actors.Clear(); var c = _world.Context.Content; _codec = new(c); var combat = new CombatResolver();
-                    _mind = new() { World = _world.Terrain, Content = c, FirstId = MyIds }; var kits = new Mounts.MountKits(c, combat); _heroes = new(c, combat, kits); _mounts = new(kits, combat);
+                    _mind = new() { World = _world.Terrain, Content = c, FirstId = MyIds, Guessing = true }; var kits = new Mounts.MountKits(c, combat); _heroes = new(c, combat, kits); _mounts = new(kits, combat);
                     _hash = WorldCheck.TerrainHash(_world.Terrain.Generator, _world.Terrain.Seed); if (_hash != hash) End("Your world came out differently from the host's.");
                     _w.Clear(); _w.U8((byte)Msg.Ready); _w.U64(_hash); var who = Character is { } mine ? SaveFormats.Character.Write(mine) : []; _w.Var((ulong)who.Length); _w.Raw(who); _net.Send(0, Channel.Events, _w.Written); _asked = _clock; break;
                 }
@@ -387,7 +387,8 @@ public sealed class NetClient : ISession
         switch (a)
         {
             case Enemy e:
-                Vital(e, t, s.Health, s.MaxHealth, view); if (!e.Alive) { e.GoneFor += Dt; e.Attack = null; return; }
+                Vital(e, t, s.Health, s.MaxHealth, view); if (e.Health == 0) { e.GoneFor += Dt; e.Attack = null; return; }
+                e.Guarding = (now.Flags & ActorFlags.Guarding) != 0; e.Roused = (now.Flags & ActorFlags.Roused) != 0 ? 1 : 0; e.Calm = (now.Flags & ActorFlags.Wild) != 0 ? now.Trust / 200f : 0; e.Hummed = e.Calm > 0 && now.WildMood == 1;
                 e.Mood = (EnemyMood)now.Mood; e.Target = ctx.Find(now.RidingOn) as Hero; e.Tumbling = (now.Flags & ActorFlags.Tumbling) != 0;
                 e.Attack = now.ActionIndex > 0 && now.ActionIndex <= e.Kind.Attacks.Count ? e.Kind.Attacks[now.ActionIndex - 1] : null; if (e.Attack is { } k && acting > k.Windup + k.Active + k.Recovery) e.Attack = null; e.AttackTime = e.Attack is null ? 0 : acting; break;
             case Hero h:
@@ -443,6 +444,7 @@ public sealed class NetClient : ISession
     }
     void Say(SimContext ctx, ISimEvent e)
     {
+        if (e is PartBroken b && ctx.Find(b.Enemy) is Enemy limb) limb.Broken = b.Part < 0 ? (byte)0 : (byte)(limb.Broken | 1 << b.Part);
         if (e is Items.WeaponChanged k && ctx.Find(k.Hero) is Hero other && other != Me) other.Look = new(k.Weapon, k.Cubes);
         Pass(ctx, e);
     }
