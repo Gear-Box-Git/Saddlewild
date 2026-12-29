@@ -1,3 +1,4 @@
 { "kind": "forage", "items": [
-  { "id": "forage.ember_pepper", "food": "food.ember_pepper", "count": 2 }
+  { "id": "forage.ember_pepper", "food": "food.ember_pepper", "count": 2 },
+  { "id": "forage.lantern_lily", "food": "food.lantern_lily", "count": 2 }
 ] }

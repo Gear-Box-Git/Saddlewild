@@ -1,0 +1,4 @@
+{ "kind": "action", "items": [
+  { "id": "skill.shell_wall", "windup": 0, "active": 0.05, "recovery": 0, "range": 2.2, "arcDegrees": 150, "power": 1.1, "knock": 9, "launch": 3, "stagger": 0.9, "move": 0.3 },
+  { "id": "attack.pondback.bite", "windup": 0.35, "active": 0.08, "recovery": 0.45, "range": 2.6, "arcDegrees": 90, "power": 0.6, "knock": 5, "launch": 0, "stagger": 0.3, "move": 0.2, "lunge": 1.0, "cooldown": 2.0 }
+] }

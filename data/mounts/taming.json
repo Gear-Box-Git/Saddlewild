@@ -1,3 +1,4 @@
 { "kind": "taming", "items": [
-  { "id": "mount.emberjack", "kindKey": "mount.kind.runner", "seconds": [2.2, 2.8, 3.2, 1.8], "noticeRange": 14, "fleeSpeed": 9 }
+  { "id": "mount.emberjack", "kindKey": "mount.kind.runner", "seconds": [2.2, 2.8, 3.2, 1.8], "noticeRange": 14, "fleeSpeed": 9 },
+  { "id": "mount.pondback", "kindKey": "mount.kind.swimmer", "seconds": [2.8, 3.2, 3.4, 2.2], "noticeRange": 11, "fleeSpeed": 6 }
 ] }

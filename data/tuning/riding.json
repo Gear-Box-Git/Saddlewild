@@ -1,3 +1,4 @@
 { "kind": "rideTuning", "items": [
-  { "id": "tuning.ride.emberjack", "acceleration": 15, "coast": 9, "brake": 30, "turnSlow": 7.5, "turnFast": 2.9, "turnSnap": 11, "grip": 9, "gravity": 27, "jumpSpeed": 10.8, "chargeSpeed": 23, "chargeSeconds": 0.75, "chargeWindup": 0.15, "chargeTurn": 1.3, "chargeCost": 0.34, "meterRefill": 9, "callSpeed": 18 }
+  { "id": "tuning.ride.emberjack", "acceleration": 15, "coast": 9, "brake": 30, "turnSlow": 7.5, "turnFast": 2.9, "turnSnap": 11, "grip": 9, "gravity": 27, "jumpSpeed": 10.8, "chargeSpeed": 23, "chargeSeconds": 0.75, "chargeWindup": 0.15, "chargeTurn": 1.3, "chargeCost": 0.34, "meterRefill": 9, "callSpeed": 18 },
+  { "id": "tuning.ride.pondback", "acceleration": 22, "coast": 7, "brake": 24, "turnSlow": 4.6, "turnFast": 2.6, "turnSnap": 6, "grip": 9, "gravity": 27, "jumpSpeed": 8.6, "chargeSpeed": 0, "chargeSeconds": 6, "chargeWindup": 0, "chargeTurn": 3.2, "chargeCost": 0.2, "meterRefill": 6, "callSpeed": 13 }
 ] }
