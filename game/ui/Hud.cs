@@ -125,6 +125,7 @@ public sealed partial class Hud : Control
             if (raised > 0) { float from = 40 + skills * k + 16, room = size.X - 40 - from, fit = MathF.Min(k, room / PillWide(p, Prompt2, PromptButton)); DrawSetTransform(new(from + room / 2, size.Y - 36 - 56 * k - 32 * fit), 0, Vector2.One * fit); }
             Pill(p, Prompt2, PromptButton, 1, 0); DrawSetTransform(new(size.X / 2, y), 0, Vector2.One * k);
         }
+        if (!ride && Hero.Alive && (Hero.Climbing || Hero.Arms < 1)) { Icon("climbing", new(-142, 58, 32, 32)); Bar(new(-100, 68, 200, 12), Hero.Arms, Hero.Arms < .25f ? Gold : Teal); }
         if (Captions && _captions.Count > 0) { DrawSetTransform(new(40, size.Y - 36 - 112 * k - 18), 0, Vector2.One * k); DrawCaptions(); DrawSetTransform(new(size.X / 2, y), 0, Vector2.One * k); }
         if (_bannerLeft > 0)
         {

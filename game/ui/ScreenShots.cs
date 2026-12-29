@@ -24,7 +24,7 @@ public sealed partial class ScreenShots : Node
         readonly ContentDb _db = ContentDb.Load(); string _tracked = "bellringer";
         public SampleBook(HeroClass kind)
         {
-            _me = new() { Class = kind, Level = 12 }; Skills = new(_db, kind, new Dictionary<string, int> { ["riding.saddle_strike"] = 2 }); Items = Inventory.Fresh(_db, _me); var r = new SimRandom(5); int n = 0;
+            _me = new() { Class = kind, Level = 12 }; Skills = new(_db, kind, new Dictionary<string, int> { ["riding.saddle_strike"] = 2, [ClassSkills.Slots[kind][0]] = 3, [ClassSkills.Slots[kind][1]] = 1 }); Items = Inventory.Fresh(_db, _me); var r = new SimRandom(5); int n = 0;
             string arm = kind switch { HeroClass.Warden => "weapon.sword", HeroClass.Fletcher => "weapon.bow", HeroClass.Stormhand => "weapon.staff", _ => "weapon.blades" };
             foreach (var (id, level, rarity) in new[] { (arm + ".second", 12, Rarity.Rare), (arm + ".third", 9, Rarity.Storied), ("gear.head.cap", 10, Rarity.Common), ("gear.head.helm", 12, Rarity.Fine), ("gear.body.coat", 11, Rarity.Rare), ("gear.body.vest", 12, Rarity.Fine), ("gear.charm.clover", 8, Rarity.Common), ("gear.charm.bell", 12, Rarity.Bellforged), ("gear.body.mail", 12, Rarity.Common) })
             {

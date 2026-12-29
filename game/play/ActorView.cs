@@ -38,7 +38,7 @@ public sealed partial class ActorView : Node3D
     /// <summary>Puts the hero's own weapon in their hands, with its colours and cubes. Slipknives hold two, and only Wardens carry a shield.</summary>
     void Arm(HeroClass c, WeaponLook? look)
     {
-        _look = look; foreach (var old in _held) { Model.Detach(old); old.QueueFree(); } _held.Clear();
+        _look = look; foreach (var old in _held) { Model.Detach(old); old.QueueFree(); } _held.Clear(); _handsFull = false;
         var (plain, hands) = c switch { HeroClass.Fletcher => ("weapon.bow", new[] { "hand_l" }), HeroClass.Stormhand => ("weapon.staff", ["hand_r"]), HeroClass.Slipknife => ("weapon.twinblade", ["hand_r", "hand_l"]), _ => ("weapon.mace", ["hand_r"]) };
         foreach (string hand in hands) Hold(look is null ? BoxModel.Create(plain) : ItemLooks.Build(Content.Get<ItemDef>(look.Weapon), look.Cubes), hand);
         if (c == HeroClass.Warden) Hold(BoxModel.Create("weapon.shield"), "shield");
@@ -95,16 +95,34 @@ public sealed partial class ActorView : Node3D
         Anim.Advance(delta);
     }
 
+    Node3D? _glider; bool _handsFull;
+    /// <summary>Cream cloth on a wooden frame, striped in the coral of the saddlebags. Made the first time it is opened.</summary>
+    void Glider(bool open)
+    {
+        if (!open) { if (_glider is not null) _glider.Visible = false; return; }
+        if (_glider is null)
+        {
+            AddChild(_glider = new()); _glider.Position = new(0, 1.9f, -.1f);
+            void Box(string colour, Vector3 at, Vector3 size, float roll = 0) => _glider.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(colour), Roughness = .9f }, Position = at, Rotation = new(0, 0, roll) });
+            Box("a8713f", new(0, .32f, 0), new(.1f, .1f, 1.7f)); Box("a8713f", new(0, -.22f, -.25f), new(1.1f, .08f, .08f)); foreach (int s in new[] { -1, 1 }) Box("a8713f", new(s * .42f, .06f, -.25f), new(.07f, .6f, .07f));
+            for (int i = 0; i < 4; i++) foreach (int s in new[] { -1, 1 }) Box(i % 2 == 0 ? "f3e4b8" : "f47a54", new(s * (.24f + i * .44f), .36f - i * .09f, i * .1f), new(.46f, .07f, 1.6f - i * .26f), s * -.2f);
+        }
+        _glider.Visible = true;
+    }
+
     void DrawHero(Hero h)
     {
         if (h.Look is not null && !ReferenceEquals(h.Look, _look)) Arm(h.Class, h.Look);
         if (h.Riding is { } m)
         {
-            Anim.SetLocomotion(m.Charging || m.ChargeWindup > 0 ? "ride_charge" : !m.Grounded ? "ride_air" : SpeedNow > 6 ? "ride_run" : SpeedNow > .7f ? "ride_walk" : "ride_idle");
+            Glider(false); if (_handsFull) { _handsFull = false; foreach (var b in _held) b.Visible = true; } Anim.SetLocomotion(m.Charging || m.ChargeWindup > 0 ? "ride_charge" : !m.Grounded ? "ride_air" : SpeedNow > 6 ? "ride_run" : SpeedNow > .7f ? "ride_walk" : "ride_idle");
             Anim.SetAim(h.Action.Running ? Mathf.Wrap(h.Yaw - m.Yaw, -Mathf.Pi, Mathf.Pi) : 0, 0); return;
         }
         Anim.SetAim(0, 0);
-        if (!h.Alive) { if (Anim.Locomotion != "defeated") { Anim.StopAction(); Anim.SetLocomotion("defeated"); } return; }
+        if (!h.Alive) { Glider(false); if (Anim.Locomotion != "defeated") { Anim.StopAction(); Anim.SetLocomotion("defeated"); } return; }
+        Glider(h.Gliding); bool busy = h.Climbing || h.Gliding; if (busy != _handsFull) { _handsFull = busy; for (int i = 0; i < _held.Count; i++) _held[i].Visible = !busy || h.Class == HeroClass.Warden && i == _held.Count - 1; }      // both hands are needed; the shield hangs on the arm
+        if (h.Climbing) { Anim.SetLocomotion("climb", MathF.Max(.01f, h.Velocity.Length())); return; }
+        if (h.Gliding) { Anim.SetLocomotion("glide"); return; }
         if (h.InWater) Anim.SetLocomotion(SpeedNow > .5f ? "swim" : "tread", SpeedNow);
         else if (!h.Grounded && (h.Velocity.Y > 1 || h.Velocity.Y < -3)) Anim.SetLocomotion(h.Velocity.Y > 1 ? "jump" : "fall");
         else if (h.Action.Def is { Far: true } && SpeedNow > .6f)
@@ -169,7 +187,7 @@ public sealed partial class ActorView : Node3D
                 string clip = action switch { "attack.mace.1" => "mace_1", "attack.mace.2" => "mace_2", "attack.mace.3" => "mace_3", "attack.mace.mounted" => ++_swing % 2 == 0 ? "mace_2" : "mace_1", "skill.leap_off" => "leap_land",
                     "attack.bow.3" => "pinning_shot", "attack.staff.1" => "staff_1", "attack.staff.2" => "staff_2", "attack.staff.3" => "arc", "attack.staff.mounted" => ++_swing % 2 == 0 ? "staff_2" : "staff_1",
                     "attack.blades.1" => "blades_1", "attack.blades.2" => "blades_2", "attack.blades.3" => "blades_3", "attack.blades.mounted" => ++_swing % 2 == 0 ? "blades_2" : "blades_1", _ when action.StartsWith("attack.bow", StringComparison.Ordinal) => "bow_shot", _ => action["skill.".Length..] };
-                if (clip == "brace") Anim.PlayAction(clip); else Anim.PlayAction(clip, MathF.Max(.02f, windup), action.StartsWith("skill.", StringComparison.Ordinal) ? d.Active : d.Active / h.Pace, d.Recovery / h.Pace); break;
+                if (clip == "brace") Anim.PlayAction(clip); else Anim.PlayAction(clip, MathF.Max(.02f, windup), action.StartsWith("skill.", StringComparison.Ordinal) ? d.Active : d.Active / HeroSystem.PaceOf(h, d), d.Recovery / HeroSystem.PaceOf(h, d)); break;
             case Mount: Anim.PlayAction("bite", windup, .08f, .35f); break;
             case Enemy { Attack: { Style: AttackStyle.Rush } a }: Anim.PlayAction(a.PoseKey, a.Windup, .02f, .15f); break;
             case Enemy { Attack: { } a }: Anim.PlayAction(a.PoseKey, a.Windup, a.Active, a.Recovery); break;

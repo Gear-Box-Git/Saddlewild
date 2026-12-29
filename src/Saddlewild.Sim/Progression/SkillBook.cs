@@ -18,13 +18,26 @@ public sealed class SkillBook
     {
         (_content, Class) = (content, kind);
         var slots = ClassSkills.Slots[kind];
-        Nodes = [.. slots.Select(s => content.Get<SkillNodeDef>(new(s))), .. content.All<SkillNodeDef>().Where(n => n.Column != SkillColumn.Class).OrderBy(n => n.Column).ThenBy(n => n.Order)];
+        Nodes = [.. slots.Select(s => content.Get<SkillNodeDef>(new(s))), .. content.All<SkillNodeDef>().Where(n => n.Column != SkillColumn.Class && (n.For ?? kind) == kind).OrderBy(n => n.Column).ThenBy(n => n.Order)];
         if (saved is not null) foreach (var n in Nodes) if (saved.TryGetValue(n.Id.Value, out int r) && r > 0) _ranks[n.Id.Value] = Math.Min(r, n.MaxRank);
+        foreach (var n in Nodes) if (n.Column == SkillColumn.Path && Path is { } p && p != n) _ranks.Remove(n.Id.Value);      // never both
     }
 
     public int Rank(ContentId node) => _ranks.GetValueOrDefault(node.Value);
     public int Rank(string node) => _ranks.GetValueOrDefault(node);
-    public int Spent { get { int n = 0; foreach (int r in _ranks.Values) n += r; return n; } }
+    /// <summary>What the ranks bought so far add to this skill.</summary>
+    public SkillGain Gain(string node) { int r = Rank(node); if (r > 0) foreach (var n in Nodes) if (n.Id.Value == node) return n.Gain?.Times(r) ?? SkillGain.None; return SkillGain.None; }
+    /// <summary>What one more rank brings, in words, or "" where the skill does not say.</summary>
+    public string PerRank(SkillNodeDef n)
+    {
+        string key = n.NameKey + ".rank", t = _content.Text(key); if (n.Gain is not { } g || t == key) return "";
+        static string P(float share) => MathF.Round(share * 100).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return t.Replace("{power}", P(g.Power), StringComparison.Ordinal).Replace("{cooldown}", P(g.Cooldown), StringComparison.Ordinal).Replace("{time}", P(g.Time), StringComparison.Ordinal).Replace("{reach}", P(g.Reach), StringComparison.Ordinal);
+    }
+    /// <summary>The specialisation chosen, or null.</summary>
+    public SkillNodeDef? Path { get { foreach (var n in Nodes) if (n.Column == SkillColumn.Path && Rank(n.Id) > 0) return n; return null; } }
+    /// <summary>Points spent. A specialisation costs none.</summary>
+    public int Spent { get { int n = 0; foreach (var (id, r) in _ranks) if (!id.StartsWith("path.", StringComparison.Ordinal)) n += r; return n; } }
     public int Left(int level) => Math.Max(0, Formulas.SkillPoints(level) - Spent);
 
     /// <summary>What a locked node still needs, or null when it is open.</summary>
@@ -33,6 +46,7 @@ public sealed class SkillBook
         if (!n.Works) return "Coming later";
         if (level < n.UnlockLevel) return $"Level {n.UnlockLevel}";
         if (n.NeedsNode is { } other && Rank(other) < n.NeedsRank) return $"Needs {_content.Text(_content.Get<SkillNodeDef>(other).NameKey)} {n.NeedsRank}";
+        if (n.Column == SkillColumn.Path && Path is { } chosen && chosen != n) return $"You chose {_content.Text(chosen.NameKey)}";
         return null;
     }
 
@@ -41,7 +55,8 @@ public sealed class SkillBook
     {
         if (!Nodes.Contains(n)) return "Another class's skill";
         if (Needs(n, level) is { } needs) return needs;
-        if (Rank(n.Id) >= n.MaxRank) return "As good as it gets";
+        if (Rank(n.Id) >= n.MaxRank) return n.Column == SkillColumn.Path ? "Chosen" : "As good as it gets";
+        if (n.Column == SkillColumn.Path) return null;
         return Left(level) < 1 ? "No skill points left" : null;
     }
 
