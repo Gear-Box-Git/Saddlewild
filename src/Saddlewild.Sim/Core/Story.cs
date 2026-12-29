@@ -17,6 +17,7 @@ public static class Story
 
     static void Fill(SimWorld w, bool snare)
     {
+        w.AddPatchesFromData();
         w.AddWildFromData();
         w.AddPacksFromData();                                // the clover by the camp holds the first fight
         if (snare) { var glade = w.Context.Content.Get<World.LocationDef>(new("location.ember_glade")).Centre; RescueField.Place(w, glade.X, glade.Y, 2); }

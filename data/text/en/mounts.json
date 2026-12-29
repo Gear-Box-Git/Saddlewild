@@ -6,5 +6,6 @@
   {"id": "mount.kind.swimmer", "text": "Swimmer"},
   {"id": "skill.shell_wall", "text": "Shell Wall"},
   {"id": "forage.lantern_lily", "text": "lantern lily"},
-  {"id": "forage.ember_pepper", "text": "ember pepper"}
+  {"id": "forage.ember_pepper", "text": "ember pepper"},
+  {"id": "forage.lantern_lily.pick", "text": "Pick lantern lilies"}
 ] }

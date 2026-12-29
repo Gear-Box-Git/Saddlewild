@@ -47,10 +47,12 @@ public static class HeroStats
         return new(damage, copper, speed, handling, mounted, armour, health, mending, breath);
     }
 
-    /// <summary>Call after anything that changes level or gear. Keeps the share of health the hero had.</summary>
+    static HeroGear Fed(HeroGear g, MealEffect? m) => m is null ? g : g with { Health = g.Health + m.Health, Armour = g.Armour + m.Armour, Mending = g.Mending + m.Mending, Breath = g.Breath + m.Breath };
+
+    /// <summary>Call after anything that changes level, gear or meal. Keeps the share of health the hero had.</summary>
     public static void Refresh(Hero h)
     {
-        if (h.Items is { } items) { h.Gear = GearOf(items, h.Level); h.Look = LookOf(items, h.Look); h.Armour = h.Gear.Armour; }
+        if (h.Items is { } items) { h.Gear = Fed(GearOf(items, h.Level), h.Meal?.Meal); h.Look = LookOf(items, h.Look); h.Armour = h.Gear.Armour; }
         int most = (int)MathF.Round(Formulas.PlayerHealth(h.Level) * (1 + h.Gear.Health)); if (most == h.MaxHealth) return;
         h.Health = h.Health <= 0 ? 0 : Math.Clamp((int)Math.Round((double)h.Health / h.MaxHealth * most), 1, most); h.MaxHealth = most;
     }

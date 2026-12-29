@@ -196,6 +196,7 @@ public sealed partial class FieldGame : Node3D
         if (_tour.StartsWith("cliff", StringComparison.Ordinal)) input = Climbing();
         if (_tour.StartsWith("chest", StringComparison.Ordinal)) input = new(_world.Context.Tick, _world.Context.Tick is > 150 and < 156 ? Buttons.Interact : 0, default, _camera.Yaw, 0);
         if (_story) input = Hold(input);
+        Pressing(input);
         _session.Step(input); if (_session.State == SessionState.Ended) return;
         Sync();
         foreach (var e in _world.Events) { See(e); _sea.See(e); _taming.See(e); _treasure.See(e); _flight.See(e); HearTrade(e); if (_story) Hear(e); }
@@ -369,6 +370,7 @@ public sealed partial class FieldGame : Node3D
     static bool Winged(Hero h) => h.Riding is { Kind.Wingbeats: > 0 };
     void Prompts()
     {
+        Craft();
         (_hud.Prompt, _hud.Prompt2, _hud.PromptButton, _hud.PromptButton2) = (null, null, 0, 0); void Show(string a, Buttons b, string? c = null, Buttons d = 0) => (_hud.Prompt, _hud.PromptButton, _hud.Prompt2, _hud.PromptButton2) = (a, b, c, d);
         bool ride = _hero.Riding is not null; _input.HoldInteracts = !_hero.Alive;
         if (!_hero.Alive) { if (_hero.Help > 0) Show("Hold on, you are being helped up", 0); else if (_hero.DownLeft > 0) Show($"A friend can help you up. {MathF.Ceiling(_hero.DownLeft):0}", 0, "Hold to go to the campfire", Buttons.Interact); return; }
@@ -379,6 +381,7 @@ public sealed partial class FieldGame : Node3D
         if (Humming(_hero)) Show("Keep still", 0); else if ((CalmPrompt() ?? _taming.Prompt() ?? _treasure.Prompt()) is { } offer) Show(offer, Buttons.Interact); else if (SecondSeat.Near(_world.Context, _hero) is { Owner: { } friend }) Show($"Ride with {friend.Name}", Buttons.Interact); else if (Seaside(ride) is { } sea) Show(sea.Say, sea.Press, sea.Also, sea.Press2); else if (!ride && _calls < 1 && _hero.Companion is not null) Show($"Whistle for your {_hero.Companion.Kind.Kind}", Buttons.Whistle); else if (Winged(_hero) && _flight.Drops < 2 && FoeNear() && _world.Kits.Of(_hero.Riding!).Ready(_hero.Riding!)) Show("Look at one and drop, talons first", Buttons.Dodge); else if (ride && _hero is { Seat: 0, Riding.Kind.Kind: MountKind.Emberjack or MountKind.Cragram } && _charges < 2 && Untaught("saddle_hit") && FoeNear()) Show(_hero.Riding is { Kind.Kind: MountKind.Cragram } ? "Headbutt the strongest one" : "Charge through the snappers", Buttons.Dodge); else if (_climbs < 2 && Untaught("climb") && CliffAhead()) Show("Run into the cliff to climb it", 0); else if (Winged(_hero) && _flight.Beats < 3) Show("Beat your wings", Buttons.Jump); else if (ride && _leaps < 2 && Untaught("leap_off") && FoeNear()) Show("Leap off into a heavy hit", Buttons.Skill2, "Swing from the saddle", Buttons.Attack);
         else if (!ride && _leaps > 0 && _calls < 3 && _hero.Companion is not null && _fight < .1f) Show("Whistle, even while running", Buttons.Whistle); else if (!ride && _swings < 4 && _fight > .5f) Show("Attack", Buttons.Attack, "Dodge", Buttons.Dodge);
         else if (_hero.Health < _hero.MaxHealth * .4f && _hero.Potions > 0) Show("Drink a potion", Buttons.Potion);
+        else if (Maker() is { } make) { Show(make, Buttons.Interact); _offered = _bot is null && _reader is null; }
     }
 
     int _dives, _walls;

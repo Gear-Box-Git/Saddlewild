@@ -1,0 +1,8 @@
+{ "kind": "recipe", "items": [
+  {"id": "recipe.meal.bell_cap_stew", "at": "Campfire", "makes": "meal.bell_cap_stew", "needs": [{"item": "food.bell_cap", "count": 2}, {"item": "food.wild_barley", "count": 1}]},
+  {"id": "recipe.meal.duskberry_cake", "at": "Campfire", "makes": "meal.duskberry_cake", "needs": [{"item": "food.duskberry", "count": 2}, {"item": "food.wild_barley", "count": 1}]},
+  {"id": "recipe.meal.redleaf_broth", "at": "Campfire", "makes": "meal.redleaf_broth", "needs": [{"item": "food.redleaf", "count": 2}, {"item": "food.bell_cap", "count": 1}]},
+  {"id": "recipe.meal.pepper_skewers", "at": "Campfire", "makes": "meal.pepper_skewers", "needs": [{"item": "food.ember_pepper", "count": 2}, {"item": "food.bell_cap", "count": 1}]},
+  {"id": "recipe.meal.riders_supper", "at": "Campfire", "makes": "meal.riders_supper", "minLevel": 5, "needs": [{"item": "food.bell_cap", "count": 2}, {"item": "food.duskberry", "count": 2}, {"item": "food.wild_barley", "count": 2}, {"item": "food.redleaf", "count": 1}, {"item": "food.ember_pepper", "count": 1}]},
+  {"id": "recipe.potion.red", "at": "Campfire", "makes": "potion.red", "needs": [{"item": "food.redleaf", "count": 2}, {"item": "food.duskberry", "count": 1}]}
+] }

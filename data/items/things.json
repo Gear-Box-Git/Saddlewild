@@ -8,5 +8,14 @@
   {"id": "food.ember_pepper", "nameKey": "item.food.ember_pepper", "kind": "Food", "stack": 999},
   {"id": "food.frost_moss", "nameKey": "item.food.frost_moss", "kind": "Food", "stack": 999},
   {"id": "food.lantern_lily", "nameKey": "item.food.lantern_lily", "kind": "Food", "stack": 999},
-  {"id": "food.moonmoth", "nameKey": "item.food.moonmoth", "kind": "Food", "stack": 999}
+  {"id": "food.moonmoth", "nameKey": "item.food.moonmoth", "kind": "Food", "stack": 999},
+  {"id": "food.bell_cap", "nameKey": "item.food.bell_cap", "kind": "Food", "stack": 999},
+  {"id": "food.duskberry", "nameKey": "item.food.duskberry", "kind": "Food", "stack": 999},
+  {"id": "food.wild_barley", "nameKey": "item.food.wild_barley", "kind": "Food", "stack": 999},
+  {"id": "food.redleaf", "nameKey": "item.food.redleaf", "kind": "Food", "stack": 999},
+  {"id": "meal.bell_cap_stew", "nameKey": "item.meal.bell_cap_stew", "kind": "Meal", "stack": 99, "meal": {"minutes": 12, "health": 0.08}},
+  {"id": "meal.redleaf_broth", "nameKey": "item.meal.redleaf_broth", "kind": "Meal", "stack": 99, "meal": {"minutes": 12, "armour": 8}},
+  {"id": "meal.duskberry_cake", "nameKey": "item.meal.duskberry_cake", "kind": "Meal", "stack": 99, "meal": {"minutes": 12, "mending": 0.3}},
+  {"id": "meal.pepper_skewers", "nameKey": "item.meal.pepper_skewers", "kind": "Meal", "stack": 99, "meal": {"minutes": 12, "breath": 0.12}},
+  {"id": "meal.riders_supper", "nameKey": "item.meal.riders_supper", "kind": "Meal", "stack": 99, "meal": {"minutes": 20, "health": 0.06, "armour": 6, "mending": 0.15, "breath": 0.08}}
 ] }

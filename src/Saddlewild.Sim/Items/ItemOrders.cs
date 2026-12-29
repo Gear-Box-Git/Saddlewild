@@ -17,3 +17,7 @@ public sealed record PutInChest(Guid Item) : ItemOrder;
 public sealed record BreakDown(Guid Item) : ItemOrder;
 /// <summary>Spends scrap to bring gear up to the hero's level.</summary>
 public sealed record Temper(Guid Item) : ItemOrder;
+/// <summary>Cooks at the campfire, or has a smith make something, by recipe.</summary>
+public sealed record Make(ContentId Recipe) : ItemOrder;
+/// <summary>Eats a meal from the bag. It takes the place of the last one.</summary>
+public sealed record Eat(ContentId Meal) : ItemOrder;

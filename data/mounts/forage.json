@@ -1,4 +1,8 @@
 { "kind": "forage", "items": [
   { "id": "forage.ember_pepper", "food": "food.ember_pepper", "count": 2 },
-  { "id": "forage.lantern_lily", "food": "food.lantern_lily", "count": 2 }
+  { "id": "forage.lantern_lily", "food": "food.lantern_lily", "count": 2 },
+  { "id": "forage.bell_cap", "food": "food.bell_cap", "count": 2 },
+  { "id": "forage.duskberry", "food": "food.duskberry", "count": 2 },
+  { "id": "forage.wild_barley", "food": "food.wild_barley", "count": 2 },
+  { "id": "forage.redleaf", "food": "food.redleaf", "count": 2 }
 ] }

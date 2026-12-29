@@ -265,6 +265,17 @@ public class PartyTests(ITestOutputHelper say)
         Assert.All(all, c => Assert.Equal("Done.", c.Ended)); foreach (var c in all) c.Dispose();
     }
 
+    /// <summary>A guest picks, cooks and eats at 150 ms over a line that drops messages. Both sides end with the same things, and only the cook is fed.</summary>
+    [Fact] public void AGuestCooksAndEats()
+    {
+        bool press = false; using var p = new Party(2, 150, 0, 0.05f, packs: false); p.Script = c => new(0, press && c == p.Clients[0] ? Buttons.Interact : 0, default, 0, 0); p.Run(3); var c = p.Clients[0]; var h = p.OnHost(c); var other = p.OnHost(p.Clients[1]);
+        ContentId cap = new("food.bell_cap"), stew = new("meal.bell_cap_stew"); h.Items!.Add(new ContentId("food.wild_barley"), 1); p.World.AddForage("forage.bell_cap", h.Feet.X + 1, h.Feet.Z); p.Run(1); int before = c.Me!.MaxHealth, others = other.MaxHealth;
+        press = true; p.Run(0.1f); press = false; p.Run(1); Assert.Equal((2, 2), (h.Items.Count(cap), c.Me.Items!.Count(cap)));
+        c.Do(new Make(new("recipe.meal.bell_cap_stew"))); Assert.Equal((0, 1), (c.Me.Items.Count(cap), c.Me.Items.Count(stew))); p.Run(1); Assert.Equal((0, 1, 0, 1), (h.Items.Count(cap), h.Items.Count(stew), c.Me.Items.Count(cap), c.Me.Items.Count(stew)));
+        c.Do(new Eat(stew)); p.Run(1); Assert.Equal((0, 0), (h.Items.Count(stew), c.Me.Items.Count(stew))); Assert.Equal((stew, stew), (h.Meal!.Id, c.Me.Meal!.Id)); Assert.InRange(c.Me.MealLeft - h.MealLeft, 0, 1); Assert.True(c.Me.MaxHealth > before); Assert.Equal(h.MaxHealth, c.Me.MaxHealth); Assert.Equal(others, other.MaxHealth); Assert.Null(other.Meal);
+        c.Do(new Make(new("recipe.gear.head.cap"))); p.Run(1); Assert.Equal(h.Items.Bag.Count, c.Me.Items.Bag.Count); h.MealLeft = .1f; p.Run(1); Assert.Null(c.Me.Meal); Assert.Equal(before, c.Me.MaxHealth);
+    }
+
     [Fact] public void AGuestOpensAChestForThemselves()
     {
         bool press = false; using var p = new Party(2, 150, 0, 0.02f, packs: false); p.Script = c => new(0, press && c == p.Clients[0] ? Buttons.Interact : 0, default, 0, 0); p.Run(3); var (a, b) = (p.OnHost(p.Clients[0]), p.OnHost(p.Clients[1])); var t = p.World.Treasure.All[0]; var at = p.World.Treasure.PlaceOf(p.World.Context, t);
