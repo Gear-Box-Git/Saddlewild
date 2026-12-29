@@ -15,6 +15,7 @@
   {"id": "spot.marrow_ford.paddock", "location": "location.marrow_ford", "kind": "Person", "centre": [-165, 30.8], "yaw": 0},
   {"id": "spot.marrow_ford.south_house", "location": "location.marrow_ford", "kind": "Person", "centre": [-147.5, 33], "yaw": 0},
   {"id": "spot.marrow_ford.north_gate", "location": "location.marrow_ford", "kind": "Person", "centre": [-153, -46], "yaw": 0},
+  {"id": "spot.odiles_tower.door", "location": "location.odiles_tower", "kind": "Person", "centre": [-47, 139.5], "yaw": 180},
   {"id": "spot.old_mill.door", "location": "location.old_mill", "kind": "Person", "centre": [-297, 61], "yaw": 0},
   {"id": "spot.snapper_hollow.eggs", "location": "location.snapper_hollow", "kind": "Chest", "centre": [52, -353], "yaw": 90},
   {"id": "spot.snapper_hollow.ledge", "location": "location.snapper_hollow", "kind": "Chest", "centre": [-14, -358], "yaw": -90},

@@ -18,7 +18,7 @@ public static class FirstField
             w.AddPack(-46, -66, 9, b, s, s, p);
             w.AddPack(-70, 30, 9, s, s, s, p, p);
             w.AddPack(-14, 66, 10, b, s, s, s, p);
-            w.AddPacksFromData();
+            w.AddPacksFromData(d => d.Location.Value != "location.clover_rest");       // the field has its own, above
         }
         return (w, h, m);
     }

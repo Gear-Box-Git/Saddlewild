@@ -78,7 +78,7 @@ public sealed partial class EnemySystem
             switch (a.Style)
             {
                 case AttackStyle.Rings:
-                    ctx.Rings.Add(new() { At = e.Feet, Speed = a.Speed, Reach = e.HalfWidth, Most = a.Range + e.HalfWidth, Power = Damage(e, a), Knock = a.Knock, From = e.Id }); ctx.Events.Add(new RingLaid(ctx.Tick, e.Feet, a.Speed, a.Range + e.HalfWidth)); break;
+                    ctx.Rings.Add(new() { At = e.Feet, Speed = a.Speed, Reach = e.HalfWidth, Most = a.Range + e.HalfWidth, Power = Damage(e, a), Knock = a.Knock, From = e.Id }); ctx.Events.Add(new RingLaid(ctx.Tick, e.Feet, e.HalfWidth, a.Speed, a.Range + e.HalfWidth)); break;
                 case AttackStyle.Volley: Lob(ctx, e, a, t, n); break;
                 case AttackStyle.Call: Answer(ctx, e, a.Calls![n % a.Calls.Count], n, a.Count); break;
             }

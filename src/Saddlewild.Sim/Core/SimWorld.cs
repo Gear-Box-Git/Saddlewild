@@ -64,9 +64,9 @@ public sealed class SimWorld
         var p = new PackSpawn { At = OnGround(x, z), Level = level, Members = members, Id = _packs.Count + 1 }; _packs.Add(p); Fill(p);
     }
     /// <summary>Adds every pack in data/world. They sleep until a hero comes near.</summary>
-    public void AddPacksFromData()
+    public void AddPacksFromData(Func<PackDef, bool>? which = null)
     {
-        foreach (var d in Context.Content.All<PackDef>()) _packs.Add(new PackSpawn { At = OnGround(d.Centre.X, d.Centre.Y), Level = d.Level, Members = d.Members, Id = _packs.Count + 1, Def = d, Again = d.Again, Asleep = true, Empty = float.MaxValue });
+        foreach (var d in Context.Content.All<PackDef>()) if (which?.Invoke(d) ?? true) _packs.Add(new PackSpawn { At = OnGround(d.Centre.X, d.Centre.Y), Level = d.Level, Members = d.Members, Id = _packs.Count + 1, Def = d, Again = d.Again, Asleep = true, Empty = float.MaxValue });
     }
     /// <summary>The number creatures of a pack from data carry in Enemy.Pack.</summary>
     public int PackNumber(string id) => _packs.Find(p => p.Def?.Id.Value == id)?.Id ?? 0;

@@ -1,8 +1,11 @@
 { "kind": "pack", "items": [
+  {"id": "pack.clover_rest.1", "location": "location.clover_rest", "centre": [6, -26], "level": 1, "members": ["enemy.snapper", "enemy.snapper"]},
+  {"id": "pack.clover_rest.2", "location": "location.clover_rest", "centre": [-22, -30], "level": 1, "members": ["enemy.snapper", "enemy.snapper"]},
+  {"id": "pack.clover_rest.3", "location": "location.clover_rest", "centre": [38, -34], "level": 2, "members": ["enemy.snapper", "enemy.snapper", "enemy.snapper"]},
   {"id": "pack.odiles_tower.1", "location": "location.odiles_tower", "centre": [-66, 116], "level": 1, "members": ["enemy.snapper", "enemy.snapper"]},
   {"id": "pack.odiles_tower.2", "location": "location.odiles_tower", "centre": [-36, 146], "level": 2, "members": ["enemy.snapper", "enemy.snapper", "enemy.snapper"]},
   {"id": "pack.ember_glade.1", "location": "location.ember_glade", "centre": [174, 74], "level": 2, "members": ["enemy.snapper", "enemy.snapper"]},
-  {"id": "pack.ember_glade.2", "location": "location.ember_glade", "centre": [206, 48], "level": 3, "members": ["enemy.snapper", "enemy.snapper", "enemy.snapper_spitter"]},
+  {"id": "pack.ember_glade.2", "location": "location.ember_glade", "centre": [206, 48], "level": 2, "members": ["enemy.snapper", "enemy.snapper", "enemy.snapper_spitter"]},
   {"id": "pack.old_mill.1", "location": "location.old_mill", "centre": [-320, 44], "level": 2, "members": ["enemy.snapper", "enemy.snapper", "enemy.snapper"]},
   {"id": "pack.old_mill.2", "location": "location.old_mill", "centre": [-280, 88], "level": 3, "members": ["enemy.snapper", "enemy.snapper_spitter", "enemy.snapper"]},
   {"id": "pack.pinkstripe_den.1", "location": "location.pinkstripe_den", "centre": [190, -46], "level": 3, "members": ["enemy.snapper", "enemy.snapper", "enemy.snapper"]},
