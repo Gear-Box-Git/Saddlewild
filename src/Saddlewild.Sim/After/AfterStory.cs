@@ -44,11 +44,24 @@ public sealed class AfterView
     /// <summary>Where the last bell was answered from.</summary>
     public Vector3? Answer { get; private set; }
 
+    /// <summary>The next silent bell for this hero: the one that answered, or else the nearest.</summary>
+    public World.FarSite? Seek(World.VoxelWorld terrain, Hero h)
+    {
+        if ((terrain.Generator as World.ReachGenerator)?.Layout(terrain.Seed).Far is not { } land) return null;
+        bool Silent(World.FarSite s) => s.Kind == World.FarSiteKind.Bell && At(s.CellX, s.CellZ) is not { Phase: FarPhase.Done };
+        if (Answer is { } a && World.FarLand.Holds(a.X)) { var (x, z) = World.FarLand.CellAt(a.X, a.Z); var s = land.SiteOf(x, z); if (Silent(s) && Vector2.Distance(s.Centre, new(h.Feet.X, h.Feet.Z)) < 1600) return s; }
+        World.FarSite? best = null; float least = float.MaxValue; var (cx, cz) = World.FarLand.CellAt(h.Feet.X, h.Feet.Z);
+        for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) if (cx + i >= 0 && land.SiteOf(cx + i, cz + j) is var s && Silent(s) && Vector2.Distance(s.Centre, new(h.Feet.X, h.Feet.Z)) is var d && d < least) (least, best) = (d, s);
+        return best;
+    }
+
     public ContentId? Race { get; private set; }
     public uint Go { get; private set; }
     public int Gate { get; private set; }
 
     public ReplayTold? Replay { get; private set; }
+    /// <summary>When it was last heard of. A guest who walks far away stops hearing.</summary>
+    public uint ReplayHeard { get; private set; }
 
     public void Hear(ISimEvent e, EntityId me)
     {
@@ -60,7 +73,7 @@ public sealed class AfterView
             case RaceGate g when g.Hero == me: Gate = g.Passed; break;
             case RaceFinished f when f.Hero == me: Race = null; break;
             case RaceLeft l when l.Hero == me: Race = null; break;
-            case ReplayTold r: Replay = r; break;
+            case ReplayTold r: (Replay, ReplayHeard) = (r, r.Tick); break;
             case ReplayEnded: Replay = null; break;
         }
     }

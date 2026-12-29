@@ -33,7 +33,7 @@ public sealed partial class FieldGame
     {
         if (boss is not null) { string own = boss.Def.Value["enemy.".Length..]; return _sound.HasTheme(own) ? own : "mother_snapper"; }
         if (--_heardIn < 0) { _heardIn = 60; if (_world.Terrain.Generator is ReachGenerator g) _region = g.RegionAt(_world.Terrain.Seed, _hero.Feet.X, _hero.Feet.Z); }
-        string here = _region switch { Region.Fernreach => "fernreach", Region.Rustlands => "rustlands", Region.BelltideSea => "belltide", Region.Whitehorn => "whitehorn", Region.CopperholdKeep => "copperhold", _ => "marrow_ford" };
+        string here = _region switch { Region.Fernreach => "fernreach", Region.Rustlands => "rustlands", Region.BelltideSea => "belltide", Region.Whitehorn => "whitehorn", Region.CopperholdKeep => "copperhold", Region.FarReach => "far_reach", _ => "marrow_ford" };
         return _sound.HasTheme(here) ? here : "marrow_ford";
     }
     int _heardIn; Region _region;

@@ -490,6 +490,51 @@
    "tell": 0.0,
    "caption": "[Emberjack pants]"
   },
+  "far.answer": {
+   "files": [
+    "sfx/far.answer.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[another bell answers, far away]"
+  },
+  "far.bell": {
+   "files": [
+    "sfx/far.bell.1.ogg",
+    "sfx/far.bell.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 160,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[an old bell wakes]"
+  },
+  "far.hoard": {
+   "files": [
+    "sfx/far.hoard.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0,
+   "range": 80,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[a hoard is free]"
+  },
+  "far.wave": {
+   "files": [
+    "sfx/far.wave.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 120,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[something heard it]"
+  },
   "fire.trail": {
    "files": [
     "sfx/fire.trail.1.ogg"
@@ -1257,6 +1302,75 @@
    "loop": false,
    "tell": 0.0,
    "caption": "[Pondback needs air]"
+  },
+  "race.count": {
+   "files": [
+    "sfx/race.count.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[count]"
+  },
+  "race.gate": {
+   "files": [
+    "sfx/race.gate.1.ogg",
+    "sfx/race.gate.2.ogg",
+    "sfx/race.gate.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[gate]"
+  },
+  "race.go": {
+   "files": [
+    "sfx/race.go.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the horn: go]"
+  },
+  "race.home": {
+   "files": [
+    "sfx/race.home.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[over the line]"
+  },
+  "race.medal": {
+   "files": [
+    "sfx/race.medal.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fanfare]"
+  },
+  "race.rival": {
+   "files": [
+    "sfx/race.rival.1.ogg",
+    "sfx/race.rival.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[a rider goes by]"
   },
   "shell.block": {
    "files": [
@@ -2532,6 +2646,17 @@
    "seconds": 73.84615384615384,
    "beatsPerMinute": 104,
    "beatsPerBar": 4
+  },
+  "far_reach": {
+   "layers": {
+    "bed": "music/far_reach.bed.ogg",
+    "lead": "music/far_reach.lead.ogg",
+    "ride": "music/far_reach.ride.ogg",
+    "fight": "music/far_reach.fight.ogg"
+   },
+   "seconds": 66.20689655172414,
+   "beatsPerMinute": 58,
+   "beatsPerBar": 2
   },
   "hollow_toll": {
    "layers": {

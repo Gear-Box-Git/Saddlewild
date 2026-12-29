@@ -35,12 +35,14 @@ public sealed class RaceCourse
     public IReadOnlyList<float> Along { get; }
     public IReadOnlyList<float> GateAlong { get; }
     public float Length => Along[^1];
-    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World.VoxelWorld, Dictionary<ContentId, RaceCourse>> Laid = [];
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World.VoxelWorld, Dictionary<ContentId, Task<RaceCourse>>> Laid = [];
 
-    public static RaceCourse Of(World.VoxelWorld land, IContentDb content, RaceDef def)
+    /// <summary>Lays a course out in the background, on a copy of the land, because looking at a kilometre of ground takes longer than a frame.</summary>
+    public static Task<RaceCourse> Prepare(World.VoxelWorld land, IContentDb content, RaceDef def)
     {
-        var known = Laid.GetOrCreateValue(land); if (!known.TryGetValue(def.Id, out var c)) known[def.Id] = c = new(land, content, def); return c;
+        var known = Laid.GetOrCreateValue(land); lock (known) { if (!known.TryGetValue(def.Id, out var c)) known[def.Id] = c = Task.Run(() => new RaceCourse(new(land.Generator, land.Seed, land.WaterLevel), content, def)); return c; }
     }
+    public static RaceCourse Of(World.VoxelWorld land, IContentDb content, RaceDef def) => Prepare(land, content, def).GetAwaiter().GetResult();
 
     RaceCourse(World.VoxelWorld land, IContentDb content, RaceDef def)
     {
@@ -147,7 +149,7 @@ public sealed class RaceSystem(IContentDb content) : ISimSystem
     void Call(SimContext ctx, Hero by, RaceDef race)
     {
         if (_out.Exists(r => r.Hero == by && ctx.Tick < r.In.Go)) return;                    // already counting
-        var heat = new Heat { Def = race, Go = ctx.Tick + (uint)(CountSeconds * SimConst.TicksPerSecond) };
+        if (ctx.World is World.VoxelWorld land) RaceCourse.Prepare(land, ctx.Content, race); var heat = new Heat { Def = race, Go = ctx.Tick + (uint)(CountSeconds * SimConst.TicksPerSecond) };
         foreach (var a in ctx.Actors)
             if (a is Hero { Alive: true, Riding: not null, Seat: 0 } h && (h == by || Vector3.Distance(h.Feet, by.Feet) < Together && !_out.Exists(r => r.Hero == h)))
             { _out.RemoveAll(r => r.Hero == h); _out.Add(new() { Hero = h, In = heat }); ctx.Events.Add(new RaceCalled(ctx.Tick, h.Id, race.Id, heat.Go)); }
