@@ -90,10 +90,10 @@ for id, s in SOUNDS.items():
     tone_of[id] = np.mean([centroid(x) for x in takes])
 
 friend = min(v for k, v in tone_of.items() if k.startswith("emberjack.") and k != "emberjack.idle")
-foe = max(tone_of[k] for k in ("snapper.alert", "snapper.windup", "bruiser.windup", "snapper.idle", "mother.alert", "mother.windup", "mother.rear"))
+foe = max(tone_of[k] for k in ("snapper.alert", "snapper.windup", "bruiser.windup", "snapper.idle", "mother.alert", "mother.windup", "mother.rear", "hare.alert", "hare.windup", "hare.drum", "boar.alert", "boar.windup", "boar.scrape", "bandit.alert", "bandit.windup", "bandit.vault"))
 ram = min(v for k, v in tone_of.items() if k.startswith("cragram.") and k.split(".")[1] in ("happy", "answer", "hurt", "retreat"))
-need(ram > foe, f"Cragram ({ram:.0f} Hz) and snappers ({foe:.0f} Hz) overlap in tone")
-need(friend > foe, f"Emberjack ({friend:.0f} Hz) and snappers ({foe:.0f} Hz) overlap in tone")
+need(ram > foe, f"Cragram ({ram:.0f} Hz) and foes ({foe:.0f} Hz) overlap in tone")
+need(friend > foe, f"Emberjack ({friend:.0f} Hz) and foes ({foe:.0f} Hz) overlap in tone")
 
 for source in THEMES:
     theme = next(iter(source.MANIFEST))

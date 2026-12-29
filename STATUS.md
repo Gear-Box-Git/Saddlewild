@@ -70,8 +70,9 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 | Everything else | First playable field, until this table says otherwise |
 
 ## Not proven
-- Whether Mother Snapper is fun. Scripted Wardens of her level win in 2 to 6 minutes when careful and lose when careless. Only the Warden has been tried against her, because the other classes are not in yet.
-- Hare Warren, Bandit Weir and Reedbank Camp hold snappers until hares, boars and bandits exist.
+- Whether Mother Snapper is fun. Scripted Wardens of her level win in 2 to 6 minutes when careful and lose when careless. All four classes can win with scripted players; Fletcher and Stormhand find her hardest on foot.
+- Calming. Fraught hares and boars are marked as creatures that can be calmed, but for now they can only be fought.
+- Whether the hares, boars and bandits are fun. Scripted Wardens of the right level have beaten their packs, on foot and mounted; nobody has fought them by hand.
 - How taming feels in the hand. Scripted players finish it in 10 to 28 seconds; nobody has judged whether that is tense or slow.
 - How the land feels to ride, and whether the change between rings catches the eye in motion. Only still pictures have been looked at.
 - Online play between two houses. It has run between separate programs on one machine, over a relay that delays and drops messages.
