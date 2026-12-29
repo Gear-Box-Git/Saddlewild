@@ -128,10 +128,10 @@ public sealed class SaveTests : IDisposable
 
     [Fact] public void AHeroReturnsAsTheyLeft()
     {
-        var home = Guid.NewGuid(); var (w, h, _) = FirstField.Create(packs: false); h.Level = 5; h.Xp = 77; h.Potions = 1; h.Facts.Add("talked.npc.mara", 1); h.Tracked = "quest.main.1"; h.Place(w.OnGround(12, 9), 1); for (int i = 0; i < 30; i++) w.Step();
+        var home = Guid.NewGuid(); var (w, h, _) = FirstField.Create(packs: false); h.Level = 5; h.Xp = 77; h.Potions = 1; h.Facts.Add("talked.npc.mara", 1); h.Place(w.OnGround(12, 9), 1); for (int i = 0; i < 30; i++) w.Step(); h.Tracked = "quest.other";
         var s = HeroSave.Capture(h, Full(), home, 60); Assert.Equal("Biscuit", s.Stable[0].Name);
         var (w2, h2, _) = FirstField.Create(packs: false); HeroSave.Apply(h2, s, w2, home);
-        Assert.Equal((5, 77L, 1, 1, "quest.main.1"), (h2.Level, h2.Xp, h2.Potions, h2.Facts.Get("talked.npc.mara"), h2.Tracked)); Assert.True(Vector3.Distance(h.Feet, h2.Feet) < 0.01f); Assert.Equal(h2.MaxHealth, h2.Health);
+        Assert.Equal((5, h.Xp, 1, 1, "quest.other"), (h2.Level, h2.Xp, h2.Potions, h2.Facts.Get("talked.npc.mara"), h2.Tracked)); Assert.True(Vector3.Distance(h.Feet, h2.Feet) < 0.01f); Assert.Equal(h2.MaxHealth, h2.Health);
         var (w3, h3, _) = FirstField.Create(packs: false); var start = h3.Feet; HeroSave.Apply(h3, s, w3, Guid.NewGuid()); Assert.Equal(start, h3.Feet);
         foreach (var odd in new[] { new Vector3(float.NaN, 0, 0), new(9e9f, 0, 0), h.Feet - new Vector3(0, 5, 0), h.Feet + new Vector3(0, 40, 0) })
         {

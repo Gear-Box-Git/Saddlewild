@@ -47,6 +47,9 @@ public sealed class Hero : Actor
     public readonly Quests.FactBook Facts = new();
     /// <summary>Which character file this is, and the quest pinned to the screen, or "".</summary>
     public Guid Character; public string Tracked = "";
+    public Quests.TalkPlace Talk;
+    /// <summary>True for the one tick the button is pressed. Whichever system uses the press sets it back.</summary>
+    public bool Interact;
     public float DamageBonus => RallyLeft > 0 ? 1.2f : 1f;
     public bool Bracing => Action.Def is { } d && d.Id.Value == "skill.brace" && Action.Phase == ActionPhase.Active;
 }

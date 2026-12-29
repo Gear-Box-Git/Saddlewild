@@ -44,6 +44,7 @@ public sealed class HeroSystem : ISimSystem
         if (h.BufferLeft <= 0) h.Buffered = 0;
         if ((pressed & Buttons.Whistle) != 0) Whistle(ctx, h);
         if ((pressed & Buttons.Potion) != 0) Drink(ctx, h);
+        h.Interact = (pressed & Buttons.Interact) != 0;
 
         if (h.Riding is null) OnFoot(ctx, h, held); else Mounted(ctx, h);
         RunAction(ctx, h, held);
