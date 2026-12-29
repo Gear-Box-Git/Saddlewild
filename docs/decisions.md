@@ -47,6 +47,8 @@ Newest first. Each entry says what was decided and why.
 - **2026-12-29. Snapper Hollow is open to the sky.** Rival: a closed cave. The camera sits several metres behind a mount, and low roofs would press it into the ground. Daylight also shows her warnings.
 - **2026-12-29. Packs sleep until someone is within 115 m.** The valley would otherwise think for eighty creatures nobody can see.
 - **2026-12-29. Leave her for long enough and she starts afresh, whole.** Otherwise she could be worn down over many deaths.
+- **2026-12-29. Meals never add damage.** Rival: food that hits harder, which every fight would then have to be balanced around. A meal gives comfort instead, and skipping it costs nobody a fight.
+- **2026-12-29. Every recipe is known from the start, and says what it lacks.** Rival: recipes to find. Finding suits a larger list; six dishes read better as a menu to gather for.
 - **2026-12-29. A treasure chest is full for every player, once.** Rival: chests that refill, which turn exploring into a round to repeat. Its gear follows the hero's level within the levels of the place, so coming back later is not a waste.
 - **2026-12-29. A weapon follows its owner's level, losing 4% for each level it is behind and never more than 20%.** Rival: power from the weapon's own level alone, as the brief's formula could be read. A weapon three levels old would then lose 29%, and one built cube by cube would be thrown away within the hour. Scrap tempers gear back up to its owner's level.
 - **2026-12-29. Rarity adds at most 8% weapon damage. Rare gear and better also has one to three gifts, none of them plain damage.** With 40% from cubes as well, more would push kill times under the brief's 3 seconds.

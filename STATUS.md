@@ -6,7 +6,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 
 ## Works
 - Rules (`src/Saddlewild.Sim`): terrain, collision, walking, riding, Charge, Leap Off, whistle, four classes with four skills each on foot and riding, three enemies, experience, defeat and rescue. `SimWorld.Step` is the loop; everything drives that one class.
-- Taming (`Sim/Mounts`): wild and snared mounts, bushes, trust, and what a mount does when hurt or stuck. `SimWorld.AddWild`, `AddRescue` and `AddForage` place them; `RescueField` sets up a whole rescue. A new kind of mount needs a row in `data/mounts` in each of `mounts`, `taming` and `forage`, a `tuning.ride` row, and models for the animal, its bush and its food.
+- Taming (`Sim/Mounts`): wild and snared mounts, bushes, trust, and what a mount does when hurt or stuck. `SimWorld.AddWild`, `AddRescue` and `AddForage` place them; `RescueField` sets up a whole rescue. A new kind of mount needs a row in `data/mounts` in each of `mounts`, `taming` and `forage`, a `tuning.ride` row, models for the animal, its bush and its food, and the text `forage.<food>.pick`.
 - The Cragram (`Sim/Mounts/Cliffs.cs`, `CragramKit.cs`, `game/play/FieldGame.Climb.cs`): climbing, grip and Headbutt, also for guests at 150 ms. `data/mounts/cragram/wild.json` places wild ones and their moss; any mount can have such a file, and its animals exist only while someone is near. `MeterCard` shows the grip, and can show another mount's meter with one line in `About`.
 - Flying (`Sim/Mounts/HushwingKit.cs`, `data/tuning/flight.json`): wingbeats, glide, Talon Drop, and an owl that flies to its hero. `FlightField` places the wild owls of Hushwing Roost and sets up a flight, and `FlightBot` flies it. Drawn by `FlightView` and `WingCard`. `-- --fly` starts on an owl over Fernreach.
 - Land (`Sim/World`): `ReachPlan` holds what no seed changes (70 places from `data/world`, roads, rivers), `ReachLayout` what one seed makes of it, `ReachGenerator` the cubes, `Structure` simple buildings. A test checks 1,000 seeds: every road can be walked, no place is flooded, places lie in their regions, the keep shows from the town.
@@ -21,6 +21,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - Drawing (`game/`): `TerrainView` draws full cubes nearby and rings of 1, 2 and 4 m cubes to the horizon; `FieldGame` steps the rules and turns events into sound, cubes and numbers.
 - Every pull request is tested, exported for Windows and started on a Windows machine without graphics.
 
+- Cooking and crafting (`Items/Recipes.cs`, `data/recipes`, `data/forage`): see [docs/items.md](docs/items.md). Only Marrow Ford has plants and a smith; a new region needs patches in `data/forage` and a `Smith` spot.
 - Menus (`game/ui`): `ClassStart` first, then `ScreenHost` over the running game. A screen reads and asks only through `IBook`, so it never changes the rules itself. Skill points live in `Sim/Progression/SkillBook.cs`, controls in `game/play/ControlMap.cs`.
 
 ## Where to join in

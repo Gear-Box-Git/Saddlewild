@@ -11,7 +11,7 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import bandit, bruiser, cragram, emberjack, fraught, hero, hushwing, mother, props, snapper, weapons  # noqa: E402
+import bandit, bruiser, cragram, emberjack, fraught, hero, hushwing, mother, plants, props, snapper, weapons  # noqa: E402
 from boxkit import dump  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "game" / "models"
@@ -29,7 +29,7 @@ def everything():
         if make:
             out.append((m.id + ".anim", *anim(m, make(m))))
     out.append(("hero.anim", *anim(heroes[0], hc)))
-    for f in weapons.ALL + props.ALL:
+    for f in weapons.ALL + props.ALL + plants.ALL:
         m = f()
         out.append((m.id, m.to_json(), m, None))
         if m.id == "weapon.bow":

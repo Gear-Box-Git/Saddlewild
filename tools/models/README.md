@@ -20,6 +20,7 @@ It needs only Python 3.10 or later. Never edit the JSON by hand.
 | `mother.py` | Mother Snapper; a boss may use a larger unit |
 | `weapons.py` | weapons on a whole-cube grid, so hand-placed cubes fit; the bow's own clips |
 | `props.py` | the pepper bush, the mossy rock, the snare, food held in the hand |
+| `plants.py` | plants gathered for cooking |
 | `build.py` | the list of models, and the checks |
 
 ## Conventions

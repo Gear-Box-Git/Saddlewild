@@ -41,6 +41,7 @@ This project follows [semantic versioning](https://semver.org).
 - Gear for five slots, a bag of 40 places, and a chest that catches whatever does not fit.
 - Treasure chests at old places in the valley and in Snapper Hollow. Everyone opens each one once, for loot of their own. One waits behind Mother Snapper.
 - Weapon cubes: up to 32 placed by hand on any weapon. They show on it and change speed, damage, handling and mounted power.
+- Cooking and crafting: gather mushrooms, berries, barley and herbs around Marrow Ford, cook five meals and brew potions at a campfire, and have a smith make gear, tack and weapon cubes from scrap. Meals help for a while with health, armour, potions or your mount..
 - Taming: find the food a wild mount likes, hold it out and keep still while it makes up its mind, in four parts. An Emberjack caught in a snare can be rescued, and wild ones graze at Ember Glade.
 - Mounts can be driven off by a beating and come back rested, and wait near by when they cannot follow.
 - The Cragram, a woolly ram. It runs up sheer cliffs for 12 seconds, gets its grip back on any ledge, and slides rather than falls when grip runs out. Headbutt throws whatever is in front of it. Wild ones live at Frostmoss Ledge and Ram Stair in the Whitehorn, and eat frost moss.
