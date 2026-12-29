@@ -7,7 +7,7 @@ namespace Saddlewild.Game.Models.Viewer;
 
 /// <summary>Draws models and clips to a picture, for checking art without playing. See tools/models/README.md.
 /// Each row after "--" is subject:clip:frames[:turn]. A subject is a class (warden, fletcher, stormhand, slipknife),
-/// emberjack, hushwing, wild, snapper, spitter, bruiser, mother, hare, boar, bandit, a weapon id, or a class riding: warden@emberjack.
+/// emberjack, hushwing, wild, snapper, spitter, bruiser, mother, hare, boar, bandit, any enemy.id, a weapon id, or a class riding: warden@emberjack.
 /// With only "test" after "--" it checks every model and clip instead.</summary>
 public sealed partial class ModelViewer : Node3D
 {
@@ -28,8 +28,8 @@ public sealed partial class ModelViewer : Node3D
         var rows = args.Skip(1).DefaultIfEmpty("warden:idle:4").Select(a => a.Split(':')).ToArray();
         var size = GetViewport().GetVisibleRect().Size;
         int most = rows.Max(r => int.Parse(r[2]));
-        bool big = rows.Any(r => r[0].Contains("ember") || r[0].Contains("hush") || r[0].Contains("wild"));
-        float cell = big ? 4.2f : 2.7f, high = big ? 3.4f : 2.6f; if (rows.Any(r => r[0] == "mother")) (cell, high) = (6.6f, 4.6f);
+        bool big = rows.Any(r => r[0] == "enemy.snow_ogre" || r[0].Contains("ember") || r[0].Contains("hush") || r[0].Contains("wild"));
+        float cell = big ? 4.2f : 2.7f, high = big ? 3.4f : 2.6f; if (rows.Any(r => r[0] == "mother")) (cell, high) = (6.6f, 4.6f); if (rows.Any(r => r[0] == "enemy.pale_antler")) (cell, high) = (6.8f, 6.2f);
         var tilt = Basis.FromEuler(new Vector3(-.3f, 0, 0));
         for (int r = 0; r < rows.Length; r++)
         {
@@ -125,7 +125,7 @@ public sealed partial class ModelViewer : Node3D
             if (c.Length > 2) Act(rider, c[2], at);
             return;
         }
-        var m = what is "emberjack" or "hushwing" or "wild" or "clad" or "snapper" or "spitter" or "bruiser" or "mother" or "hare" or "boar" or "bandit" ? Beast(what) : Hero(what);
+        var m = what is "emberjack" or "hushwing" or "wild" or "clad" or "snapper" or "spitter" or "bruiser" or "mother" or "hare" or "boar" or "bandit" || what.StartsWith("enemy.", StringComparison.Ordinal) ? Beast(what) : Hero(what);
         stand.AddChild(m);
         var both = clip.Split('+');
         Show(m, both[0], at);
@@ -142,6 +142,7 @@ public sealed partial class ModelViewer : Node3D
         "bandit" => BoxModel.Create("enemy.reed_bandit"),
         "wild" => BoxModel.Create("mount.emberjack", null, "tack", "barding", "bell"),
         "clad" => BoxModel.Create("mount.emberjack"),
+        _ when what.StartsWith("enemy.", StringComparison.Ordinal) => BoxModel.Create(what),
         _ => BoxModel.Create("mount.emberjack", null, "barding", "bell"),
     };
 
