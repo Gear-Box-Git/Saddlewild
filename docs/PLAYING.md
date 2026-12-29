@@ -26,6 +26,8 @@ Keys can be changed in `controls.json`, in `%APPDATA%\Godot\app_userdata\Saddlew
 
 Up to four can play in one world. One person pauses and chooses "Let friends join". The others pause, type that person's address and choose "Join". On one home network the address looks like 192.168.1.20. Over the internet, the host's router must pass UDP port 28001 to their computer. Only let in people you trust: anyone who has the address can join while the world is open.
 
+If a friend falls, stand beside them and hold the use button to help them up. Creatures have more health when there are more of you.
+
 You bring your own character: what you earn in a friend's world comes home with you, and so do the quests you finish there.
 
 Windows may ask whether to allow the game on your network the first time.
