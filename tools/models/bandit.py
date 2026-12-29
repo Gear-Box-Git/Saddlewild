@@ -90,3 +90,6 @@ def clips(m):
     c.key(.9, "o", dict(body_p=(0, 9, 0), hips=(0, 0, 0), chest=(14, 0, 0), head=(-14, 0, 0), arm_r=(176, 0, 10), fore_r=(18, 0, 0), hand_r=(-160, 0, 0), arm_l=(150, 0, -10), fore_l=(20, 0, 0), thigh_r=(-20, 0, 6), shin_r=(-60, 0, 0), foot_r=(-20, 0, 0), thigh_l=(50, 0, -6), shin_l=(-84, 0, 0), foot_l=(-10, 0, 0)))
     c.key(1.08, "i", P(5, -6, body_p=(0, -4.6, -1), hips=(-10, 0, 0), chest=(-34, 0, 0), head=(26, 0, 0), arm_r=(70, 0, 4), fore_r=(6, 0, 0), hand_r=(-56, 0, 0), arm_l=(60, 0, 10), fore_l=(10, 0, 0))).key(1.2, "s", body_p=(0, -4.8, -1)).key(1.55, "s", REST).event(.75, "jump").event(1.0, "hit").event(1.08, "land")
     return out
+
+
+MODELS = [(bandit, clips)]

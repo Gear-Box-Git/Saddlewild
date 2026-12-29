@@ -7,7 +7,6 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import numpy as np
-import sfx, voices, cragram, calm
 from build import OUT, THEMES, manifest
 from catalog import SOUNDS
 from dsp import SR, filt, loudness, n
@@ -89,8 +88,13 @@ for id, s in SOUNDS.items():
             need(c < .98, f"{id}: takes {a + 1} and {b + 1} are the same")
     tone_of[id] = np.mean([centroid(x) for x in takes])
 
-friend = min(v for k, v in tone_of.items() if k.startswith(("emberjack.", "hushwing.")) and not k.endswith((".idle", ".beat")))
-foe = max(tone_of[k] for k in ("snapper.alert", "snapper.windup", "bruiser.windup", "snapper.idle", "mother.alert", "mother.windup", "mother.rear", "hare.alert", "hare.windup", "hare.drum", "boar.alert", "boar.windup", "boar.scrape", "bandit.alert", "bandit.windup", "bandit.vault"))
+# Mounts sound bright and foes sound dark. Whose voice is whose is read from the game's own content.
+DATA = OUT.parents[1] / "data"
+mounts = tuple(m["id"].split(".")[1] + "." for p in DATA.glob("mounts/**/*.json") if (d := json.loads(p.read_text()))["kind"] == "mount" for m in d["items"])
+voices = {e.get("voice", "snapper") for p in DATA.glob("enemies/**/*.json") if (d := json.loads(p.read_text()))["kind"] == "enemy" for e in d["items"]}
+friend = min(v for k, v in tone_of.items() if k.startswith(mounts) and not k.startswith("cragram.") and not k.endswith((".idle", ".beat")))
+foe = max(v for k, v in tone_of.items() if k.split(".")[0] in voices and (k.endswith(".alert") or SOUNDS[k].tell))
+# The Cragram is big enough to be low, but what it says to you must still stand clear of a threat.
 ram = min(v for k, v in tone_of.items() if k.startswith("cragram.") and k.split(".")[1] in ("happy", "answer", "hurt", "retreat"))
 need(ram > foe, f"Cragram ({ram:.0f} Hz) and foes ({foe:.0f} Hz) overlap in tone")
 need(friend > foe, f"Mounts ({friend:.0f} Hz) and foes ({foe:.0f} Hz) overlap in tone")

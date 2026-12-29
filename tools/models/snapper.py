@@ -142,3 +142,6 @@ def clips(m):
         if c.name == "defeated":
             m.keep_above_ground(c)
     return out
+
+
+MODELS = [(snapper, clips), (lambda: snapper(spitter=True), None)]

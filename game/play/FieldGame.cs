@@ -30,7 +30,7 @@ public sealed partial class FieldGame : Node3D
     bool _trial; float _trail = 2.4f, _turned, _lastYaw; int _seen, _fights;
     readonly List<double> _frameTimes = []; bool _bench;
 
-    static readonly Color[] Snapper = [new("3f8a63"), new("4f9d74"), new("f08a94"), new("d9c79c"), new("2f6e4f")], Leafy = [new("b9cf4e"), new("a0c148"), new("9c6f3f"), new("7f5630")], Golden = [new("ffce4a"), new("fff0a0"), new("ffffff")], Sparks = [new("ffffff"), new("fff0a0"), new("ffce4a")], Blue = [new("8f9be8"), new("ffffff"), new("5b7be6")], Mending = [new("8fe39a"), new("d8ffd0"), new("ffffff")], Goo = [new("9ad13c"), new("c8ea6a"), new("6fa52a")];
+    static readonly Color[] Leafy = [new("b9cf4e"), new("a0c148"), new("9c6f3f"), new("7f5630")], Golden = [new("ffce4a"), new("fff0a0"), new("ffffff")], Sparks = [new("ffffff"), new("fff0a0"), new("ffce4a")], Blue = [new("8f9be8"), new("ffffff"), new("5b7be6")], Mending = [new("8fe39a"), new("d8ffd0"), new("ffffff")], Goo = [new("9ad13c"), new("c8ea6a"), new("6fa52a")];
 
     public override void _Ready()
     {
