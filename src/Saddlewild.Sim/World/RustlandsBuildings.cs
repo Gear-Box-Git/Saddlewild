@@ -5,7 +5,7 @@ namespace Saddlewild.Sim.World;
 sealed partial class Structure
 {
     /// <summary>True if this was one of the Rustlands' own places.</summary>
-    bool Rustlands(string id)
+    bool InRustlands(string id)
     {
         switch (id)
         {

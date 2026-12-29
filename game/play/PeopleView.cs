@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Saddlewild.Game.Models;
 using Saddlewild.Game.Ui;
@@ -15,18 +16,6 @@ public sealed partial class PeopleView : Node3D
     public SimWorld World = null!; public Hero Hero = null!;
     sealed class Person { public required NpcDef Def; public BoxModel? Model; public Label3D? Name, Mark; public float Yaw; }
     readonly List<Person> _people = []; float _time, _look;
-
-    // Stand-ins made from the hero models until the town has its own.
-    static (string Model, float Size, Dictionary<string, Color> Colours) Outfit(string look) => look switch
-    {
-        "stablehand" => ("hero.fletcher", 1.04f, new() { ["cloth"] = new("c98a3a"), ["cloth_dark"] = new("9c6527"), ["hair"] = new("8d8a86"), ["skin"] = new("a86f48"), ["skin_shade"] = new("925d3a"), ["trim"] = new("5b3319") }),
-        "apprentice" => ("hero.slipknife", .86f, new() { ["cloth"] = new("3f8f96"), ["cloth_dark"] = new("2c6b72"), ["hair"] = new("d9a94f"), ["hair_light"] = new("ecc676"), ["trim"] = new("f2ead2") }),
-        "smith" => ("hero.warden", 1.1f, new() { ["cloth"] = new("8a3f2c"), ["cloth_dark"] = new("642c1f"), ["trim"] = new("d9b36a"), ["steel"] = new("7a5538"), ["steel_dark"] = new("5e4029"), ["steel_light"] = new("94694a"), ["skin"] = new("7a4a33"), ["skin_shade"] = new("683d29") }),
-        "reeve" => ("hero.slipknife", 1.05f, new() { ["cloth"] = new("4a4f6b"), ["cloth_dark"] = new("363a52"), ["hair"] = new("d8d4cc"), ["hair_light"] = new("ece9e2"), ["trim"] = new("b9a15a") }),
-        "rider" => ("hero.fletcher", .96f, new() { ["cloth"] = new("6d7f3a"), ["cloth_dark"] = new("515f2a"), ["hair"] = new("e6e2da"), ["trim"] = new("a8432f") }),
-        "miller" => ("hero.slipknife", 1.02f, new() { ["cloth"] = new("efe6d2"), ["cloth_dark"] = new("cfc3a8"), ["hair"] = new("6b3d22"), ["hair_light"] = new("86502f"), ["trim"] = new("b5563a") }),
-        _ => ("hero.warden", 1, []),
-    };
 
     public override void _Ready() { foreach (var n in World.Context.Content.All<NpcDef>()) _people.Add(new() { Def = n, Yaw = n.Facing(World.Context.Content) }); }
 
@@ -62,7 +51,7 @@ public sealed partial class PeopleView : Node3D
 
     void Make(Person p)
     {
-        var (model, size, colours) = Outfit(p.Def.Look); AddChild(p.Model = BoxModel.Create(model, colours)); p.Model.Scale = Vector3.One * size;
+        var look = World.Context.Content.Get<LookDef>(new("look." + p.Def.Look)); AddChild(p.Model = BoxModel.Create(look.Model, look.Colours?.ToDictionary(c => c.Key, c => new Color(c.Value)))); p.Model.Scale = Vector3.One * look.Size;
         Label3D Tag(string s, int px, string c) { var l = new Label3D { Text = s, Font = Hud.Weight(650), FontSize = px, PixelSize = .005f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Modulate = new(c), OutlineModulate = new("2a2350"), OutlineSize = 14 }; AddChild(l); return l; }
         p.Name = Tag(Words.Of(World.Context.Content, p.Def.NameKey), 52, "ffffff"); p.Mark = Tag("!", 130, "ffce4a");
     }

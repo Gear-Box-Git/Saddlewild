@@ -4,18 +4,20 @@
   python3 tools/audio/build.py step. music.    only ids that start with these words
 
 Needs Python 3.11+, numpy, and ffmpeg with libvorbis. See README.md."""
-import json, os, subprocess, sys, time, zlib
+import importlib, json, os, subprocess, sys, time, zlib
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 sys.path.insert(0, str(Path(__file__).parent))
 import numpy as np
-import sfx, voices, calm, hushwing, music, boss, rustlands, rustlands_theme, quarry_theme
 from catalog import SOUNDS
 from dsp import SR, level
 
-THEMES = (music, boss, rustlands_theme, quarry_theme)
+# Every script beside this one is picked up: @sound adds sounds, and one with PARTS of its own is a theme.
+TOOLS = ("build", "check", "demo", "catalog", "dsp", "instruments")
+PARTS = [importlib.import_module(p.stem) for p in sorted(Path(__file__).parent.glob("*.py")) if p.stem not in TOOLS]
+THEMES = sorted((m for m in PARTS if hasattr(m, "MANIFEST")), key=lambda m: m.PARTS[0])
 OUT = Path(__file__).resolve().parents[2] / "game" / "audio"
 
 
