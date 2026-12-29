@@ -29,6 +29,8 @@ public sealed record ItemDef(ContentId Id, string NameKey, ItemKind Kind, string
     IReadOnlyDictionary<string, string>? Colours = null, int Stack = 1, float Armour = 0, float Health = 0, CubeMaterial? Cube = null, int Weight = 0, int MinLevel = 1,
     string? Tack = null, Mounts.TackPerks? Perks = null) : Content.IContentDef
 {
+    /// <summary>Worn or held by a hero. Tack is not.</summary>
+    public bool Wearable => Slot is not null;
     /// <summary>Made one at a time, with a level and rarity: worn by the hero or by a mount.</summary>
     public bool Made => Slot is not null || Tack is not null;
     public bool Suits(HeroClass c) => Classes is null || Classes.Contains(c);

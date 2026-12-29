@@ -160,7 +160,7 @@ public sealed class RewardSystem : ISimSystem
         {
             if (CalmSystem.Settled(ctx, ctx.Events[i]) is not { } e) continue; float worth = ctx.Events[i] is BeastCalmed ? CalmSystem.Worth : 1;
             foreach (var a in ctx.Actors)
-                if (a is Hero h && (h.Alive || h.DownLeft > 0) && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, (int)(Formulas.EnemyXp(h.RewardLevel(e.Level)) * worth) * (e.Kind.Rank switch { EnemyRank.Elite => 5, EnemyRank.Boss => 25, _ => 1 }), e.Centre);
+                if (a is Hero h && (h.Alive || h.DownLeft > 0) && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, (int)(Formulas.EnemyXp(h.RewardLevel(e.Level)) * worth) * Formulas.RankXp(e.Kind.Rank), e.Centre);
         }
     }
     public static void Grant(SimContext ctx, Hero h, int xp, Vector3 at)
