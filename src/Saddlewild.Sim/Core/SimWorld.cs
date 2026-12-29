@@ -19,6 +19,8 @@ public sealed class SimWorld
     public IReadOnlyList<ISimEvent> Events => Context.Events;
     public Saddlewild.Sim.Quests.QuestSystem Quests { get; }
     public TreasureSystem Treasure { get; }
+    public StableSystem Stable { get; }
+    public MountKits Kits { get; }
     public IReadOnlyList<ActionDef> SkillsOf(HeroClass c) => _heroes.Kit(c).Skills;
 
     sealed class PackSpawn { public Vector3 At; public int Level; public IReadOnlyList<string> Members = []; public float Empty, Again = 40; public int Id; public PackDef? Def; public bool Asleep; }
@@ -28,9 +30,9 @@ public sealed class SimWorld
         content ??= ContentDb.Load();
         Terrain = new VoxelWorld(generator ?? new ReachGenerator(), seed, ReachGenerator.WaterCube * SimConst.CubeSize + 0.35f);
         Context = new() { World = Terrain, Content = content, Random = new(seed), Loot = new(seed ^ 0x100715) };
-        var combat = new CombatResolver(); _heroes = new(content, combat, heroTuning);
-        // Order is part of the contract: input and skills, mounts, enemies, friends, taming, treasure, items, trades, loot, rewards, then quests.
-        _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), new FriendSystem(), _taming = new(content), Treasure = new(content), new ItemSystem(), new TradeSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
+        var combat = new CombatResolver(); Kits = new(content, combat); _heroes = new(content, combat, Kits, heroTuning);
+        // Order is part of the contract: input and skills, mounts, enemies, friends, taming, stable, treasure, items, trades, loot, rewards, then quests.
+        _systems = [_heroes, new MountSystem(Kits, combat), new EnemySystem(combat), new FriendSystem(), _taming = new(content), Stable = new(Kits), Treasure = new(content), new ItemSystem(), new TradeSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
     }
 
     public void Step()
@@ -49,7 +51,7 @@ public sealed class SimWorld
         h.MaxHealth = h.Health = Formulas.PlayerHealth(level); h.Place(at, yaw); h.AimYaw = yaw; h.Grounded = true; Inventory.Fresh(Context.Content, h); HeroStats.Refresh(h); Context.Actors.Add(h); return h;
     }
 
-    public Mount AddMount(string def, Hero owner, Vector3 at, string tuning = "tuning.ride.emberjack")
+    public Mount AddMount(string def, Hero owner, Vector3 at, string? tuning = null)
     {
         var m = MountRules.Create(Context, new(def), owner.Level, at, owner.Yaw, tuning); m.Owner = owner; owner.Companion = m; Context.Actors.Add(m);
         var record = new MountRecord(MountRules.NewGuid(ref Context.Random), m.Kind.Kind, 0, "", owner.Level, 0, 0, []); m.Record = record.Id; owner.Stable.Add(record); return m;
@@ -58,7 +60,7 @@ public sealed class SimWorld
     /// <summary>Puts a mount from the hero's stable beside them, in place of any they have out.</summary>
     public Mount? BringOut(Hero h, MountRecord record)
     {
-        MountDef? kind = null; foreach (var k in Context.Content.All<MountDef>()) if (k.Kind == record.Kind) kind = k; if (kind is null) return null;
+        if (MountRules.DefOf(Context.Content, record.Kind) is not { } kind) return null;
         if (h.Companion is { } old) { if (old.Rider is not null) return null; Context.Actors.Remove(old); }
         var m = MountRules.Create(Context, kind.Id, h.Level, h.Feet, h.Yaw); m.Owner = h; m.Record = record.Id; h.Companion = m; Context.Actors.Add(m); MountSystem.BringClose(Context, m, h, 4); return m;
     }
@@ -109,12 +111,15 @@ public sealed class SimWorld
         }
         p.Empty = 0; p.Asleep = false;
     }
-    /// <summary>Standing room at or just above the ground, so nothing starts inside a rock or a tree.</summary>
+    /// <summary>The nearest standing room, so nothing starts inside a rock, a tree or a tent.</summary>
     Vector3 Room(Vector3 at, EnemyDef kind)
     {
-        at = OnGround(at.X, at.Z); var up = at;
-        for (int i = 0; i < 8; i++) { if (!Terrain.Overlaps(up, kind.BodyHalfWidth, kind.BodyHeight)) return up; up.Y += SimConst.CubeSize; }
-        return at;
+        for (int k = 0; k < 41; k++)
+        {
+            var near = k == 0 ? at : at + Angles.Forward(k * MathF.Tau / 8) * (0.75f * ((k - 1) / 8 + 1)); near = OnGround(near.X, near.Z);
+            for (int i = 0; i < (k == 0 ? 8 : 3); i++) { if (!Terrain.Overlaps(near, kind.BodyHalfWidth, kind.BodyHeight)) return near; near.Y += SimConst.CubeSize; }
+        }
+        return OnGround(at.X, at.Z);
     }
 
     /// <summary>Tells when the last of a pack has fallen. The young of a boss go when it does.</summary>

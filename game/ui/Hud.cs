@@ -85,17 +85,21 @@ public sealed partial class Hud : Control
         int mounted = MountRules.MountedClassSkills(Hero.SaddleStrike); string now = Hero.Action.Def?.Id.Value ?? "";
         Tile(Hero.Class switch { HeroClass.Fletcher => "bow", HeroClass.Stormhand => "staff", HeroClass.Slipknife => "blades", _ => "mace" }, Buttons.Attack, 0, 1, true, now.StartsWith("attack", StringComparison.Ordinal), 0);
         for (int i = 0; i < 4; i++) if (!ride || i < mounted) Tile(Skills[i].Id.Value["skill.".Length..], i switch { 0 => Buttons.Skill1, 1 => ride ? Buttons.AltSkill : Buttons.Skill2, 2 => Buttons.Skill3, _ => Buttons.Skill4 }, Hero.Cooldowns[i], Skills[i].Cooldown, Hero.Level >= Skills[i].UnlockLevel, now == Skills[i].Id.Value, _ready[i] < 1 ? _ready[i] : 0);
-        if (ride) { var m = Hero.Riding!; Tile("charge", Buttons.Dodge, 0, 1, m.Meter >= m.Tuning.ChargeCost, m.Charging, 0); Tile("leap", Buttons.Skill2, 0, 1, true, false, 0); }
+        if (ride) { var m = Hero.Riding!; Tile(m.Kind.SaddleSkill.Value["skill.".Length..], Buttons.Dodge, 0, 1, World.Kits.Of(m).Ready(m), m.Charging, 0); Tile("leap", Buttons.Skill2, 0, 1, true, false, 0); }
         else Tile("dodge", Buttons.Dodge, 0, 1, Hero.DodgeWait <= 0, Hero.DodgeLeft > 0, 0);
 
         DrawSetTransform(new(size.X - 40 - 546 * k, size.Y - 36 - 94 * k), 0, Vector2.One * k);
-        if (Hero.Companion is { } pal)
+        if (Hero.Stable.Count > 1) Say(_bold, new(6, -12), $"{Input.Label(Buttons.SwapPrev)}  {Input.Label(Buttons.SwapNext)}   Change mount", 19, new(White, .85f));
+        x = 0; int used = 0, kinds = 0;
+        foreach (var r in Hero.Stable) { bool on = r.Id == Hero.Companion?.Record; kinds |= 1 << (int)r.Kind; used++; if (on) Active(Hero.Companion!, x); else Slot(r.Kind, x, true); x += on ? 262 : 98; }
+        foreach (var kind in Enum.GetValues<MountKind>()) if (used < MountRules.StableSize && (kinds & 1 << (int)kind) == 0) { Slot(kind, x, false); x += 98; used++; }
+        void Slot(MountKind what, float at, bool have) { Panel(new(at, 3, 88, 88), new Color(Indigo, have ? 1 : .72f)); Icon(what.ToString().ToLowerInvariant(), new(at + 16, 18, 56, 56), have ? 1 : .25f); }
+        void Active(Mount pal, float at)
         {
-            Panel(new(0, 0, 252, 94), Indigo, ride ? Gold : null, 16, 5); Icon("emberjack", new(16, 18, 58, 58)); Say(_bold, new(90, 44), pal.State switch { MountState.Retreated => $"Resting {MathF.Ceiling(pal.RetreatLeft)}", MountState.Waiting => "Waiting", _ => "Emberjack" }, 25, pal.State is MountState.Retreated or MountState.Waiting ? Gold : White);
-            if (pal.Health < pal.MaxHealth) Bar(new(90, 78, 150, 6), (float)pal.Health / pal.MaxHealth, Red);
-            bool low = pal.Meter < pal.Tuning.ChargeCost; Bar(new(90, 58, 150, 16), pal.Meter, low ? Gold : Teal); for (int i = 1; i * pal.Tuning.ChargeCost < 1; i++) DrawRect(new(90 + 150 * i * pal.Tuning.ChargeCost, 58, 2, 16), Indigo);
+            Panel(new(at, 0, 252, 94), Indigo, ride ? Gold : null, 16, 5); Icon(pal.Kind.Kind.ToString().ToLowerInvariant(), new(at + 16, 18, 58, 58)); Say(_bold, new(at + 90, 44), pal.State switch { MountState.Retreated => $"Resting {MathF.Ceiling(pal.RetreatLeft)}", MountState.Waiting => "Waiting", _ => pal.Kind.Kind.ToString() }, 25, pal.State is MountState.Retreated or MountState.Waiting ? Gold : White);
+            if (pal.Health < pal.MaxHealth) Bar(new(at + 90, 78, 150, 6), (float)pal.Health / pal.MaxHealth, Red);
+            bool low = !World.Kits.Of(pal).Ready(pal); Bar(new(at + 90, 58, 150, 16), pal.Meter, low ? Gold : Teal); for (int i = 1; i * pal.Tuning.ChargeCost < 1; i++) DrawRect(new(at + 90 + 150 * i * pal.Tuning.ChargeCost, 58, 2, 16), Indigo);
         }
-        x = 262; foreach (var other in (ReadOnlySpan<string>)["cragram", "pondback", "hushwing"]) { Panel(new(x, 3, 88, 88), new Color(Indigo, .72f)); Icon(other, new(x + 16, 18, 56, 56), .4f); x += 98; }
         // Potions sit just above the mounts.
         Panel(new(458, -62, 88, 52), Indigo, null, 12); Icon("potion", new(468, -56, 38, 38), Hero.Potions > 0 ? 1 : .35f); Say(_bold, new(512, -28), Hero.Potions.ToString(), 24, White);
         if (Hero.Meal is { } meal) { Panel(new(330, -62, 120, 52), Indigo, null, 12); Icon(PixelIcons.For(meal.Id.Value), new(340, -56, 38, 38)); Say(_bold, new(386, -28), Hero.MealLeft > 60 ? $"{MathF.Ceiling(Hero.MealLeft / 60)} min" : $"{MathF.Ceiling(Hero.MealLeft)} s", 20, Hero.MealLeft > 60 ? White : Gold); }

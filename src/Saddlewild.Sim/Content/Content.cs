@@ -26,9 +26,11 @@ public enum EnemyRank : byte { Normal, Elite, Boss }
 /// <param name="Leash">How far from home it will fight.</param>
 /// <param name="Poise">Seconds of stagger a boss takes before it topples.</param>
 /// <param name="Phases">Shares of health, falling, at which the next phase of a boss begins.</param>
+/// <param name="Standoff">Metres it keeps away while it waits its turn. Creatures that only shoot keep their own distance.</param>
+/// <param name="Circling">Share of its speed at which it goes round you while it waits.</param>
 public sealed record EnemyDef(ContentId Id, string NameKey, Region Region, EnemyRank Rank, float HealthScale, float DamageScale,
     float MoveSpeed, bool Calmable, IReadOnlyList<AttackDef> Attacks, ContentId LootTable, string Voice = "snapper", float HalfWidth = 0, float Height = 0, float HalfLength = 0,
-    float Sight = 13, float Leash = 42, float Poise = 0, IReadOnlyList<float>? Phases = null) : IContentDef
+    float Sight = 13, float Leash = 42, float Poise = 0, IReadOnlyList<float>? Phases = null, float Standoff = 4.2f, float Circling = 0.45f) : IContentDef
 {
     public float BodyHalfWidth => HalfWidth > 0 ? HalfWidth : Rank == EnemyRank.Normal ? 0.45f : 0.75f;
     public float BodyHeight => Height > 0 ? Height : Rank == EnemyRank.Normal ? 0.85f : 1.8f;
