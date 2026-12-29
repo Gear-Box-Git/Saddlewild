@@ -17,6 +17,8 @@ public sealed partial class ActorView : Node3D
     public Actor Actor { get; private set; } = null!;
     public BoxModel Model { get; private set; } = null!;
     public BoxAnimator Anim => Model.Animator!;
+    /// <summary>The sound of a mount's own voice or steps, such as "emberjack.happy".</summary>
+    public static string Call(Actor m, string what) => m is Mount { Kind.Kind: var k } ? $"{k.ToString().ToLowerInvariant()}.{what}" : what;
     /// <summary>Where the feet are drawn, after softening.</summary>
     public Vector3 Feet { get; private set; }
     public float SpeedNow { get; private set; }

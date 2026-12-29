@@ -22,15 +22,26 @@ It needs 64-bit Windows 10 or later and a graphics card that supports Vulkan or 
 | Skills, journal | LB and RB in any menu | K, J |
 | Menu | Start | Esc |
 
-Every key and pad button can be changed under Menu, Settings, Controls. If the new one is already in use, the two swap. Text size, calmer motion, captions and loudness are there too.
+Every key and pad button can be changed under Menu, Settings, Controls. If the new one is already in use, the two swap. Loudness is there too.
+
+Press Settings on the first screen (R, or Y on a pad) to set these before you start:
+- **Reading and seeing:** text size, captions for sounds, bolder warning signs, brighter nights, and how thick rain, mist and dust may get.
+- **Motion and flashes:** less camera motion, how much the camera shakes, and softer flashes.
+- **Difficulty:** Story, Gentle, Normal or Fierce. It changes only the damage you and your mount take and deal, and you can change it at any time.
 
 First choose who you are. The bottom of each menu always shows what the buttons do there. You gain a skill point with each level; take points back for free beside a campfire. In the bag you can wear what you find, break it down for scrap, and use scrap to bring old gear up to your level. In the smithy, put cubes on your weapon one at a time.
 
 ## With friends
 
-Up to four can play in one world. One person opens the menu, then Friends, and chooses "Let friends join". The others go to the same page, type that person's address and choose "Join". On one home network the address looks like 192.168.1.20. Over the internet, the host's router must pass UDP port 28001 to their computer. Only let in people you trust: anyone who has the address can join while the world is open.
+Up to four can play in one world. One person opens the menu, then Friends, and chooses "Let friends join". A moment later an invite is copied, ready to paste into a message. The others go to the same page, paste it and choose "Join". The host can remove someone from there too.
+
+The game asks your router to let friends in. Some routers and internet providers do not allow that, and the game says so. The invite then works at home only. For friends elsewhere, pass UDP port 28001 on to your computer in the router's settings, or run the server on a machine that can be reached. Send an invite only to people you trust: it holds your internet address. It stops working when you close the world.
+
+Friends of different levels can play together: everyone fights a creature as if they were about its level.
 
 If a friend falls, stand beside them and hold the use button to help them up. Creatures have more health when there are more of you.
+
+To trade, stand close together, open the menu, then Friends, and choose "Ask to trade". Your friend answers from the same page. Things change hands once you have both agreed.
 
 You bring your own character: what you earn in a friend's world comes home with you, and so do the quests you finish there.
 

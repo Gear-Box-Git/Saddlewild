@@ -96,25 +96,33 @@ public sealed partial class Hud : Control
         int mounted = MountRules.MountedClassSkills(Hero.SaddleStrike); string now = Hero.Action.Def?.Id.Value ?? "";
         Tile(Hero.Class switch { HeroClass.Fletcher => "bow", HeroClass.Stormhand => "staff", HeroClass.Slipknife => "blades", _ => "mace" }, Buttons.Attack, 0, 1, true, now.StartsWith("attack", StringComparison.Ordinal), 0);
         for (int i = 0; i < 4; i++) if (!ride || i < mounted) Tile(Skills[i].Id.Value["skill.".Length..], i switch { 0 => Buttons.Skill1, 1 => ride ? Buttons.AltSkill : Buttons.Skill2, 2 => Buttons.Skill3, _ => Buttons.Skill4 }, Hero.Cooldowns[i], Skills[i].Cooldown, Hero.Level >= Skills[i].UnlockLevel, now == Skills[i].Id.Value, _ready[i] < 1 ? _ready[i] : 0);
-        if (ride) { var m = Hero.Riding!; Tile("charge", Buttons.Dodge, 0, 1, m.Meter >= m.Tuning.ChargeCost, m.Charging, 0); Tile("leap", Buttons.Skill2, 0, 1, true, false, 0); }
+        if (ride) { var m = Hero.Riding!; Tile(m.Kind.SaddleSkill.Value["skill.".Length..], Buttons.Dodge, 0, 1, World.Kits.Of(m).Ready(m), m.Charging, 0); Tile("leap", Buttons.Skill2, 0, 1, true, false, 0); }
         else Tile("dodge", Buttons.Dodge, 0, 1, Hero.DodgeWait <= 0, Hero.DodgeLeft > 0, 0);
 
         // With large text both groups do not fit side by side, so the mounts stand above the skills.
-        float raised = 40 + (x - 12) * k + 24 > size.X - 40 - 546 * k ? 126 * k : 0; DrawSetTransform(new(size.X - 40 - 546 * k, size.Y - 36 - 94 * k - raised), 0, Vector2.One * k);
-        if (Hero.Companion is { } pal)
+        float skills = x - 12, raised = 40 + (x - 12) * k + 24 > size.X - 40 - 546 * k ? 126 * k : 0; DrawSetTransform(new(size.X - 40 - 546 * k, size.Y - 36 - 94 * k - raised), 0, Vector2.One * k);
+        if (Hero.Stable.Count > 1) Say(_bold, new(6, -12), $"{Input.Label(Buttons.SwapPrev)}  {Input.Label(Buttons.SwapNext)}   Change mount", 19, new(White, .85f));
+        x = 0; int used = 0, kinds = 0;
+        foreach (var r in Hero.Stable) { bool on = r.Id == Hero.Companion?.Record; kinds |= 1 << (int)r.Kind; used++; if (on) Active(Hero.Companion!, x); else Slot(r.Kind, x, true); x += on ? 262 : 98; }
+        foreach (var kind in Enum.GetValues<MountKind>()) if (used < MountRules.StableSize && (kinds & 1 << (int)kind) == 0) { Slot(kind, x, false); x += 98; used++; }
+        void Slot(MountKind what, float at, bool have) { Panel(new(at, 3, 88, 88), new Color(Indigo, have ? 1 : .72f)); Icon(what.ToString().ToLowerInvariant(), new(at + 16, 18, 56, 56), have ? 1 : .25f); }
+        void Active(Mount pal, float at)
         {
-            Panel(new(0, 0, 252, 94), Indigo, ride ? Gold : null, 16, 5); Icon("emberjack", new(16, 18, 58, 58)); Say(_bold, new(90, 44), pal.State switch { MountState.Retreated => $"Resting {MathF.Ceiling(pal.RetreatLeft)}", MountState.Waiting => "Waiting", _ => "Emberjack" }, 25, pal.State is MountState.Retreated or MountState.Waiting ? Gold : White);
-            if (pal.Health < pal.MaxHealth) Bar(new(90, 78, 150, 6), (float)pal.Health / pal.MaxHealth, Red);
-            bool low = pal.Meter < pal.Tuning.ChargeCost; Bar(new(90, 58, 150, 16), pal.Meter, low ? Gold : Teal); for (int i = 1; i * pal.Tuning.ChargeCost < 1; i++) DrawRect(new(90 + 150 * i * pal.Tuning.ChargeCost, 58, 2, 16), Indigo); if (low) Warn(new(240, 66));
+            Panel(new(at, 0, 252, 94), Indigo, ride ? Gold : null, 16, 5); Icon(pal.Kind.Kind.ToString().ToLowerInvariant(), new(at + 16, 18, 58, 58)); Say(_bold, new(at + 90, 44), pal.State switch { MountState.Retreated => $"Resting {MathF.Ceiling(pal.RetreatLeft)}", MountState.Waiting => "Waiting", _ => pal.Kind.Kind.ToString() }, 25, pal.State is MountState.Retreated or MountState.Waiting ? Gold : White);
+            if (pal.Health < pal.MaxHealth) Bar(new(at + 90, 78, 150, 6), (float)pal.Health / pal.MaxHealth, Red);
+            bool low = !World.Kits.Of(pal).Ready(pal); Bar(new(at + 90, 58, 150, 16), pal.Meter, low ? Gold : Teal); for (int i = 1; i * pal.Tuning.ChargeCost < 1; i++) DrawRect(new(at + 90 + 150 * i * pal.Tuning.ChargeCost, 58, 2, 16), Indigo); if (low) Warn(new(at + 240, 66));
         }
-        x = 262; foreach (var other in (ReadOnlySpan<string>)["cragram", "pondback", "hushwing"]) { Panel(new(x, 3, 88, 88), new Color(Indigo, .72f)); Icon(other, new(x + 16, 18, 56, 56), .4f); x += 98; }
         // Potions sit just above the mounts.
         Panel(new(458, -62, 88, 52), Indigo, null, 12); Icon("potion", new(468, -56, 38, 38), Hero.Potions > 0 ? 1 : .35f); Say(_bold, new(512, -28), Hero.Potions.ToString(), 24, White);
 
         float y = size.Y - (raised > 0 ? 380 : 226) * k;             // clear of the tiles on either side
         DrawSetTransform(new(size.X / 2, y), 0, Vector2.One * k);
         if (_refused > 0) Pill(_refusal, null, 0, MathF.Min(1, _refused * 3), -76);
-        if (Prompt is { } p) Pill(p, Prompt2, PromptButton, 1, 0);
+        if (Prompt is { } p)
+        {   // beside the skills when the mounts have made room there
+            if (raised > 0) { float from = 40 + skills * k + 16, room = size.X - 40 - from, fit = MathF.Min(k, room / PillWide(p, Prompt2, PromptButton)); DrawSetTransform(new(from + room / 2, size.Y - 36 - 56 * k - 32 * fit), 0, Vector2.One * fit); }
+            Pill(p, Prompt2, PromptButton, 1, 0); DrawSetTransform(new(size.X / 2, y), 0, Vector2.One * k);
+        }
         if (Captions && _captions.Count > 0) { DrawSetTransform(new(40, size.Y - 36 - 112 * k - 18), 0, Vector2.One * k); DrawCaptions(); DrawSetTransform(new(size.X / 2, y), 0, Vector2.One * k); }
         if (_bannerLeft > 0)
         {
@@ -143,16 +151,18 @@ public sealed partial class Hud : Control
     void Strike(Enemy e)
     {
         if (e.Attack is not { } a || e.AttackTime >= a.Windup || a.Windup <= 0) return; var top = Conv.View(e.Feet) + new Vector3(0, e.Height + (e.Boss ? 1.2f : 1), 0); if (Camera.IsPositionBehind(top)) return;
-        var p = Camera.UnprojectPosition(top) - new Vector2(0, 34 * TextScale); p = p.Clamp(new(60, 190), Size - new Vector2(60, 260)); float t = e.AttackTime / a.Windup, r = (e.Boss ? 40 : 27) * TextScale;
+        var p = Camera.UnprojectPosition(top) - new Vector2(0, 34 * TextScale); p = p.Clamp(new(60, TextScale > 1.1f ? 56 + 240 * TextScale : 190), Size - new Vector2(60, 260)); float t = e.AttackTime / a.Windup, r = (e.Boss ? 40 : 27) * TextScale;
         void Diamond(float size, Color c) => DrawColoredPolygon([p + new Vector2(0, -size), p + new Vector2(size, 0), p + new Vector2(0, size), p + new Vector2(-size, 0)], c);
         float close = r * (2.1f - 1.1f * t) + 4; DrawPolyline([p + new Vector2(0, -close), p + new Vector2(close, 0), p + new Vector2(0, close), p + new Vector2(-close, 0), p + new Vector2(0, -close)], White, 4);
         Diamond(r + 6, Dark); Diamond(r, t > .72f ? Gold : White); int letter = (int)(r * 1.35f); DrawString(_bold, p + new Vector2(-r, letter * .36f), "!", HorizontalAlignment.Center, r * 2, letter, Dark);
     }
 
+    float Wide(string s) => _bold.GetStringSize(s, HorizontalAlignment.Left, -1, 24).X;
+    float KeyWide(string s) => s == "" ? 0 : MathF.Max(44, Wide(s) + 24) + 14;
+    float PillWide(string a, string? b, Buttons key) => 56 + KeyWide(key == 0 ? "" : Input.Label(key)) + Wide(a) + (b is null ? 0 : 30 + KeyWide(Input.Label(PromptButton2)) + Wide(b));
     void Pill(string a, string? b, Buttons key, float alpha, float dy)
     {
-        float Wide(string s) => _bold.GetStringSize(s, HorizontalAlignment.Left, -1, 24).X; string ka = key == 0 ? "" : Input.Label(key), kb = b is null ? "" : Input.Label(PromptButton2);
-        float KeyWide(string s) => s == "" ? 0 : MathF.Max(44, Wide(s) + 24) + 14; float w = 56 + KeyWide(ka) + Wide(a) + (b is null ? 0 : 30 + KeyWide(kb) + Wide(b)); float x = -w / 2 + 28;
+        string ka = key == 0 ? "" : Input.Label(key), kb = b is null ? "" : Input.Label(PromptButton2); float w = PillWide(a, b, key); float x = -w / 2 + 28;
         Panel(new(-w / 2, dy, w, 64), new(Indigo, alpha), null, 32);
         void Part(string k, string s)
         {

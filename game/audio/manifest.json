@@ -56,6 +56,150 @@
    "tell": 0.0,
    "caption": "[strong wind]"
   },
+  "bandit.alert": {
+   "files": [
+    "sfx/bandit.alert.1.ogg",
+    "sfx/bandit.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[bandit shouts]"
+  },
+  "bandit.defeat": {
+   "files": [
+    "sfx/bandit.defeat.1.ogg",
+    "sfx/bandit.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[bandit beaten]"
+  },
+  "bandit.hurt": {
+   "files": [
+    "sfx/bandit.hurt.1.ogg",
+    "sfx/bandit.hurt.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "bandit.idle": {
+   "files": [
+    "sfx/bandit.idle.1.ogg",
+    "sfx/bandit.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "bandit.vault": {
+   "files": [
+    "sfx/bandit.vault.1.ogg",
+    "sfx/bandit.vault.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 50,
+   "loop": false,
+   "tell": 0.75,
+   "caption": "[bandit crouches to leap]"
+  },
+  "bandit.windup": {
+   "files": [
+    "sfx/bandit.windup.1.ogg",
+    "sfx/bandit.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 40,
+   "loop": false,
+   "tell": 0.55,
+   "caption": "[bandit draws back a spear]"
+  },
+  "boar.alert": {
+   "files": [
+    "sfx/boar.alert.1.ogg",
+    "sfx/boar.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught boar snorts]"
+  },
+  "boar.defeat": {
+   "files": [
+    "sfx/boar.defeat.1.ogg",
+    "sfx/boar.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught boar beaten]"
+  },
+  "boar.hurt": {
+   "files": [
+    "sfx/boar.hurt.1.ogg",
+    "sfx/boar.hurt.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "boar.idle": {
+   "files": [
+    "sfx/boar.idle.1.ogg",
+    "sfx/boar.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "boar.scrape": {
+   "files": [
+    "sfx/boar.scrape.1.ogg",
+    "sfx/boar.scrape.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 70,
+   "loop": false,
+   "tell": 0.9,
+   "caption": "[boar rakes the ground]"
+  },
+  "boar.windup": {
+   "files": [
+    "sfx/boar.windup.1.ogg",
+    "sfx/boar.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 45,
+   "loop": false,
+   "tell": 0.56,
+   "caption": "[boar lowers its tusks]"
+  },
   "bruiser.slam": {
    "files": [
     "sfx/bruiser.slam.1.ogg",
@@ -177,6 +321,78 @@
    "loop": true,
    "tell": 0.0,
    "caption": "[fire crackles]"
+  },
+  "hare.alert": {
+   "files": [
+    "sfx/hare.alert.1.ogg",
+    "sfx/hare.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught hare startles]"
+  },
+  "hare.defeat": {
+   "files": [
+    "sfx/hare.defeat.1.ogg",
+    "sfx/hare.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[fraught hare beaten]"
+  },
+  "hare.drum": {
+   "files": [
+    "sfx/hare.drum.1.ogg",
+    "sfx/hare.drum.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 45,
+   "loop": false,
+   "tell": 0.65,
+   "caption": "[hare drums its foot]"
+  },
+  "hare.hurt": {
+   "files": [
+    "sfx/hare.hurt.1.ogg",
+    "sfx/hare.hurt.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "hare.idle": {
+   "files": [
+    "sfx/hare.idle.1.ogg",
+    "sfx/hare.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "hare.windup": {
+   "files": [
+    "sfx/hare.windup.1.ogg",
+    "sfx/hare.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 40,
+   "loop": false,
+   "tell": 0.45,
+   "caption": "[hare rears up]"
   },
   "hit.arrow": {
    "files": [

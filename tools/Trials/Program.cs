@@ -5,6 +5,16 @@ using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Core;
 using Saddlewild.Sim.Items;
 
+if (args is ["difficulty"])
+{   // only the four difficulties, against Mother Snapper
+    Console.WriteLine("MOTHER SNAPPER, Warden of level 7 on foot    careless: wins, health lost    careful: wins, seconds, health lost");
+    foreach (var d in Enum.GetValues<Difficulty>())
+    {
+        (int Won, float Time, double Lost) Of(float skill) { var r = Enumerable.Range(0, 12).AsParallel().Select(s => Boss(7, skill, true, s, difficulty: d)).ToArray(); return (r.Count(x => x.Won), r.Where(x => x.Won).Select(x => x.Time).DefaultIfEmpty().Average(), r.Average(x => x.Lost)); }
+        var (a, b) = (Of(0.3f), Of(0.8f)); Console.WriteLine($"{d,-44} {a.Won / 12.0,6:0%} {a.Lost,8:0%} {b.Won / 12.0,20:0%} {b.Time,8:0} s {b.Lost,8:0%}");
+    }
+    return;
+}
 var north = new Vector2(0, -1);
 Console.WriteLine("RIDING                    0-12 m/s   90° turn (speed kept)   about-turn, room used   slalom    body sideways");
 foreach (string t in new[] { "tuning.ride.emberjack" })
@@ -66,6 +76,13 @@ foreach (int level in new[] { 6, 7 }) foreach (bool foot in new[] { true, false 
     Console.WriteLine($"level {level} {(foot ? "on foot" : "mounted")}    skill {skill:0.00} {won.Length / 12.0,8:0%} {won.Select(x => x.Time).DefaultIfEmpty().Average(),12:0} {r.Average(x => x.Lost),16:0%} {r.Average(x => x.Topples),9:0.0} {r.Average(x => x.Walls),9:0.0}");
 }
 
+Console.WriteLine("\nVALLEY PACKS (Warden of their level, no cubes)   on foot: wins   seconds   health lost      mounted: wins   seconds   health lost");
+foreach (string id in new[] { "haywain_start.1", "millers_rise.1", "reedbank_camp.1", "reedbank_camp.2", "hare_warren.1", "bandit_weir.1", "bandit_weir.2", "southwater_landing.1" })
+{
+    var f = Enumerable.Range(0, 12).AsParallel().Select(s => Valley(id, 0.6f, true, s)).ToArray(); var m = Enumerable.Range(0, 12).AsParallel().Select(s => Valley(id, 0.6f, false, s)).ToArray();
+    Console.WriteLine($"{id,-44} {f.Count(x => x.Won) / 12.0,12:0%} {f.Average(x => x.Time),9:0} {f.Average(x => x.Lost),13:0%} {m.Count(x => x.Won) / 12.0,18:0%} {m.Average(x => x.Time),9:0} {m.Average(x => x.Lost),13:0%}");
+}
+
 static float Speed(Actor a) => Angles.Flat(a.Velocity).Length();
 static void Go(SimWorld w, Hero h, Vector2 move) { h.Input = new(w.Context.Tick, 0, move, 0, 0); w.Step(); }
 static (SimWorld, Hero, Mount) Saddled(string tuning)
@@ -94,9 +111,9 @@ static (bool Won, float Time, double Lost, int Size) Fight(int pack, float skill
     }
     return (false, t / 60f, lost, size);
 }
-static (bool Won, float Time, double Lost, int Topples, int Walls) Boss(int level, float skill, bool foot, int seed, HeroClass c = HeroClass.Warden)
+static (bool Won, float Time, double Lost, int Topples, int Walls) Boss(int level, float skill, bool foot, int seed, HeroClass c = HeroClass.Warden, Difficulty difficulty = Difficulty.Normal)
 {
-    var w = new SimWorld(FirstField.Seed); w.AddPacksFromData(); int pack = w.PackNumber("pack.snapper_hollow.boss"); var h = w.AddHero(c, level, w.OnGround(20, -340)); if (!foot) w.AddMount("mount.emberjack", h, w.OnGround(24, -340));
+    var w = new SimWorld(FirstField.Seed); w.AddPacksFromData(); int pack = w.PackNumber("pack.snapper_hollow.boss"); var h = w.AddHero(c, level, w.OnGround(20, -340)); h.Difficulty = difficulty; if (!foot) w.AddMount("mount.emberjack", h, w.OnGround(24, -340));
     for (int i = 0; i < 61; i++) { h.Place(w.OnGround(20, -340), 0); w.Step(); } w.Context.Actors.RemoveAll(a => a is Enemy e && e.Pack != pack); h.Health = h.MaxHealth; h.Place(w.OnGround(20, -372), 0);
     var her = w.Context.Actors.OfType<Enemy>().Single(); var bot = new FieldBot(w, h, skill, (uint)seed * 7 + 3) { Pack = pack, OnFootOnly = foot, AimError = 0.3f }; double lost = 0; int t = 0, topples = 0, walls = 0;
     for (; t < 60 * 600 && h.Alive && her.Alive; t++)
@@ -106,3 +123,17 @@ static (bool Won, float Time, double Lost, int Topples, int Walls) Boss(int leve
     }
     return (!her.Alive, t / 60f, lost, topples, walls);
 }
+static (bool Won, float Time, double Lost) Valley(string id, float skill, bool foot, int seed)
+{
+    var w = new SimWorld(FirstField.Seed); w.AddPacksFromData(p => p.Id.Value == "pack." + id); var def = w.Context.Content.Get<Saddlewild.Sim.Content.PackDef>(new("pack." + id)); var town = w.Context.Content.Get<Saddlewild.Sim.World.LocationDef>(new("location.marrow_ford")).Centre; var way = def.Centre + Vector2.Normalize(town - def.Centre) * 22; var at = Clear(w, way);      // coming from town
+    var h = w.AddHero(HeroClass.Warden, def.Level, at); if (!foot) w.AddMount("mount.emberjack", h, at + new Vector3(2, 0, 0)); for (int i = 0; i < 61 && !w.Context.Actors.Any(a => a is Enemy); i++) w.Step();
+    var bot = new FieldBot(w, h, skill, (uint)seed * 13 + 5) { Pack = w.PackNumber(def.Id.Value), OnFootOnly = foot, AimError = 0.3f }; double lost = 0; int t = 0;
+    for (int i = 0; i < 60 * 240; i++)
+    {
+        h.Input = bot.Next(); w.Step(); if (w.Context.Actors.Any(a => a is Enemy { Mood: EnemyMood.Fight })) t++;
+        foreach (var x in w.Events) if (x is DamageDealt d && d.Hit.Target == h.Id) lost += d.Hit.Damage / (double)h.MaxHealth;
+        if (!h.Alive) return (false, t / 60f, lost); if (!w.Context.Actors.Any(a => a is Enemy { Alive: true })) return (true, t / 60f, lost);
+    }
+    return (false, t / 60f, lost);
+}
+static Vector3 Clear(SimWorld w, Vector2 at) { for (int k = 0; ; k++) { var p = w.OnGround(at.X + k % 7 - 3, at.Y + k / 7 - 3); if (k > 48 || !w.Terrain.Overlaps(p, 0.5f, 2)) return p; } }

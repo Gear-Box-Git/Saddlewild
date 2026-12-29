@@ -7,7 +7,7 @@ namespace Saddlewild.Sim.Actors;
 /// <summary>What bosses do beyond an ordinary creature: phases, rushes, rings, volleys and calls. All of it is read from their AttackDefs, so a new boss is mostly data.</summary>
 public sealed partial class EnemySystem
 {
-    const float CallEvery = 24, RoarSeconds = 1.7f, FirstStrike = 1.6f;
+    const float CallEvery = 24, RoarSeconds = 1.7f, GiveUp = 5, FirstStrike = 1.6f;
 
     static void Phases(SimContext ctx, Enemy e)
     {
@@ -99,7 +99,7 @@ public sealed partial class EnemySystem
     {
         const float time = 1.25f; var spot = t.Feet + Angles.Flat(t.Velocity) * (n % 2 == 0 ? 0.55f : 0);
         if (n > 0) { float turn = ctx.Random.NextFloat() * MathF.Tau; spot += Angles.Forward(turn) * (1.5f + ctx.Random.NextFloat() * 4); }
-        var out_ = Angles.Flat(spot - e.Home); if (out_.Length() > e.Kind.Leash - 3) spot = e.Home + Vector3.Normalize(out_) * (e.Kind.Leash - 3);   // never into the walls
+        var out_ = Angles.Flat(spot - e.Home); if (out_.Length() > e.Kind.Leash - 8) spot = e.Home + Vector3.Normalize(out_) * (e.Kind.Leash - 8);   // never into the walls
         spot.Y = e.Home.Y; if (ctx.World.Raycast(spot + new Vector3(0, 3.5f, 0), -Vector3.UnitY, 8, out var floor)) spot = floor.Point;
         var from = e.Feet + new Vector3(0, e.Height * 0.85f, 0) + e.Forward * e.HalfWidth; var to = spot - from;
         var p = new Projectile { Id = ctx.NewId(), From = e.Id, At = from, Previous = from, Velocity = new(to.X / time, to.Y / time + Pull * time / 2, to.Z / time), Power = Damage(e, a), Knock = a.Knock, Radius = 0.5f, Blast = a.Radius };
@@ -121,7 +121,7 @@ public sealed partial class EnemySystem
         var def = ctx.Content.Get<EnemyDef>(new(kind));
         for (int k = 0; k < 12; k++)
         {
-            var at = e.Home + Angles.Forward(e.Yaw + MathF.PI + (n - (of - 1) / 2f) * 0.7f + k * 0.45f) * (e.Kind.Leash - 6); at.Y = w.GroundAt(at.X, at.Z) + 0.01f; if (w.Overlaps(at, def.BodyHalfWidth, def.BodyHeight)) continue;
+            var at = e.Home + Angles.Forward(e.Yaw + MathF.PI + (n - (of - 1) / 2f) * 0.7f + k * 0.45f) * (e.Kind.Leash - 11); at.Y = w.GroundAt(at.X, at.Z) + 0.01f; if (w.Overlaps(at, def.BodyHalfWidth, def.BodyHeight)) continue;
             var o = Spawn(ctx, def, e.Level, at, e.Pack, Angles.Of(e.Feet - at)); o.Target = e.Target; o.Mood = EnemyMood.Alert; o.Wait = 0.7f; o.AttackWait = 1.5f + n; ctx.Events.Add(new PackStirred(ctx.Tick, o.Id)); return;
         }
     }

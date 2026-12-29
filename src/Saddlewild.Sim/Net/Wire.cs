@@ -23,6 +23,7 @@ public sealed class WireWriter
     }
     public void Patch(int at, byte v) => _b[at] = v;
     public void Raw(ReadOnlySpan<byte> v) => v.CopyTo(Take(v.Length));
+    public void Uid(Guid v) => v.TryWriteBytes(Take(16));
     public void U8(byte v) => Take(1)[0] = v;
     public void I8(sbyte v) => U8((byte)v);
     public void Bool(bool v) => U8(v ? (byte)1 : (byte)0);
@@ -61,6 +62,7 @@ public ref struct WireReader(ReadOnlySpan<byte> data)
     public readonly int Left => _d.Length - _at;
     ReadOnlySpan<byte> Take(int n) { if (n < 0 || n > Left) throw new WireException("message too short"); var s = _d.Slice(_at, n); _at += n; return s; }
     public ReadOnlySpan<byte> Raw(int n) => Take(n);
+    public Guid Uid() => new(Take(16));
     public byte U8() => Take(1)[0];
     public sbyte I8() => (sbyte)U8();
     public bool Bool() => U8() != 0;

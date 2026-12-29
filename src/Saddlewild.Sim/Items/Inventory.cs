@@ -78,6 +78,13 @@ public sealed class Inventory(IContentDb content, Hero owner)
         Version++; return true;
     }
 
+    /// <summary>Takes out some or all of one thing for someone else, under a new name so that no two things ever share one. Check first that it is here and not worn.</summary>
+    internal ItemInstance HandOver(Guid uid, int count)
+    {
+        int at = _bag.FindIndex(i => i.Uid == uid); var item = _bag[at]; if (count < 1 || count > item.Count || IsWorn(uid)) throw new InvalidOperationException("That cannot be handed over.");
+        if (count == item.Count) _bag.RemoveAt(at); else _bag[at] = item with { Count = item.Count - count }; Version++; return item with { Uid = Guid.NewGuid(), Count = count };
+    }
+
     // ---- what a player can ask ----
 
     /// <summary>Why this cannot be done now, in words for the player, or null if it can.</summary>

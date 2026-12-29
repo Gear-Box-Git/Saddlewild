@@ -77,7 +77,7 @@ public sealed partial class SettingsScreen : Screen
 
     void Controls()
     {
-        string group = ""; float cell = 190;
+        string group = ""; float cell = 190 * MathF.Max(1, UiKit.Scale * .85f);
         var head = UiKit.Row(12); head.AddChild(UiKit.Say("", 20).Wide()); foreach (string h in new[] { "Key or mouse", "Pad" }) { var l = UiKit.Say(h, 20, UiKit.Soft); l.HorizontalAlignment = HorizontalAlignment.Center; l.CustomMinimumSize = new(cell, 0); head.AddChild(l); } _list.AddChild(head);
         foreach (var control in ControlMap.All)
         {

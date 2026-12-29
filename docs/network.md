@@ -45,8 +45,16 @@ Quests run on the host only. A guest hears `FactRaised` and `TalkTurned` about t
 
 `NetHost.Dismiss(hero)` sends a guest home with their character. `NetHost.Guests` lists them. On the console server, type `remove name`.
 
+`Hero.PartyLow` and `PartyHigh` hold the levels of the company near by. `CombatResolver` uses them to match levels, on both sides, so a guest's own hits show the right numbers at once.
+
+## Trading
+`TradeSystem` runs on the host. `AskToTrade` opens a table once both have sent it, `OfferItem` puts things on it, and `AgreeToTrade` names the version of the table agreed to. Each side hears `TradeAsked`, `TradeTable` after every change, and `TradeEnded`. After a trade the host sends both characters home at once, so a crash cannot leave a thing with both.
+
+## Invites
+`Invite` packs one or two IPv4 addresses, the port and `NetHost.Key` into letters and digits, with a check against typing mistakes. `UdpTransport.JoinBy` takes an invite, or an address with or without a key after it, tries every place at once and stays with the first to answer. In the game, `Doorway` asks the router (UPnP) and writes the invite. The console server prints one; give it `--address` for friends elsewhere, and `--key` to keep the same invite. From the command line `--host` lets in anyone; add `--invite` to need one.
+
 ## Joining
-Hello (version, build stamp, name, class), Welcome (seed, terrain hash), Ready (the client's own terrain hash), then the hero appears. A mismatch, or a full world, is refused in plain words.
+Hello (version, build stamp, name, class, key), Welcome (seed, terrain hash, time of day at the first tick; the weather follows from these), Ready (the client's own terrain hash), then the hero appears. A mismatch, or a full world, is refused in plain words.
 
 ## Not here yet
-Invite codes, level sync and trade.
+Invites have never been tried with a real home router.

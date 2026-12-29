@@ -9,18 +9,22 @@ public sealed class CombatResolver : ICombatResolver
 {
     public const float PerfectBrace = 0.2f, ToppledBonus = 1.3f, ToppleSeconds = 3.2f, BracePoise = 3;
 
-    public HitResult Resolve(SimContext ctx, in HitRequest r)
+    public HitResult Resolve(SimContext ctx, in HitRequest asked)
     {
+        var r = asked;
         var target = ctx.Find(r.Target); var attacker = ctx.Find(r.Attacker);
         if (target is null || !target.Alive || target.SafeLeft > 0) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
         if (target is Mount { Rider: { } rider }) return Resolve(ctx, r with { Target = rider.Id });
+        if (attacker is Enemy foeOf && (target as Hero ?? (target as Mount)?.Owner) is { PartyHigh: > 0 } mixed)
+            r = r with { Power = (float)(r.Power * Formulas.PlayerHealth(mixed.Level) / Formulas.PlayerHealth(mixed.LevelAgainst(foeOf.Level))) };
         if (target is Mount pet) return MountSystem.Hurt(ctx, pet, r);
-        if (ctx.Lag?.Hold(ctx, r) == true) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
+        if (ctx.Lag?.Hold(ctx, asked) == true) return new(r.Attacker, r.Target, r.HitId, 0, false, false, false);
 
         double damage = Formulas.Mitigate(r.Power, target.Armour);
         if (attacker is Hero h) damage *= h.DamageBonus * DifficultyDef.Of(ctx.Content, h).Dealt;
         if (target is Hero whom) damage *= DifficultyDef.Of(ctx.Content, whom).Taken;
         if (target is Enemy { Boss: true, StaggerLeft: > 0 }) damage *= ToppledBonus;
+        if (target is Enemy struck && (attacker as Hero ?? (attacker as Mount)?.Owner) is { PartyHigh: > 0 } by) damage *= Formulas.WeaponPower(by.LevelAgainst(struck.Level)) / Formulas.WeaponPower(by.Level);
         bool blocked = false; float knock = r.Knock, launch = r.Launch, stagger = r.Stagger;
         if (target is Hero hero && hero.Bracing && Vector3.Dot(hero.Riding?.Forward ?? hero.Forward, -Angles.FlatUnit(r.Direction, -hero.Forward)) > 0.05f)
         {

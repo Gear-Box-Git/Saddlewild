@@ -2,6 +2,18 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Difficulty belongs to the player, not the world.** It scales the damage one hero and their mount take and deal, and nothing else. Rival: tougher creatures for the whole world, which would force one setting on everybody in it. Against Mother Snapper a careful scripted Warden of level 7 wins 100, 100, 100 and 67% from Story to Fierce, and a careless one 100, 67, 0 and 0%.
+- **2026-12-29. Weather is worked out from the seed and the clock.** Every machine then agrees without a message, and a saved time brings back the same sky. It changes no rule: rain is to look at and listen to.
+- **2026-12-29. Night lasts 6.7 of 24 minutes and is never black.** Moonlight, and a small light round the hero, keep the ground readable. The first quarter of an hour of a new world is always fair, to match the picture of late summer.
+- **2026-12-29. Lightning is one soft pulse, at least 9 seconds after the last.** Fast flicker can harm people. "Softer flashes" takes the pulse away altogether.
+- **2026-12-29. No warning depends on colour alone, whatever the settings.** Bolder signs add black and white rings and a closing diamond over whoever is about to strike.
+- **2026-12-29. All fraught beasts share three marks: a snapped bell-cord with half a bell, plum hackles, and white all round the eyes.** Players can then tell a beast that may one day be calmed from a foe that cannot, whatever its shape.
+- **2026-12-29. Each new foe asks for a different answer.** Hares pounce from outside your reach, boars run in a line and daze themselves on walls, bandits hit from further away than a mace. More creatures that only bite would add nothing.
+- **2026-12-29. In a trade, each side agrees to a numbered table, and any change takes both agreements back.** Nobody can swap something out at the last moment. Everything but worn gear can be traded.
+- **2026-12-29. In a group of different levels, everyone fights a creature at its own level, within the levels of the group.** A level 3 and a level 15 player hit a level 9 creature equally hard and lose the same share of health. So a beginner is no burden and an old hand is not bored. Experience and gear stop at three levels above your own, so nobody is carried to the top. Alone, or among equals, nothing changes.
+- **2026-12-29. An invite holds the addresses themselves, the port and a key, and nothing is looked up.** Rival: a short code and a server that knows what it means, which would cost money to run and could go away. So an invite is 24 to 34 characters, made to be pasted. It holds the home address too, so that friends in the same house can use the same one.
+- **2026-12-29. The key changes each time a world is opened.** An old invite does not let anyone back in. A friend can also type the address with the key after it.
+- **2026-12-29. Opening a world asks the home router to pass the port on, and closing it takes that back.** Only the player's own router is asked, for this one port, for twelve hours at most where the router allows a limit. Where that fails, the player is told that the invite only works at home.
 - **2026-12-29. Those who shoot aim where the player looks; those who strike aim where the player runs.** A bow has to work while backing away. Gold corners show who the next shot is for, and nobody behind a hill is chosen.
 - **2026-12-29. Each class has one trick of its own.** Fletcher holds creatures to the spot, Stormhand wets them so lightning bites harder, Slipknife hits harder from behind and out of smoke. The Warden keeps the only true block.
 - **2026-12-29. Every defence skill moves or hides the mount too.** It is the one skill everybody has in the saddle, so it must be worth using there.

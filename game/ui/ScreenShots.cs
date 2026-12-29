@@ -44,14 +44,19 @@ public sealed partial class ScreenShots : Node
             new("ferry", "The ferry rope", "", false, 1, PageState.Done, false, [new("Bring rope to the ferry", true, false, 1, 1)], 40),
         ];
     }
-    static readonly string[] All = ["Class", "Skills", "Smithy", "Bag", "Journal", "Friends", "Settings", "Menu"]; string _folder = ""; readonly Queue<string> _left = []; ScreenHost? _host; ClassStart? _start; string _now = ""; int _wait; PlayerInput _input = null!; CanvasLayer _layer = null!; bool _test;
+    static readonly string[] All = ["Class", "Skills", "Smithy", "Bag", "Journal", "Friends", "Trade", "Settings", "Menu"]; string _folder = ""; readonly Queue<string> _left = []; ScreenHost? _host; ClassStart? _start; string _now = ""; int _wait; PlayerInput _input = null!; CanvasLayer _layer = null!; bool _test;
 
     public override void _Ready()
     {
         var a = OS.GetCmdlineUserArgs(); _folder = a.Length > 1 ? a[1] : "."; _test = _folder == "test"; int k = 2; if (a.Length > 2 && float.TryParse(a[2], CultureInfo.InvariantCulture, out float s)) { UiKit.Scale = s; k++; } foreach (string n in a.Length > k ? a[k..] : All) _left.Enqueue(n);
         AddChild(_input = new()); AddChild(_layer = new()); if (_test) { SetProcess(false); try { Test(); } catch (Exception e) { GD.PrintErr(e); GD.Print("SCREENS FAILED"); GetTree().Quit(1); } } else Next();
     }
-    ScreenHost Host(HeroClass kind) { var h = new ScreenHost { Input = _input, Options = new(false), Book = new SampleBook(kind) }; _layer.AddChild(h); return h; }
+    static Friends Sample() => new() { IsOpen = true, Riders = () => [new(new(8), "Wren", 6, true, true), new(new(9), "Bartholomew Pin", 11, false, false), new(new(10), "Odd", 30, true, false)], Invite = () => new("A700-00G2-DRMN-4N3Q-RMBG-7K2M-Q8VW", "4EA5-EFG", "It works from anywhere.") };
+    static Saddlewild.Sim.Items.TradeTable SampleTable(IBook b)
+    {
+        var loose = b.Items.Bag.Where(i => !b.Items.IsWorn(i.Uid)).ToList(); return new(0, new(1), new(8), 3, [.. loose.Take(1).Select(i => i with { Count = 1 })], [.. loose.Skip(1).Take(2).Select(i => i with { Uid = Guid.NewGuid() })], false, true);
+    }
+    ScreenHost Host(HeroClass kind) { var h = new ScreenHost { Input = _input, Options = new(false), Book = new SampleBook(kind), Friends = Sample() }; h.Friends.Table = SampleTable(h.Book); h.Friends.TradingWith = "Wren"; _layer.AddChild(h); return h; }
     void Next()
     {
         _host?.QueueFree(); _start?.QueueFree(); (_host, _start, _wait) = (null, null, 0); if (!_left.TryDequeue(out string? n)) { GetTree().Quit(); return; } _now = n;
@@ -91,7 +96,7 @@ public sealed partial class ScreenShots : Node
         async System.Threading.Tasks.Task Press(JoyButton b) { foreach (bool down in new[] { true, false }) { Godot.Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = b, Pressed = down }); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); } await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
         async System.Threading.Tasks.Task Wait(Func<bool> until, string what) { ulong from = Time.GetTicksMsec(); while (!until()) { if (Time.GetTicksMsec() - from > 20000) throw new TimeoutException(what); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); } }
         void Want(bool ok, string what) { if (!ok) bad.Add("whole game: " + what); }
-        var options = new Options(false); HeroClass? kind = null; var start = new ClassStart { Options = options }; start.Picked += k => kind = k; AddChild(start); await Wait(() => GetViewport().GuiGetFocusOwner() is Card c && start.IsAncestorOf(c), "the class cards"); await Press(JoyButton.A); await Wait(() => kind is not null, "a class to be chosen"); Want(kind == HeroClass.Warden, $"chose {kind}"); start.QueueFree();
+        var options = new Options(false); HeroClass? kind = null; var start = new ClassStart { Options = options }; start.Picked += k => kind = k; AddChild(start); await Wait(() => GetViewport().GuiGetFocusOwner() is Card c && start.IsAncestorOf(c), "the class cards"); await Press(JoyButton.Y); Want(Find<ScreenHost>(start) is { Visible: true, Name0: "Settings" }, "Y did not open the settings before the game"); await Press(JoyButton.RightShoulder); await Press(JoyButton.B); Want(Find<ScreenHost>(start) is { Visible: false } && GetViewport().GuiGetFocusOwner() is Card, "the class cards did not come back"); await Press(JoyButton.A); await Wait(() => kind is not null, "a class to be chosen"); Want(kind == HeroClass.Warden, $"chose {kind}"); start.QueueFree();
         Online.Kind = kind; var game = new FieldGame { Options = options }; AddChild(game); await Wait(() => Find<ScreenHost>(game) is not null, "the game to begin"); var host = Find<ScreenHost>(game)!; var book = host.Book;
         await Press(JoyButton.Start); Want(host.Name0 == "Menu" && host.Visible, "Start did not open the menu"); await Press(JoyButton.B); Want(!host.Visible, "B did not close the menu");
         await Press(JoyButton.Back); Want(host.Name0 == "Bag" && host.Visible, "View did not open the bag"); book.Items.Add(ItemIds.Cubes[CubeMaterial.Skysteel], 3); await Press(JoyButton.RightShoulder); Want(host.Name0 == "Smithy", $"RB from the bag led to {host.Name0}"); await Press(JoyButton.A); Want(book.Items.Worn(Slots.Weapon)!.Cubes.Count == 1 && book.Items.Count(ItemIds.Cubes[CubeMaterial.Skysteel]) == 2, "a cube was not placed");

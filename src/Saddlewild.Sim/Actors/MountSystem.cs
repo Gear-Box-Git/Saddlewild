@@ -7,10 +7,9 @@ using Saddlewild.Sim.Progression;
 namespace Saddlewild.Sim.Actors;
 
 /// <summary>Moves mounts: under a rider, coming to a whistle, or keeping their hero company and biting whatever bites them.</summary>
-public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISimSystem
+public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSystem
 {
     const float Dt = SimConst.Dt, StepUp = 1.05f, SeatReach = 1.9f;
-    readonly ActionDef _charge = content.Get<ActionDef>(new("skill.charge")), _bite = content.Get<ActionDef>(new("attack.emberjack.bite"));
 
     public void Step(SimContext ctx)
     {
@@ -19,7 +18,7 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
             if (ctx.Actors[i] is not Mount { Wild: null } m) continue;             // wild ones belong to TamingSystem
             if (m.Owner is { } mine) ctx.Lag?.Enter(ctx, mine);
             m.BiteWait = MathF.Max(0, m.BiteWait - Dt); Mend(m);
-            if (!m.Charging) m.Meter = MathF.Min(1, m.Meter + Dt / m.Tuning.MeterRefill * (1 + (m.Owner?.Gear.Breath ?? 0)));
+            if (!m.Charging) kits.Of(m).Refill(ctx, m, 1 + (m.Owner?.Gear.Breath ?? 0));
             if (m.Meter > 0.5f) m.WarnedLow = false;
             if (m.Rider is { } r) Ridden(ctx, m, r); else Loose(ctx, m);
             if (m.Feet.Y < -20 && m.Owner is { } o) BringClose(ctx, m, o, 5);
@@ -32,21 +31,11 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
 
     void Ridden(SimContext ctx, Mount m, Hero r)
     {
+        var kit = kits.Of(m); if (kit.Ride(ctx, m, r)) { Carry(ctx, m, r); return; }
         var t = m.Tuning; var wish = new Vector3(r.Input.Move.X, 0, r.Input.Move.Y); float push = MathF.Min(1, wish.Length());
         float top = m.InWater ? m.Kind.SwimSpeed : m.Kind.RunSpeed * ((r.Input.Held & Buttons.Walk) != 0 ? 0.4f : 1);
-        var flat = Angles.Flat(m.Velocity);
-        bool leaving = false, was = m.Charging, steered = false; float vy = m.Velocity.Y;
-
-        if (m.ChargeWindup > 0)
-        {
-            m.ChargeWindup -= Dt; Turn(m, push > 0.2f ? Angles.Of(wish) : m.Yaw, 6, 60); flat = Angles.Approach(flat, m.Forward * 5, 45 * Dt);
-            if (m.ChargeWindup <= 0) { m.ChargeLeft = t.ChargeSeconds; m.ChargeHits.Clear(); m.FireTimer = 0; ctx.Events.Add(new ChargeBegan(ctx.Tick, m.Id, true)); }
-        }
-        else if (m.Charging)
-        {
-            m.ChargeLeft -= Dt; Turn(m, push > 0.2f ? Angles.Of(wish) : m.Yaw, t.ChargeTurn, 20);
-            flat = m.Forward * t.ChargeSpeed;
-        }
+        var flat = Angles.Flat(m.Velocity); bool leaving = false, steered = false, driven = kit.Drive(ctx, m, r, wish, push, ref flat); float vy = m.Velocity.Y;
+        if (driven) { }
         else if (r.RushLeft > 0) flat = r.Rush;                                // a class skill is carrying them both
         else { steered = true; flat = Steered(ctx, m, flat, wish, push, top); }
 
@@ -56,14 +45,11 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
         // Running into something costs the speed; turning does not.
         float real = Vector3.Dot(Angles.Flat(m.Velocity), m.Forward);
         m.Speed = steered ? MathF.Min(m.Speed, MathF.Max(0, real) + 4) : MathF.Max(0, real);
-        if (was)
-        {
-            Trample(ctx, m, r, before); LayFire(ctx, m, r);
-            float went = Angles.Flat(m.Feet - before).Length() / Dt;
-            bool wall = went < t.ChargeSpeed * 0.35f;
-            if (wall) { m.ChargeLeft = 0; m.Velocity = new(-m.Forward.X * 3, m.Velocity.Y, -m.Forward.Z * 3); }
-            if (m.ChargeLeft <= 0) { m.ChargeLeft = 0; ctx.Events.Add(new ChargeEnded(ctx.Tick, m.Id, wall)); }
-        }
+        kit.Moved(ctx, m, r, before, driven); Carry(ctx, m, r);
+    }
+
+    static void Carry(SimContext ctx, Mount m, Hero r)
+    {
         r.Feet = m.Feet; if (!r.Action.Running) r.Yaw = m.Yaw; r.Velocity = m.Velocity; r.LastSafe = m.Grounded && !m.InWater && ctx.Tick % 30 == 0 ? m.Feet : r.LastSafe;
     }
 
@@ -97,42 +83,10 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
         return flat + (aim - flat) * (1 - MathF.Exp(-t.Grip * (m.Grounded ? 1 : 0.35f) * Dt * 2));
     }
 
-    static void Turn(Mount m, float want, float most, float snap)
+    internal static void Turn(Mount m, float want, float most, float snap)
     {
         float off = Angles.Wrap(want - m.Yaw), rate = Math.Clamp(off * 9, -most, most);
         m.YawRate = Angles.Approach(m.YawRate, rate, snap * Dt); m.Yaw = Angles.Wrap(m.Yaw + m.YawRate * Dt);
-    }
-
-    public static void TryCharge(SimContext ctx, Mount m, Hero r)
-    {
-        if (m.Charging || m.ChargeWindup > 0 || m.InWater) return;
-        if (m.Meter < m.Tuning.ChargeCost) { ctx.Events.Add(new Refused(ctx.Tick, r.Id, "out of breath")); return; }
-        m.Meter -= m.Tuning.ChargeCost; m.ChargeWindup = m.Tuning.ChargeWindup; m.Skidding = false;
-        ctx.Events.Add(new ChargeBegan(ctx.Tick, m.Id, false));
-        if (m.Meter < m.Tuning.ChargeCost && !m.WarnedLow) { m.WarnedLow = true; ctx.Events.Add(new MountMeterLow(ctx.Tick, m.Id, 0)); }
-    }
-
-    void Trample(SimContext ctx, Mount m, Hero r, Vector3 before)
-    {
-        float power = r.HitPower(DamageSource.SaddleSkill) * _charge.Power;
-        for (int i = 0; i < ctx.Actors.Count; i++)
-        {
-            if (ctx.Actors[i] is not Enemy { Alive: true } e || m.ChargeHits.Contains(e.Id)) continue;
-            var ahead = m.Feet + m.Forward * 0.9f; var to = Angles.Flat(e.Feet - ahead);
-            if (to.Length() > _charge.Range + e.HalfWidth || MathF.Abs(e.Feet.Y - m.Feet.Y) > 2.2f) continue;
-            m.ChargeHits.Add(e.Id);
-            var side = to - m.Forward * Vector3.Dot(to, m.Forward);
-            var push = Angles.FlatUnit(m.Forward + Angles.FlatUnit(side, m.Forward) * 0.6f, m.Forward);   // scatter to both sides
-            combat.Resolve(ctx, new(r.Id, e.Id, ctx.NewHit(), ctx.Tick, power, DamageSource.SaddleSkill, push, _charge.Knock, _charge.Launch, _charge.Stagger));
-        }
-    }
-
-    static void LayFire(SimContext ctx, Mount m, Hero r)
-    {
-        m.FireTimer -= Dt; if (m.FireTimer > 0 || !m.Grounded) return;
-        m.FireTimer = 0.05f; var at = m.Feet - m.Forward * 0.9f;
-        ctx.Hazards.Add(new() { At = at, From = r.Id, Power = r.HitPower(DamageSource.Mount) * 0.12f });
-        ctx.Events.Add(new FireLaid(ctx.Tick, at));
     }
 
     void Burn(SimContext ctx, int index)
@@ -149,6 +103,7 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
     void Loose(SimContext ctx, Mount m)
     {
         if (m.Owner is not { } o) { HeroSystem.MoveBody(ctx, m, Vector3.Zero, m.Velocity.Y, m.Tuning.Gravity, 1, false, StepUp); return; }
+        if (kits.Of(m).Loose(ctx, m, o)) return;
         var flat = Angles.Flat(m.Velocity); float speed; Vector3 goal; float arrive = 0.5f;
         var foe = m.State == MountState.Following && o.Alive ? Foe(ctx, m, o) : null;
 
@@ -164,15 +119,15 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
         {
             var lead = Angles.Flat(o.Velocity); float gap = Angles.Flat(o.Feet - m.Feet).Length();
             goal = o.Feet + lead * Math.Clamp(gap / m.Tuning.CallSpeed, 0, 1.2f); speed = MathF.Max(7, MathF.Min(m.Tuning.CallSpeed, 6 + gap * 2.2f)); arrive = 0;
-            if (gap < SeatReach && MathF.Abs(o.Feet.Y - m.Feet.Y) < 2.4f && o.Alive && o.StaggerLeft <= 0 && !o.Leaping && o.DodgeLeft <= 0 && (!o.Action.Running || o.Action.Phase == ActionPhase.Recovery)) { Climb(ctx, m, o); return; }
+            if (TakeUp(ctx, m, o)) return;
         }
         else if (foe is not null)
         {
-            goal = foe.Feet; speed = 9; arrive = _bite.Range * 0.7f + foe.HalfWidth;
+            var bite = kits.Of(m).Bite; goal = foe.Feet; speed = 9; arrive = bite.Range * 0.7f + foe.HalfWidth;
             if (Angles.Flat(goal - m.Feet).Length() < arrive + 0.6f && m.BiteWait <= 0)
             {
-                m.Yaw = Angles.Of(foe.Feet - m.Feet); m.Action = new() { Def = _bite, StartTick = ctx.Tick }; m.BiteWait = _bite.Cooldown + _bite.Windup + _bite.Recovery;
-                ctx.Events.Add(new ActionStarted(ctx.Tick, m.Id, _bite.Id, _bite.Windup)); return;
+                m.Yaw = Angles.Of(foe.Feet - m.Feet); m.Action = new() { Def = bite, StartTick = ctx.Tick }; m.BiteWait = bite.Cooldown + bite.Windup + bite.Recovery;
+                ctx.Events.Add(new ActionStarted(ctx.Tick, m.Id, bite.Id, bite.Windup)); return;
             }
         }
         else (goal, speed, arrive) = Heel(m, o);
@@ -226,6 +181,13 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
         foreach (var a in ctx.Actors)
             if (a is Enemy { Alive: true, Mood: EnemyMood.Fight } e && Vector3.Distance(e.Feet, o.Feet) < 11) { float d = Vector3.Distance(e.Feet, m.Feet); if (d < near) { near = d; best = e; } }
         return best;
+    }
+
+    /// <summary>Puts the hero in the saddle if they are close enough and free to climb.</summary>
+    public static bool TakeUp(SimContext ctx, Mount m, Hero o)
+    {
+        if (Angles.Flat(o.Feet - m.Feet).Length() >= SeatReach || MathF.Abs(o.Feet.Y - m.Feet.Y) >= 2.4f || !o.Alive || o.StaggerLeft > 0 || o.Leaping || o.DodgeLeft > 0 || o.Action.Running && o.Action.Phase != ActionPhase.Recovery) return false;
+        Climb(ctx, m, o); return true;
     }
 
     public static void Climb(SimContext ctx, Mount m, Hero h)
