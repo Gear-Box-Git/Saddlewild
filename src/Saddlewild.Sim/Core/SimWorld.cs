@@ -20,12 +20,12 @@ public sealed class SimWorld
 
     sealed class PackSpawn { public Vector3 At; public int Level; public string[] Members = []; public float Empty; public int Id; }
 
-    public SimWorld(uint seed, IContentDb? content = null, IWorldGenerator? generator = null)
+    public SimWorld(uint seed, IContentDb? content = null, IWorldGenerator? generator = null, string heroTuning = "tuning.hero")
     {
         content ??= ContentDb.Load();
         Terrain = new VoxelWorld(generator ?? new ReachGenerator(), seed, ReachGenerator.WaterCube * SimConst.CubeSize + 0.35f);
         Context = new() { World = Terrain, Content = content, Random = new(seed) };
-        var combat = new CombatResolver(); _heroes = new(content, combat);
+        var combat = new CombatResolver(); _heroes = new(content, combat, heroTuning);
         // Order is part of the contract: input and skills, mounts, enemies, then rewards.
         _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), new RewardSystem()];
     }
@@ -46,7 +46,7 @@ public sealed class SimWorld
         h.MaxHealth = h.Health = Formulas.PlayerHealth(level); h.Place(at, yaw); h.AimYaw = yaw; h.Grounded = true; Context.Actors.Add(h); return h;
     }
 
-    public Mount AddMount(string def, Hero owner, Vector3 at, string tuning = "tuning.ride.steered")
+    public Mount AddMount(string def, Hero owner, Vector3 at, string tuning = "tuning.ride.emberjack")
     {
         var kind = Context.Content.Get<MountDef>(new(def));
         var m = new Mount { Id = Context.NewId(), Def = kind.Id, Kind = kind, Tuning = Context.Content.Get<RideTuning>(new(tuning)), Owner = owner, Level = owner.Level, HalfWidth = 0.55f, Height = 2.3f, Health = 1, MaxHealth = 1 };

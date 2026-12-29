@@ -55,6 +55,9 @@ public sealed partial class TerrainView : Node3D
         if (changed) Choose();
     }
 
+    /// <summary>Tells the shader how far away the hero is, so leaves in front of them open up.</summary>
+    public void OpenLeaves(float heroDepth) => _material.SetShaderParameter("hero_depth", heroDepth);
+
     float Gap(Key k)
     {
         float size = TileMetres * (1 << k.Detail), x = Mathf.Max(0, Mathf.Abs((k.X + .5f) * size - _at.X) - size / 2), z = Mathf.Max(0, Mathf.Abs((k.Z + .5f) * size - _at.Y) - size / 2);

@@ -9,6 +9,7 @@ public enum Cube : byte { Air = 0, Meadow = 1, Soil = 2, Sand = 3, Stone = 4, Au
     RoofTeal = 22, RoofOrange = 23, Glow = 24, PalmLeaf = 25, Water = 255 }
 
 public static class Cubes { public static bool IsSolid(byte cube) => cube != 0 && cube != (byte)Cube.Water && !IsFlower(cube);
+    public static bool IsLeaf(byte cube) => cube is >= (byte)Cube.LeafGreen and <= (byte)Cube.Pine or (byte)Cube.PalmLeaf;
     public static bool IsFlower(byte cube) => cube is >= (byte)Cube.FlowerWhite and <= (byte)Cube.FlowerViolet; }
 
 public readonly record struct ChunkPos(int X, int Y, int Z);
