@@ -4,6 +4,10 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- A creature's health bar no longer shows through rock and walls.
+- Several blows that land on one creature at once count up in one number.
+- Your own mount thins out when it stands in front of Castellan Vane.
+- Names of places and quests, and the signs over places, keep clear of long quest cards, also with large text.
 - More to do around Copperhold Keep: ten new groups of keepguard and fraught beasts, woven into the quests that were there. Before the Hollow Toll you hold the three doors of the keep beside Tuff, Dorrit and Hesper.
 - Creatures no longer go on fighting somebody they cannot reach, on top of a wall for example, and a guard knocked off a wall climbs back to its post.
 - Fernreach has more to do before the Thornworks: longer quests, four more packs, and four side quests that can be started sooner. Nobody has to wait outside the gate to reach level 10.

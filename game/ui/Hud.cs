@@ -30,6 +30,8 @@ public sealed partial class Hud : Control
     readonly List<Heard> _captions = []; public bool Captions;
     /// <summary>How far down the left side the boss's bar reaches. Cards there move below it, and captions keep to three lines.</summary>
     public float LeftTaken;
+    /// <summary>How far down the right a quest card reaches.</summary>
+    public float RightTaken;
     /// <summary>Signs that need no sense of colour: a mark over whoever is about to strike, and on bars that run low.</summary>
     public bool Marks;
     /// <summary>1 for the full red edge when hurt, less for softer flashes.</summary>
@@ -48,13 +50,27 @@ public sealed partial class Hud : Control
 
     public void Pop(Vector3 at, string text, string under, Color colour, float size)
     {
+        if (Joined(at, text, under, colour)) return;
         var n = _numbers[_nextNumber]; _nextNumber = (_nextNumber + 1) % _numbers.Length; float a = _nextNumber * 2.4f;
         n.At = at; n.Text = text; n.Under = under; n.Age = 0; n.Size = size; n.Colour = colour; n.Drift = new(MathF.Cos(a) * 26, -46 - MathF.Sin(a) * 10); n.Lane = LaneFor(n); n.Used = true;
+    }
+    /// <summary>A volley that lands on one creature at once counts up in one number, and several creatures with the same news tell it once.</summary>
+    bool Joined(Vector3 at, string text, string under, Color colour)
+    {
+        bool number = int.TryParse(text, out int more);
+        foreach (var o in _numbers)
+        {
+            if (!o.Used || o.Colour != colour || o.Under != under) continue;
+            if (!number) { if (o.Text != text || under != "strike now" || o.Age > .8f || o.At.DistanceTo(at) > 4) continue; return true; }
+            if (o.Age > .16f || o.At.DistanceTo(at) > .5f || !int.TryParse(o.Text, out int so)) continue;
+            o.Text = (so + more).ToString(); return true;
+        }
+        return false;
     }
     int LaneFor(Number n)
     {
         if (!char.IsDigit(n.Text[0])) return 0;
-        for (int lane = 0; lane < Lanes.Length; lane++) if (!Array.Exists(_numbers, o => o != n && o.Used && o.Lane == lane && o.Age < .7f && char.IsDigit(o.Text[0]) && o.At.DistanceTo(n.At) < 1.2f)) return lane;
+        for (int lane = 0; lane < Lanes.Length; lane++) if (!Array.Exists(_numbers, o => o != n && o.Used && o.Lane == lane && o.Age < .7f && char.IsDigit(o.Text[0]) && o.At.DistanceTo(n.At) < 1.6f)) return lane;
         return 0;
     }
     /// <summary>Big words are across the picture, so signs step back.</summary>
@@ -91,7 +107,7 @@ public sealed partial class Hud : Control
     public override void _Draw()
     {
         TextureFilter = TextureFilterEnum.Nearest; float k = TextScale; var size = Size;
-        Target(); Numbers(); Foes(); Friends();
+        Target(); Foes(); Friends(); Numbers();
         if (_dark > 0) DrawRect(new(Vector2.Zero, size), new(Dark, MathF.Min(1, _dark * 2)));
         if (_hurt > 0) { var c = new Color(Red, _hurt * .28f * Flash); float e = 90 * _hurt; DrawRect(new(0, 0, size.X, e * .5f), c); DrawRect(new(0, size.Y - e * .5f, size.X, e * .5f), c); DrawRect(new(0, 0, e * .5f, size.Y), c); DrawRect(new(size.X - e * .5f, 0, e * .5f, size.Y), c); }
 
@@ -139,7 +155,7 @@ public sealed partial class Hud : Control
         Beside(size, k); Breath(size, k);
         float y = size.Y - (raised > 0 ? 380 : 226) * k;             // clear of the tiles on either side
         DrawSetTransform(new(size.X / 2, y), 0, Vector2.One * k);
-        if (_refused > 0) Pill(_refusal, null, 0, MathF.Min(1, _refused * 3), -76);
+        if (_refused > 0) Pill(_refusal, null, 0, MathF.Min(1, _refused * 3), Prompt is null ? 0 : -76);
         if (Prompt is { } p)
         {   // beside the skills when the mounts have made room there
             if (raised > 0) { float from = 40 + skills * k + 16, room = size.X - 40 - from, fit = MathF.Min(k, room / PillWide(p, Prompt2, PromptButton)); DrawSetTransform(new(from + room / 2, size.Y - 36 - 56 * k - 32 * fit), 0, Vector2.One * fit); }
@@ -149,7 +165,9 @@ public sealed partial class Hud : Control
         if (Captions && _captions.Count > 0) { DrawSetTransform(new(40, size.Y - 36 - 112 * k - 18), 0, Vector2.One * k); DrawCaptions(); DrawSetTransform(new(size.X / 2, y), 0, Vector2.One * k); }
         if (_bannerLeft > 0)
         {
-            float a = MathF.Min(1, MathF.Min(_bannerLeft * 2, (2.8f - _bannerLeft) * 6)); DrawSetTransform(new(size.X / 2, size.Y * .24f), 0, Vector2.One * k);
+            float a = MathF.Min(1, MathF.Min(_bannerLeft * 2, (2.8f - _bannerLeft) * 6)); float half = MathF.Max(_bold.GetStringSize(_banner, HorizontalAlignment.Left, -1, 62).X, _bold.GetStringSize(_bannerUnder, HorizontalAlignment.Left, -1, 28).X) / 2 * k, high = size.Y * .24f;
+            if (size.X / 2 + half > size.X - 60 - 400 * k) high = MathF.Max(high, RightTaken + 66 * k); if (size.X / 2 - half < 60 + 402 * k) high = MathF.Max(high, 36 + 172 * k);          // wide words go below the cards, not behind them
+            DrawSetTransform(new(size.X / 2, high), 0, Vector2.One * k);
             Outline(_bold, new(-500, 0), _banner, 62, new(Gold, a), 14, 1000, a); Outline(_bold, new(-500, 40), _bannerUnder, 28, new(White, a), 9, 1000, a);
         }
         DrawSetTransform(Vector2.Zero);
@@ -251,13 +269,20 @@ public sealed partial class Hud : Control
         }
     }
 
+    /// <summary>Behind rock or a wall, from the lens. Leaves do not count, because the picture opens them.</summary>
+    bool Walled(Enemy e)
+    {
+        var from = Conv.Sim(Camera.GlobalPosition);
+        foreach (float up in new[] { e.Height, e.Height * .4f }) { var way = e.Feet + new System.Numerics.Vector3(0, up, 0) - from; float far = way.Length() - e.HalfWidth - .3f; if (far <= 0 || !World.Terrain.Raycast(from, way, far, true, out _)) return false; }
+        return true;
+    }
     void Foes()
     {
         foreach (var a in World.Context.Actors)
         {
             if (Marks && a is Enemy { Alive: true } near && (near.Feet - Hero.Feet).Length() < 34) Strike(near);
             if (a is not Enemy { Alive: true, Boss: false } e || e.Health == e.MaxHealth && e.Kind.Rank == EnemyRank.Normal && e.Calm <= 0 || (e.Feet - Hero.Feet).Length() > 30) continue;
-            var at = Conv.View(e.Feet) + new Vector3(0, e.Height + .55f, 0); if (Camera.IsPositionBehind(at)) continue; var p = Camera.UnprojectPosition(at); bool elite = e.Kind.Rank != EnemyRank.Normal; float w = elite ? 130 : 70, h = elite ? 12 : 9;
+            var at = Conv.View(e.Feet) + new Vector3(0, e.Height + .55f, 0); if (Camera.IsPositionBehind(at) || Walled(e)) continue; var p = Camera.UnprojectPosition(at); bool elite = e.Kind.Rank != EnemyRank.Normal; float w = elite ? 130 : 70, h = elite ? 12 : 9;
             Panel(new(p.X - w / 2 - 4, p.Y - 4, w + 8, h + 8), Indigo, elite ? Gold : null, 5, 2); Bar(new(p.X - w / 2, p.Y, w, h), (float)e.Health / e.MaxHealth, Red);
             if (e.Kind.Calmable) DrawRect(new(p.X - w / 2 + w * CalmSystem.Tired - 1.5f, p.Y - 3, 3, h + 6), CalmSystem.Listens(e) ? Gold : White);          // below this mark it will listen
             if (e.Calm > 0) { Panel(new(p.X - w / 2 - 4, p.Y - 20, w + 8, 14), Indigo, null, 5, 2); Bar(new(p.X - w / 2, p.Y - 16, w, 6), e.Calm, Teal); }

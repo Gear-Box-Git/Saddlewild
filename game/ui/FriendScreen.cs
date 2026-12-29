@@ -33,7 +33,7 @@ public sealed partial class FriendScreen : Screen
     Card _first = null!; const float Wide = 640; string _shown = ""; EntityId _sure;
     public override void Build()
     {
-        AddChild(UiKit.Backdrop()); AddChild(UiKit.Title("Play with friends").At(44, 36)); var list = UiKit.Column(14); AddChild(UiKit.Panel(24, hug: true).With(list).At(44, 130, Wide + 48)); var f = Host.Friends; _shown = State(); bool open = false;
+        AddChild(UiKit.Backdrop()); AddChild(UiKit.Title("Friends").At(44, 36)); var list = UiKit.Column(14); AddChild(UiKit.Panel(24, hug: true).With(list).At(44, 130, Wide + 48)); var f = Host.Friends; _shown = State(); bool open = false;
         if (f.Joined) { list.AddChild(UiKit.Say("You are in a friend's world. What you earn stays yours.", 24, null, true, true)); list.AddChild(_first = Card.Line("Go back to my own world", Wide, () => { Host.Close(); f.AskLeave(); })); }
         else if (f.IsOpen)
         {

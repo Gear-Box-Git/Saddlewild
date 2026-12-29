@@ -47,7 +47,7 @@ public sealed partial class FieldGame
     void OpenStory(CanvasLayer layer)
     {
         var content = _world.Context.Content;
-        AddChild(_people = new() { World = _world, Hero = _hero }); layer.AddChild(_card = new() { Hero = _hero, Content = content, Camera = _camera }); layer.AddChild(_talk = new() { Hero = _hero, Content = content });
+        AddChild(_people = new() { World = _world, Hero = _hero }); layer.AddChild(_card = new() { Hero = _hero, Content = content, Camera = _camera }); _signs.Card = _card; layer.AddChild(_talk = new() { Hero = _hero, Content = content });
         layer.AddChild(_end = new() { Hero = _hero, Content = content }); layer.MoveChild(_menu, -1); Options.Announce();
         _talk.Answered += (node, choice) => { if (_with is { } n) _session.Do(new AnswerTalk(n.Id, node, choice)); };
         if (_note is not null) _hud.Banner(_noteTitle, _note);
@@ -88,7 +88,7 @@ public sealed partial class FieldGame
     void Follow(float delta)
     {
         if (_reader is not null && _folder != "" && _frame % 50 == 0) _talk.Press();
-        _people.Hushed = _end.Showing; _people.Refresh(delta); _after.Card.Down = _taming.Card.Covers + _meter.Covers; _card.Down = _after.Card.Down + _after.Card.Covers; _card.Refresh(delta); _end.Refresh(delta, _talk.Open || _paused); _hud.Visible = !_talk.Open && !_paused && !_end.Showing; _after.Card.Visible = !_talk.Open && !_paused && !_end.Showing; _card.Visible = !_talk.Open && !_end.Showing && !_after.Card.Alone;
+        _people.Hushed = _end.Showing; _people.Refresh(delta); _after.Card.Down = _taming.Card.Covers + _meter.Covers; _card.Down = _after.Card.Down + _after.Card.Covers; _card.Refresh(delta); _hud.RightTaken = _card.Visible ? _card.Bottom : 0; _end.Refresh(delta, _talk.Open || _paused); _hud.Visible = !_talk.Open && !_paused && !_end.Showing; _after.Card.Visible = !_talk.Open && !_paused && !_end.Showing; _card.Visible = !_talk.Open && !_end.Showing && !_after.Card.Alone;
         if (_store?.Problem is { } why && !_toldTrouble) { _toldTrouble = true; _hud.Banner("Could not save", why); } else if (_store?.Problem is null) _toldTrouble = false;
     }
 
