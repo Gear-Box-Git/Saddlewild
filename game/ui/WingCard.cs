@@ -27,7 +27,7 @@ public sealed partial class WingCard : Control
         void Panel(Rect2 r, Color c, int radius, Color? edge = null) { _box.BgColor = C(c); _box.SetCornerRadiusAll(radius); _box.SetBorderWidthAll(edge is null ? 0 : 4); if (edge is { } e) _box.BorderColor = C(e); DrawStyleBox(_box, r); }
         // The words change with the number left, so colour is never the only sign.
         string say = _left == 0 ? up ? "None left. Glide down and land" : "Land to get them back" : _left == 1 ? "One beat left" : up ? "Each beat gains height" : "Beat your wings to take off";
-        DrawSetTransform(new(40, 36 + 122 * k), 0, Vector2.One * k); Panel(new(0, 0, 402, 116), Indigo, 14, _no > 0 ? Red : _left <= 1 ? Gold : null);
+        DrawSetTransform(new(40, MathF.Max(36 + 122 * k, Hud.LeftTaken + 8)), 0, Vector2.One * k); Panel(new(0, 0, 402, 116), Indigo, 14, _no > 0 ? Red : _left <= 1 ? Gold : null);
         DrawString(_bold, new(24, 36), "Wingbeats", HorizontalAlignment.Left, -1, 25, C(Gold));
         for (int i = 0; i < most; i++) { float grow = i == _left || i == _left - 1 ? _pulse * 3 : 0; Panel(new(24 + i * 56 - grow, 50 - grow, 46 + grow * 2, 20 + grow * 2), i < _left ? _left == 1 ? Gold : Teal : Dark, 10); }
         DrawString(_bold, new(24, 98), say, HorizontalAlignment.Left, -1, 21, C(Colors.White)); DrawSetTransform(Vector2.Zero);

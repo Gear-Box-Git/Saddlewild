@@ -218,7 +218,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
     internal static HitResult Hurt(SimContext ctx, Mount m, in HitRequest r)
     {
         var none = new HitResult(r.Attacker, r.Target, r.HitId, 0, false, false, false); if (m.Owner is null || m.State == MountState.Retreated) return none;
-        int dealt = Math.Min(m.Health - 1, Math.Max(1, (int)Math.Round(Formulas.Mitigate(r.Power, m.Armour)))); m.Health -= dealt; m.SinceHurt = 0;
+        int dealt = Math.Min(m.Health - 1, Math.Max(1, (int)Math.Round(Formulas.Mitigate(r.Power, m.Armour) * DifficultyDef.Of(ctx.Content, m.Owner).Taken))); m.Health -= dealt; m.SinceHurt = 0;
         var result = none with { Damage = dealt }; ctx.Events.Add(new DamageDealt(ctx.Tick, result, r.Source, m.Centre)); if (m.Health > 1) return result;
         m.State = MountState.Retreated; m.RetreatLeft = MountRules.RetreatSeconds * (1 - m.Gear.Rest); m.Action = default; m.RunOn = 0; m.Owner.WantsMount = 0; ctx.Events.Add(new MountRetreated(ctx.Tick, m.Id, m.RetreatLeft)); return result;
     }

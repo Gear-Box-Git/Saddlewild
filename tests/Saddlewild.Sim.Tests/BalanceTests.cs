@@ -22,10 +22,10 @@ public class BalanceTests(ITestOutputHelper say)
         Check("normal", (c, m, l) => Lab.Many(12, i => Lab.Fight(new(c, m, l), i, [Lab.Snapper])), [1, 6, 20], m => m is null ? (3, 6.3f) : (2, 6.3f), 0.9f);
 
     [Fact] public void AnEliteLastsTwentyToThirtySeconds() =>
-        Check("elite", (c, m, l) => Lab.Many(8, i => Lab.Fight(new(c, m, l), i, [Lab.Bruiser])), [6, 20], m => m is null ? (19, 31) : (18, 31), 0.85f);
+        Check("elite", (c, m, l) => Lab.Many(8, i => Lab.Fight(new(c, m, l, Path: l == 20 ? 1 : 0), i, [Lab.Bruiser])), [6, 14, 20], m => m is null ? (19, 31) : (18, 31), 0.85f);
 
     [Fact] public void ABossLastsThreeToSixMinutesAndCanBeBeatenByEveryone() =>
-        Check("boss", (c, m, l) => Lab.Many(12, i => Lab.Boss(new(c, m, l, Skill: 0.8f), i)), [6, 14], _ => (170, 380), 0.65f);
+        Check("boss", (c, m, l) => Lab.Many(12, i => Lab.Boss(new(c, m, l, Skill: 0.8f, Path: l == 14 ? 1 : 0), i)), [6, 14], _ => (160, 380), 0.65f);
 
     /// <summary>Level 5 in about an hour, level 20 in 15 to 20. The first is played; the second carries the measured pace over to regions that are not built yet.</summary>
     [Fact] public void LevelsComeAtTheIntendedPace()

@@ -46,7 +46,7 @@ public sealed partial class BagScreen : Screen
     void Turn()
     {
         foreach (var c in _page.GetChildren()) { _page.RemoveChild(c); c.QueueFree(); } if (_at is not { } i) return; var face = Face(i); void Line(string text, Color? ink = null, int size = 21) => _page.AddChild(UiKit.Say(text, size, ink, true, true));
-        Line(face.Name, null, 32); if (face.Def is not { Made: true }) { if (face.About != "") _page.AddChild(UiKit.Say(face.About, 22, null, false, true)); return; }
+        Line(face.Name, null, 32); if (face.Def is not { Made: true }) { if (face.About != "") _page.AddChild(UiKit.Say(face.About, 22, null, false, true)); if (Eating(i) is { } left) Line($"You have eaten this. {Mathf.CeilToInt(left / 60)} min left", UiKit.Gold, 20); else if (face.Def?.Meal is { } m) Line($"Lasts {m.Minutes:0} minutes. A new meal takes the place of the last.", UiKit.Soft, 20); return; }
         Line($"{Book.Text("rarity." + i.Rarity.ToString().ToLowerInvariant())}. Level {i.Level} {face.Kind}", ItemLooks.Of(i.Rarity)); if (Worn(i)) Line(Items.WearerOf(i.Uid) is { } on ? $"Worn by {MountCare.NameOf(on)}" : "In use", UiKit.Gold, 20);
         if (face.Def.Tack is not null) { foreach (var (name, _, said) in TackWords.Of(Book, i)) { var row = UiKit.Row(8); row.AddChild(UiKit.Say(name, 22).Wide()); row.AddChild(UiKit.Say(said, 22)); _page.AddChild(row); } Line(face.About, UiKit.Soft, 20); }
         else if (face.Weapon) { _page.AddChild(UiKit.Gap(0, 4)); Bars(_page, i, Book.Level); Line($"{i.Cubes.Count} of {Formulas.MaxWeaponCubes} cubes", UiKit.Soft, 20); }
@@ -73,6 +73,8 @@ public sealed partial class BagScreen : Screen
         }
     }
 
+    /// <summary>Seconds this meal still helps, if it was the last one eaten.</summary>
+    float? Eating(ItemInstance i) => Book.Meal is { } m && m.What.Id == i.Def ? m.Left : null;
     enum Extra { None, Cubes, Temper, Carry }
     /// <summary>What the third button does with the thing chosen.</summary>
     Extra ExtraNow()
@@ -86,6 +88,11 @@ public sealed partial class BagScreen : Screen
     void Use()
     {
         if (_at is not { } i) return; var face = Face(i); if (_inChest) { Try(new TakeFromChest(i.Uid), "ui.loot"); return; }
+        if (face.Def is { Meal: { } meal })
+        {   // a second press by mistake should not cost a meal
+            if (Eating(i) > meal.Minutes * 30) { Host.Say("You are still full of that"); return; }
+            if (Tell(Book.Ask(new Eat(i.Def)), "ui.level_up")) { Host.Rebuild(); Host.Say(face.About.Replace("Eat it for", "You have").Replace("Eat it and", "Now")); } return;
+        }
         if (face.Def?.Tack is not null) { Host.Open("Stable"); return; }
         if (face.Slot == "" || face.Weapon && Worn(i)) return; Try(Worn(i) ? new Unequip(face.Slot) : new Equip(i.Uid));
     }
@@ -110,7 +117,7 @@ public sealed partial class BagScreen : Screen
     }
     public override (Act, string)[] Prompts()
     {
-        var all = new List<(Act, string)>(); var face = _at is { } i ? Face(i) : null; if (_inChest) all.Add((Act.Accept, "Take")); else if (face is { Def.Tack: not null }) all.Add((Act.Accept, "To the stable")); else if (face is { Slot: not "" } && !(face.Weapon && Worn(_at!))) all.Add((Act.Accept, Worn(_at!) ? "Take off" : "Use this"));
+        var all = new List<(Act, string)>(); var face = _at is { } i ? Face(i) : null; if (_inChest) all.Add((Act.Accept, "Take")); else if (face?.Def?.Meal is not null) all.Add((Act.Accept, "Eat")); else if (face is { Def.Tack: not null }) all.Add((Act.Accept, "To the stable")); else if (face is { Slot: not "" } && !(face.Weapon && Worn(_at!))) all.Add((Act.Accept, Worn(_at!) ? "Take off" : "Use this"));
         if (ExtraNow() is var x and not Extra.None) all.Add((Act.Extra, x switch { Extra.Cubes => "Weapon cubes", Extra.Temper => "Bring up to my level", _ => "Use with my cubes" })); if (CanBreak) all.Add((Act.Other, _sure ? "Yes, break it down" : "Break down")); else if (CanStore) all.Add((Act.Other, "Put in chest")); all.Add((Act.Back, "Close")); return [.. all];
     }
     /// <summary>Things can still arrive while friends play on.</summary>

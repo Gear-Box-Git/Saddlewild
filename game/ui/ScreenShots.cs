@@ -30,7 +30,7 @@ public sealed partial class ScreenShots : Node
             {
                 var i = new ItemInstance(Guid.NewGuid(), new(id), level, rarity, 1, [], rarity >= Rarity.Rare ? [ItemTrait.Hearty, ItemTrait.Nimble] : null); Items.Add(i); if (n++ % 2 == 0 && n < 8) Items.Do(new Equip(i.Uid));
             }
-            foreach (var (id, count) in new[] { ("cube.skysteel", 18), ("cube.copper", 26), ("cube.oak", 44), ("cube.saddle_gold", 7), ("material.scrap", 23), ("food.ember_pepper", 4), ("food.moonmoth", 2), ("food.frost_moss", 1), ("food.lantern_lily", 3) }) Items.Add(new(id), count);
+            foreach (var (id, count) in new[] { ("cube.skysteel", 18), ("cube.copper", 26), ("cube.oak", 44), ("cube.saddle_gold", 7), ("material.scrap", 23), ("food.ember_pepper", 4), ("food.moonmoth", 2), ("food.frost_moss", 1), ("food.lantern_lily", 3), ("food.bell_cap", 5), ("food.wild_barley", 3), ("food.duskberry", 1), ("food.redleaf", 2), ("meal.bell_cap_stew", 2), ("meal.riders_supper", 1) }) Items.Add(new(id), count);
             foreach (var (id, level, rarity) in new[] { ("tack.saddle.racing", 12, Rarity.Rare), ("tack.barding.copper", 11, Rarity.Fine), ("tack.bell.silver", 12, Rarity.Storied), ("tack.saddle.war", 9, Rarity.Common), ("tack.barding.quilt", 7, Rarity.Common) }) Items.Add(new(Guid.NewGuid(), new(id), level, rarity, 1, []));
             var worn = Items.Bag.Where(i => Items.Def(i)?.Tack is not null).Take(3).Select(i => i.Uid).ToList(); _me.Stable.Add(new(Guid.NewGuid(), MountKind.Emberjack, 0, "Cinder", 12, 0, 640, worn)); _me.Stable.Add(new(Guid.NewGuid(), MountKind.Hushwing, 0, "", 9, 0, 45, [])); _me.Stable.Add(new(Guid.NewGuid(), MountKind.Cragram, 0, "", 7, 0, 120, [])); _with = _me.Stable[0].Id;
             var stored = new ItemInstance(Guid.NewGuid(), new("cube.oak"), 1, Rarity.Common, 7, []); Items.Load(Items.Bag, Items.Equipped, [stored, new(Guid.NewGuid(), new(arm + ".field"), 3, Rarity.Common, 1, [])]);
@@ -38,6 +38,7 @@ public sealed partial class ScreenShots : Node
         }
         readonly Hero _me; public HeroClass Class => _me.Class; public int Level => _me.Level; public SkillBook Skills { get; } public bool ByCampfire => true; public Inventory Items { get; }
         public string? Ask(ItemOrder order) => Items.Do(order);
+        public IReadOnlyList<RecipeDef> Recipes => _db.All<RecipeDef>(); public (ItemDef What, float Left)? Meal => _me.Meal is { } m ? (m, _me.MealLeft) : null;
         Guid _with; public IReadOnlyList<MountRecord> Mounts => _me.Stable; public Guid WithMe => _with; public int TackSkill => Skills.Rank("riding.tack"); public MountDef? Kind(MountRecord m) => MountRules.DefOf(_db, m.Kind); public (MountGear, float) GearOf(MountRecord m) => MountCare.GearOf(_me, m); public ItemInstance? Worn(MountRecord m, string slot) => MountCare.Worn(_me, m, slot);
         public string? Ask(MountOrder order)
         {
@@ -59,7 +60,7 @@ public sealed partial class ScreenShots : Node
             new("ferry", "The ferry rope", "", false, 1, PageState.Done, false, [new("Bring rope to the ferry", true, false, 1, 1)], 40),
         ];
     }
-    static readonly string[] All = ["Class", "Stable", "Skills", "Smithy", "Bag", "Journal", "Friends", "Trade", "Settings", "Menu"]; string _folder = ""; readonly Queue<string> _left = []; ScreenHost? _host; ClassStart? _start; string _now = ""; int _wait; PlayerInput _input = null!; CanvasLayer _layer = null!; bool _test;
+    static readonly string[] All = ["Class", "Stable", "Skills", "Smithy", "Craft", "Bag", "Journal", "Friends", "Trade", "Settings", "Menu"]; string _folder = ""; readonly Queue<string> _left = []; ScreenHost? _host; ClassStart? _start; string _now = ""; int _wait; PlayerInput _input = null!; CanvasLayer _layer = null!; bool _test;
 
     public override void _Ready()
     {
@@ -75,7 +76,7 @@ public sealed partial class ScreenShots : Node
     void Next()
     {
         _host?.QueueFree(); _start?.QueueFree(); (_host, _start, _wait) = (null, null, 0); if (!_left.TryDequeue(out string? n)) { GetTree().Quit(); return; } _now = n;
-        if (n == "Class") AddChild(_start = new() { Options = new(false) }); else { _host = Host(HeroClass.Warden); _host.Open(n); }
+        if (n == "Class") AddChild(_start = new() { Options = new(false) }); else { _host = Host(HeroClass.Warden); if (n.StartsWith("Settings", StringComparison.Ordinal) && n.Length > 8) SettingsScreen.StartAt(n[8] - '0'); _host.Open(n.StartsWith("Settings", StringComparison.Ordinal) ? "Settings" : n); }
     }
     public override void _Process(double step)
     {
@@ -111,12 +112,16 @@ public sealed partial class ScreenShots : Node
         async System.Threading.Tasks.Task Press(JoyButton b) { foreach (bool down in new[] { true, false }) { Godot.Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = b, Pressed = down }); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); } await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
         async System.Threading.Tasks.Task Wait(Func<bool> until, string what) { ulong from = Time.GetTicksMsec(); while (!until()) { if (Time.GetTicksMsec() - from > 20000) throw new TimeoutException(what); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); } }
         void Want(bool ok, string what) { if (!ok) bad.Add("whole game: " + what); }
-        var options = new Options(false); HeroClass? kind = null; var start = new ClassStart { Options = options }; start.Picked += k => kind = k; AddChild(start); await Wait(() => GetViewport().GuiGetFocusOwner() is Card c && start.IsAncestorOf(c), "the class cards"); await Press(JoyButton.A); await Wait(() => kind is not null, "a class to be chosen"); Want(kind == HeroClass.Warden, $"chose {kind}"); start.QueueFree();
+        var options = new Options(false); HeroClass? kind = null; var start = new ClassStart { Options = options }; start.Picked += k => kind = k; AddChild(start); await Wait(() => GetViewport().GuiGetFocusOwner() is Card c && start.IsAncestorOf(c), "the class cards"); await Press(JoyButton.Y); Want(Find<ScreenHost>(start) is { Visible: true, Name0: "Settings" }, "Y did not open the settings before the game"); await Press(JoyButton.RightShoulder); await Press(JoyButton.B); Want(Find<ScreenHost>(start) is { Visible: false } && GetViewport().GuiGetFocusOwner() is Card, "the class cards did not come back"); await Press(JoyButton.A); await Wait(() => kind is not null, "a class to be chosen"); Want(kind == HeroClass.Warden, $"chose {kind}"); start.QueueFree();
         Online.Kind = kind; var game = new FieldGame { Options = options }; AddChild(game); await Wait(() => Find<ScreenHost>(game) is not null, "the game to begin"); var host = Find<ScreenHost>(game)!; var book = host.Book;
         await Press(JoyButton.Start); Want(host.Name0 == "Menu" && host.Visible, "Start did not open the menu"); await Press(JoyButton.B); Want(!host.Visible, "B did not close the menu");
         await Press(JoyButton.Back); Want(host.Name0 == "Bag" && host.Visible, "View did not open the bag"); book.Items.Add(ItemIds.Cubes[CubeMaterial.Skysteel], 3); await Press(JoyButton.RightShoulder); Want(host.Name0 == "Smithy", $"RB from the bag led to {host.Name0}"); await Press(JoyButton.A); Want(book.Items.Worn(Slots.Weapon)!.Cubes.Count == 1 && book.Items.Count(ItemIds.Cubes[CubeMaterial.Skysteel]) == 2, "a cube was not placed");
-        await Press(JoyButton.RightShoulder); Want(host.Name0 == "Stable" && GetViewport().GuiGetFocusOwner() is Card, $"RB from the smithy led to {host.Name0}"); await Press(JoyButton.RightShoulder); Want(host.Name0 == "Skills", $"RB from the stable led to {host.Name0}");
+        var stew = book.Recipes.First(r => r.At == Station.Campfire && r.MinLevel == 1); foreach (var n in stew.Needs) book.Items.Add(n.Item, n.Count); await Press(JoyButton.RightShoulder); Want(host.Name0 == "Craft", $"RB from the smithy led to {host.Name0}");
+        for (int i = 0; i < 12 && book.Items.WhyNot(new Make(stew.Id)) is null; i++) { await Press(JoyButton.A); await Press(JoyButton.DpadDown); } Want(book.Items.Count(stew.Makes) == 1, "a meal was not cooked");
+        await Press(JoyButton.RightShoulder); Want(host.Name0 == "Stable" && GetViewport().GuiGetFocusOwner() is Card, $"RB from crafting led to {host.Name0}"); await Press(JoyButton.RightShoulder); Want(host.Name0 == "Skills", $"RB from the stable led to {host.Name0}");
         int had = book.Skills.Spent; await Press(JoyButton.A); Want(book.Skills.Spent == had + 1, "a skill point was not spent"); await Press(JoyButton.Y); await Press(JoyButton.Y); Want(book.Skills.Spent == 0, "points did not come back"); await Press(JoyButton.RightShoulder); Want(host.Name0 == "Journal" && book.Pages.Any(p => p.Tracked), "the journal does not show the first quest"); await Press(JoyButton.Start); Want(!host.Visible, "Start did not close the menu"); Want(!GetViewport().Disable3D, "the world stayed hidden");
+        await ToSignal(GetTree().CreateTimer(.5), SceneTreeTimer.SignalName.Timeout); Godot.Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.DpadDown, Pressed = true }); await ToSignal(GetTree().CreateTimer(.1), SceneTreeTimer.SignalName.Timeout); Godot.Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = JoyButton.DpadDown, Pressed = false });
+        await Wait(() => host.Visible, "the campfire to offer cooking"); Want(host.Name0 == "Craft", $"the campfire opened {host.Name0}"); host.Close();
         for (int i = 0; i < 30; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); game.QueueFree();
     }
     static T? Find<T>(Node n) where T : class { foreach (var c in n.GetChildren()) { if (c is T t) return t; if (Find<T>(c) is { } deeper) return deeper; } return null; }

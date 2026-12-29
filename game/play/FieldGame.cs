@@ -53,13 +53,13 @@ public sealed partial class FieldGame : Node3D
         AddChild(_terrain = new()); _terrain.Start(_world.Terrain.Generator, _world.Terrain.Seed);
         AddChild(_cubes = new()); _cubes.Start(_world.Terrain); AddChild(_loot = new());
         AddChild(_input = new()); AddChild(_camera = new() { Terrain = _world.Terrain, Near = .1f, Far = 2600, Fov = 62 }); _camera.MakeCurrent();
-        AddChild(_sound = new SoundBank()); _sound.PlayTheme("marrow_ford"); _wind = _sound.StartLoop("wind.ride"); _meadow = _sound.StartLoop("amb.meadow"); _river = _sound.StartLoop("amb.river"); _fire = _sound.StartLoop("fire.trail"); _scrape = _sound.StartLoop("cragram.slide");
+        AddChild(_sound = new SoundBank()); _sound.PlayTheme("marrow_ford"); _wind = _sound.StartLoop("wind.ride"); _meadow = _sound.StartLoop("amb.meadow"); _river = _sound.StartLoop("amb.river"); _fire = _sound.StartLoop("fire.trail"); _scrape = _sound.StartLoop("cragram.slide"); StartSky();
         var layer = new CanvasLayer(); AddChild(layer);
         layer.AddChild(_hud = new() { Hero = _hero, Input = _input, Camera = _camera, World = _world, Skills = _world.SkillsOf(_hero.Class) });
         var card = new TrustCard { Hero = _hero, Hud = _hud, World = _world.Context }; layer.AddChild(card); layer.AddChild(_meter = new() { Hero = _hero }); AddChild(_taming = new() { World = _world.Context, Hero = _hero, Hud = _hud, Card = card, Sound = _sound, Cubes = _cubes, Views = _views }); var wings = new WingCard { Hero = _hero, Hud = _hud }; layer.AddChild(wings); AddChild(_flight = new() { World = _world.Context, Hero = _hero, Card = wings, Sound = _sound, Cubes = _cubes, Camera = _camera, Views = _views }); AddChild(_treasure = new() { World = _world, Hero = _hero, Sound = _sound, Cubes = _cubes });
         UiKit.Sound = id => _sound.Play(id); _friends = MeetFriends(); layer.AddChild(_menu = new() { Input = _input, Options = Options, Friends = _friends, Book = new GameBook(_session) });
         _menu.Shown += Pause; _menu.Quit += () => GetTree().Quit(); _menu.Unstick += () => _session.Do(new Unstick()); Options.Changed += Option; Options.Announce();
-        _sound.Caption += (text, _) => _hud.Caption(text);
+        _sound.Caption += _hud.Caption;
         if (_story) OpenStory(layer);
         AddChild(_classes = new() { World = _world, Cubes = _cubes, Sound = _sound, Camera = _camera, View = id => _views.GetValueOrDefault(id) });
         layer.AddChild(_bossBar = new() { TextScale = () => _hud.TextScale }); _ringArt = RingArt(); Campfires();
@@ -74,6 +74,15 @@ public sealed partial class FieldGame : Node3D
         i = Array.IndexOf(a, "--camera-trial"); if (i >= 0) { _trial = true; _trail = float.Parse(a[i + 1], CultureInfo.InvariantCulture); _frameFights = a[i + 2] == "fight"; }
         _bench = Array.IndexOf(a, "--bench") >= 0; // Scripted checks use the practice field, unless they ask for the story.
         _story = Array.IndexOf(a, "--story") >= 0 || !Array.Exists(a, x => x is "--field" or "--class" or "--rescue" or "--fly" or "--bot" or "--bench" or "--record" or "--camera-trial");
+    }
+
+    /// <summary>Bold rings are striped black and white, so they show on any ground and to any eye.</summary>
+    ImageTexture Ring => _hud.Marks ? _boldRing ??= BoldRing() : _ringArt; ImageTexture? _boldRing;
+    static ImageTexture BoldRing()
+    {
+        var im = Image.CreateEmpty(256, 256, false, Image.Format.Rgba8);
+        for (int y = 0; y < 256; y++) for (int x = 0; x < 256; x++) { var p = new Vector2(x - 127.5f, y - 127.5f); float d = p.Length() / 127.5f; bool light = Mathf.PosMod(p.Angle() / Mathf.Tau * 16, 1) < .5f; im.SetPixel(x, y, d > 1 ? new(0, 0, 0, 0) : d > .8f ? light ? Colors.White : new("1a1535") : d > .74f ? new("1a1535") : new(1, 1, 1, .22f)); }
+        return ImageTexture.CreateFromImage(im);
     }
 
     static ImageTexture RingArt()
@@ -101,6 +110,9 @@ public sealed partial class FieldGame : Node3D
             case "text": _hud.TextScale = _meter.TextScale = UiKit.Scale = v; if (_card is not null) _card.TextScale = _talk.TextScale = v; break;
             case "invert": _input.InvertLook = v > .5f; break;
             case "calm": UiKit.Calm = v > .5f; _camera.ReducedMotion = v > .5f; if (!_trial) _camera.Trail = v > .5f ? .8f : _trail; _cubes.Amount = v > .5f ? .5f : 1; break;
+            case "marks": _hud.Marks = v > .5f; break; case "shake": _camera.Shake = v; break; case "soft": _softFlashes = v > .5f; ActorView.Brightness = _hud.Flash = v > .5f ? .35f : 1; break;
+            case "nights": _sky.NightLight = v; _sky.Again(); break; case "haze": _sky.Haze = _weather.Amount = v; _sky.Again(); break;
+            case "difficulty": _session.Do(new SetDifficulty((Difficulty)(int)MathF.Round(v))); break;
             case "captions": _hud.Captions = v > .5f; break;
             case "full": if (_folder == "") Sounds.Window(v > .5f); break;
             case "vsync": if (DisplayServer.GetName() != "headless") DisplayServer.WindowSetVsyncMode(v > .5f ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled); break;
@@ -170,7 +182,7 @@ public sealed partial class FieldGame : Node3D
         _treasure.Refresh(delta); _flight.Refresh(delta);
         foreach (var v in _views.Values) if (v.Actor is Mount { Wild: null }) v.KeepClearOf(v.Actor == riding ? _camera.Position + Vector3.Up * 99 : _camera.Position, me.Feet + Vector3.Up, delta);
         me.Visible = _camera.Reach > 1.5f; if (riding is not null) _views[riding.Id].Visible = me.Visible;          // pressed against a wall, see past yourself
-        _terrain.Follow(at); _terrain.OpenLeaves(_camera.Reach); _sky.Follow(at, delta); _cubes.Step(delta); _loot.Step(delta, at + Vector3.Up * 1.1f); Ambient(delta, at); _taming.Refresh(delta); Climbers(delta); Prompts(); DrawBoss(delta); DrawFoes(delta); _hud.Refresh(delta); if (_story) Follow(delta);
+        _terrain.Follow(at); _terrain.OpenLeaves(_camera.Reach); _sky.Follow(at, delta); DrawSky(at, delta); _cubes.Step(delta); _loot.Step(delta, at + Vector3.Up * 1.1f); Ambient(delta, at); _taming.Refresh(delta); Climbers(delta); Prompts(); DrawBoss(delta); DrawFoes(delta); _hud.Refresh(delta); if (_story) Follow(delta);
         HandOutInvite(); MindTrade(); if (scripted) Capture(); if (_trial) Judge(); if (Online.For > 0 && _time > Online.For) Tell();
     }
 
@@ -195,6 +207,7 @@ public sealed partial class FieldGame : Node3D
         if (_tour.StartsWith("cliff", StringComparison.Ordinal)) input = Climbing();
         if (_tour.StartsWith("chest", StringComparison.Ordinal)) input = new(_world.Context.Tick, _world.Context.Tick is > 150 and < 156 ? Buttons.Interact : 0, default, _camera.Yaw, 0);
         if (_story) input = Hold(input);
+        Pressing(input);
         _session.Step(input); if (_session.State == SessionState.Ended) return;
         Sync();
         foreach (var e in _world.Events) { See(e); _taming.See(e); _treasure.See(e); _flight.See(e); HearTrade(e); if (_story) Hear(e); }
@@ -301,7 +314,7 @@ public sealed partial class FieldGame : Node3D
 
     void Warn(Enemy e, AttackDef a)
     {
-        var d = new Decal { TextureAlbedo = _ringArt, Size = new(a.Range, 4, a.Range), Position = Conv.View(e.Feet) + Vector3.Up * .5f, AlbedoMix = 1, UpperFade = .1f, LowerFade = .1f, CullMask = 1 }; AddChild(d); if (_warnings.Remove(e.Id, out var old)) old.QueueFree(); _warnings[e.Id] = d;
+        var d = new Decal { TextureAlbedo = Ring, Size = new(a.Range, 4, a.Range), Position = Conv.View(e.Feet) + Vector3.Up * .5f, AlbedoMix = 1, UpperFade = .1f, LowerFade = .1f, CullMask = 1 }; AddChild(d); if (_warnings.Remove(e.Id, out var old)) old.QueueFree(); _warnings[e.Id] = d;
     }
 
     ActorView? Rider(EntityId mount) => _world.Context.Find(mount) is Mount { Rider: { } r } ? _views.GetValueOrDefault(r.Id) : null;
@@ -328,7 +341,7 @@ public sealed partial class FieldGame : Node3D
         {
             float felt = Mine(h.Id) ? 1 : 0;
             if (d.Hit.Blocked) { _sound.PlayAt("hit.block", at); v.Anim.PlayAction("brace_hit"); _cubes.Burst(at + Conv.View(h.Forward) * .7f, Vector3.Up, 12, 5, .12f, Blue, .8f, .4f); _camera.Jolt(.12f * felt); _hud.Pop(at + Vector3.Up, "Blocked", "", new("8f9be8"), 26); if (h.Bracing) v.Anim.PlayAction("brace"); return; }
-            if (felt > 0) _hud.Hurt(); v.Flash(); _camera.Jolt(.34f * felt); _sound.PlayAt("player.hurt", at); if (h.StaggerLeft > 0 || !h.Action.Running) v.Anim.PlayAction("hurt"); _cubes.Burst(at, push, 7, 4, .13f, [new("ff6b6b"), new("ffffff")]); _hud.Pop(at + Vector3.Up, d.Hit.Damage.ToString(), "", new("ff8a8a"), 28); return;
+            if (felt > 0) _hud.Hurt(); v.Flash(); _camera.Jolt(.34f * felt); _sound.PlayAt("player.hurt", at); if (h.StaggerLeft > 0 || !h.Action.Running) v.Anim.PlayAction("hurt"); _cubes.Burst(at, push, 7, 4, .13f, [new("ff6b6b"), new("ffffff")]); _hud.Pop(at + Vector3.Up, "\u2212" + d.Hit.Damage, "", new("ff8a8a"), 28); return;
         }
         if (v.Actor is not Enemy foe) return;
         if (d.Hit.Blocked) { _sound.PlayAt("hit.block", at); _cubes.Burst(at + Conv.View(foe.Forward) * foe.HalfWidth, Vector3.Up, 10, 5, .12f, Shield, .6f, .4f); _hud.Pop(at + Vector3.Up * .7f, d.Hit.Damage.ToString(), "guarded", Blue[0], 28); return; }
@@ -347,7 +360,7 @@ public sealed partial class FieldGame : Node3D
         float speed = new Vector2(_hero.Velocity.X, _hero.Velocity.Z).Length(); bool ride = _hero.Riding is not null; bool near = false;
         foreach (var a in _world.Context.Actors) if (a is Enemy { Alive: true, Mood: EnemyMood.Fight or EnemyMood.Alert }) near = true;
         _fight = Mathf.MoveToward(_fight, near ? 1 : 0, delta * (near ? 1.4f : .35f)); _sound.SetMusic(ride ? Mathf.Clamp(speed / 13, 0, 1) : 0, BossMusic(_fight));
-        if (_wind is not null) _wind.Volume = Mathf.Clamp((speed - 5) / 12, 0, 1); if (_meadow is not null) _meadow.Volume = .8f; if (_fire is not null) _fire.Volume = Mathf.Clamp(_world.Context.Hazards.Count / 10f, 0, 1);
+        if (_wind is not null) _wind.Volume = Mathf.Clamp((speed - 5) / 12, 0, 1); if (_fire is not null) _fire.Volume = Mathf.Clamp(_world.Context.Hazards.Count / 10f, 0, 1);
         if (_river is not null) _river.Volume = Mathf.Clamp(1 - (_world.Terrain.GroundAt(at.X + 12, at.Z) - _world.Terrain.WaterLevel) / 3, 0, .7f);
         if (_answer > 0 && (_answer -= delta) <= 0 && _hero.Companion is { } pal) _sound.PlayAt(ActorView.Call(pal, "answer"), Conv.View(pal.Feet));
         if ((_idleCall -= delta) < 0) { _idleCall = 9 + GD.Randf() * 10; if (_hero.Companion is { } m) _sound.PlayAt(ActorView.Call(m, "idle"), Conv.View(m.Feet)); foreach (var a in _world.Context.Actors) if (a is Enemy { Mood: EnemyMood.Idle } e && (e.Feet - _hero.Feet).Length() < 40) { _sound.PlayAt(Voice(e, "idle"), Conv.View(e.Feet)); break; } }
@@ -366,6 +379,7 @@ public sealed partial class FieldGame : Node3D
     static bool Winged(Hero h) => h.Riding is { Kind.Wingbeats: > 0 };
     void Prompts()
     {
+        Craft();
         (_hud.Prompt, _hud.Prompt2, _hud.PromptButton, _hud.PromptButton2) = (null, null, 0, 0); void Show(string a, Buttons b, string? c = null, Buttons d = 0) => (_hud.Prompt, _hud.PromptButton, _hud.Prompt2, _hud.PromptButton2) = (a, b, c, d);
         bool ride = _hero.Riding is not null; _input.HoldInteracts = !_hero.Alive;
         if (!_hero.Alive) { if (_hero.Help > 0) Show("Hold on, you are being helped up", 0); else if (_hero.DownLeft > 0) Show($"A friend can help you up. {MathF.Ceiling(_hero.DownLeft):0}", 0, "Hold to go to the campfire", Buttons.Interact); return; }
@@ -376,6 +390,7 @@ public sealed partial class FieldGame : Node3D
         if (Humming(_hero)) Show("Keep still", 0); else if ((CalmPrompt() ?? _taming.Prompt() ?? _treasure.Prompt()) is { } offer) Show(offer, Buttons.Interact); else if (!ride && _calls < 1 && _hero.Companion is not null) Show($"Whistle for your {_hero.Companion.Kind.Kind}", Buttons.Whistle); else if (Winged(_hero) && _flight.Drops < 2 && FoeNear() && _world.Kits.Of(_hero.Riding!).Ready(_hero.Riding!)) Show("Look at one and drop, talons first", Buttons.Dodge); else if (ride && !Winged(_hero) && _charges < 2 && Untaught("saddle_hit") && FoeNear()) Show(_hero.Riding is { Kind.Kind: MountKind.Cragram } ? "Headbutt the strongest one" : "Charge through the snappers", Buttons.Dodge); else if (_climbs < 2 && Untaught("climb") && CliffAhead()) Show("Run into the cliff to climb it", 0); else if (Winged(_hero) && _flight.Beats < 3) Show("Beat your wings", Buttons.Jump); else if (ride && _leaps < 2 && Untaught("leap_off") && FoeNear()) Show("Leap off into a heavy hit", Buttons.Skill2, "Swing from the saddle", Buttons.Attack);
         else if (!ride && _leaps > 0 && _calls < 3 && _hero.Companion is not null && _fight < .1f) Show("Whistle, even while running", Buttons.Whistle); else if (!ride && _swings < 4 && _fight > .5f) Show("Attack", Buttons.Attack, "Dodge", Buttons.Dodge);
         else if (_hero.Health < _hero.MaxHealth * .4f && _hero.Potions > 0) Show("Drink a potion", Buttons.Potion);
+        else if (Maker() is { } make) { Show(make, Buttons.Interact); _offered = _bot is null && _reader is null; }
     }
 
     // ---- recordings and measurements ----

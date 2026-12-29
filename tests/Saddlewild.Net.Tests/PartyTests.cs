@@ -208,6 +208,13 @@ public class PartyTests(ITestOutputHelper say)
     { var (w, me, _) = FirstField.Create(packs: false); using var h = new NetHost(w, me); for (int i = 0; i < 90; i++) h.Step(new(0, 0, North, 0, 0)); Assert.Equal(1u, h.Do(new Unstick())); h.Step(default); Assert.Equal(1u, me.LastCommand); Assert.True(Vector3.Distance(me.Feet, me.Campfire) < 0.5f); }
 
     [Fact] public void ClosingTellsEveryoneWhy() { var p = new Party(2, 60); p.Run(3); p.Host.Close("Supper time."); p.Run(1); Assert.All(p.Clients, c => { Assert.Equal(SessionState.Ended, c.State); Assert.Equal("Supper time.", c.Ended); }); }
+    /// <summary>Everyone has the host's time of day, and each player their own difficulty.</summary>
+    [Fact] public void GuestsShareTheSkyAndChooseTheirOwnDifficulty()
+    {
+        using var p = new Party(2, 150); p.World.Sky.Start = 6.9; p.Run(3); p.Clients[0].Do(new SetDifficulty(Difficulty.Gentle)); p.Run(2);
+        foreach (var c in p.Clients) { Assert.Equal(p.World.Context.Now, c.World!.Context.Now, 0.0005); Assert.True(Saddlewild.Sim.World.WorldSky.IsNight(c.World.Context.Now)); }
+        Assert.Equal((Difficulty.Gentle, Difficulty.Normal), (p.Clients[0].Me!.Difficulty, p.Clients[1].Me!.Difficulty)); Assert.Equal((Difficulty.Gentle, Difficulty.Normal), (p.OnHost(p.Clients[0]).Difficulty, p.OnHost(p.Clients[1]).Difficulty));
+    }
     [Fact] public void ADifferentLandIsRefused() { using var p = new Party(1, 40, build: _ => new SimWorld(99)); p.Run(2); Assert.Contains("came out differently", p.Clients[0].Ended); Assert.DoesNotContain(p.World.Context.Actors, a => a is Hero); }
     [Fact] public void ADifferentVersionIsRefused()
     {
@@ -263,6 +270,17 @@ public class PartyTests(ITestOutputHelper say)
             Assert.Equal(3, c.World!.Context.Actors.Count(a => a is Hero)); Assert.True(At(c.Stats.CorrectionSizes, .9f) < 0.1f); }          // one bite is a large share of nine seconds; the long runs above are stricter
         host.Close("Done."); var until = clock.Elapsed.TotalSeconds + 2; while (clock.Elapsed.TotalSeconds < until && all.Any(c => c.State != SessionState.Ended)) { relay.Pump(); ears.TryReceive(out _, out _, out _); foreach (var c in all) c.Step(default); Thread.Sleep(2); }
         Assert.All(all, c => Assert.Equal("Done.", c.Ended)); foreach (var c in all) c.Dispose();
+    }
+
+    /// <summary>A guest picks, cooks and eats at 150 ms over a line that drops messages. Both sides end with the same things, and only the cook is fed.</summary>
+    [Fact] public void AGuestCooksAndEats()
+    {
+        bool press = false; using var p = new Party(2, 150, 0, 0.05f, packs: false); p.Script = c => new(0, press && c == p.Clients[0] ? Buttons.Interact : 0, default, 0, 0); p.Run(3); var c = p.Clients[0]; var h = p.OnHost(c); var other = p.OnHost(p.Clients[1]);
+        ContentId cap = new("food.bell_cap"), stew = new("meal.bell_cap_stew"); h.Items!.Add(new ContentId("food.wild_barley"), 1); p.World.AddForage("forage.bell_cap", h.Feet.X + 1, h.Feet.Z); p.Run(1); int before = c.Me!.MaxHealth, others = other.MaxHealth;
+        press = true; p.Run(0.1f); press = false; p.Run(1); Assert.Equal((2, 2), (h.Items.Count(cap), c.Me.Items!.Count(cap)));
+        c.Do(new Make(new("recipe.meal.bell_cap_stew"))); Assert.Equal((0, 1), (c.Me.Items.Count(cap), c.Me.Items.Count(stew))); p.Run(1); Assert.Equal((0, 1, 0, 1), (h.Items.Count(cap), h.Items.Count(stew), c.Me.Items.Count(cap), c.Me.Items.Count(stew)));
+        c.Do(new Eat(stew)); p.Run(1); Assert.Equal((0, 0), (h.Items.Count(stew), c.Me.Items.Count(stew))); Assert.Equal((stew, stew), (h.Meal!.Id, c.Me.Meal!.Id)); Assert.InRange(c.Me.MealLeft - h.MealLeft, 0, 1); Assert.True(c.Me.MaxHealth > before); Assert.Equal(h.MaxHealth, c.Me.MaxHealth); Assert.Equal(others, other.MaxHealth); Assert.Null(other.Meal);
+        c.Do(new Make(new("recipe.gear.head.cap"))); p.Run(1); Assert.Equal(h.Items.Bag.Count, c.Me.Items.Bag.Count); h.MealLeft = .1f; p.Run(1); Assert.Null(c.Me.Meal); Assert.Equal(before, c.Me.MaxHealth);
     }
 
     [Fact] public void AGuestOpensAChestForThemselves()

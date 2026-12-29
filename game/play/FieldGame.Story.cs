@@ -69,6 +69,7 @@ public sealed partial class FieldGame
             case QuestStarted q when q.Hero == _hero.Id: _card.Glow(); _hud.Banner(Words.Of(content, content.Get<QuestDef>(q.Quest).NameKey), "New quest"); break;
             case QuestAdvanced q when q.Hero == _hero.Id: _card.Glow(); _sound.Play("ui.xp"); break;
             case QuestCompleted q when q.Hero == _hero.Id: _card.Glow(); _hud.Banner(Words.Of(content, content.Get<QuestDef>(q.Quest).NameKey), "Quest complete"); _sound.Play("ui.quest"); break;
+            case Sim.Items.MealEnded m when m.Hero == _hero.Id: _hud.Refuse("your meal has worn off"); break;
             case PlaceFound p when p.Hero == _hero.Id: _hud.Banner(Words.Of(content, content.Get<Sim.World.LocationDef>(p.Location).NameKey), "Discovered"); break;
         }
     }
