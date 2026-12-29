@@ -62,7 +62,7 @@ sealed partial class Structure
             bool built = l.Region switch
             {
                 Content.Region.MarrowFord => s.InMarrow(id), Content.Region.Fernreach => s.InFernreach(id), Content.Region.Rustlands => s.InRustlands(id), Content.Region.BelltideSea => s.InBelltide(id),
-                Content.Region.Whitehorn => s.InWhitehorn(id), Content.Region.CopperholdKeep => s.InCopperhold(id), _ => false,
+                Content.Region.Whitehorn => s.InWhitehorn(id, land), Content.Region.CopperholdKeep => s.InCopperhold(id), _ => false,
             };
             if (!built) switch (l.Kind)
                 {
@@ -117,8 +117,6 @@ sealed partial class Structure
         for (int k = 0; k < 4; k++) Add(Shape.Disc, k == 3 && rock == Cube.Stone ? Cube.Moss : rock, -14 + k * 3, k == 0 ? -3 : k * 4, -32 + k * 3, 14 - k * 3, k * 4 + 4, -4 - k * 3);
         Box(Cube.Air, -4, 0, -17, 4, 7, -3); for (int k = 0; k < 4; k++) { var (x, z) = Round(k * 2 + 1, 8, 13); if (z > -3) Add(Shape.Disc, rock, x - 2, -2, z - 2, x + 2, 2 + k % 3, z + 2); }
     }
-
-    void Crag(Cube c, int half, int tall) { for (int k = 0; k < 5; k++) { int h = tall - k * 4, x = (k * 7 % 5 - 2) * 5; Add(Shape.Spire, c, x - half + k, -2, -18 - k * 2, x + half - k, h, -2 - k * 2); } }
 
     void Ship(int length)
     {

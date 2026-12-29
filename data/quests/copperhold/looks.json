@@ -4,6 +4,5 @@
   {"id": "look.odile", "model": "person.odile", "size": 0.98},
   {"id": "look.fox", "model": "mount.emberjack", "size": 0.9},
   {"id": "look.owl", "model": "mount.hushwing", "size": 0.8},
-  {"id": "look.hare", "model": "enemy.fraught_hare", "size": 0.9},
-  {"id": "look.guest_hesper", "model": "hero.stormhand", "colours": {"cloth": "c9d3dc"}}
+  {"id": "look.hare", "model": "enemy.fraught_hare", "size": 0.9}
 ] }
