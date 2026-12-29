@@ -22,7 +22,7 @@ public sealed class Autosave(SaveStore store, CharacterSave character, WorldSave
     {
         LevelledUp l => l.Hero == h.Id, QuestStarted q => q.Hero == h.Id, QuestAdvanced q => q.Hero == h.Id, QuestCompleted q => q.Hero == h.Id, PlaceFound p => p.Hero == h.Id,
         MountTamed t => t.Player == h.Id, HeroReturned r => r.Hero == h.Id,
-        Items.LootGained g => g.Hero == h.Id && g.Rarity >= Items.Rarity.Rare, Items.WeaponChanged c => c.Hero == h.Id, Items.TreasureOpened o => o.Hero == h.Id, _ => false,
+        Items.LootGained g => g.Hero == h.Id && g.Rarity >= Items.Rarity.Rare, Items.TradeEnded { Made: true } t => t.Hero == h.Id, Items.WeaponChanged c => c.Hero == h.Id, Items.TreasureOpened o => o.Hero == h.Id, _ => false,
     };
     /// <summary>For pausing and leaving. Follow with SaveStore.Flush when leaving.</summary>
     public void Now(Hero h)

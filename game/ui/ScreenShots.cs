@@ -44,14 +44,19 @@ public sealed partial class ScreenShots : Node
             new("ferry", "The ferry rope", "", false, 1, PageState.Done, false, [new("Bring rope to the ferry", true, false, 1, 1)], 40),
         ];
     }
-    static readonly string[] All = ["Class", "Skills", "Smithy", "Bag", "Journal", "Friends", "Settings", "Menu"]; string _folder = ""; readonly Queue<string> _left = []; ScreenHost? _host; ClassStart? _start; string _now = ""; int _wait; PlayerInput _input = null!; CanvasLayer _layer = null!; bool _test;
+    static readonly string[] All = ["Class", "Skills", "Smithy", "Bag", "Journal", "Friends", "Trade", "Settings", "Menu"]; string _folder = ""; readonly Queue<string> _left = []; ScreenHost? _host; ClassStart? _start; string _now = ""; int _wait; PlayerInput _input = null!; CanvasLayer _layer = null!; bool _test;
 
     public override void _Ready()
     {
         var a = OS.GetCmdlineUserArgs(); _folder = a.Length > 1 ? a[1] : "."; _test = _folder == "test"; int k = 2; if (a.Length > 2 && float.TryParse(a[2], CultureInfo.InvariantCulture, out float s)) { UiKit.Scale = s; k++; } foreach (string n in a.Length > k ? a[k..] : All) _left.Enqueue(n);
         AddChild(_input = new()); AddChild(_layer = new()); if (_test) { SetProcess(false); try { Test(); } catch (Exception e) { GD.PrintErr(e); GD.Print("SCREENS FAILED"); GetTree().Quit(1); } } else Next();
     }
-    ScreenHost Host(HeroClass kind) { var h = new ScreenHost { Input = _input, Options = new(false), Book = new SampleBook(kind) }; _layer.AddChild(h); return h; }
+    static Friends Sample() => new() { IsOpen = true, Riders = () => [new(new(8), "Wren", 6, true, true), new(new(9), "Bartholomew Pin", 11, false, false), new(new(10), "Odd", 30, true, false)], Invite = () => new("A700-00G2-DRMN-4N3Q-RMBG-7K2M-Q8VW", "4EA5-EFG", "It works from anywhere.") };
+    static Saddlewild.Sim.Items.TradeTable SampleTable(IBook b)
+    {
+        var loose = b.Items.Bag.Where(i => !b.Items.IsWorn(i.Uid)).ToList(); return new(0, new(1), new(8), 3, [.. loose.Take(1).Select(i => i with { Count = 1 })], [.. loose.Skip(1).Take(2).Select(i => i with { Uid = Guid.NewGuid() })], false, true);
+    }
+    ScreenHost Host(HeroClass kind) { var h = new ScreenHost { Input = _input, Options = new(false), Book = new SampleBook(kind), Friends = Sample() }; h.Friends.Table = SampleTable(h.Book); h.Friends.TradingWith = "Wren"; _layer.AddChild(h); return h; }
     void Next()
     {
         _host?.QueueFree(); _start?.QueueFree(); (_host, _start, _wait) = (null, null, 0); if (!_left.TryDequeue(out string? n)) { GetTree().Quit(); return; } _now = n;
