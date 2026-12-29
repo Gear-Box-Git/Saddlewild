@@ -21,6 +21,7 @@ public sealed partial class HeroSystem : ISimSystem
 
     public void Step(SimContext ctx)
     {
+        Progression.SkillOrders.Step(ctx);
         foreach (var (h, c) in ctx.Commands) if (c is Unstick && h.Alive) Rescue(ctx, h, "stuck", h.Campfire);
         for (int i = 0; i < ctx.Actors.Count; i++) if (ctx.Actors[i] is Hero h) { ctx.Lag?.Enter(ctx, h); StepHero(ctx, h); ctx.Lag?.Leave(ctx, h); }
         for (int i = ctx.Projectiles.Count - 1; i >= 0; i--) if (ctx.Projectiles[i] is { ByHero: true } p && ctx.Find(p.From) is null) ctx.Projectiles.RemoveAt(i);      // the shooter has left
@@ -351,6 +352,7 @@ public sealed partial class HeroSystem : ISimSystem
     {
         if (h.DefeatedLeft <= 0) { h.DefeatedLeft = 3; h.Action = default; h.Leaping = false; h.RushLeft = h.HiddenLeft = h.HawkLeft = h.RainLeft = 0; if (h.Riding is { } m) { m.Rider = null; m.State = MountState.Following; h.Riding = null; } }
         MoveBody(ctx, h, Angles.Approach(Angles.Flat(h.Velocity), Vector3.Zero, 20 * Dt), h.Velocity.Y, 25, 1, false, StepUp);
+        if (h.DownLeft > 0) { h.DefeatedLeft = 1; return; }          // a friend may yet come: see FriendSystem
         h.DefeatedLeft -= Dt; if (h.DefeatedLeft > 0) return;
         h.Health = h.MaxHealth; h.Potions = 3; h.DefeatedLeft = 0; h.SafeLeft = 2; Rescue(ctx, h, "defeated", h.Campfire);
     }

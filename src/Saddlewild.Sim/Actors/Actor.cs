@@ -37,7 +37,10 @@ public struct ActionRun
 
 public sealed class Hero : Actor
 {
-    public HeroClass Class; public string Name = "Hero"; public long Xp; public int SaddleStrike = 1;
+    public HeroClass Class; public string Name = "Hero"; public long Xp;
+    /// <summary>Where the skill points went. Set as soon as the hero is made.</summary>
+    public Progression.SkillBook? Skills;
+    public int SaddleStrike => Skills?.Rank("riding.saddle_strike") ?? 0;
     public InputFrame Input; public Buttons Previous, Buffered; public float BufferLeft;
     public readonly float[] Cooldowns = new float[4];
     public float DodgeLeft, DodgeWait, Coyote, AimYaw, RallyLeft, HealLeft, DefeatedLeft, SinceHurt = 99, LeapPower; public Vector3 DodgeDirection;
@@ -53,6 +56,8 @@ public sealed class Hero : Actor
     /// <summary>Every mount this hero has tamed, at most four.</summary>
     public readonly List<MountRecord> Stable = [];
     public EntityId Focus;
+    /// <summary>Seconds left in which a friend can help this fallen hero up, and how far along that is, 0 to 1.</summary>
+    public float DownLeft, Help;
     /// <summary>What is left of a lunge towards a target, or negative without one.</summary>
     public float LungeGap = -1;
     public float DamageBonus => (RallyLeft > 0 ? 1.2f : 1f) * (HawkLeft > 0 ? HeroSystem.HawkBonus : 1);
@@ -95,6 +100,8 @@ public sealed class Enemy : Actor
     public Hero? Target; public AttackDef? Attack; public float AttackTime, Wait, AttackWait, OrbitSign = 1, GoneFor, BurnTick; public bool Struck, Tumbling;
     /// <summary>Held to the spot, and wet through, until these ticks.</summary>
     public uint PinnedUntil, SoakedUntil;
+    /// <summary>How many heroes its health allows for, and its health against one.</summary>
+    public int Crowd = 1, HealthAlone;
     public Vector3 AttackDirection;
     public AttackDef? LastAttack; public int Phase = 1, Sent; public float Poise, Roar, SinceCall = 99, Blocked, Detour, Lost;
     public bool Boss => Kind.Rank == EnemyRank.Boss;

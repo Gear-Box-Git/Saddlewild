@@ -40,6 +40,19 @@ public sealed class NetHost : ISession
     public int LateInputs { get; private set; }
     public IEnumerable<(string Name, int PingMs)> Players => _peers.Values.Where(p => p.Hero is not null).Select(p => (p.Hero!.Name, _net!.PingMs(p.Id)));
 
+    /// <summary>Everyone who joined.</summary>
+    public IEnumerable<Hero> Guests => _peers.Values.Where(p => p.Hero is not null).Select(p => p.Hero!);
+    readonly HashSet<Guid> _unwelcome = [];
+    /// <summary>Sends a guest home with everything they earned. The same character cannot come back while this world stays open.</summary>
+    public bool Dismiss(EntityId guest, string why = "The host removed you from this world.")
+    {
+        foreach (var p in _peers.Values)
+            if (p.Hero is { } h && h.Id == guest && !_leaving.Contains(p.Id)) { if (h.Character != default) _unwelcome.Add(h.Character); Log?.Invoke($"{h.Name} was removed"); Goodbye(p, why); return true; }
+        return false;
+    }
+    /// <summary>The character first, then the reason, on the same channel, so that neither is lost.</summary>
+    void Goodbye(Peer p, string why) { Return(p, Channel.Events); _w.Clear(); _w.U8((byte)Msg.Closing); _w.Text(why); _net!.Send(p.Id, Channel.Events, _w.Written); _leaving.Add(p.Id); }
+
     /// <param name="me">The player at this machine, or null for a server without one.</param>
     /// <param name="spawn">Makes the hero and mount for someone who joins.</param>
     public NetHost(SimWorld world, Hero? me = null, ITransport? net = null, Func<SimWorld, JoinRequest, (Hero, Mount?)>? spawn = null)
@@ -60,7 +73,7 @@ public sealed class NetHost : ISession
     static (Hero, Mount?) DefaultSpawn(SimWorld w, JoinRequest r)
     {
         int n = 0; foreach (var a in w.Context.Actors) if (a is Hero) n++;
-        var h = w.AddHero(r.Class, FirstField.HeroLevel, w.OnGround(n * 1.6f - 2.4f, 5.5f)); return (h, w.AddMount("mount.emberjack", h, w.OnGround(n * 1.6f - 2.4f, 8.5f)));
+        var h = w.AddHero(r.Class, FirstField.HeroLevel, w.OnGround(n * 1.6f - 2.4f, 5.5f)); FirstField.Gift(h); return (h, w.AddMount("mount.emberjack", h, w.OnGround(n * 1.6f - 2.4f, 8.5f)));
     }
 
     public uint Do(IHeroCommand command)
@@ -146,7 +159,8 @@ public sealed class NetHost : ISession
                 if (r.Count(Protocol.MaxCharacterBytes) is > 0 and int size)
                 {
                     if (SaveFormats.Character.Read(r.Raw(size), out var brought) != SaveTrouble.None) { Refuse(p, "The host could not read your character."); return; }
-                    if (_me?.Character == brought!.Id || _peers.Values.Any(o => o.Hero?.Character == brought.Id)) { Refuse(p, "Your character is already here. If your connection just dropped, try again in a few seconds."); return; }
+                    if (_unwelcome.Contains(brought!.Id)) { Refuse(p, "The host has asked you not to come back to this world."); return; }
+                    if (_me?.Character == brought.Id || _peers.Values.Any(o => o.Hero?.Character == brought.Id)) { Refuse(p, "Your character is already here. If your connection just dropped, try again in a few seconds."); return; }
                     p.Asked = p.Asked! with { Character = brought, Class = brought.Class };
                 }
                 (p.Hero, p.Mount) = _spawn(_world, p.Asked!); if (p.Asked!.Character is { } c) 
@@ -161,7 +175,7 @@ public sealed class NetHost : ISession
                 Log?.Invoke($"{p.Hero.Name} joined"); break;
                 }
             case Msg.Leaving when p.Stage == Stage.Playing:
-                Log?.Invoke($"{p.Hero!.Name} left"); Return(p, Channel.Events); _w.Clear(); _w.U8((byte)Msg.Closing); _w.Text("You left."); _net!.Send(p.Id, Channel.Events, _w.Written); _leaving.Add(p.Id); break;
+                Log?.Invoke($"{p.Hero!.Name} left"); Goodbye(p, "You left."); break;
             case Msg.Inputs when p.Stage == Stage.Playing: Take(p, ref r, ctx.Tick + 1); break;
             case Msg.Command when p.Stage == Stage.Playing:
                 {

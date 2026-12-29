@@ -6,6 +6,9 @@ public interface IContentDb
 {
     T Get<T>(ContentId id) where T : class, IContentDef;
     IReadOnlyList<T> All<T>() where T : class, IContentDef;
+    bool Has<T>(ContentId id) where T : class, IContentDef;
+    /// <summary>The wording for a key, or the key itself when nobody has written it.</summary>
+    string Text(string key);
 }
 public interface IContentDef { ContentId Id { get; } }
 

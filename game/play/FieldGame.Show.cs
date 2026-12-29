@@ -12,7 +12,7 @@ public sealed partial class FieldGame
     List<int>? _show; const int ShowEvery = 110, ShowFrom = 40;
     void StartShow(bool riding)
     {
-        _show = []; _world.Context.Actors.RemoveAll(a => a is Enemy); _hero.SaddleStrike = 3; var skills = _world.SkillsOf(_hero.Class); if (riding) MountSystem.Climb(_world.Context, _hero.Companion!, _hero); else { _world.Context.Actors.Remove(_hero.Companion!); _hero.Companion = null; }
+        _show = []; _world.Context.Actors.RemoveAll(a => a is Enemy); while (_hero.Skills!.Raise(new("riding.saddle_strike"), _hero.Level) is null) { } var skills = _world.SkillsOf(_hero.Class); if (riding) MountSystem.Climb(_world.Context, _hero.Companion!, _hero); else { _world.Context.Actors.Remove(_hero.Companion!); _hero.Companion = null; }
         for (int i = 0; i < 3; i++) { var e = _world.AddEnemy("enemy.snapper", 9, _world.OnGround(_hero.Feet.X - 2.4f + i * 2.4f, _hero.Feet.Z - (skills[1].Far ? 9 : 4.5f)), 1); e.MaxHealth = e.Health = 9999; }
         for (int i = 0; i < 5; i++) { float land = i == 0 ? .3f : skills[i - 1].Windup; int at = ShowFrom + i * ShowEvery + (int)(land * 60); _show.Add(at + 3); _show.Add(at + 15); }
     }

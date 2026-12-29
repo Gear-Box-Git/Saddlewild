@@ -12,7 +12,7 @@ public static class HeroSave
     /// <param name="world">Which world they stand in.</param>
     public static CharacterSave Capture(Hero h, CharacterSave last, Guid world, double playedSeconds) => last with
     {
-        Version = SaveVersions.Character, Name = h.Name, Class = h.Class, Level = h.Level, Xp = h.Xp, Potions = h.Potions,
+        Version = SaveVersions.Character, Name = h.Name, Class = h.Class, Level = h.Level, Xp = h.Xp, Potions = h.Potions, SkillRanks = h.Skills is { } book ? new Dictionary<string, int>(book.Ranks) : last.SkillRanks,
         Bag = h.Items is { } i ? [.. i.Bag] : last.Bag, Equipped = h.Items is { } e ? new Dictionary<string, Guid>(e.Equipped) : last.Equipped, OverflowChest = h.Items is { } c ? [.. c.Chest] : last.OverflowChest,
         Facts = new Dictionary<string, int>(h.Facts.All), TrackedQuest = h.Tracked, PlayedSeconds = playedSeconds, SavedAt = DateTime.UtcNow,
         Stable = [.. h.Stable.OrderBy(m => m.Id == h.Companion?.Record ? 0 : 1)],            // the one in use comes first
@@ -23,7 +23,7 @@ public static class HeroSave
     /// <summary>Puts the saved character into a hero that has just been added to the world. Returns them to where they were, if it is the same world and still free.</summary>
     public static void Apply(Hero h, CharacterSave s, SimWorld world, Guid worldId)
     {
-        h.Character = s.Id; h.Name = s.Name; h.Level = s.Level; h.Xp = s.Xp; h.Potions = s.Potions; h.Tracked = s.TrackedQuest; h.Facts.Restore(s.Facts);
+        h.Character = s.Id; h.Name = s.Name; h.Level = s.Level; h.Xp = s.Xp; h.Potions = s.Potions; h.Tracked = s.TrackedQuest; h.Facts.Restore(s.Facts); h.Skills = new(world.Context.Content, h.Class, s.SkillRanks);
         h.MaxHealth = Formulas.PlayerHealth(s.Level); Inventory.Restore(world.Context.Content, h, s.Bag, s.Equipped, s.OverflowChest); HeroStats.Refresh(h); h.Health = h.MaxHealth;
         h.Stable.Clear(); h.Stable.AddRange(s.Stable.Take(Mounts.MountRules.StableSize)); if (h.Stable.Count > 0) world.BringOut(h, h.Stable[0]);
         if (s.Place is not { } p || p.World != worldId) return;
@@ -45,16 +45,16 @@ public static class HeroSave
     /// <summary>Fields of Hero that are deliberately left out of the save, with the reason.</summary>
     public static readonly IReadOnlyDictionary<string, string> NotSaved = new Dictionary<string, string>
     {
-        ["SaddleStrike"] = "comes from the skill ranks", ["Riding"] = "you start on foot", ["Companion"] = "made from the stable",
+        ["Riding"] = "you start on foot", ["Companion"] = "made from the stable",
         ["Input"] = "this moment only", ["Previous"] = "this moment only", ["Buffered"] = "this moment only", ["BufferLeft"] = "this moment only", ["Cooldowns"] = "this moment only",
         ["DodgeLeft"] = "this moment only", ["DodgeWait"] = "this moment only", ["Coyote"] = "this moment only", ["AimYaw"] = "this moment only", ["RallyLeft"] = "this moment only",
         ["HealLeft"] = "this moment only", ["DefeatedLeft"] = "this moment only", ["SinceHurt"] = "this moment only", ["LeapPower"] = "this moment only", ["DodgeDirection"] = "this moment only",
         ["Rush"] = "this moment only", ["RushLeft"] = "this moment only", ["HiddenLeft"] = "this moment only", ["HawkLeft"] = "this moment only", ["RainLeft"] = "this moment only",
-        ["Combo"] = "this moment only", ["ComboLeft"] = "this moment only", ["Leaping"] = "this moment only", ["JumpHeld"] = "this moment only", ["WantsMount"] = "this moment only", ["Focus"] = "this moment only", ["LungeGap"] = "this moment only",
+        ["Combo"] = "this moment only", ["ComboLeft"] = "this moment only", ["Leaping"] = "this moment only", ["JumpHeld"] = "this moment only", ["WantsMount"] = "this moment only", ["DownLeft"] = "this moment only", ["Help"] = "this moment only", ["Focus"] = "this moment only", ["LungeGap"] = "this moment only",
         ["Gear"] = "worked out from the items", ["Look"] = "worked out from the items",
         ["LastSafe"] = "set from the place", ["Talk"] = "this moment only", ["Interact"] = "this moment only",
         ["LastCommand"] = "counts from the start of each visit",
     };
     /// <summary>Fields of Hero that Capture and Apply carry.</summary>
-    public static readonly IReadOnlySet<string> Saved = new HashSet<string> { "Character", "Name", "Class", "Xp", "Potions", "Facts", "Tracked", "Campfire", "Stable", "Items" };
+    public static readonly IReadOnlySet<string> Saved = new HashSet<string> { "Character", "Name", "Class", "Xp", "Potions", "Facts", "Tracked", "Campfire", "Stable", "Items", "Skills" };
 }

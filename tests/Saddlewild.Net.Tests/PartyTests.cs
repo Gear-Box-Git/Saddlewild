@@ -168,6 +168,21 @@ public class PartyTests(ITestOutputHelper say)
         Assert.True(c.Me!.Facts.Has(done), $"{c.State} {c.Ended}: " + string.Join(", ", c.Me.Facts.All)); Assert.True(p.OnHost(c).Facts.Has(done)); say.WriteLine($"done after {seconds} s and {talks} lines"); Assert.True(talks >= 2); Assert.Equal(1, finished);
         Assert.Null(c.Me.Companion); c.Leave(); p.Run(2); Assert.Equal(1, c.Character!.Facts[done]);
     }
+    [Fact] public void AGuestCanHelpAnotherUp()
+    {
+        using var p = new Party(2, 150, 20, 0.02f, packs: false) { Script = _ => new(0, 0, North, 0, 0) }; p.Run(4); var (ada, bo) = (p.Clients[0], p.Clients[1]); p.Script = _ => default; p.Run(1); var fallen = p.OnHost(ada); var helper = p.OnHost(bo);
+        helper.Place(fallen.Feet + new Vector3(1, 0, 0), 0); p.Run(1); p.World.AddEnemy("enemy.snapper", 9, fallen.Feet); fallen.Companion = helper.Companion = null; p.World.Context.Actors.RemoveAll(a => a is Mount); int helped = 0; p.After = c => helped += c.World?.Events.Count(e => e is HelpedUp) ?? 0;
+        for (int i = 0; i < 200 && fallen.Alive; i++) { helper.Health = helper.MaxHealth; fallen.Health = 1; p.Run(0.1f); } Assert.False(fallen.Alive); p.World.Context.Actors.RemoveAll(a => a is Enemy); p.Run(0.5f);
+        Assert.False(ada.Me!.Alive); Assert.InRange(ada.Me.DownLeft, 10, 20); var seen = bo.World!.Context.Actors.OfType<Hero>().Single(h => h != bo.Me); Assert.True(FriendSystem.CanHelp(bo.Me!, seen));
+        p.Script = c => c == bo ? new(0, Buttons.Interact, default, 0, 0) : default; p.Run(1.5f); Assert.InRange(ada.Me.Help, 0.2f, 0.9f); p.Run(2);
+        Assert.True(ada.Me.Alive); Assert.True(seen.Alive); Assert.Equal(2, helped); Assert.Equal(0, seen.DownLeft);
+    }
+    [Fact] public void AGuestWhoIsRemovedGoesHomeWithTheirThingsAndStaysAway()
+    {
+        using var p = new Party(1, 80); var c = p.Join("Ada", character: Traveller()); p.Run(3); var h = p.OnHost(c); h.Xp = 321; Assert.True(p.Host.Dismiss(h.Id)); p.Run(1);
+        Assert.Contains("removed you", c.Ended); Assert.Equal(321, c.Character!.Xp); Assert.Equal(SessionState.Playing, p.Clients[0].State); Assert.Single(p.Host.Guests); Assert.False(p.Host.Dismiss(h.Id));
+        var again = p.Join("Not Ada", character: c.Character); p.Run(2); Assert.Contains("not to come back", again.Ended); Assert.Single(p.Host.Guests);
+    }
     [Fact] public void ADamagedCharacterIsRefused()
     {
         var net = new BadNetwork(); var (w, me, _) = FirstField.Create(packs: false); using var host = new NetHost(w, me, net.Host); var line = net.Connect(); var m = new WireWriter(); m.U8(1); m.U16(Protocol.Version); m.U64(WorldCheck.BuildStamp); m.Text("Odd"); m.U8(0); line.Send(0, Channel.Events, m.Written);

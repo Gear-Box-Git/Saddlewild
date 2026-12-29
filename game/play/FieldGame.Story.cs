@@ -17,10 +17,10 @@ public sealed partial class FieldGame
 
     (SimWorld, Sim.Actors.Hero) BeginStory()
     {
-        // A recording must not touch, or depend on, anyone's saves.
+        // A recording or a check must not touch, or depend on, anyone's saves.
         CharacterSave character; WorldSave world;
-        if (_folder != "") (character, world) = (Chapter(CharacterSave.Fresh("Rider", Online.Kind)), WorldSave.Fresh("The Reach", FirstField.Seed));
-        else { _store = Saves(); (character, world) = Story.Continue(_store, out _note); _autosave = new(_store, character, world); }
+        if (_folder != "" || Array.IndexOf(OS.GetCmdlineUserArgs(), "--screens") >= 0) (character, world) = (_folder == "" ? CharacterSave.Fresh("Rider", Online.Kind ?? default) with { Level = FirstField.HeroLevel } : Chapter(CharacterSave.Fresh("Rider", Online.Kind ?? default)), WorldSave.Fresh("The Reach", FirstField.Seed));
+        else { _store = Saves(); (character, world) = Story.Continue(_store, out _note, Online.Kind); _autosave = new(_store, character, world); }
         (Online.Character, Online.Home) = (character, world.Id); return Story.Create(character, world);
     }
 
@@ -37,7 +37,7 @@ public sealed partial class FieldGame
     {
         var content = _world.Context.Content;
         AddChild(_people = new() { World = _world, Hero = _hero }); layer.AddChild(_card = new() { Hero = _hero, Content = content, Camera = _camera }); layer.AddChild(_talk = new() { Hero = _hero, Content = content });
-        layer.MoveChild(_menu, -1); _menu.Announce();
+        layer.MoveChild(_menu, -1); Options.Announce();
         _talk.Answered += (node, choice) => { if (_with is { } n) _session.Do(new AnswerTalk(n.Id, node, choice)); };
         if (_note is not null) _hud.Banner("Save restored", _note);
     }
@@ -100,7 +100,7 @@ public sealed partial class FieldGame
 
     static SaveStore Saves() => new(ProjectSettings.GlobalizePath("user://saves"));
     /// <summary>Before joining a friend: takes your own character along, and opens the store they will come back to.</summary>
-    void PackForJourney() { if (!_story || Online.Join is null) return; _store = Saves(); Online.Character ??= Story.Continue(_store, out _).Item1; }
+    void PackForJourney() { if (!_story || Online.Join is null) return; _store = Saves(); Online.Character ??= Story.Continue(_store, out _, Online.Kind).Item1; }
     /// <summary>After a visit: writes down what the friend's host sent back.</summary>
     void KeepGuest() { if (_session is NetClient && _store is not null && Online.Character is { } c) { _store.Put(c); _store.Flush(); } }
 

@@ -19,7 +19,8 @@ namespace Saddlewild.Game.Play;
 /// Recording: "-- --record folder first last every" lets the scripted player play one tick a frame and saves pictures.</summary>
 public sealed partial class FieldGame : Node3D
 {
-    ISession _session = null!; Label? _waiting; bool _begun; SimWorld _world = null!; Hero _hero = null!; TerrainView _terrain = null!; SkyView _sky = null!; ChaseCamera _camera = null!; CubeEffects _cubes = null!; LootFlight _loot = null!; Hud _hud = null!; PlayerInput _input = null!; PauseMenu _menu = null!; SoundBank _sound = null!;
+    Friends _friends = null!; ISession _session = null!; Label? _waiting; bool _begun; SimWorld _world = null!; Hero _hero = null!; TerrainView _terrain = null!; SkyView _sky = null!; ChaseCamera _camera = null!; CubeEffects _cubes = null!; LootFlight _loot = null!; Hud _hud = null!; PlayerInput _input = null!; ScreenHost _menu = null!; SoundBank _sound = null!;
+    public Options Options { get; init; } = new();
     readonly Dictionary<EntityId, ActorView> _views = []; readonly List<EntityId> _gone = []; ClassEffects _classes = null!; readonly Dictionary<EntityId, Decal> _warnings = [];
     float _left, _time, _idleCall = 8, _fight; bool _paused, _wasLow; readonly float[] _wasCooling = new float[4];
     SoundBank.LoopHandle? _wind, _meadow, _river, _fire;
@@ -39,10 +40,10 @@ public sealed partial class FieldGame : Node3D
         _waiting = new Label { Text = "Joining…", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }; _waiting.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _waiting.AddThemeFontOverride("font", Hud.Weight(650)); _waiting.AddThemeFontSizeOverride("font_size", 46); AddChild(_waiting);
     }
-    public override void _ExitTree() { LeaveStory(); Online.Finish(_session); KeepGuest(); }
+    public override void _ExitTree() { LeaveStory(); UiKit.Sound = null; Options.Changed -= Option; GetViewport().Disable3D = false; Online.Finish(_session); KeepGuest(); }
 
     /// <summary>Another world: a friend's, or your own again. The scene starts afresh.</summary>
-    void Leave(string? notice) { Online.Notice = notice; _begun = false; SetProcess(false); GetTree().Paused = false; GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene); }
+    void Leave(string? notice) { Online.Notice = notice; _begun = false; SetProcess(false); GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene); }
 
     void Begin()
     {
@@ -56,8 +57,9 @@ public sealed partial class FieldGame : Node3D
         var layer = new CanvasLayer(); AddChild(layer);
         layer.AddChild(_hud = new() { Hero = _hero, Input = _input, Camera = _camera, World = _world, Skills = _world.SkillsOf(_hero.Class) });
         var card = new TrustCard { Hero = _hero, Hud = _hud, World = _world.Context }; layer.AddChild(card); AddChild(_taming = new() { World = _world.Context, Hero = _hero, Hud = _hud, Card = card, Sound = _sound, Cubes = _cubes, Views = _views }); AddChild(_treasure = new() { World = _world, Hero = _hero, Sound = _sound, Cubes = _cubes });
-        layer.AddChild(_menu = new() { Input = _input }); _menu.Resume += () => Pause(false); _menu.Unstick += () => _session.Do(new Unstick()); _menu.Joined = _session is NetClient; _menu.IsOpen = _session is NetHost { IsOpen: true };
-        _menu.OpenWorld += OpenToFriends; _menu.Join += a => { Online.HostPort = null; Online.Join = a; Leave(null); }; _menu.Named += n => { if (_session is NetHost) _hero.Name = n; }; _menu.LeaveWorld += () => Leave(null); _menu.Changed += Option; _menu.Announce();
+        UiKit.Sound = id => _sound.Play(id); _friends = new() { Joined = _session is NetClient, IsOpen = _session is NetHost { IsOpen: true } }; layer.AddChild(_menu = new() { Input = _input, Options = Options, Friends = _friends, Book = new GameBook(_session) });
+        _menu.Shown += Pause; _menu.Quit += () => GetTree().Quit(); _menu.Unstick += () => _session.Do(new Unstick()); Options.Changed += Option; Options.Announce();
+        _friends.Open += OpenToFriends; _friends.Join += a => { Online.HostPort = null; Online.Join = a; Leave(null); }; _friends.Named += n => { Online.Name = n; if (_session is NetHost) _hero.Name = n; }; _friends.Leave += () => Leave(null);
         _sound.Caption += (text, _) => _hud.Caption(text);
         if (_story) OpenStory(layer);
         AddChild(_classes = new() { World = _world, Cubes = _cubes, Sound = _sound, Camera = _camera, View = id => _views.GetValueOrDefault(id) });
@@ -95,30 +97,32 @@ public sealed partial class FieldGame : Node3D
     {
         switch (key)
         {
-            case "volume": AudioServer.SetBusVolumeDb(0, v <= .01f ? -80 : Mathf.LinearToDb(v)); break;
-            case "look": _input.MouseSpeed = _input.StickSpeed = v; break;
-            case "text": _hud.TextScale = v; if (_card is not null) _card.TextScale = _talk.TextScale = v; break;
+            case "volume": Sounds.Level("Master", v); break; case "music": Sounds.Level("Music", v); break; case "effects": Sounds.Level("Sfx", v); Sounds.Level("Ambience", v); break;
+            case "look": _input.MouseSpeed = v; break; case "stick": _input.StickSpeed = v; break; case "sticks": _input.SwapSticks = v > .5f; break;
+            case "text": _hud.TextScale = UiKit.Scale = v; if (_card is not null) _card.TextScale = _talk.TextScale = v; break;
             case "invert": _input.InvertLook = v > .5f; break;
-            case "calm": _camera.ReducedMotion = v > .5f; if (!_trial) _camera.Trail = v > .5f ? .8f : _trail; _cubes.Amount = v > .5f ? .5f : 1; break;
+            case "calm": UiKit.Calm = v > .5f; _camera.ReducedMotion = v > .5f; if (!_trial) _camera.Trail = v > .5f ? .8f : _trail; _cubes.Amount = v > .5f ? .5f : 1; break;
             case "captions": _hud.Captions = v > .5f; break;
-            case "full": if (_folder == "" && DisplayServer.GetName() != "headless") DisplayServer.WindowSetMode(v > .5f ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed); break;
+            case "full": if (_folder == "") Sounds.Window(v > .5f); break;
+            case "vsync": if (DisplayServer.GetName() != "headless") DisplayServer.WindowSetVsyncMode(v > .5f ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled); break;
         }
     }
 
     void OpenToFriends()
     {
         if (_session is not NetHost { IsOpen: false } host) return;
-        bool open = Online.Open(host); _menu.IsOpen = open; Pause(false); _hud.Banner(open ? "Friends can join" : Online.Notice!, open ? $"Give them this computer's address. Port {Online.HostPort}" : ""); Online.Notice = null;
+        bool open = Online.Open(host); _friends.IsOpen = open; _menu.Close(); _hud.Banner(open ? "Friends can join" : Online.Notice!, open ? $"Give them this computer's address. Port {Online.HostPort}" : ""); Online.Notice = null;
     }
 
-    void Pause(bool on)
+    /// <summary>A menu opened or closed. Behind one that covers the view, the world is not drawn.</summary>
+    void Pause(bool on, bool covers)
     {
         if (!_begun) return;
-        if (on) _autosave?.Now(_hero); if (_card is not null) { _card.Visible = !on; _talk.Paused = on; }
-        _paused = on; _hud.Visible = _bossBar.Visible = _taming.Card.Visible = !on; _input.Active = !on; Input.MouseMode = on ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured; if (on) _menu.Open(); else { _menu.Visible = false; if (_talk is { Open: true }) { _input.Active = false; Input.MouseMode = Input.MouseModeEnum.Visible; } }
+        _autosave?.Now(_hero); if (_card is not null) { _card.Visible = !on; _talk.Paused = on; }
+        _paused = on; _hud.Visible = _bossBar.Visible = _taming.Card.Visible = !on; _input.Active = !on; Input.MouseMode = on ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured; GetViewport().Disable3D = on && covers; if (!on && _talk is { Open: true }) { _input.Active = false; Input.MouseMode = Input.MouseModeEnum.Visible; }
     }
-    public override void _UnhandledInput(InputEvent e) { if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Start }) Pause(!_paused); }
-    public override void _Notification(int what) { if (what == NotificationApplicationFocusOut && _bot is null && !_paused && _menu is not null) Pause(true); }
+    public override void _UnhandledInput(InputEvent e) { if (!_paused && _input.Opens(e) is { } id) _menu.Open(id); }
+    public override void _Notification(int what) { if (what == NotificationApplicationFocusOut && _bot is null && !_paused && _menu is not null) _menu.Open("Menu"); }
 
     public override void _Process(double step)
     {
@@ -262,6 +266,7 @@ public sealed partial class FieldGame : Node3D
             case Splashed s: _cubes.Burst(Conv.View(s.At), Vector3.Up * 2, 16, 4, .17f, Goo); _sound.PlayAt("spitter.splat", Conv.View(s.At)); break;
             case Healed h: if (h.Why == "potion") { _sound.PlayAt("player.potion", _views[h.Actor].Feet); _views[h.Actor].Anim.PlayAction("drink"); } _cubes.Sparkle(_views[h.Actor].Feet, h.Why == "potion" ? 26 : 8, Mending); if (h.Amount >= 5) _hud.Pop(_views[h.Actor].Feet + Vector3.Up * 2, $"+{h.Amount}", "", new("8fe39a"), 30); break;
             case HeroReturned r: _views[r.Hero].SitOn(null); _views[r.Hero].Anim.StopAction(); _cubes.Sparkle(Conv.View(_views[r.Hero].Actor.Feet), 30, Golden); if (!Mine(r.Hero)) break; _camera.Snap(); if (r.Why != "defeated") _hud.Banner("Back on solid ground", ""); break;
+            case HelpedUp r: _views[r.Hero].Anim.StopAction(); _cubes.Sparkle(Conv.View(_views[r.Hero].Actor.Feet), 30, Mending); _sound.PlayAt("player.potion", _views[r.Hero].Feet); break;
             case PackStirred p when _views.TryGetValue(p.Enemy, out var v): v.Anim.PlayAction("alert"); _sound.PlayAt(v.Actor is Enemy up ? Voice(up, "alert") : "snapper.alert", v.Feet); break;
             case MountMeterLow w when Mine(w.Mount): _sound.Play("ui.meter_low"); break;
             case Refused r when Mine(r.Hero): _hud.Refuse(r.Why); _sound.Play("ui.back", .7f); break;
@@ -345,7 +350,9 @@ public sealed partial class FieldGame : Node3D
     void Prompts()
     {
         (_hud.Prompt, _hud.Prompt2, _hud.PromptButton, _hud.PromptButton2) = (null, null, 0, 0); void Show(string a, Buttons b, string? c = null, Buttons d = 0) => (_hud.Prompt, _hud.PromptButton, _hud.Prompt2, _hud.PromptButton2) = (a, b, c, d);
-        bool ride = _hero.Riding is not null; if (!_hero.Alive) return;
+        bool ride = _hero.Riding is not null; _input.HoldInteracts = !_hero.Alive;
+        if (!_hero.Alive) { if (_hero.Help > 0) Show("Hold on, you are being helped up", 0); else if (_hero.DownLeft > 0) Show($"A friend can help you up. {MathF.Ceiling(_hero.DownLeft):0}", 0, "Hold to go to the campfire", Buttons.Interact); return; }
+        foreach (var a in _world.Context.Actors) if (a is Hero fallen && FriendSystem.CanHelp(_hero, fallen)) { _input.HoldInteracts = true; Show($"Hold to help {fallen.Name} up", Buttons.Interact); return; }
         if (_story && Ask() is { } ask) { Show(ask, Buttons.Interact); return; }
         if ((_taming.Prompt() ?? _treasure.Prompt()) is { } offer) Show(offer, Buttons.Interact); else if (!ride && _calls < 1 && _hero.Companion is not null) Show("Whistle for your Emberjack", Buttons.Whistle); else if (ride && _charges < 2 && Untaught("saddle_hit") && FoeNear()) Show("Charge through the snappers", Buttons.Dodge); else if (ride && _leaps < 2 && Untaught("leap_off") && FoeNear()) Show("Leap off into a heavy hit", Buttons.Skill2, "Swing from the saddle", Buttons.Attack);
         else if (!ride && _leaps > 0 && _calls < 3 && _hero.Companion is not null && _fight < .1f) Show("Whistle, even while running", Buttons.Whistle); else if (!ride && _swings < 4 && _fight > .5f) Show("Attack", Buttons.Attack, "Dodge", Buttons.Dodge);
@@ -400,7 +407,7 @@ public sealed partial class FieldGame : Node3D
         {
             var c = _world.Treasure.All[_tour.Length > 5 ? int.Parse(_tour[5..], CultureInfo.InvariantCulture) : 0]; var at = _world.Treasure.PlaceOf(_world.Context, c); float s = MathF.Sin(c.Yaw), k = MathF.Cos(c.Yaw); Go(at.X - s * 1.5f, at.Z - k * 1.5f); _hero.Place(_hero.Feet with { Y = at.Y + .05f }, c.Yaw + MathF.PI); _bot!.Pack = -1; _camera.Yaw = c.Yaw + 4.0f;
         }
-        else if (_tour == "menu") _menu.Open();
+        else if (_tour == "menu") _menu.Open("Menu");
         void Go(float x, float z) { _hero.Place(_world.OnGround(x, z), 0); _hero.Companion!.Place(_world.OnGround(x + 2, z), 0); foreach (var v in _views.Values) v.Ticked(); }
     }
 

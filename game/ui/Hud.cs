@@ -155,7 +155,7 @@ public sealed partial class Hud : Control
         {
             if (a is not Hero h || h == Hero) continue;
             var at = Conv.View(h.Feet) + new Vector3(0, h.Riding is null ? 2.3f : 3.4f, 0); if (Camera.IsPositionBehind(at)) continue; var p = Camera.UnprojectPosition(at);
-            Outline(_bold, new(p.X - 150, p.Y - 10), h.Name, (int)(24 * TextScale), White, 8, 300, 1); Panel(new(p.X - 39, p.Y - 4, 78, 15), Indigo, null, 5, 2); Bar(new(p.X - 35, p.Y, 70, 7), (float)h.Health / Math.Max(1, h.MaxHealth), Teal);
+            Outline(_bold, new(p.X - 150, p.Y - 10), h.DownLeft > 0 ? h.Name + " is down" : h.Name, (int)(24 * TextScale), h.DownLeft > 0 ? Gold : White, 8, 300, 1); Panel(new(p.X - 39, p.Y - 4, 78, 15), Indigo, null, 5, 2); Bar(new(p.X - 35, p.Y, 70, 7), h.DownLeft > 0 ? h.Help : (float)h.Health / Math.Max(1, h.MaxHealth), h.DownLeft > 0 ? Gold : Teal);
         }
     }
 

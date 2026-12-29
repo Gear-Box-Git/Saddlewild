@@ -16,6 +16,8 @@ public static class Online
     public static int? HostPort { get; set; }
     /// <summary>What friends see. Chosen in the menu, never taken from the computer's account.</summary>
     public static string Name { get; set; } = "Rider";
+    /// <summary>Who you play. Null until chosen, so the start screen asks once.</summary>
+    public static Sim.Combat.HeroClass? Kind { get; set; }
     /// <summary>Something to tell the player once the next world opens.</summary>
     public static string? Notice { get; set; }
     public static bool Bot { get; private set; }
@@ -27,8 +29,6 @@ public static class Online
     public static Guid Home { get; set; } = Guid.NewGuid();
     /// <summary>Start without a mount, beside a snared Emberjack: "--rescue", or a recording called "rescue".</summary>
     public static bool Rescue { get; private set; }
-    /// <summary>Who to play: "--class fletcher". The class screen will set it.</summary>
-    public static Sim.Combat.HeroClass Kind { get; set; }
     static bool _read;
 
     public static void ReadArguments()
@@ -48,10 +48,10 @@ public static class Online
         if (Join is { } address)
         {
             Join = null;
-            try { return new NetClient(UdpTransport.Join(address), new(Name, Character?.Class ?? Kind, Character)); } catch (System.IO.IOException e) { Notice = e.Message; }
+            try { return new NetClient(UdpTransport.Join(address), new(Name, Character?.Class ?? Kind ?? default, Character)); } catch (System.IO.IOException e) { Notice = e.Message; }
         }
         SimWorld world; Sim.Actors.Hero hero;
-        if (own is not null) (world, hero) = own(); else { (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create(kind: Character?.Class ?? Kind); if (Character is { } c) HeroSave.Apply(hero, c, world, Home); }
+        if (own is not null) (world, hero) = own(); else { (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create(kind: Character?.Class ?? Kind ?? default); if (Character is { } c) HeroSave.Apply(hero, c, world, Home); }
         hero.Name = Name; world.Context.Loot = new((ulong)DateTime.UtcNow.Ticks); var host = new NetHost(world, hero) { WorldId = Home }; if (HostPort is not null) Open(host); return host;
     }
 

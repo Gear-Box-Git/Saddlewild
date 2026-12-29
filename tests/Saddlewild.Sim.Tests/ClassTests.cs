@@ -20,6 +20,8 @@ public class ClassTests
     [Fact] public void EveryClassHasFourSkillsOpeningAtOneThreeSixAndNine()
     { var w = new SimWorld(1); foreach (var c in Enum.GetValues<HeroClass>()) Assert.Equal([1, 3, 6, 9], w.SkillsOf(c).Select(s => s.UnlockLevel)); }
 
+    static void Practise(Hero h) { while (h.Skills!.Raise(new("riding.saddle_strike"), h.Level) is null) { } }
+
     [Theory]
     [InlineData(HeroClass.Warden, 2.2f)] [InlineData(HeroClass.Slipknife, 2f)] [InlineData(HeroClass.Fletcher, 18)] [InlineData(HeroClass.Stormhand, 15)]
     public void PlainAttacksLandOnFootAndInTheSaddle(HeroClass c, float far)
@@ -30,8 +32,8 @@ public class ClassTests
     [Theory] [InlineData(HeroClass.Fletcher)] [InlineData(HeroClass.Stormhand)] [InlineData(HeroClass.Slipknife)] [InlineData(HeroClass.Warden)]
     public void TheDefenceSkillWorksInTheSaddleAndTheRestNeedPoints(HeroClass c)
     {
-        var (w, h) = Field(c, true); h.SaddleStrike = 0; Assert.Contains(Press(w, h, Buttons.Skill1), x => x is ActionStarted a && a.Actor == h.Id); Assert.Contains(Press(w, h, Buttons.Skill3), x => x is Refused);
-        h.SaddleStrike = 3; Assert.Contains(Press(w, h, Buttons.Skill3), x => x is ActionStarted a && a.Actor == h.Id); Assert.Contains(Press(w, h, Buttons.Skill4), x => x is ActionStarted a && a.Actor == h.Id); Assert.NotNull(h.Riding);
+        var (w, h) = Field(c, true); h.Skills!.Respec(); Assert.Contains(Press(w, h, Buttons.Skill1), x => x is ActionStarted a && a.Actor == h.Id); Assert.Contains(Press(w, h, Buttons.Skill3), x => x is Refused);
+        Practise(h); Assert.Contains(Press(w, h, Buttons.Skill3), x => x is ActionStarted a && a.Actor == h.Id); Assert.Contains(Press(w, h, Buttons.Skill4), x => x is ActionStarted a && a.Actor == h.Id); Assert.NotNull(h.Riding);
     }
 
     [Fact] public void ArrowsStopAtWallsOfGround()
@@ -100,7 +102,7 @@ public class ClassTests
     [Theory] [InlineData(HeroClass.Fletcher)] [InlineData(HeroClass.Stormhand)] [InlineData(HeroClass.Slipknife)]
     public void RandomButtonsNeverBreakTheRules(HeroClass c) => Parallel.For(0, 8, s =>
     {
-        var (w, h, m) = FirstField.Create((uint)s, kind: c); h.SaddleStrike = 3; var r = new SimRandom((ulong)s + 7);
+        var (w, h, m) = FirstField.Create((uint)s, kind: c); Practise(h); var r = new SimRandom((ulong)s + 7);
         for (int i = 0; i < 60 * 60; i++)
         {
             if (i % 12 == 0) h.Input = new(0, (Buttons)(r.NextULong() & 0x3FFF & r.NextULong()), new(r.NextFloat() * 2 - 1, r.NextFloat() * 2 - 1), r.NextFloat() * 6, 0); w.Step();

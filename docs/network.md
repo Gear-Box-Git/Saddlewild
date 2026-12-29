@@ -8,7 +8,7 @@ dotnet run -c Release --project src/Saddlewild.Server -- --join 127.0.0.1:28002 
 ```
 The last one joins as a scripted player for 30 seconds and reports how it went. Type `players` or `stop` at the host. To host for people elsewhere, let UDP port 28001 through your router and firewall.
 
-From the game: pause, then "Let friends join", or type a friend's address and choose "Join". The same from a command line, after `--`: `--host [port]`, `--join address`, `--name Ada`. For checks, `--bot` lets the scripted player play and `--for seconds [picture.jpg]` reports who was there and stops.
+From the game: open the menu, Friends, then "Let friends join", or type a friend's address and choose "Join". The same from a command line, after `--`: `--host [port]`, `--join address`, `--name Ada`. For checks, `--bot` lets the scripted player play and `--for seconds [picture.jpg]` reports who was there and stops.
 
 ## Who decides what
 The host runs the only real `SimWorld`. Clients send buttons, never positions, so there is nothing to forge about where they are. The one addition is `InputFrame.Facing`: which way and how far an attack on foot would lunge on the player's own screen. The host still limits the length. Without it, a creature that had died or been thrown on one side only made the lunge differ, and the player was dragged back.
@@ -41,8 +41,12 @@ In the game, `Online.Character` is who is being played. `Online.Finish` updates 
 
 Quests run on the host only. A guest hears `FactRaised` and `TalkTurned` about their own hero, and their screens work the rest out from the facts. Everyone has their own progress.
 
+`FriendSystem` runs on the host only. It lets a fallen hero wait for help (`Hero.DownLeft`, `Hero.Help`) and gives creatures more health for more heroes (`Enemy.Crowd`). The fallen hero is told both numbers. Others see only that they are down and how far the help has come, in the mood byte.
+
+`NetHost.Dismiss(hero)` sends a guest home with their character. `NetHost.Guests` lists them. On the console server, type `remove name`.
+
 ## Joining
 Hello (version, build stamp, name, class), Welcome (seed, terrain hash), Ready (the client's own terrain hash), then the hero appears. A mismatch, or a full world, is refused in plain words.
 
 ## Not here yet
-Invite codes, scaling, level sync, trade, revive, kick, and keeping your own character between worlds.
+Invite codes, level sync and trade.

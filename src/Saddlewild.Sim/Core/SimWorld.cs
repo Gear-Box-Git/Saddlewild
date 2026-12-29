@@ -29,8 +29,8 @@ public sealed class SimWorld
         Terrain = new VoxelWorld(generator ?? new ReachGenerator(), seed, ReachGenerator.WaterCube * SimConst.CubeSize + 0.35f);
         Context = new() { World = Terrain, Content = content, Random = new(seed), Loot = new(seed ^ 0x100715) };
         var combat = new CombatResolver(); _heroes = new(content, combat, heroTuning);
-        // Order is part of the contract: input and skills, mounts, enemies, taming, treasure, items, loot, rewards, then quests.
-        _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), _taming = new(content), Treasure = new(content), new ItemSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
+        // Order is part of the contract: input and skills, mounts, enemies, friends, taming, treasure, items, loot, rewards, then quests.
+        _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), new FriendSystem(), _taming = new(content), Treasure = new(content), new ItemSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
     }
 
     public void Step()
@@ -45,7 +45,7 @@ public sealed class SimWorld
 
     public Hero AddHero(HeroClass kind, int level, Vector3 at, float yaw = 0)
     {
-        var h = new Hero { Id = Context.NewId(), Def = new("hero." + kind.ToString().ToLowerInvariant()), Class = kind, Level = level, Campfire = at, LastSafe = at };
+        var h = new Hero { Id = Context.NewId(), Def = new("hero." + kind.ToString().ToLowerInvariant()), Class = kind, Level = level, Campfire = at, LastSafe = at, Skills = new(Context.Content, kind) };
         h.MaxHealth = h.Health = Formulas.PlayerHealth(level); h.Place(at, yaw); h.AimYaw = yaw; h.Grounded = true; Inventory.Fresh(Context.Content, h); HeroStats.Refresh(h); Context.Actors.Add(h); return h;
     }
 
@@ -155,7 +155,7 @@ public sealed class RewardSystem : ISimSystem
         {
             if (ctx.Events[i] is not ActorDefeated d || ctx.Find(d.Actor) is not Enemy e) continue;
             foreach (var a in ctx.Actors)
-                if (a is Hero { Alive: true } h && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, Formulas.EnemyXp(e.Level) * (e.Kind.Rank switch { EnemyRank.Elite => 5, EnemyRank.Boss => 25, _ => 1 }), e.Centre);
+                if (a is Hero h && (h.Alive || h.DownLeft > 0) && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, Formulas.EnemyXp(e.Level) * (e.Kind.Rank switch { EnemyRank.Elite => 5, EnemyRank.Boss => 25, _ => 1 }), e.Centre);
         }
     }
     public static void Grant(SimContext ctx, Hero h, int xp, Vector3 at)

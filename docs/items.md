@@ -33,6 +33,8 @@ Each cube adds 1.25%, so a full weapon adds 40% whatever the mix.
 ## Loot
 Tables are in `data/loot`. Gear always suits the hero who finds it. After three times the usual wait with none, the next roll gives a piece. By simulation, the 85 kills to level 5 give about 10 pieces and enough cubes to fill one weapon.
 
+The bag and smithy screens are `game/ui/BagScreen.cs` and `game/ui/SmithyScreen.cs`. An icon is found by id: `gear.head.cap` looks for `head`, then `cap`, in `PixelIcons`.
+
 ## Treasure chests
 Add a row to `data/treasure`: the place, metres east and south of its centre, which way the front faces, and a loot table. Or name a Chest spot instead of a place, and it stands there. `needs` names a fact, such as a boss beaten, without which it stays shut. No code is needed. A hero opens each chest once, remembered as the fact `opened.<chest>`, and other players still find it full. Its gear is of the hero's level, within the levels of the place. A test checks that every chest stands in the open. `TreasureSystem` has the rules, `game/play/TreasureView.cs` draws them.
 

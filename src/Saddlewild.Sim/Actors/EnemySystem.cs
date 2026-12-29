@@ -78,6 +78,8 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
     void Notice(SimContext ctx, Enemy e)
     {
         if (e.Mood == EnemyMood.Return) return;
+        if (!e.Boss && e.Target is { Alive: false } fallen)
+            foreach (var a in ctx.Actors) if (a is Hero { Alive: true } next && next != fallen && Vector3.Distance(next.Feet, e.Feet) < 30) { e.Target = next; e.Attack = null; break; }          // their friend is still fighting
         if (e.Target is { } t && (!t.Alive || Angles.Flat(e.Feet - e.Home).Length() > e.Kind.Leash || Vector3.Distance(t.Feet, e.Feet) > 45 || e.Boss && Angles.Flat(t.Feet - e.Home).Length() > e.Kind.Leash + 1.5f))
         {
             // Someone else may still be fighting.
@@ -90,10 +92,10 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
             e.Target = null; e.Attack = null; e.Mood = EnemyMood.Idle; e.WanderTo = e.Feet; e.Wait = 1;
         }
         if (e.Mood is EnemyMood.Alert or EnemyMood.Fight) return;
-        Hero? seen = null;
+        Hero? seen = null; float near = float.MaxValue;
         foreach (var a in ctx.Actors)
-            if (a is Hero { Alive: true, HiddenLeft: <= 0 } h && Vector3.Distance(h.Feet, e.Feet) is var far && far < (e.Health < e.MaxHealth ? 60 : h.Riding is null ? e.Kind.Sight : e.Kind.Sight * 1.46f)
-                && (e.Health < e.MaxHealth || far < 4 || Sees(ctx, e, h))) seen = h;
+            if (a is Hero { Alive: true, HiddenLeft: <= 0 } h && Vector3.Distance(h.Feet, e.Feet) is var far && far < near && far < (e.Health < e.MaxHealth ? 60 : h.Riding is null ? e.Kind.Sight : e.Kind.Sight * 1.46f)
+                && (e.Health < e.MaxHealth || far < 4 || Sees(ctx, e, h))) (seen, near) = (h, far);
         if (seen is null || e.Boss && Angles.Flat(seen.Feet - e.Home).Length() > e.Kind.Leash) return;
         foreach (var a in ctx.Actors)
             if (a is Enemy { Alive: true, Mood: EnemyMood.Idle } o && o.Pack == e.Pack)
