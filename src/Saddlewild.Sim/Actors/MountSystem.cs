@@ -103,6 +103,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
     void Loose(SimContext ctx, Mount m)
     {
         if (m.Owner is not { } o) { HeroSystem.MoveBody(ctx, m, Vector3.Zero, m.Velocity.Y, m.Tuning.Gravity, 1, false, StepUp); return; }
+        if (kits.Of(m).Loose(ctx, m, o)) return;
         var flat = Angles.Flat(m.Velocity); float speed; Vector3 goal; float arrive = 0.5f;
         var foe = m.State == MountState.Following && o.Alive ? Foe(ctx, m, o) : null;
 
@@ -118,7 +119,7 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
         {
             var lead = Angles.Flat(o.Velocity); float gap = Angles.Flat(o.Feet - m.Feet).Length();
             goal = o.Feet + lead * Math.Clamp(gap / m.Tuning.CallSpeed, 0, 1.2f); speed = MathF.Max(7, MathF.Min(m.Tuning.CallSpeed, 6 + gap * 2.2f)); arrive = 0;
-            if (gap < SeatReach && MathF.Abs(o.Feet.Y - m.Feet.Y) < 2.4f && o.Alive && o.StaggerLeft <= 0 && !o.Leaping && o.DodgeLeft <= 0 && (!o.Action.Running || o.Action.Phase == ActionPhase.Recovery)) { Climb(ctx, m, o); return; }
+            if (TakeUp(ctx, m, o)) return;
         }
         else if (foe is not null)
         {
@@ -180,6 +181,13 @@ public sealed class MountSystem(MountKits kits, CombatResolver combat) : ISimSys
         foreach (var a in ctx.Actors)
             if (a is Enemy { Alive: true, Mood: EnemyMood.Fight } e && Vector3.Distance(e.Feet, o.Feet) < 11) { float d = Vector3.Distance(e.Feet, m.Feet); if (d < near) { near = d; best = e; } }
         return best;
+    }
+
+    /// <summary>Puts the hero in the saddle if they are close enough and free to climb.</summary>
+    public static bool TakeUp(SimContext ctx, Mount m, Hero o)
+    {
+        if (Angles.Flat(o.Feet - m.Feet).Length() >= SeatReach || MathF.Abs(o.Feet.Y - m.Feet.Y) >= 2.4f || !o.Alive || o.StaggerLeft > 0 || o.Leaping || o.DodgeLeft > 0 || o.Action.Running && o.Action.Phase != ActionPhase.Recovery) return false;
+        Climb(ctx, m, o); return true;
     }
 
     public static void Climb(SimContext ctx, Mount m, Hero h)

@@ -31,8 +31,8 @@ public sealed class SimWorld
         Terrain = new VoxelWorld(generator ?? new ReachGenerator(), seed, ReachGenerator.WaterCube * SimConst.CubeSize + 0.35f);
         Context = new() { World = Terrain, Content = content, Random = new(seed), Loot = new(seed ^ 0x100715) };
         var combat = new CombatResolver(); Kits = new(content, combat); _heroes = new(content, combat, Kits, heroTuning);
-        // Order is part of the contract: input and skills, mounts, enemies, friends, taming, stable, treasure, items, loot, rewards, then quests.
-        _systems = [_heroes, new MountSystem(Kits, combat), new EnemySystem(combat), new FriendSystem(), _taming = new(content), Stable = new(Kits), Treasure = new(content), new ItemSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
+        // Order is part of the contract: input and skills, mounts, enemies, friends, taming, stable, treasure, items, trades, loot, rewards, then quests.
+        _systems = [_heroes, new MountSystem(Kits, combat), new EnemySystem(combat), new FriendSystem(), _taming = new(content), Stable = new(Kits), Treasure = new(content), new ItemSystem(), new TradeSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
     }
 
     public void Step()
@@ -157,7 +157,7 @@ public sealed class RewardSystem : ISimSystem
         {
             if (ctx.Events[i] is not ActorDefeated d || ctx.Find(d.Actor) is not Enemy e) continue;
             foreach (var a in ctx.Actors)
-                if (a is Hero h && (h.Alive || h.DownLeft > 0) && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, Formulas.EnemyXp(e.Level) * (e.Kind.Rank switch { EnemyRank.Elite => 5, EnemyRank.Boss => 25, _ => 1 }), e.Centre);
+                if (a is Hero h && (h.Alive || h.DownLeft > 0) && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, Formulas.EnemyXp(h.RewardLevel(e.Level)) * (e.Kind.Rank switch { EnemyRank.Elite => 5, EnemyRank.Boss => 25, _ => 1 }), e.Centre);
         }
     }
     public static void Grant(SimContext ctx, Hero h, int xp, Vector3 at)

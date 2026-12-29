@@ -24,6 +24,8 @@ public abstract class MountKit(IContentDb content, CombatResolver combat, MountK
     /// <summary>After an ordinary ridden move.</summary>
     /// <param name="driven">Drive had set the speed.</param>
     public virtual void Moved(SimContext ctx, Mount m, Hero r, Vector3 before, bool driven) { }
+    /// <summary>Without a rider. Return true on ticks where the kit moves the mount itself, whatever its State, such as flying to a hero who whistled. MountSystem.TakeUp seats them.</summary>
+    public virtual bool Loose(SimContext ctx, Mount m, Hero owner) => false;
     /// <summary>How the meter comes back, called every tick, with a rider or without.</summary>
     /// <param name="faster">1 plus what the owner's gear and skills add.</param>
     public virtual void Refill(SimContext ctx, Mount m, float faster) => m.Meter = MathF.Min(1, m.Meter + Dt / m.Tuning.MeterRefill * faster);
