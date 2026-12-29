@@ -50,6 +50,7 @@ public sealed partial class HeroSystem : ISimSystem
         if (h.Riding is null) OnFoot(ctx, h, held); else Mounted(ctx, h);
         RunAction(ctx, h, held);
         if (h.Feet.Y < -20 || !float.IsFinite(h.Feet.X + h.Feet.Y + h.Feet.Z)) Rescue(ctx, h, "fell out of the world", h.LastSafe);
+        else if (!World.FarLand.InWorld(h.Feet)) Rescue(ctx, h, "went beyond the sea", World.FarLand.InWorld(h.LastSafe) ? h.LastSafe : h.Campfire);
     }
 
     static void Tick(ref float t) { if (t > 0) t = MathF.Max(0, t - Dt); }

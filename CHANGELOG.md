@@ -7,6 +7,11 @@ This project follows [semantic versioning](https://semver.org).
 - Your stable is now the inside of a barn.
 - The level of an elite creature can be read against any ground, and grows with the text size.
 - The start of a race is clear to read: the names of your rivals appear once you are off, and wild animals by the road wait until you are done.
+- If the line to a friend's world drops, what you did there is already at home: quests, levels, places and good finds are sent within about two seconds, no longer up to fifteen. Very large collections of gear travel too.
+- Opening the game twice with the same character can no longer mix up its saves. The second window says that it is not saving.
+- A lost or damaged world file is made again from its own seed, and you still wake where you were.
+- Swimming or flying past the edge of the world brings you back.
+- Campfires, people and creatures always have room to stand, whatever the seed. Ila Renn no longer stands inside a rock.
 - Signs float over places, with a line down to the spot: towns and dungeons from far off, with the level of a dungeon, and other places when you are near. A place you have not found yet reads "Somewhere new". They step back in a fight and can be turned off in the settings.
 - Each kind of mount keeps its own place in the row at the bottom right, and mounts are swapped in that order.
 - Snow no longer clings to sheer cliffs: they are bare banded rock, with white ledges to rest on.
