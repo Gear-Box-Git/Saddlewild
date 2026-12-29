@@ -41,6 +41,7 @@ public static class Cliffs
         if ((r.Buffered & Buttons.Jump) != 0) { r.Buffered = 0; r.BufferLeft = 0; Spring(ctx, m, n); ctx.Events.Add(new Jumped(ctx.Tick, m.Id)); return; }
         var wish = new Vector3(r.Input.Move.X, 0, r.Input.Move.Y); if (wish.LengthSquared() > 1) wish = Vector3.Normalize(wish);
         var side = new Vector3(-n.Z, 0, n.X); float up = -Vector3.Dot(wish, n), along = Vector3.Dot(wish, side); bool still = wish.LengthSquared() < 0.02f;
+        if (up > 0) { along = MathF.Sign(along) * MathF.Max(0, MathF.Abs(along) - up * 0.6f); up = MathF.Min(1, up * 1.3f); }          // meant upwards, even when met at a slant
         if ((r.Input.Held & Buttons.Walk) != 0) { up *= 0.4f; along *= 0.4f; }
         bool had = m.Meter > 0; m.Meter = MathF.Max(0, m.Meter - Dt / m.Kind.MeterSeconds * (still ? 0.5f : 1) / ease);
         if (m.Meter <= LowGrip && !m.WarnedLow) { m.WarnedLow = true; ctx.Events.Add(new MountMeterLow(ctx.Tick, m.Id, m.Meter * m.Kind.MeterSeconds * ease)); }

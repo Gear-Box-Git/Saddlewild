@@ -98,7 +98,7 @@ public sealed partial class Hud : Control
         {
             Panel(new(at, 0, 252, 94), Indigo, ride ? Gold : null, 16, 5); Icon(pal.Kind.Kind.ToString().ToLowerInvariant(), new(at + 16, 18, 58, 58)); Say(_bold, new(at + 90, 44), pal.State switch { MountState.Retreated => $"Resting {MathF.Ceiling(pal.RetreatLeft)}", MountState.Waiting => "Waiting", _ => pal.Kind.Kind.ToString() }, 25, pal.State is MountState.Retreated or MountState.Waiting ? Gold : White);
             if (pal.Health < pal.MaxHealth) Bar(new(at + 90, 78, 150, 6), (float)pal.Health / pal.MaxHealth, Red);
-            bool low = !World.Kits.Of(pal).Ready(pal); Bar(new(at + 90, 58, 150, 16), pal.Meter, low ? Gold : Teal); for (int i = 1; i * pal.Tuning.ChargeCost < 1; i++) DrawRect(new(at + 90 + 150 * i * pal.Tuning.ChargeCost, 58, 2, 16), Indigo);
+            bool low = pal.Meter < pal.Tuning.ChargeCost; Bar(new(at + 90, 58, 150, 16), pal.Meter, low ? Gold : Teal); for (int i = 1; i * pal.Tuning.ChargeCost < 1; i++) DrawRect(new(at + 90 + 150 * i * pal.Tuning.ChargeCost, 58, 2, 16), Indigo);
         }
         // Potions sit just above the mounts.
         Panel(new(458, -62, 88, 52), Indigo, null, 12); Icon("potion", new(468, -56, 38, 38), Hero.Potions > 0 ? 1 : .35f); Say(_bold, new(512, -28), Hero.Potions.ToString(), 24, White);

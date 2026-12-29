@@ -116,6 +116,31 @@ public class CragramTests(ITestOutputHelper log)
         }
         log.WriteLine($"{tried} cliffs, {up} climbed, {gained / Math.Max(1, up):0} m each, {climbs} climbs begun, grip lost {lost} times"); Assert.True(tried >= 30); Assert.True(up >= tried * .9f, $"{stuck} of {tried} beat it");
     }
+    /// <summary>The real rams of Whitehorn are only there while someone is near, stand on open ground, and eat what grows beside them.</summary>
+    [Fact] public void WildRamsLiveWhereTheMossGrows()
+    {
+        var w = new SimWorld(FirstField.Seed); var h = w.AddHero(HeroClass.Warden, 14, w.OnGround(0, 4)); w.AddWildFromData(); Run(w, h, 1.1f, Still); Assert.DoesNotContain(w.Context.Actors, a => a is Mount or Forage);
+        foreach (var (x, z, rams) in new[] { (880f, -735f, 2), (340f, -1045f, 1) })
+        {
+            h.Place(w.OnGround(x, z), 0); Run(w, h, 1.1f, Still); var wild = w.Context.Actors.OfType<Mount>().ToList(); Assert.Equal(rams, wild.Count); Assert.Contains(w.Context.Actors, a => a is Forage { Kind.Food.Value: "food.frost_moss" });
+            Assert.All(wild, m => { Assert.Equal(MountKind.Cragram, m.Kind.Kind); Assert.Equal(MountState.Wild, m.State); Assert.InRange(MathF.Abs(m.Feet.Y - ((VoxelWorld)w.Terrain).GroundAt(m.Feet.X, m.Feet.Z)), 0, .6f); });
+            var moss = w.Context.Actors.OfType<Forage>().ToList(); Assert.All(moss, f => Assert.InRange(MathF.Abs(f.Feet.Y - w.Terrain.GroundAt(f.Feet.X, f.Feet.Z)), 0, .1f));
+            log.WriteLine(string.Join("; ", w.Context.Actors.Select(a => $"{a.Def.Value} {a.Feet}")));
+        }
+        h.Place(w.OnGround(0, 4), 0); Run(w, h, 1.1f, Still); Assert.DoesNotContain(w.Context.Actors, a => a is Mount or Forage);
+    }
+    [Fact] public void NoChangingMountsOnACliff()
+    {
+        var (w, h, m) = On(Wall(20), 0, 3); h.Stable.Add(new(Guid.NewGuid(), MountKind.Emberjack, 0, "", 14, 0, 0, [])); Run(w, h, 2, North); Assert.True(Climbs(m)); string why = "";
+        Run(w, h, .1f, Still, Buttons.SwapNext, e => { if (e is Refused r) why = r.Why; }); Assert.NotEqual("", why); Assert.Same(m, h.Riding); Assert.True(Climbs(m));
+    }
+    /// <summary>The balance runs play with it, so the scripted player must land Headbutts.</summary>
+    [Fact] public void TheScriptedPlayerHeadbutts()
+    {
+        var w = new SimWorld(7, generator: new Shape((_, _) => Floor)); var h = w.AddHero(HeroClass.Warden, 14, w.OnGround(0, 4)); var m = w.AddMount("mount.cragram", h, w.OnGround(0, 4)); MountSystem.TakeUp(w.Context, m, h); w.AddPack(0, -20, 14, "enemy.snapper", "enemy.snapper", "enemy.snapper_bruiser");
+        var bot = new FieldBot(w, h); int began = 0, hits = 0; for (int i = 0; i < 60 * 40; i++) { h.Input = bot.Next(); w.Step(); foreach (var e in w.Events) { if (e is ChargeBegan { Launched: true }) began++; if (e is DamageDealt { Source: DamageSource.SaddleSkill }) hits++; } }
+        log.WriteLine($"{began} headbutts, {hits} hits"); Assert.True(began > 0); Assert.True(hits >= began * .5f, $"{hits} hits from {began}");
+    }
     /// <summary>Not among trees: they are not cliffs, and a ram has to go round them.</summary>
     static bool Clear(SimWorld w, Mount m, Vector2 d)
     {

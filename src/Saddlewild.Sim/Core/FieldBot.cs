@@ -31,9 +31,11 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
 
         if (h.Riding is { } m)
         {
+            // A Cragram stops at the first thing it meets, so it needs no run-up, but must be near enough to get there.
+            bool butts = m.Kind.Kind == Mounts.MountKind.Cragram; float reach = butts ? m.Tuning.ChargeSpeed * m.Tuning.ChargeSeconds + 1.5f : 15;
             move = to; float off = MathF.Abs(Angles.Wrap(Angles.Of(to) - m.Yaw));
             if (foe.Mood == EnemyMood.Idle && gap > 24) { }
-            else if (gap is < 15 and > 6 && off < 0.25f && m.Meter >= m.Tuning.ChargeCost && _style != 2) b |= Buttons.Dodge;
+            else if (gap < reach && gap > (butts ? 2.5f : 6) && off < 0.25f && m.Meter >= m.Tuning.ChargeCost && _style != 2) b |= Buttons.Dodge;
             else if (m.Charging && gap > 3) { }
             else if (_shoots && gap < 22 && _style == 1)
             {   // circle and shoot
