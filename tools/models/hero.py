@@ -301,6 +301,13 @@ def clips(m):
             if name == "ride_air":
                 p |= both("arm", 60, 0, 22)
             c.key(round(u * length, 4), "l", p)
+    # Up a cliff the whole animal stands on end, so the rider lies along its neck to stay upright.
+    for name, length, sway in ("ride_climb", .44, 3), ("ride_cling", 2.4, 1):
+        c = add(name, length, loop=True, mask="full")
+        for i in range(13):
+            u = i / 12
+            c.key(round(u * length, 4), "l", dict(SEAT, hips=(-34 + wave(u, sway * .6), 0, wave(u, sway)), hips_p=(0, wave(u, .3, 0, -8.4), 0), chest=(-20 + wave(u, sway, .1), 0, wave(u, -sway, .1)), head=(-4 if name == "ride_climb" else 8, wave(u, 0 if name == "ride_climb" else 14), 0),
+                arm_r=(74 + wave(u, sway), 0, 4), fore_r=(34, 0, 0), arm_l=(66 - wave(u, sway), 0, -4), fore_l=(44, 0, 0), hand_r=(-20, 0, 0), hand_l=(0, 0, 0)))
     c = add("couch", .3, loop=True, mask="upper")      # the same hold, as an action over any riding clip
     for i in range(7):
         u = i / 6

@@ -76,7 +76,7 @@ public sealed partial class FieldGame
     void Follow(float delta)
     {
         if (_reader is not null && _folder != "" && _frame % 50 == 0) _talk.Press();
-        _people.Refresh(delta); _card.Down = _taming.Card.Covers; _card.Refresh(delta); _hud.Visible = !_talk.Open && !_paused; _card.Visible = !_talk.Open;
+        _people.Refresh(delta); _card.Down = _taming.Card.Covers + _meter.Covers; _card.Refresh(delta); _hud.Visible = !_talk.Open && !_paused; _card.Visible = !_talk.Open;
         if (_store?.Problem is { } why && !_toldTrouble) { _toldTrouble = true; _hud.Banner("Could not save", why); } else if (_store?.Problem is null) _toldTrouble = false;
     }
 
