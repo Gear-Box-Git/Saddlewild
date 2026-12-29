@@ -17,7 +17,7 @@ public static class ClassSkills
 }
 
 public enum ActionPhase : byte { None, Windup, Active, Recovery }
-public enum DamageSource : byte { Basic, ClassSkill, SaddleSkill, LeapOff, Mount, Enemy, World }
+public enum DamageSource : byte { Basic, ClassSkill, SaddleSkill, LeapOff, Mount, Enemy, World, Ambush }
 
 /// <param name="Power">Raw damage before armour, blocks and bonuses.</param>
 /// <param name="Knock">Push along Direction in m/s; Launch is the upward part; Stagger is seconds.</param>

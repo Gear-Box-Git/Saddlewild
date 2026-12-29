@@ -1,0 +1,10 @@
+{ "kind": "action", "items": [
+  { "id": "attack.staff.1", "windup": 0.22, "active": 0.06, "recovery": 0.24, "range": 20, "arcDegrees": 0, "power": 0.36, "knock": 2, "launch": 0, "stagger": 0.1, "move": 0.55, "shot": { "kind": "bolt", "speed": 24, "radius": 0.35, "seek": 4 } },
+  { "id": "attack.staff.2", "windup": 0.20, "active": 0.06, "recovery": 0.24, "range": 20, "arcDegrees": 0, "power": 0.36, "knock": 2, "launch": 0, "stagger": 0.1, "move": 0.55, "shot": { "kind": "bolt", "speed": 24, "radius": 0.35, "seek": 4 } },
+  { "id": "attack.staff.3", "windup": 0.34, "active": 0.06, "recovery": 0.32, "range": 20, "arcDegrees": 0, "power": 0.66, "knock": 6, "launch": 4, "stagger": 0.55, "move": 0.3, "shot": { "kind": "bolt.great", "speed": 22, "radius": 0.5, "seek": 4, "burst": 2.4 } },
+  { "id": "attack.staff.mounted", "windup": 0.22, "active": 0.06, "recovery": 0.28, "range": 20, "arcDegrees": 0, "power": 0.42, "knock": 3, "launch": 0, "stagger": 0.25, "move": 1, "shot": { "kind": "bolt", "speed": 28, "radius": 0.4, "seek": 5 } },
+  { "id": "skill.thunderstep", "windup": 0.03, "active": 0.08, "recovery": 0.12, "range": 3.4, "arcDegrees": 360, "power": 0.5, "knock": 6, "launch": 4, "stagger": 0.8, "move": 1, "cooldown": 6, "unlockLevel": 1 },
+  { "id": "skill.arc", "windup": 0.24, "active": 0.10, "recovery": 0.26, "range": 17, "arcDegrees": 0, "power": 0.95, "knock": 2, "launch": 0, "stagger": 0.55, "move": 0.4, "cooldown": 7, "unlockLevel": 3, "aimed": true },
+  { "id": "skill.downburst", "windup": 0.46, "active": 0.10, "recovery": 0.36, "range": 18, "arcDegrees": 360, "power": 1.3, "knock": 4, "launch": 8, "stagger": 1.1, "move": 0.15, "cooldown": 12, "unlockLevel": 6, "aimed": true },
+  { "id": "skill.mending_rain", "windup": 0.24, "active": 0.10, "recovery": 0.30, "range": 0, "arcDegrees": 360, "power": 0, "knock": 0, "launch": 0, "stagger": 0, "move": 0.5, "cooldown": 22, "unlockLevel": 9 }
+] }

@@ -44,6 +44,20 @@ public class PartyTests(ITestOutputHelper say)
         foreach (var c in p.Clients) { Assert.Equal(SessionState.Playing, c.State); Assert.Equal(4, c.World!.Context.Actors.Count(a => a is Hero)); Assert.True(Vector3.Distance(c.Me!.Feet, p.OnHost(c).Feet) < 12); Assert.True(c.Stats.HitsConfirmed > 5); }
     }
 
+    /// <summary>One of each class at 150 ms: arrows, bolts and blinks answer at once, and the host agrees with them.</summary>
+    [Fact] public void EveryClassPlaysWellAt150Ms()
+    {
+        using var p = new Party(4, 150, 20, 0.02f, classes: Enum.GetValues<HeroClass>()); int mine = 0, others = 0;
+        p.After = c => { if (c.World is not { } w || c.Me is not { } me) return; foreach (var s in w.Context.Projectiles) if (s.ByHero) mine++; else if (s.Kind != "spit") others++; Assert.True(w.Context.Projectiles.Count < 200); };
+        p.Run(60);
+        foreach (var c in p.Clients)
+        {
+            var s = c.Stats; say.WriteLine($"{c.Me!.Class}: {s.HitsConfirmed} of {s.HitsShown} hits confirmed, {s.HitsLate} late, corrections 95% {At(s.CorrectionSizes, .95f):0.000}, 99% {At(s.CorrectionSizes, .99f):0.000} m");
+            Assert.Equal(SessionState.Playing, c.State); Assert.Equal(p.OnHost(c).Class, c.Me.Class); Assert.True(s.HitsShown > 15 && s.HitsConfirmed > s.HitsShown * 0.7f, $"{c.Me.Class}: only {s.HitsConfirmed} of {s.HitsShown} hits stood"); Assert.True(At(s.CorrectionSizes, 0.95f) < 0.03f && At(s.CorrectionSizes, 0.99f) < 0.8f, $"{c.Me.Class} jerks about");
+        }
+        Assert.True(mine > 50 && others > 50, $"{mine} of my own shots seen, {others} of others'"); Assert.Equal(4, p.Clients.Select(c => c.Me!.Class).Distinct().Count());
+    }
+
     [Fact] public void YourOwnHeroAnswersAtOnce()
     {
         using var p = new Party(1, 150, packs: false) { Script = _ => default }; p.Run(3); var c = p.Clients[0]; var from = c.Me!.Feet; bool jumped = false; int steps = 0;

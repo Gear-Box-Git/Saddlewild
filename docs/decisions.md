@@ -2,6 +2,10 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Those who shoot aim where the player looks; those who strike aim where the player runs.** A bow has to work while backing away. Gold corners show who the next shot is for, and nobody behind a hill is chosen.
+- **2026-12-29. Each class has one trick of its own.** Fletcher holds creatures to the spot, Stormhand wets them so lightning bites harder, Slipknife hits harder from behind and out of smoke. The Warden keeps the only true block.
+- **2026-12-29. Every defence skill moves or hides the mount too.** It is the one skill everybody has in the saddle, so it must be worth using there.
+- **2026-12-29. Hero shots fly inside the hero's own step.** Creatures are then where that player saw them, so arrows need no allowance of their own for delay.
 - **2026-12-29. A skill whose ranks do nothing yet takes no points.** Its tile says "Coming later". A point spent on nothing would feel like a fault. Whoever makes a rank count sets `works` in `data/progression/skills.json`.
 - **2026-12-29. Taking a control that is in use swaps the two.** Nothing is ever left without a button by accident. Esc and the pad's menu button cannot be given away, so the menu can always be reached.
 - **2026-12-29. One character for each class.** The start screen carries on with whoever was last played in the class you choose, so there is no list of saves to manage.

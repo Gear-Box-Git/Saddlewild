@@ -4,6 +4,7 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Three more classes, each with its own weapon, four skills on foot and riding, sounds and effects: Fletcher (bow), Stormhand (staff) and Slipknife (twin blades). Choose one on the class screen.
 - Menus for skills, the smithy, the bag, the journal, friends and settings, and a screen to choose who you are. They work with a pad, the keyboard or the mouse.
 - Every key and pad button can be changed, sticks can be swapped, and music and effects have their own loudness.
 - Skill points: spend them in the skills menu and take them back by a campfire. Saddle Strike is the first skill whose ranks do something.

@@ -19,7 +19,7 @@ public sealed class SimWorld
     public IReadOnlyList<ISimEvent> Events => Context.Events;
     public Saddlewild.Sim.Quests.QuestSystem Quests { get; }
     public TreasureSystem Treasure { get; }
-    public IReadOnlyList<ActionDef> ClassSkills => _heroes.Skills;
+    public IReadOnlyList<ActionDef> SkillsOf(HeroClass c) => _heroes.Kit(c).Skills;
 
     sealed class PackSpawn { public Vector3 At; public int Level; public IReadOnlyList<string> Members = []; public float Empty, Again = 40; public int Id; public PackDef? Def; public bool Asleep; }
 
