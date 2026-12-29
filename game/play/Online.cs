@@ -41,7 +41,7 @@ public static class Online
             Join = null;
             try { return new NetClient(UdpTransport.Join(address), new(Name, default)); } catch (System.IO.IOException e) { Notice = e.Message; }
         }
-        var (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create(); hero.Name = Name; var host = new NetHost(world, hero); if (HostPort is not null) Open(host); return host;
+        var (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create(); hero.Name = Name; world.Context.Loot = new((ulong)DateTime.UtcNow.Ticks); var host = new NetHost(world, hero); if (HostPort is not null) Open(host); return host;
     }
 
     /// <summary>Lets friends into the world being played. False with a notice if the port is taken.</summary>

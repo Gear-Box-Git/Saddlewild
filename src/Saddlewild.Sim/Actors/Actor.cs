@@ -2,7 +2,9 @@ using System.Numerics;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
 using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Items;
 using Saddlewild.Sim.Mounts;
+using Saddlewild.Sim.Progression;
 namespace Saddlewild.Sim.Actors;
 
 public enum Side : byte { Heroes, Beasts }
@@ -46,7 +48,6 @@ public sealed class Hero : Actor
     public bool Interact;
     /// <summary>Every mount this hero has tamed, at most four.</summary>
     public readonly List<MountRecord> Stable = [];
-    public readonly Dictionary<ContentId, int> Food = [];
     public EntityId Focus;
     /// <summary>The number of the last command the host has handled.</summary>
     public uint LastCommand;
@@ -54,6 +55,13 @@ public sealed class Hero : Actor
     public readonly Quests.FactBook Facts = new();
     /// <summary>Which character file this is, and the quest pinned to the screen, or "".</summary>
     public Guid Character; public string Tracked = "";
+    /// <summary>Null for other players' heroes in a world you have joined.</summary>
+    public Inventory? Items; public HeroGear Gear; public WeaponLook? Look;
+    /// <summary>How fast attacks run; 1 is normal.</summary>
+    public float Pace => 1 + Gear.Speed;
+    /// <summary>Raw damage of a blow of power 1, with gear counted.</summary>
+    public float HitPower(DamageSource source) =>
+        (float)Formulas.WeaponPower(Level) * (1 + Gear.Damage) * (source is DamageSource.SaddleSkill or DamageSource.Mount ? 1 : 1 + Gear.Copper) * (Riding is not null || source is DamageSource.SaddleSkill or DamageSource.LeapOff or DamageSource.Mount ? 1 + Gear.Mounted : 1);
     public float DamageBonus => RallyLeft > 0 ? 1.2f : 1f;
     public bool Bracing => Action.Def is { } d && d.Id.Value == "skill.brace" && Action.Phase == ActionPhase.Active;
 }

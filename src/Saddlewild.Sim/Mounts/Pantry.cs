@@ -8,7 +8,7 @@ public static class MountFood { public static bool Any(Hero h, Mount m) => Pantr
 
 static class Pantry
 {
-    public static int Count(Hero h, ContentId food) => h.Food.GetValueOrDefault(food);
-    public static bool Take(Hero h, ContentId food) { int n = Count(h, food); if (n == 0) return false; h.Food[food] = n - 1; return true; }
-    public static void Give(SimContext ctx, Hero h, ContentId food, int count, Vector3 at) => h.Food[food] = Count(h, food) + count;
+    public static int Count(Hero h, ContentId food) => h.Items?.Count(food) ?? 0;
+    public static bool Take(Hero h, ContentId food) => h.Items?.Take(food, 1) ?? false;
+    public static void Give(SimContext ctx, Hero h, ContentId food, int count, Vector3 at) => Items.LootSystem.Give(ctx, h, food, count, at);
 }

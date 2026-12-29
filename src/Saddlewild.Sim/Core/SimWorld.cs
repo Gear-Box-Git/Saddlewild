@@ -2,6 +2,7 @@ using System.Numerics;
 using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
+using Saddlewild.Sim.Items;
 using Saddlewild.Sim.Mounts;
 using Saddlewild.Sim.Progression;
 using Saddlewild.Sim.World;
@@ -24,10 +25,10 @@ public sealed class SimWorld
     {
         content ??= ContentDb.Load();
         Terrain = new VoxelWorld(generator ?? new ReachGenerator(), seed, ReachGenerator.WaterCube * SimConst.CubeSize + 0.35f);
-        Context = new() { World = Terrain, Content = content, Random = new(seed) };
+        Context = new() { World = Terrain, Content = content, Random = new(seed), Loot = new(seed ^ 0x100715) };
         var combat = new CombatResolver(); _heroes = new(content, combat, heroTuning);
         // Order is part of the contract: input and skills, mounts, enemies, taming, then rewards.
-        _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), _taming = new(content), new RewardSystem()];
+        _systems = [_heroes, new MountSystem(content, combat), new EnemySystem(combat), _taming = new(content), new ItemSystem(), new LootSystem(), new RewardSystem()];
     }
 
     public void Step()
@@ -43,7 +44,7 @@ public sealed class SimWorld
     public Hero AddHero(HeroClass kind, int level, Vector3 at, float yaw = 0)
     {
         var h = new Hero { Id = Context.NewId(), Def = new("hero." + kind.ToString().ToLowerInvariant()), Class = kind, Level = level, Campfire = at, LastSafe = at };
-        h.MaxHealth = h.Health = Formulas.PlayerHealth(level); h.Place(at, yaw); h.AimYaw = yaw; h.Grounded = true; Context.Actors.Add(h); return h;
+        h.MaxHealth = h.Health = Formulas.PlayerHealth(level); h.Place(at, yaw); h.AimYaw = yaw; h.Grounded = true; Inventory.Fresh(Context.Content, h); HeroStats.Refresh(h); Context.Actors.Add(h); return h;
     }
 
     public Mount AddMount(string def, Hero owner, Vector3 at, string tuning = "tuning.ride.emberjack")
@@ -120,7 +121,7 @@ public sealed class RewardSystem : ISimSystem
         h.Xp += xp; ctx.Events.Add(new XpGained(ctx.Tick, h.Id, xp, at));
         while (h.Level < Formulas.LevelCap && h.Xp >= Formulas.XpToNext(h.Level))
         {
-            h.Xp -= Formulas.XpToNext(h.Level); h.Level++; h.MaxHealth = Formulas.PlayerHealth(h.Level); h.Health = h.MaxHealth;
+            h.Xp -= Formulas.XpToNext(h.Level); h.Level++; HeroStats.Refresh(h); h.Health = h.MaxHealth;
             if (h.Companion is { } m) m.Level = h.Level;
             ctx.Events.Add(new LevelledUp(ctx.Tick, h.Id, h.Level));
         }

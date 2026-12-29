@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. A weapon follows its owner's level, losing 4% for each level it is behind and never more than 20%.** Rival: power from the weapon's own level alone, as the brief's formula could be read. A weapon three levels old would then lose 29%, and one built cube by cube would be thrown away within the hour. Scrap tempers gear back up to its owner's level.
+- **2026-12-29. Rarity adds at most 8% weapon damage. Rare gear and better also has one to three gifts, none of them plain damage.** With 40% from cubes as well, more would push kill times under the brief's 3 seconds.
+- **2026-12-29. Every weapon takes 32 cubes, whatever its rarity.** The best part of the smithy should not wait for a lucky drop.
+- **2026-12-29. Copper counts for the weapon, not for a charge or its fire.** Measured with 32 cubes of one kind and a scripted Warden, copper had beaten saddle gold even in the saddle (3.9 s a pack against 4.4 s). Now each has its place. On foot, a pack takes 15.7 s with none, 12.1 s with copper, 13.7 s with skysteel and 13.9 s with oak. Mounted, it takes 7.5 s with none, 4.4 s with saddle gold, 5.9 s with copper and 6.2 s with skysteel.
+- **2026-12-29. Loot goes straight to the bag and is only shown flying there.** Rival: things lying on the ground. Those can be missed, lost to a disconnect or argued over.
+- **2026-12-29. Removing a cube also returns any that hung only from it.** Refusing would make people take a build apart from the outside in.
 - **2026-12-29. Taming is a test of keeping still, not of luck.** Each of the four trust parts asks something different: let it come closer, let it circle you, do not flinch when it rushes up, let it walk up openly. Moving loses only the part being won. Looking around is free, so nobody is punished for using the camera.
 - **2026-12-29. Freeing a snared mount wins the first trust part.** The rescue then needs three peppers, and six grow within sight.
 - **2026-12-29. A snared mount returns only for a player who has none.** In a party everyone gets their first mount, and nobody can farm them.

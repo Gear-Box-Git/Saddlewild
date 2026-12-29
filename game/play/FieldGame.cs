@@ -9,6 +9,7 @@ using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
 using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Items;
 using Saddlewild.Sim.Mounts;
 using Saddlewild.Sim.Net;
 
@@ -18,7 +19,7 @@ namespace Saddlewild.Game.Play;
 /// Recording: "-- --record folder first last every" lets the scripted player play one tick a frame and saves pictures.</summary>
 public sealed partial class FieldGame : Node3D
 {
-    ISession _session = null!; Label? _waiting; bool _begun; SimWorld _world = null!; Hero _hero = null!; TerrainView _terrain = null!; SkyView _sky = null!; ChaseCamera _camera = null!; CubeEffects _cubes = null!; Hud _hud = null!; PlayerInput _input = null!; PauseMenu _menu = null!; SoundBank _sound = null!;
+    ISession _session = null!; Label? _waiting; bool _begun; SimWorld _world = null!; Hero _hero = null!; TerrainView _terrain = null!; SkyView _sky = null!; ChaseCamera _camera = null!; CubeEffects _cubes = null!; LootFlight _loot = null!; Hud _hud = null!; PlayerInput _input = null!; PauseMenu _menu = null!; SoundBank _sound = null!;
     readonly Dictionary<EntityId, ActorView> _views = []; readonly List<EntityId> _gone = []; readonly Dictionary<EntityId, MeshInstance3D> _shots = []; readonly Dictionary<EntityId, Decal> _warnings = [];
     float _left, _time, _idleCall = 8, _fight; bool _paused, _wasLow; readonly float[] _wasCooling = new float[4];
     SoundBank.LoopHandle? _wind, _meadow, _river, _fire;
@@ -49,7 +50,7 @@ public sealed partial class FieldGame : Node3D
         if (_folder != "" || _bench || _trial || Online.Bot) _bot = new(_world, _hero); if (_bot is not null && Online.Rescue) _rescuer = new(_world, _hero);
         AddChild(_sky = new()); _sky.Start(_world.Terrain.Seed, _world.Terrain.WaterLevel);
         AddChild(_terrain = new()); _terrain.Start(_world.Terrain.Generator, _world.Terrain.Seed);
-        AddChild(_cubes = new()); _cubes.Start(_world.Terrain);
+        AddChild(_cubes = new()); _cubes.Start(_world.Terrain); AddChild(_loot = new());
         AddChild(_input = new()); AddChild(_camera = new() { Terrain = _world.Terrain, Near = .1f, Far = 2600, Fov = 62 }); _camera.MakeCurrent();
         AddChild(_sound = new SoundBank()); _sound.PlayTheme("marrow_ford"); _wind = _sound.StartLoop("wind.ride"); _meadow = _sound.StartLoop("amb.meadow"); _river = _sound.StartLoop("amb.river"); _fire = _sound.StartLoop("fire.trail");
         var layer = new CanvasLayer(); AddChild(layer);
@@ -149,7 +150,7 @@ public sealed partial class FieldGame : Node3D
         if (_taming.Beside() is { } side && !_camera.ReducedMotion && (_bot is not null || look == Vector2.Zero)) { look = Vector2.Zero; _camera.Yaw = Mathf.LerpAngle(_camera.Yaw, side, 1 - MathF.Exp(-1.6f * delta)); }
         var at = riding is null ? me.Feet : _views[riding.Id].Feet;
         _camera.Follow(at, Conv.View(_hero.Velocity), riding?.Yaw ?? _hero.Yaw, riding is not null, riding is { Charging: true }, look, delta, _frameFights ? Foes() : null);
-        _terrain.Follow(at); _terrain.OpenLeaves(_camera.Reach); _sky.Follow(at, delta); _cubes.Step(delta); Ambient(delta, at); _taming.Refresh(delta); Prompts(); _hud.Refresh(delta);
+        _terrain.Follow(at); _terrain.OpenLeaves(_camera.Reach); _sky.Follow(at, delta); _cubes.Step(delta); _loot.Step(delta, at + Vector3.Up * 1.1f); Ambient(delta, at); _taming.Refresh(delta); Prompts(); _hud.Refresh(delta);
         if (scripted) Capture(); if (_trial) Judge(); if (Online.For > 0 && _time > Online.For) Tell();
     }
 
@@ -227,6 +228,7 @@ public sealed partial class FieldGame : Node3D
                 else { _sound.Play("player.defeat"); _hud.Banner("Knocked down", "You wake by the campfire with nothing lost"); }
                 break;
             case XpGained x when Mine(x.Hero): _hud.Pop(Conv.View(x.At) + Vector3.Up * 1.1f, $"+{x.Amount} XP", "", new("ffce4a"), 34); _sound.Play("ui.xp"); break;
+            case LootGained l when Mine(l.Hero): Loot(l); break;
             case LevelledUp l: if (Mine(l.Hero)) { _hud.Banner($"Level {l.Level}", "Stronger, tougher, fully healed"); _sound.Play("ui.level_up"); } _cubes.Ring(_views[l.Hero].Feet, 3, 40, Golden, .9f); _cubes.Sparkle(_views[l.Hero].Feet, 40, Golden); break;
             case Jumped j when _views.TryGetValue(j.Actor, out var v): _sound.PlayAt("player.jump", v.Feet, v.Actor is Mount ? .6f : 1); _cubes.Puff(v.Feet, Vector3.Zero, 6); break;
             case Landed l when _views.TryGetValue(l.Actor, out var v) && v.Actor is not Enemy: _sound.PlayAt("player.land", v.Feet, Mathf.Clamp(l.Speed / 14, .3f, 1.3f)); _cubes.Puff(v.Feet, Vector3.Zero, (int)Mathf.Clamp(l.Speed, 4, 18), .15f); if (l.Speed > 13 && Mine(l.Actor)) _camera.Jolt(.16f); if (v.Actor is Mount && !v.Actor.Action.Running && v.SpeedNow < 6) v.Anim.PlayAction("land"); break;
@@ -255,6 +257,18 @@ public sealed partial class FieldGame : Node3D
         }
     }
     float _answer;
+
+    void Loot(LootGained l)
+    {
+        var def = _world.Context.Content.Get<ItemDef>(l.Item); string name = ItemLooks.Name(_world.Context.Content, def.NameKey); var colour = ItemLooks.Of(def, l.Rarity);
+        _loot.Toss(def, l.Rarity, l.Count, Conv.View(l.At), () =>
+        {
+            var at = _views[_hero.Id].Feet; _sound.Play("ui.loot", def.Wearable ? 1 : .6f); _cubes.Sparkle(at, def.Wearable ? 14 : 3, [colour, new("ffffff")]);
+            _lootLine = _time - _lootAt < .7f ? (_lootLine + 1) % 4 : 0; _lootAt = _time;       // several at once stand above each other
+            _hud.Pop(at + Vector3.Up * (2.1f + _lootLine * .45f), def.Wearable || l.Count == 1 ? name : $"{name} ×{l.Count}", l.ToChest ? "sent to your chest" : def.Wearable ? ItemLooks.Name(_world.Context.Content, "rarity." + l.Rarity.ToString().ToLowerInvariant()) : "", colour.Lightened(.35f), def.Wearable ? 34 : 28);
+        });
+    }
+    float _lootAt = -9; int _lootLine;
 
     void Warn(Enemy e, AttackDef a)
     {
@@ -354,6 +368,12 @@ public sealed partial class FieldGame : Node3D
             _bot!.Pack = int.Parse(_tour[4..], CultureInfo.InvariantCulture); foreach (var a in _world.Context.Actors) if (a is Enemy e && e.Pack == _bot.Pack) { Go(e.Home.X + 6, e.Home.Z + 26); return; }
         }
         else if (_tour == "river") { for (float x = 10; x < 120; x += 1) if (_world.Terrain.GroundAt(x, 20) < _world.Terrain.WaterLevel) { Go(x - 14, 20); _bot!.Pack = -1; _camera.Yaw = -1.0f; _hud.Visible = false; return; } }
+        else if (_tour == "cubes")
+        {   // a weapon with a full set of cubes, to see one in the hand
+            var mine = _hero.Items!; foreach (var m in Enum.GetValues<CubeMaterial>()) mine.Add(ItemIds.Cubes[m], 8);
+            for (int n = 0; n < 32; n++) { var w = mine.Worn(Slots.Weapon)!; var at = new SimRandom((ulong)n * 7 + 1); for (int tries = 0; tries < 4000; tries++) if (mine.Do(new PlaceCube(w.Uid, new((sbyte)at.Range(-6, 6), (sbyte)at.Range(9, 24), (sbyte)at.Range(-6, 6), (CubeMaterial)(n % 4)))) is null) break; }
+            HeroStats.Refresh(_hero);
+        }
         else if (_tour == "menu") _menu.Open();
         void Go(float x, float z) { _hero.Place(_world.OnGround(x, z), 0); _hero.Companion!.Place(_world.OnGround(x + 2, z), 0); foreach (var v in _views.Values) v.Ticked(); }
     }

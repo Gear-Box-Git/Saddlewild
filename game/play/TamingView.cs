@@ -66,7 +66,7 @@ public sealed partial class TamingView : Node3D
     {
         switch (e)
         {
-            case Foraged f: Sound.PlayAt("ui.loot", Conv.View(f.At)); Cubes.Burst(Conv.View(f.At), Vector3.Up * 2, 16, 4, .14f, Leaf); if (f.Player == Hero.Id) Hud.Pop(Conv.View(f.At) + Vector3.Up, $"+{f.Count}", "ember peppers", new("ff9a56"), 34); break;
+            case Foraged f: Sound.PlayAt("ui.loot", Conv.View(f.At)); Cubes.Burst(Conv.View(f.At), Vector3.Up * 2, 16, 4, .14f, Leaf); break;
             case MountFreed f when Views.TryGetValue(f.Mount, out var v): Sound.PlayAt("hit.block", v.Feet); Cubes.Burst(v.Feet + Vector3.Up * .8f, Vector3.Up * 2, 34, 6, .2f, Wood); v.Anim.PlayAction("happy"); break;
             case MountStartled s when Views.TryGetValue(s.Mount, out var v): v.Anim.PlayAction("alert"); Sound.PlayAt("emberjack.tired", v.Feet); Cubes.Puff(v.Feet, Vector3.Zero, 8); if (s.Player == Hero.Id) Hud.Refuse(s.Why); break;
             case FoodOffered o when Views.TryGetValue(o.Mount, out var v): v.Anim.PlayAction("alert"); Sound.PlayAt("emberjack.idle", v.Feet); break;
