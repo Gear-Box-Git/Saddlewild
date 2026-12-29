@@ -1,12 +1,12 @@
 """Mother Snapper, the boss of Marrow Ford: the pack's shape grown old and enormous. 2.9 m tall and nearly 6 m long.
-Her clutch rides in the moss on her back; a cracked bell still hangs from a rope round her neck. One unit here is 10 cm."""
+Her clutch rides in the moss on her back; a cracked bell is still roped to her tail. One unit here is 10 cm."""
 from boxkit import Clip, Model, cycle, wave
 
 LEGS = [(s + "leg_" + r, s + "foot_" + r, (x * 10.5, 0, z), k) for s, z, k in (("f", -6, 1), ("h", 9, -1)) for r, x in (("r", 1), ("l", -1))]
 
 
 def mother():
-    m = Model("enemy.mother_snapper", unit=.1, palette=dict(green="#3a7f4c", green_dark="#27573a", green_light="#54995a", pink="#ec7f90", pink_dark="#c75b72", cream="#ecd7a8", eye="#fff6dc", iris="#f2b134", pupil="#1b1716", glint="#ffffff",
+    m = Model("enemy.mother_snapper", unit=.1, palette=dict(green="#3a7f4c", green_dark="#27573a", green_light="#54995a", pink="#ec7f90", cream="#ecd7a8", eye="#fff6dc", iris="#f2b134", pupil="#1b1716", glint="#ffffff",
               tooth="#fffdf0", mouth="#8c2f41", tongue="#e8707f", claw="#20412f", plate="#6d5a49", plate_light="#8b7560", lid="#2f6b41", moss="#8fae3c", moss_dark="#6d8a30", egg="#f7ecd4", egg_spot="#f08a98", rope="#7a4b26", copper="#c9793e", copper_dark="#8f4f27", cap="#7be0c8", sac="#f0b9a0"))
     m.glow = ["cap"]
     m.bone("body", None, 0, 11, 4)
@@ -15,7 +15,6 @@ def mother():
     m.bone("jaw", "neck", 0, 12, -9)
     m.bone("tongue", "jaw", 0, 12, -12)
     m.bone("sac", "jaw", 0, 8, -14)
-    m.bone("bell", "neck", 0, 7, -8)
     for s, x in ("r", 1), ("l", -1):
         m.bone("eye_" + s, "head", 6.4 * x, 20, -13)
         m.bone("lid_" + s, "eye_" + s, 6.4 * x, 26, -16.6, scale=(.001, .001, .001))
@@ -28,11 +27,12 @@ def mother():
     m.bone("tail1", "body", 0, 11, 14)
     m.bone("tail2", "tail1", 0, 10, 21.5)
     m.bone("tail3", "tail2", 0, 9.4, 28)
+    m.bone("bell", "tail2", 0, 6.6, 22.4)
     m.blink, m.upper, m.drag = "lid", ["neck"], ["tail1", "tail2", "tail3"]
     m.socket("mouth", "jaw", 0, 13, -25)
 
     # body: belly, barrel, a humped back
-    m.mid("body", 4.2, -8, 19, 4, 21, "cream")
+    m.mid("body", 4.4, -8, 19, 4, 21, "cream")
     m.mid("body", 7.6, -9, 23, 9.8, 23.4, "green")
     m.mid("body", 17, -7.6, 18.6, 2.6, 20.4, "green")
     m.mid("body", 19.2, -4.8, 12.6, 1.6, 15, "green_dark")
@@ -43,7 +43,7 @@ def mother():
         m.mid("body", 11, z, w, 3, 2, "green_dark")
     # stone-hard shoulders, and the nest of moss with her clutch in it
     m.pair("body", 8.4, 15.6, -8.4, 4.6, 3.8, 6, "plate")
-    m.pair("body", 8.9, 19, -7.6, 3.4, 1, 4.4, "plate_light")
+    m.pair("body", 8.9, 19, -7.8, 3.4, 1, 4.4, "plate_light")
     m.pair("body", 8.2, 15.4, 7, 4.2, 3.4, 6, "plate")
     m.pair("body", 8.7, 18.4, 7.8, 3, 1, 4.4, "plate_light")
     m.mid("body", 20.4, -3.4, 11, 1.4, 12.4, "moss")
@@ -57,20 +57,15 @@ def mother():
     for x, z, h in (7.2, 1.2, 1.6), (-7.4, 3.2, 1.2), (-6.9, -2.6, 1.8):
         m.box("body", x - .3, 19.5, z - .3, .6, h, .6, "cream")
         m.box("body", x - 1, 19.5 + h, z - 1, 2, .7, 2, "cap")
-    # neck, rope and the cracked bell
+    # neck
     m.mid("neck", 7.4, -11.4, 20.4, 10, 5.6, "green")
     m.mid("neck", 6.2, -10.9, 15, 1.5, 5, "cream")
-    m.mid("neck", 6.9, -9.9, 21.4, 11.2, 1.3, "rope")
-    m.mid("bell", 3, -10.7, 4, 3.4, 3.4, "copper")
-    m.mid("bell", 2.2, -11.1, 4.8, 1, 4.2, "copper_dark")
-    m.mid("bell", 6.3, -9.9, 1.2, .9, 1.6, "rope")
-    m.box("bell", .5, 2.9, -10.86, .5, 2.4, .3, "pupil")
     # upper jaw, wide as the body
     m.mid("head", 13.6, -26, 23.4, 4.6, 18, "green")
     m.mid("head", 18, -23.4, 19.4, 2.6, 15.6, "green")
-    m.mid("head", 15.2, -26.9, 14, 3, 1.2, "green_light")
+    m.mid("head", 15.3, -26.9, 14, 3, 1.2, "green_light")
     m.pair("head", 2.2, 16.4, -27.5, 1.9, 1.4, .9, "green_dark")
-    m.mid("head", 12.9, -24.6, 20.4, .9, 15.8, "mouth")
+    m.mid("head", 12.9, -24.6, 20.1, .9, 15.8, "mouth")
     m.mid("head", 20.4, -19, 3.4, .9, 10.6, "pink")
     m.pair("head", 7.4, 18.4, -21.6, 2.4, .9, 8, "pink")
     m.pair("head", 9.4, 14.6, -13.4, 2.9, 2, 5, "plate")
@@ -101,12 +96,12 @@ def mother():
     for u, f, s, _ in LEGS:
         x, z, big = s[0], s[2], u[0] == "h"
         m.box(u, x - 3.5, 4.2, z - 4, 7, 9, 8 + big, "green")
-        m.box(u, x - 3.8, 8.6, z - 3, 7.6, 1.7, 6.2 + big, "pink")
+        m.box(u, x - 3.8, 8.6, z - 3.1, 7.6, 1.7, 6.4 + big, "pink")
         m.box(f, x - 3.1, 1.2, z - 3.3, 6.2, 5, 6.6, "green_dark")
         t = f.replace("foot", "toes")
         m.box(t, x - 3.8, 0, z - 4.6, 7.6, 2.2, 8.6, "claw")
         for a in -3.2, -.8, 1.6:
-            m.box(t, x + a, 0, z - 6, 1.6, 1.5, 1.9, "tooth")
+            m.box(t, x + a, .1, z - 6, 1.6, 1.5, 1.9, "tooth")
     # tail: three thick segments, plated on top, ending in a knobbed club
     m.mid("tail1", 6.2, 13.4, 15, 8.8, 9, "green")
     m.mid("tail1", 14.7, 14.8, 7, 1.7, 6.6, "plate")
@@ -114,6 +109,12 @@ def mother():
     m.mid("tail2", 6.4, 21.4, 10.4, 6.6, 7.6, "green")
     m.mid("tail2", 12.7, 22.4, 5, 1.5, 5, "plate")
     m.mid("tail2", 7.2, 24, 11.2, 4.4, 2, "pink")
+    # the rope and the cracked bell
+    m.mid("tail2", 6.1, 21.8, 11.6, 7.2, 1.3, "rope")
+    m.mid("bell", 2.3, 20.7, 4, 3.4, 3.4, "copper")
+    m.mid("bell", 1.5, 20.3, 4.8, 1, 4.2, "copper_dark")
+    m.mid("bell", 5.6, 21.5, 1.2, .9, 1.7, "rope")
+    m.box("bell", 1.7, 2.2, 21.6, .36, 2.4, .5, "pupil")
     m.mid("tail3", 6.8, 28, 6.6, 4.8, 5, "green_dark")
     m.mid("tail3", 5.8, 32, 9.4, 6.8, 5.2, "plate")
     m.mid("tail3", 7.4, 33, 11, 3.4, 3, "plate_light")
@@ -150,13 +151,13 @@ def clips(m):
 
     def gait(amp, lean, mouth):
         def pose(u):
-            return dict(body_p=(wave(u, .5 * amp), wave(u, .6 * amp, .05, -1.5, 2), 0), body=(lean, wave(u, 3 * amp), wave(u, 3 * amp, .25)), neck=(wave(u, 2 * amp, .3, -lean, 2), wave(u, -5 * amp), 0), head=(wave(u, 2 * amp, .2, mouth, 2), 0, 0), jaw=(wave(u, -3 * amp, .2, -mouth, 2), 0, 0),
+            return dict(body_p=(wave(u, .5 * amp), wave(u, .4 * amp, .05, -2.4, 2), 0), body=(lean, wave(u, 3 * amp), wave(u, 3 * amp, .25)), neck=(wave(u, 2 * amp, .3, -lean, 2), wave(u, -5 * amp), 0), head=(wave(u, 2 * amp, .2, mouth, 2), 0, 0), jaw=(wave(u, -3 * amp, .2, -mouth, 2), 0, 0),
                         bell=(wave(u, 9 * amp, 0, 0, 2), 0, wave(u, 12 * amp)), tail1=(-3, wave(u, -9 * amp), 0), tail2=(4, wave(u, -11 * amp, -.1), 0), tail3=(6, wave(u, -13 * amp, -.2), 0), sac_s=(1, wave(u, .08 * amp, 0, 1, 2), 1))
         return pose
     ls = lambda a, b, c_, d: [(u, l, s, ph, k) for (u, l, s, k), ph in zip(LEGS, (a, b, c_, d))]
-    out.append(cycle(m, "walk", 1.05, gait(1, 0, 3), ls(0, .5, .75, .25), stride=1.5, stance=.6, lift=2.2, toe=25))
+    out.append(cycle(m, "walk", 1.05, gait(1, 0, 3), ls(0, .5, .75, .25), stride=1.35, stance=.6, lift=2.2, toe=25))
     out.append(cycle(m, "run", .72, gait(1.5, -3, 8), ls(0, .5, .5, 0), stride=2.6, stance=.34, lift=3, over=1.2, toe=30))
-    out.append(cycle(m, "charge", .44, gait(1.9, -5, 20), ls(0, .12, .5, .62), stride=4.4, stance=.2, lift=3.6, over=2, toe=35))
+    out.append(cycle(m, "charge", .44, gait(1.9, -1, 18), ls(0, .12, .5, .62), stride=4.4, stance=.2, lift=3.6, over=2, toe=35))
 
     roar = dict(body=(9, 0, 0), body_p=(0, -.4, 1.5), neck=(10, 0, 0), head=(34, 0, 0), jaw=(-30, 0, 0), tongue=(14, 0, 0), tail1=(12, 0, 0), tail2=(12, 0, 0), tail3=(14, 0, 0), bell=(-10, 0, 0), sac_s=(1.1, 1.5, 1.1), **eyes(-14, 6))
     crouch = dict(body_p=(0, -2.6, 0), body=(-4, 0, 0), neck=(-10, 0, 0), head=(-2, 0, 0), jaw=(1, 0, 0), tail1=(-10, 0, 0), tail2=(-4, 0, 0), tail3=(0, 0, 0), **eyes(10))
