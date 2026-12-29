@@ -150,7 +150,7 @@ public sealed partial class FieldGame : Node3D
         var me = _views[_hero.Id];
         foreach (var p in _world.Context.Projectiles) if (_shots.TryGetValue(p.Id, out var m)) m.Position = Conv.View(p.Previous).Lerp(Conv.View(p.At), alpha);
         var look = _bot is null ? _input.Look(delta) : Vector2.Zero; if (_reader is not null) look = new(Mathf.Wrap(_camera.Yaw - _reader.CameraYaw, -Mathf.Pi, Mathf.Pi) * (1 - MathF.Exp(-6 * delta)), 0);
-        if (_bot is not null && !_trial && _tour != "chest") { float off = Mathf.Wrap((_rescuer?.CameraYaw ?? _bot.CameraYaw) - _camera.Yaw, -Mathf.Pi, Mathf.Pi); look = new(-off * (1 - MathF.Exp(-6 * delta)), 0); }
+        if (_bot is not null && !_trial && !_tour.StartsWith("chest", StringComparison.Ordinal)) { float off = Mathf.Wrap((_rescuer?.CameraYaw ?? _bot.CameraYaw) - _camera.Yaw, -Mathf.Pi, Mathf.Pi); look = new(-off * (1 - MathF.Exp(-6 * delta)), 0); }
         if (_taming.Beside() is { } side && !_camera.ReducedMotion && (_bot is not null || look == Vector2.Zero)) { look = Vector2.Zero; _camera.Yaw = Mathf.LerpAngle(_camera.Yaw, side, 1 - MathF.Exp(-1.6f * delta)); }
         if (_story && _talk.Open) look = new(TalkTurn(delta), 0);
         var at = riding is null ? me.Feet : _views[riding.Id].Feet;
@@ -180,7 +180,7 @@ public sealed partial class FieldGame : Node3D
             var stick = _input.Move(); var turn = new Basis(Vector3.Up, _camera.Yaw) * new Vector3(stick.X, 0, stick.Y);
             input = new(_world.Context.Tick, _input.Held(), new(turn.X, turn.Z), _camera.Yaw, _camera.Pitch);
         }
-        if (_tour == "chest") input = new(_world.Context.Tick, _world.Context.Tick is > 150 and < 156 ? Buttons.Interact : 0, default, _camera.Yaw, 0);
+        if (_tour.StartsWith("chest", StringComparison.Ordinal)) input = new(_world.Context.Tick, _world.Context.Tick is > 150 and < 156 ? Buttons.Interact : 0, default, _camera.Yaw, 0);
         if (_story) input = Hold(input);
         _session.Step(input); if (_session.State == SessionState.Ended) return;
         Sync();
@@ -377,7 +377,7 @@ public sealed partial class FieldGame : Node3D
         GD.Print(FormattableString.Invariant($"CAMERA trail {_trail}, frames fights {_frameFights}: nearest enemy in view {_seen / (float)Math.Max(1, _fights):0%} of {_fights} mounted fighting ticks, view turned {_turned / _time * 57.3f:0} degrees a second")); GetTree().Quit();
     }
 
-    /// <summary>Recordings can start somewhere other than the campfire: "pack3", "boss", "river", "cubes", "chest" or "menu".</summary>
+    /// <summary>Recordings can start somewhere other than the campfire: "pack3", "boss", "river", "cubes", "chest", "chest4" or "menu".</summary>
     void Tour()
     {
         if (_tour.StartsWith("pack", StringComparison.Ordinal))
@@ -395,7 +395,10 @@ public sealed partial class FieldGame : Node3D
             for (int n = 0; n < 32; n++) { var w = mine.Worn(Slots.Weapon)!; var at = new SimRandom((ulong)n * 7 + 1); for (int tries = 0; tries < 4000; tries++) if (mine.Do(new PlaceCube(w.Uid, new((sbyte)at.Range(-6, 6), (sbyte)at.Range(9, 24), (sbyte)at.Range(-6, 6), (CubeMaterial)(n % 4)))) is null) break; }
             HeroStats.Refresh(_hero);
         }
-        else if (_tour == "chest") { var c = _world.Treasure.All[0]; var at = TreasureSystem.PlaceOf(_world.Context, c); float s = MathF.Sin(c.Yaw), k = MathF.Cos(c.Yaw); Go(at.X - s * 1.5f, at.Z - k * 1.5f); _hero.Place(_hero.Feet, c.Yaw + MathF.PI); _bot!.Pack = -1; _camera.Yaw = c.Yaw + 4.0f; }
+        else if (_tour.StartsWith("chest", StringComparison.Ordinal))
+        {
+            var c = _world.Treasure.All[_tour.Length > 5 ? int.Parse(_tour[5..], CultureInfo.InvariantCulture) : 0]; var at = _world.Treasure.PlaceOf(_world.Context, c); float s = MathF.Sin(c.Yaw), k = MathF.Cos(c.Yaw); Go(at.X - s * 1.5f, at.Z - k * 1.5f); _hero.Place(_hero.Feet with { Y = at.Y + .05f }, c.Yaw + MathF.PI); _bot!.Pack = -1; _camera.Yaw = c.Yaw + 4.0f;
+        }
         else if (_tour == "menu") _menu.Open();
         void Go(float x, float z) { _hero.Place(_world.OnGround(x, z), 0); _hero.Companion!.Place(_world.OnGround(x + 2, z), 0); foreach (var v in _views.Values) v.Ticked(); }
     }
