@@ -18,6 +18,7 @@ public static class Story
     static void Fill(SimWorld w, bool snare)
     {
         w.AddPatchesFromData();
+        w.AddWildFromData();
         w.AddPacksFromData();                                // the clover by the camp holds the first fight
         if (snare) { var glade = w.Context.Content.Get<World.LocationDef>(new("location.ember_glade")).Centre; RescueField.Place(w, glade.X, glade.Y, 2); }
         else { w.AddForage("forage.ember_pepper", 199, 63); w.AddForage("forage.ember_pepper", 182, 66); w.AddForage("forage.ember_pepper", 193, 50); }     // peppers grow there whether or not anyone is in a snare

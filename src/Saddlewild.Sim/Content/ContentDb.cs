@@ -9,7 +9,7 @@ public sealed class ContentDb : IContentDb
 {
     static readonly Dictionary<string, Type> Kinds = new()
     {
-        ["action"] = typeof(ActionDef), ["enemy"] = typeof(EnemyDef), ["mount"] = typeof(Mounts.MountDef), ["taming"] = typeof(Mounts.TamingDef), ["forage"] = typeof(Mounts.ForageDef),
+        ["action"] = typeof(ActionDef), ["enemy"] = typeof(EnemyDef), ["mount"] = typeof(Mounts.MountDef), ["taming"] = typeof(Mounts.TamingDef), ["forage"] = typeof(Mounts.ForageDef), ["wild"] = typeof(Mounts.WildDef),
         ["heroTuning"] = typeof(HeroTuning), ["rideTuning"] = typeof(RideTuning), ["flightTuning"] = typeof(Mounts.FlightTuning),
         ["location"] = typeof(World.LocationDef), ["spot"] = typeof(World.SpotDef), ["pack"] = typeof(PackDef), ["text"] = typeof(TextDef),
         ["item"] = typeof(Items.ItemDef), ["loot"] = typeof(Items.LootTableDef), ["weaponFrame"] = typeof(Items.WeaponFrameDef), ["treasure"] = typeof(Items.TreasureDef), ["recipe"] = typeof(Items.RecipeDef), ["patch"] = typeof(Mounts.PatchDef),
