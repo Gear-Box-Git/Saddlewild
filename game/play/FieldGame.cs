@@ -260,6 +260,7 @@ public sealed partial class FieldGame : Node3D
             case Splashed s: _cubes.Burst(Conv.View(s.At), Vector3.Up * 2, 16, 4, .17f, Goo); _sound.PlayAt("spitter.splat", Conv.View(s.At)); break;
             case Healed h: if (h.Why == "potion") { _sound.PlayAt("player.potion", _views[h.Actor].Feet); _views[h.Actor].Anim.PlayAction("drink"); } _cubes.Sparkle(_views[h.Actor].Feet, h.Why == "potion" ? 26 : 8, Mending); if (h.Amount >= 5) _hud.Pop(_views[h.Actor].Feet + Vector3.Up * 2, $"+{h.Amount}", "", new("8fe39a"), 30); break;
             case HeroReturned r: _views[r.Hero].SitOn(null); _views[r.Hero].Anim.StopAction(); _cubes.Sparkle(Conv.View(_views[r.Hero].Actor.Feet), 30, Golden); if (!Mine(r.Hero)) break; _camera.Snap(); if (r.Why != "defeated") _hud.Banner("Back on solid ground", ""); break;
+            case HelpedUp r: _views[r.Hero].Anim.StopAction(); _cubes.Sparkle(Conv.View(_views[r.Hero].Actor.Feet), 30, Mending); _sound.PlayAt("player.potion", _views[r.Hero].Feet); break;
             case PackStirred p when _views.TryGetValue(p.Enemy, out var v): v.Anim.PlayAction("alert"); _sound.PlayAt("snapper.alert", v.Feet); break;
             case MountMeterLow w when Mine(w.Mount): _sound.Play("ui.meter_low"); break;
             case Refused r when Mine(r.Hero): _hud.Refuse(r.Why); _sound.Play("ui.back", .7f); break;
@@ -343,7 +344,9 @@ public sealed partial class FieldGame : Node3D
     void Prompts()
     {
         (_hud.Prompt, _hud.Prompt2, _hud.PromptButton, _hud.PromptButton2) = (null, null, 0, 0); void Show(string a, Buttons b, string? c = null, Buttons d = 0) => (_hud.Prompt, _hud.PromptButton, _hud.Prompt2, _hud.PromptButton2) = (a, b, c, d);
-        bool ride = _hero.Riding is not null; if (!_hero.Alive) return;
+        bool ride = _hero.Riding is not null;
+        if (!_hero.Alive) { if (_hero.Help > 0) Show("Hold on, you are being helped up", 0); else if (_hero.DownLeft > 0) Show($"A friend can help you up. {MathF.Ceiling(_hero.DownLeft):0}", 0, "Hold to go to the campfire", Buttons.Interact); return; }
+        foreach (var a in _world.Context.Actors) if (a is Hero fallen && FriendSystem.CanHelp(_hero, fallen)) { Show($"Hold to help {fallen.Name} up", Buttons.Interact); return; }
         if (_story && Ask() is { } ask) { Show(ask, Buttons.Interact); return; }
         if ((_taming.Prompt() ?? _treasure.Prompt()) is { } offer) Show(offer, Buttons.Interact); else if (!ride && _calls < 1 && _hero.Companion is not null) Show("Whistle for your Emberjack", Buttons.Whistle); else if (ride && _charges < 2 && Untaught("saddle_hit") && FoeNear()) Show("Charge through the snappers", Buttons.Dodge); else if (ride && _leaps < 2 && Untaught("leap_off") && FoeNear()) Show("Leap off into a heavy hit", Buttons.Skill2, "Swing from the saddle", Buttons.Attack);
         else if (!ride && _leaps > 0 && _calls < 3 && _hero.Companion is not null && _fight < .1f) Show("Whistle, even while running", Buttons.Whistle); else if (!ride && _swings < 4 && _fight > .5f) Show("Attack", Buttons.Attack, "Dodge", Buttons.Dodge);

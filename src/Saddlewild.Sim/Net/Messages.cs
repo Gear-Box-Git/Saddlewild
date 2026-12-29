@@ -65,7 +65,7 @@ public sealed class ActorCodec(IContentDb content)
         if (a.Action.Def is { } d) { action = IndexOf(d); time = a.Action.Time; }
         switch (a)
         {
-            case Hero h: other = h.Riding?.Id ?? EntityId.None; if (h.Leaping) f |= ActorFlags.Leaping; if (h.DodgeLeft > 0) f |= ActorFlags.Dodging; if (h.RallyLeft > 0) f |= ActorFlags.Rallied; break;
+            case Hero h: other = h.Riding?.Id ?? EntityId.None; if (h.Leaping) f |= ActorFlags.Leaping; if (h.DodgeLeft > 0) f |= ActorFlags.Dodging; if (h.RallyLeft > 0) f |= ActorFlags.Rallied; if (h is { Alive: false, DownLeft: > 0 }) mood = (byte)(1 + Math.Clamp(h.Help, 0, 1) * 200); break;
             case Mount m: if (m.Charging) f |= ActorFlags.Charging; if (m.ChargeWindup > 0) f |= ActorFlags.ChargeWindup; if (m.Skidding) f |= ActorFlags.Skidding; mood = (byte)m.State;
                 if (m.Wild is { } wd) { f |= ActorFlags.Wild; trust = (byte)MathF.Round(wd.Trust * 50); wild = (byte)wd.Mood; other = wd.Suitor?.Id ?? EntityId.None; } break;
             case Enemy e:
@@ -119,7 +119,7 @@ public sealed class ActorCodec(IContentDb content)
         Common(w, h);
         w.Var((ulong)h.Level); w.Signed(h.Xp); w.Var((ulong)h.SaddleStrike); w.U16((ushort)h.Previous); w.U16((ushort)h.Buffered); w.F32(h.BufferLeft); foreach (float c in h.Cooldowns) w.F32(c);
         w.F32(h.DodgeLeft); w.F32(h.DodgeWait); w.F32(h.Coyote); w.F32(h.AimYaw); w.F32(h.RallyLeft); w.F32(h.HealLeft); w.F32(h.DefeatedLeft); w.F32(h.SinceHurt); w.F32(h.LeapPower); w.Exact(h.DodgeDirection);
-        w.U8((byte)h.Combo); w.F32(h.ComboLeft); w.Bool(h.Leaping); w.Bool(h.JumpHeld); w.Var((ulong)h.Potions); w.F32(h.WantsMount); w.Exact(h.Campfire); w.Exact(h.LastSafe); w.F32(h.LungeGap); w.Var(h.LastCommand);
+        w.U8((byte)h.Combo); w.F32(h.ComboLeft); w.Bool(h.Leaping); w.Bool(h.JumpHeld); w.Var((ulong)h.Potions); w.F32(h.WantsMount); w.Exact(h.Campfire); w.Exact(h.LastSafe); w.F32(h.LungeGap); w.F32(h.DownLeft); w.F32(h.Help); w.Var(h.LastCommand);
         var g = h.Gear; w.F32(g.Damage); w.F32(g.Copper); w.F32(g.Speed); w.F32(g.Handling); w.F32(g.Mounted); w.F32(g.Armour); w.F32(g.Health); w.F32(g.Mending); w.F32(g.Breath);
         w.U8((byte)((h.Riding is not null ? 1 : 0) | (m is not null ? 2 : 0)));
         if (m is null) return;
@@ -132,7 +132,7 @@ public sealed class ActorCodec(IContentDb content)
         Common(ref r, h);
         h.Level = r.Int(); h.Xp = r.Signed(); h.SaddleStrike = r.Int(); h.Previous = (Buttons)r.U16(); h.Buffered = (Buttons)r.U16(); h.BufferLeft = r.F32(); for (int i = 0; i < h.Cooldowns.Length; i++) h.Cooldowns[i] = r.F32();
         h.DodgeLeft = r.F32(); h.DodgeWait = r.F32(); h.Coyote = r.F32(); h.AimYaw = r.F32(); h.RallyLeft = r.F32(); h.HealLeft = r.F32(); h.DefeatedLeft = r.F32(); h.SinceHurt = r.F32(); h.LeapPower = r.F32(); h.DodgeDirection = r.Exact();
-        h.Combo = r.U8() % 3; h.ComboLeft = r.F32(); h.Leaping = r.Bool(); h.JumpHeld = r.Bool(); h.Potions = r.Int(); h.WantsMount = r.F32(); h.Campfire = r.Exact(); h.LastSafe = r.Exact(); h.LungeGap = r.F32(); h.LastCommand = (uint)r.Var();
+        h.Combo = r.U8() % 3; h.ComboLeft = r.F32(); h.Leaping = r.Bool(); h.JumpHeld = r.Bool(); h.Potions = r.Int(); h.WantsMount = r.F32(); h.Campfire = r.Exact(); h.LastSafe = r.Exact(); h.LungeGap = r.F32(); h.DownLeft = r.F32(); h.Help = r.F32(); h.LastCommand = (uint)r.Var();
         h.Gear = new(r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32(), r.F32());
         byte has = r.U8(); h.Riding = null;
         if ((has & 2) == 0) return EntityId.None;

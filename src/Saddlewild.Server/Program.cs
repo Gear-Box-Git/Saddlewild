@@ -51,7 +51,7 @@ int Host(int port)
 {
     uint seed = (uint)Number("--seed", FirstField.Seed, 0, 16777216); var (world, _, _) = FirstField.Create(seed); world.Context.Loot = new((ulong)DateTime.UtcNow.Ticks); world.Context.Actors.RemoveAll(a => a is Hero or Mount);
     using var host = new NetHost(world, null, UdpTransport.Listen(port)); host.Log += Say;
-    Say($"World {seed} is open on port {port}. Type \"players\" or \"stop\".");
+    Say($"World {seed} is open on port {port}. Type \"players\", \"remove name\" or \"stop\".");
     var typed = new System.Collections.Concurrent.ConcurrentQueue<string>();
     new Thread(() => { while (Console.ReadLine() is { } line) typed.Enqueue(line.Trim().ToLowerInvariant()); }) { IsBackground = true }.Start();
     var step = new Stopwatch(); double worst = 0; int ticks = 0;
@@ -64,7 +64,9 @@ int Host(int port)
                 case "stop": stop.Cancel(); break;
                 case "players": { var all = host.Players.ToList(); Say(all.Count == 0 ? "Nobody is here." : string.Join(", ", all.Select(p => $"{p.Name} ({p.PingMs} ms)"))); Say(FormattableString.Invariant($"Slowest tick so far: {worst:0.0} ms")); break; }
                 case "": break;
-                default: Say("Type \"players\" or \"stop\"."); break;
+                case var remove when remove.StartsWith("remove ", StringComparison.Ordinal):
+                    { string who = remove[7..].Trim(); var found = host.Guests.FirstOrDefault(g => g.Name.Equals(who, StringComparison.OrdinalIgnoreCase)); if (found is null || !host.Dismiss(found.Id)) Say($"Nobody called \"{who}\" is here."); break; }
+                default: Say("Type \"players\", \"remove name\" or \"stop\"."); break;
             }
     }, () => false);
     host.Close("The server is shutting down."); Say("Closed."); return 0;

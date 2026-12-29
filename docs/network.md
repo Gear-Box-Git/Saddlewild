@@ -41,8 +41,12 @@ In the game, `Online.Character` is who is being played. `Online.Finish` updates 
 
 Quests run on the host only. A guest hears `FactRaised` and `TalkTurned` about their own hero, and their screens work the rest out from the facts. Everyone has their own progress.
 
+`FriendSystem` runs on the host only. It lets a fallen hero wait for help (`Hero.DownLeft`, `Hero.Help`) and gives creatures more health for more heroes (`Enemy.Crowd`). The fallen hero is told both numbers. Others see only that they are down and how far the help has come, in the mood byte.
+
+`NetHost.Dismiss(hero)` sends a guest home with their character. `NetHost.Guests` lists them. On the console server, type `remove name`.
+
 ## Joining
 Hello (version, build stamp, name, class), Welcome (seed, terrain hash), Ready (the client's own terrain hash), then the hero appears. A mismatch, or a full world, is refused in plain words.
 
 ## Not here yet
-Invite codes, scaling, level sync, trade, revive, kick, and keeping your own character between worlds.
+Invite codes, level sync and trade.

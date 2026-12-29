@@ -62,11 +62,13 @@ public sealed class EnemySystem(CombatResolver combat) : ISimSystem
     void Notice(SimContext ctx, Enemy e)
     {
         if (e.Mood == EnemyMood.Return) return;
+        if (e.Target is { Alive: false } fallen)
+            foreach (var a in ctx.Actors) if (a is Hero { Alive: true } next && next != fallen && Vector3.Distance(next.Feet, e.Feet) < 30) { e.Target = next; e.Attack = null; break; }          // their friend is still fighting
         if (e.Target is { } t && (!t.Alive || Angles.Flat(e.Feet - e.Home).Length() > Leash || Vector3.Distance(t.Feet, e.Feet) > 45)) { e.Target = null; e.Attack = null; e.Mood = EnemyMood.Return; return; }
         if (e.Mood is EnemyMood.Alert or EnemyMood.Fight) return;
-        Hero? seen = null;
+        Hero? seen = null; float near = float.MaxValue;
         foreach (var a in ctx.Actors)
-            if (a is Hero { Alive: true } h && Vector3.Distance(h.Feet, e.Feet) < (e.Health < e.MaxHealth ? 60 : h.Riding is null ? 13 : 19)) seen = h;
+            if (a is Hero { Alive: true } h && Vector3.Distance(h.Feet, e.Feet) is var far && far < near && far < (e.Health < e.MaxHealth ? 60 : h.Riding is null ? 13 : 19)) (seen, near) = (h, far);
         if (seen is null) return;
         foreach (var a in ctx.Actors)
             if (a is Enemy { Alive: true, Mood: EnemyMood.Idle } o && o.Pack == e.Pack)

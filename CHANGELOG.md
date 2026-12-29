@@ -4,6 +4,7 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- With friends: help each other up when one falls, and creatures that last longer against more of you. The console server can remove a player.
 - The third main quest: win back the smith's crate, and set your first weapon cube. Quests now give items as well as experience, and the quest card points to the person you need to see.
 - Loot: creatures drop weapon cubes, scrap, potions and gear in five rarities. Everyone nearby gets their own, and it flies to them.
 - Gear for five slots, a bag of 40 places, and a chest that catches whatever does not fit.

@@ -2,6 +2,10 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. A fallen player with a friend within 60 m waits 20 seconds to be helped up.** A friend holds the use button beside them for 2.5 seconds, and they rise with 40% health. Holding the same button while down goes to the campfire at once. With nobody near it takes three seconds, as it does alone.
+- **2026-12-29. Creatures gain 60% health for each hero after the first, and hit no harder.** Less than a full share, so company always makes a fight shorter. It grows when a friend arrives during a fight, never shrinks until the fight is over, and keeps the part of the health that was left.
+- **2026-12-29. Creatures notice the nearest hero, and turn to another when theirs falls.** Before, whoever joined last was always noticed first.
+- **2026-12-29. A removed player keeps everything, and that character cannot return until the world is opened again.** This stops a nuisance, not a cheat: a new character would get in. Invite codes will be the real lock.
 - **2026-12-29. A treasure chest is full for every player, once.** Rival: chests that refill, which turn exploring into a round to repeat. Its gear follows the hero's level within the levels of the place, so coming back later is not a waste.
 - **2026-12-29. A weapon follows its owner's level, losing 4% for each level it is behind and never more than 20%.** Rival: power from the weapon's own level alone, as the brief's formula could be read. A weapon three levels old would then lose 29%, and one built cube by cube would be thrown away within the hour. Scrap tempers gear back up to its owner's level.
 - **2026-12-29. Rarity adds at most 8% weapon damage. Rare gear and better also has one to three gifts, none of them plain damage.** With 40% from cubes as well, more would push kill times under the brief's 3 seconds.
