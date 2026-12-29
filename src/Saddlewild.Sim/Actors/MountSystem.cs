@@ -47,7 +47,6 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
             m.ChargeLeft -= Dt; Turn(m, push > 0.2f ? Angles.Of(wish) : m.Yaw, t.ChargeTurn, 20);
             flat = m.Forward * t.ChargeSpeed;
         }
-        else if (t.Model == "free") flat = Free(ctx, m, flat, wish, push, top);
         else { steered = true; flat = Steered(ctx, m, flat, wish, push, top); }
 
         if (m.Grounded && (r.Buffered & Buttons.Jump) != 0) { vy = t.JumpSpeed; r.Buffered = 0; r.BufferLeft = 0; leaving = true; ctx.Events.Add(new Jumped(ctx.Tick, m.Id)); }
@@ -95,15 +94,6 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
         }
         m.Speed = speed; var aim = m.Forward * speed;
         return flat + (aim - flat) * (1 - MathF.Exp(-t.Grip * (m.Grounded ? 1 : 0.35f) * Dt * 2));
-    }
-
-    /// <summary>The rival: velocity follows the stick and the body turns to match.</summary>
-    static Vector3 Free(SimContext ctx, Mount m, Vector3 flat, Vector3 wish, float push, float top)
-    {
-        var t = m.Tuning;
-        flat = Angles.Approach(flat, wish * top, (push < 0.12f ? t.Coast : t.Acceleration) * (m.Grounded ? 1 : 0.4f) * Dt);
-        if (flat.Length() > 0.4f) Turn(m, Angles.Of(flat), t.TurnSlow, 90);
-        return flat;
     }
 
     static void Turn(Mount m, float want, float most, float snap)

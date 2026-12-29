@@ -24,8 +24,11 @@ public sealed partial class ActorView : Node3D
         var v = new ActorView { Actor = a, _land = land, Name = $"actor{a.Id.Value}" };
         v.Model = BoxModel.Create(a.Def.Value); v.Model.AutoAdvance = false; v.AddChild(v.Model);
         if (a is Hero) { v.Model.Attach(BoxModel.Create("weapon.mace"), "hand_r"); v.Model.Attach(BoxModel.Create("weapon.shield"), "shield"); }
-        v._lastTickY = a.Feet.Y; return v;
+        OffTheGround(v.Model); v._lastTickY = a.Feet.Y; return v;
     }
+
+    /// <summary>Puts a model on its own drawing layer, so ground warnings paint the ground and not the creatures on it.</summary>
+    static void OffTheGround(Node n) { if (n is VisualInstance3D v) v.Layers = 2; foreach (var c in n.GetChildren(true)) OffTheGround(c); }
 
     /// <summary>After every simulation tick: turn a stair into a slope.</summary>
     public void Ticked()

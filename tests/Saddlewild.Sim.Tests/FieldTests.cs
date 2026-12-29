@@ -79,6 +79,13 @@ public class RidingAndFightingTests
     { var (w, h, _) = Field(); float top = 0; for (int i = 0; i < 400; i++) { h.Input = new(0, i % 9 < 4 ? Buttons.Attack : 0, North, 0, 0); w.Step(); top = MathF.Max(top, Pace(h)); } Assert.InRange(top, 5, 17); }
     [Fact] public void EmberjackReachesThirteenMetresASecond() { var (w, h, m) = Field(); Ride(w, h); Run(w, h, 2.2f, North); Assert.Equal(13, Pace(m), 1); }
 
+    [Theory] [InlineData(0f)] [InlineData(0.4f)] [InlineData(-0.7f)]
+    public void ATreeTrunkIsBrushedPast(float off)
+    {
+        var (w, h, m) = Field(); MountSystem.Climb(w.Context, m, h); // a known trunk in this seed stands at x -12, z 67
+        m.Place(w.OnGround(-11.95f + off, 78), 0); Run(w, h, 2.2f, North); Assert.True(m.Feet.Z < 64, $"stopped at {m.Feet}");
+    }
+
     [Fact] public void ChargeScattersAPackAndLeavesFire()
     {
         var (w, h, m) = Field(); Ride(w, h); Run(w, h, 0.8f, North); int hits = 0, fire = 0, launched = 0; var at = h.Feet;
