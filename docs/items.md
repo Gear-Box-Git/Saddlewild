@@ -38,6 +38,14 @@ The bag and smithy screens are `game/ui/BagScreen.cs` and `game/ui/SmithyScreen.
 ## Treasure chests
 Add a row to `data/treasure`: the place, metres east and south of its centre, which way the front faces, and a loot table. Or name a Chest spot instead of a place, and it stands there. `needs` names a fact, such as a boss beaten, without which it stays shut. No code is needed. A hero opens each chest once, remembered as the fact `opened.<chest>`, and other players still find it full. Its gear is of the hero's level, within the levels of the place. A test checks that every chest stands in the open. `TreasureSystem` has the rules, `game/play/TreasureView.cs` draws them.
 
+## Cooking and crafting
+A recipe is a row in `data/recipes`: where it is made (`Campfire` or `Smith`), what it makes, what it needs, and the level it opens at. No code is needed. Players ask with the order `Make`, and `Eat` for a meal. Cooking works within 12 m of the campfire a hero last reached, and a smith is any `Smith` spot, within 14 m. The page is `game/ui/CraftScreen.cs`; Interact at a campfire or a smith opens it.
+
+- **Meals** are items with a `meal`: minutes, and shares of health, armour, potion healing and mount recovery. One at a time, never in a fight, and never damage. What is left of a meal is saved.
+- **Gear** comes out at the maker's own level with the rarity and gifts in its row. It must cost more scrap than breaking it down returns; a test checks that.
+- **Ingredients** grow in patches: `data/forage` says what, where and how many. `SimWorld.AddPatchesFromData` finds each plant open, dry ground. They grow back after 90 seconds. A new plant needs a row in `data/mounts/forage.json`, a model `forage.<name>`, an icon, and the texts `forage.<name>` and `forage.<name>.pick`.
+- **Foraging**, in the skills menu, gives a 15% chance per rank of one more each time.
+
 ## Tack
 
 Tack is gear for mounts: a saddle, a barding (coat) and a bell. It lies in the hero's bag like other gear, has a level and a rarity, and can be tempered or broken down. `MountRecord.Tack` holds the ids of the pieces a mount wears, and `Inventory.IsWorn` counts them. One piece of gear in seven is tack for a hero with a mount.
@@ -45,6 +53,3 @@ Tack is gear for mounts: a saddle, a barding (coat) and a bell. It lies in the h
 `data/items/tack.json` says what each piece does (`perks`: fractions, but armour in points) for a common piece of the hero's level, and which palette colours it changes. `MountCare.GearOf` adds up tack, bond and the Riding skills into `Mount.Gear`, which is sent to the rider so that both sides move the mount alike.
 
 A mount's model needs three box groups for tack to show: `tack` (the saddle), `barding` and `bell`, with the palette names `saddle`, `saddle_dark`, `roll`, `roll_dark`, `buckle`, `barding`, `barding_dark` and `bell`. See `tools/models/emberjack.py`.
-
-## Not here yet
-Crafting and cooking.

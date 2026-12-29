@@ -81,6 +81,8 @@ public sealed class Hero : Actor
     /// <summary>Which character file this is, and the quest pinned to the screen, or "".</summary>
     public Guid Character; public string Tracked = "";
     /// <summary>Null for other players' heroes in a world you have joined.</summary>
+    /// <summary>The last thing eaten, and how many seconds it still helps.</summary>
+    public ItemDef? Meal; public float MealLeft;
     public Inventory? Items; public HeroGear Gear; public WeaponLook? Look;
     /// <summary>How fast attacks run; 1 is normal.</summary>
     public float Pace => 1 + Gear.Speed;

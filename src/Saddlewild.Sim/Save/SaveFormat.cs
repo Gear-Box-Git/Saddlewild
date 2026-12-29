@@ -105,7 +105,7 @@ public static class SaveFormats
             SkillRanks = Counts(s.SkillRanks), Facts = Counts(s.Facts), Bag = Whole(s.Bag), OverflowChest = Whole(s.OverflowChest),
             Equipped = s.Equipped ?? new Dictionary<string, Guid>(),
             Stable = [.. (s.Stable ?? []).Where(m => m is not null && mounts.Add(m.Id)).Select(m => m with { Tack = m.Tack ?? [], Name = m.Name ?? "" })],
-            LastCampfire = s.LastCampfire ?? "", TrackedQuest = s.TrackedQuest ?? "", PlayedSeconds = double.IsFinite(s.PlayedSeconds) ? Math.Max(0, s.PlayedSeconds) : 0,
+            LastCampfire = s.LastCampfire ?? "", TrackedQuest = s.TrackedQuest ?? "", Meal = s.Meal ?? "", MealLeft = float.IsFinite(s.MealLeft) ? Math.Max(0, s.MealLeft) : 0, PlayedSeconds = double.IsFinite(s.PlayedSeconds) ? Math.Max(0, s.PlayedSeconds) : 0,
         };
     }
     public static WorldSave Tidy(WorldSave s) => s.Id == Guid.Empty ? throw new FormatException("a world without an id") : s with

@@ -102,6 +102,7 @@ public sealed partial class Hud : Control
         }
         // Potions sit just above the mounts.
         Panel(new(458, -62, 88, 52), Indigo, null, 12); Icon("potion", new(468, -56, 38, 38), Hero.Potions > 0 ? 1 : .35f); Say(_bold, new(512, -28), Hero.Potions.ToString(), 24, White);
+        if (Hero.Meal is { } meal) { Panel(new(330, -62, 120, 52), Indigo, null, 12); Icon(PixelIcons.For(meal.Id.Value), new(340, -56, 38, 38)); Say(_bold, new(386, -28), Hero.MealLeft > 60 ? $"{MathF.Ceiling(Hero.MealLeft / 60)} min" : $"{MathF.Ceiling(Hero.MealLeft)} s", 20, Hero.MealLeft > 60 ? White : Gold); }
 
         float y = size.Y - 226 * k;             // clear of the tiles on either side
         DrawSetTransform(new(size.X / 2, y), 0, Vector2.One * k);
