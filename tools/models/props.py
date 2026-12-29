@@ -32,6 +32,42 @@ def pepper_bush():
     return m
 
 
+def moth(m, x, y, z, s=1.0, up=1.0):
+    """Wings up, as a moth rests on a flower."""
+    b = lambda ax, ay, az, w, h, d, c: m.box("root", x + ax * s, y + ay * s, z + az * s, w * s, h * s, d * s, c)
+    b(-.5, 0, -1.6, 1, 1.1, 3.4, "body")
+    for k in (0, 1):
+        for ax, ay, w, h, az, d, c in (.6, .7, 1.7, .5, -1.8, 2.8, "wing"), (2.3, .7 + up, 1.5, .5, -2, 2.4, "wing"), (.6, .6, 1.5, .5, 1.1, 1.6, "edge"):
+            b(ax if k else -ax - w, ay, az, w, h, d, c)
+
+
+def moonmoth():
+    """In the hand."""
+    m = Model("food.moonmoth", palette=dict(body="#6a5fa8", wing="#dff4ff", edge="#9fd6ff"))
+    m.glow = ["wing"]
+    m.bone("root", None, 0, 0, 0)
+    moth(m, 0, 0, 0, 1.25)
+    return m
+
+
+def moonbell():
+    """A pale flower that moonmoths gather on."""
+    m = Model("forage.moonmoth", unit=.075, palette=dict(stem="#3f7a55", leaf="#2f6a4c", bell="#a99be8", bell_dark="#7c6cc4", body="#6a5fa8", wing="#dff4ff", edge="#9fd6ff"))
+    m.glow = ["wing"]
+    m.bone("root", None, 0, 0, 0)
+    b = lambda *a: m.box("root", *a)
+    b(-6, 0, -5, 12, 2, 10, "leaf")
+    b(-4, 2, -7, 8, 1.6, 14, "leaf")
+    for x, z, h in (0, 0, 13), (-5, 3, 9), (4.6, 2.4, 10.4), (1.6, -5, 7.6):
+        b(x - .5, 1, z - .5, 1, h, 1, "stem")
+        b(x - 2, h + .6, z - 2, 4, 2.4, 4, "bell")
+        b(x - 2.6, h - .6, z - 2.6, 5.2, 1.2, 5.2, "bell_dark")
+    moth(m, 0, 16, 0)
+    moth(m, -5, 12, 3, .8)
+    moth(m, 5.4, 15.6, 4.6, .8, .5)
+    return m
+
+
 def snare():
     """Stakes and rope round a caught animal; open in the middle so the animal shows."""
     m = Model("prop.snare", palette=dict(stake="#7a4a28", cut="#c79a63", rope="#e3cf9a", rope_dark="#b79c62"))
@@ -76,4 +112,4 @@ def chest():
     return m
 
 
-ALL = [ember_pepper, pepper_bush, snare, chest]
+ALL = [ember_pepper, pepper_bush, moonmoth, moonbell, snare, chest]
