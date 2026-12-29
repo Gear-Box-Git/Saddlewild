@@ -1,6 +1,6 @@
 # Balance: what is aimed for, what is measured
 
-Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays the real rules with scripted players. `fights` or `first` runs only that part. `BalanceTests` holds the results in place. New mounts, creatures and skill ranks are measured as soon as they are in `data/`.
+Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays the real rules with scripted players. `fights` or `first` runs only that part. `story` plays the whole game from a new character in three region orders, and `bosses` measures every boss at its own level. `BalanceTests` holds the results in place. New mounts, creatures and skill ranks are measured as soon as they are in `data/`.
 
 **Everyday gear** means one level behind, Fine or Rare, with cubes filling the weapon by level 9. **Best** means Bellforged with 32 copper cubes, or saddle gold for riders.
 
