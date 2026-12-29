@@ -131,7 +131,7 @@ public class PondbackTests
 
     [Theory] [InlineData(7u)] [InlineData(1u)] [InlineData(99u)] public void WildOnesLiveOnTheShoreAndCanBeTamed(uint seed)
     {
-        var w = new SimWorld(seed); ShoreField.Wild(w); var all = w.Context.Actors.OfType<Mount>().ToList(); Assert.Equal(3, all.Count); foreach (var one in all) { float up = w.Terrain.GroundAt(one.Feet.X, one.Feet.Z) - w.Terrain.WaterLevel; Assert.InRange(up, 0, 1.5f); Assert.True(w.Context.Actors.OfType<Forage>().Count(f => Vector3.Distance(f.Feet, one.Feet) < 25) >= 2); }
+        var w = new SimWorld(seed); ShoreField.Wild(w); var all = w.Context.Actors.OfType<Mount>().ToList(); Assert.Equal([0, 1, 2, 3], all.Select(m => (int)m.Breed).Order()); foreach (var one in all) { float up = w.Terrain.GroundAt(one.Feet.X, one.Feet.Z) - w.Terrain.WaterLevel; Assert.InRange(up, 0, 1.5f); Assert.True(w.Context.Actors.OfType<Forage>().Count(f => Vector3.Distance(f.Feet, one.Feet) < 25) >= 2); }
         var m = all[0]; var h = w.AddHero(HeroClass.Warden, 11, w.OnGround(m.Feet.X, m.Feet.Z - 5)); Pantry.Give(w.Context, h, m.Kind.Food, 4, default); Run(w, h, 0.5f); bool pressed = false;
         for (int i = 0; i < 60 * 60 && h.Stable.Count == 0; i++) { pressed = !pressed && !m.Wild!.Offering && m.Wild.Startled <= 0; h.Input = new(0, pressed ? Buttons.Interact : 0, default, 0, 0); w.Step(); }
         Assert.Equal(MountKind.Pondback, Assert.Single(h.Stable).Kind);

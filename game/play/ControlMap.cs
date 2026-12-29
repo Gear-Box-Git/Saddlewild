@@ -25,7 +25,7 @@ public sealed class ControlMap
         C(Buttons.Skill3, "Third skill", "Fighting", "E", "RB"), C(Buttons.Skill4, "Fourth skill", "Fighting", "R", "RT"), C(Buttons.AltSkill, "Second skill while riding", "Fighting", "F", "LT"),
         C(Buttons.Whistle, "Whistle, or step off", "Mounts", "V", "UP"), C(Buttons.SwapPrev, "Last mount", "Mounts", "Z", "LEFT"), C(Buttons.SwapNext, "Next mount", "Mounts", "X", "RIGHT"),
         C(Buttons.Interact, "Interact", "Other", "G", "DOWN"), C(Buttons.Potion, "Drink a potion", "Other", "1", "DOWN"),
-        new("Bag", "Open the bag", "Other", 0, "I", "VIEW"), new("Skills", "Open skills", "Other", 0, "K", ""), new("Journal", "Open the journal", "Other", 0, "J", ""),
+        new("Bag", "Open the bag", "Other", 0, "I", "VIEW"), new("Skills", "Open skills", "Other", 0, "K", ""), new("Journal", "Open the journal", "Other", 0, "J", ""), new("Map", "Open the map", "Other", 0, "M", ""),
     ];
     static readonly Dictionary<string, GameControl> ById = All.ToDictionary(c => c.Id);
     /// <summary>These always open the menu, so nobody can lock themselves out of the settings.</summary>

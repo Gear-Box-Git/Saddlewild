@@ -17,7 +17,7 @@ public sealed partial class TollScreen : Screen
     {
         var dim = new ColorRect { Color = new(UiKit.Dark, .55f), MouseFilter = MouseFilterEnum.Ignore }; dim.SetAnchorsPreset(LayoutPreset.FullRect); AddChild(dim); if (Host.Toll is not { } t) return;
         AddChild(UiKit.Title(t.Place).At(44, 36)); const float wide = 520; var list = UiKit.Column(10); list.AddChild(UiKit.Say("The bell remembers everyone who was here. Ring it, and they will be again.", 23, null, false, true)); list.AddChild(UiKit.Gap(0, 4)); Card? last = null;
-        var rows = UiKit.Column(10); var scroll = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new(wide, MathF.Min(Size.Y - 460, t.Deepest * 74 * MathF.Max(1, UiKit.Scale) - 10)) }; scroll.AddChild(rows.Wide());
+        var rows = UiKit.Column(10); var scroll = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new(wide, MathF.Min(Size.Y - 460 * MathF.Max(1, UiKit.Scale), t.Deepest * 74 * MathF.Max(1, UiKit.Scale) - 10)) }; scroll.AddChild(rows.Wide());
         for (int n = 1; n <= t.Deepest; n++)
         {
             int toll = n; var c = new Card(new(wide - 14, 64 * MathF.Max(1, UiKit.Scale)), null, 10); var row = UiKit.Row(14); row.AddChild(UiKit.Icon("bell", 40)); row.AddChild(UiKit.Say($"Toll {n}", 25).Wide()); row.AddChild(UiKit.Say($"Level {t.LevelAt(n)}", 22, UiKit.Teal)); if (n <= t.Done) row.AddChild(UiKit.Icon("tick", 30)); else row.AddChild(UiKit.Gap(30, 0));

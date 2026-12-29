@@ -33,12 +33,20 @@ public sealed class GameBook(ISession session) : IBook
     }
     public IReadOnlyList<RecipeDef> Recipes => Db.All<RecipeDef>(); public (ItemDef What, float Left)? Meal => Me.Meal is { } m ? (m, Me.MealLeft) : null;
     public IReadOnlyList<MountRecord> Mounts => Me.Stable; public Guid WithMe => Me.Companion?.Record ?? default; public int TackSkill => MountCare.Rank(Me, "riding.tack");
-    public MountDef? Kind(MountRecord m) => MountRules.DefOf(Db, m.Kind); public (MountGear, float) GearOf(MountRecord m) => MountCare.GearOf(Me, m); public ItemInstance? Worn(MountRecord m, string slot) => MountCare.Worn(Me, m, slot);
+    public BreedDef Breed(MountRecord m) => MountRules.BreedOf(Db, m.Kind, m.Breed); public MountDef? Kind(MountRecord m) => MountRules.DefOf(Db, m.Kind); public (MountGear, float) GearOf(MountRecord m) => MountCare.GearOf(Me, m); public ItemInstance? Worn(MountRecord m, string slot) => MountCare.Worn(Me, m, slot);
     /// <summary>Alone, the world is paused and this is done at once. With friends in it the world runs on, and the order takes its turn.</summary>
     public string? Ask(MountOrder order)
     {
         string? no = MountCare.WhyNot(Me, order); if (no is null) { if (session is NetHost { IsOpen: false }) no = session.World!.Stable.Do(session.World.Context, Me, order); else session.Do(order); }
         return no is null ? null : char.ToUpperInvariant(no[0]) + no[1..];
+    }
+    public MapFacts Map
+    {
+        get
+        {
+            var w = session.World!; static System.Numerics.Vector2 At(Actor a) => new(a.Feet.X, a.Feet.Z); var q = QuestLog.Tracked(Db, Me.Facts, Me.Tracked);
+            return new(w.Terrain.Generator as ReachGenerator ?? new(), w.Terrain.Seed, At(Me), Me.Yaw, [.. w.Context.Actors.OfType<Hero>().Where(h => h != Me).Select(h => (h.Name, At(h)))], q is not null && QuestLog.Where(Db, q) is { } to ? (Words.Of(Db, q.Def.NameKey), to) : null, Db.All<LocationDef>(), Db.All<BreedDef>(), l => Me.Facts.Get("visited." + l.Id.Value) > 0);
+        }
     }
     IContentDb Db => session.World!.Context.Content;
     public string NoPages => "People you meet will ask for help. What they ask is kept here, so you can leave it and come back.";

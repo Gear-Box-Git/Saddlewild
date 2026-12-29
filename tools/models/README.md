@@ -21,6 +21,7 @@ It needs only Python 3.10 or later. Never edit the JSON by hand.
 | `quarryfolk.py` | the stone people of the Rustlands, Tuff, and Old Quarry, whose arms and back load are bone groups that can be hidden |
 | `canyon.py`, `rustlands_things.py` | the dust skitter and the fraught lizard; the note, rope and ledger that can be read |
 | `mother.py` | Mother Snapper; a boss may use a larger unit |
+| `tack.py` | saddles, barding and bells, fitted to each mount by its measurements (`Fit`) |
 | `whitehorn.py`, `antler.py` | the wolf, ice shard, frost archer and snow ogre, a note on a post and a brass plate; The Pale Antler |
 | `crab.py`, `drowned.py`, `seal.py`, `finback.py`, `caller.py`, `tidemaw.py` | the creatures of the Belltide Sea, and its boss |
 | `wildwood.py` | Fernreach's fraught stag and badger |
@@ -41,6 +42,11 @@ A new script is picked up by itself. End it with `MODELS = [(model, clips)]`, wi
 - No clip moves the root. `stride` is the distance one loop covers, and the game sets the pace from it so planted feet hold still.
 - `active` and `recover` mark the end of the wind-up and of the strike. The game stretches each phase to the simulation's times.
 - `mask`: `full` is the whole body, `upper` is above the hips, `auto` is the whole body standing and the upper body when moving or riding.
+
+## Breeds and tack
+- `breeds(m)` in each mount's file adds what a breed has of its own, in the group `breed.N`; its colours are in `data/mounts/breeds.json` and replace the palette by name.
+- `dress(m, Fit(...))` adds every piece of tack: `saddle.war`, `barding.copper`, `bell.first` and so on. `saddle.plain+trail` shows with either, `breed.0+3` for either breed, and `saddle`, `barding` or `bell` alone is shared by every piece of that kind. The game hides the groups that do not apply (`TackLooks`).
+- `settle` moves such parts a hair apart where two faces would lie in one plane.
 
 ## What the checks catch
 Stale files, faces that would flicker, loops that jump, planted feet that slip or float, feet under the ground, overhead blows that miss the ground, enemy wind-ups too short to read, and weapon boxes off the grid.

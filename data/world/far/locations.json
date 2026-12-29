@@ -1,3 +1,3 @@
 { "kind": "location", "items": [
-  {"id": "location.answering_shore", "nameKey": "location.answering_shore", "region": "FarReach", "kind": "Camp", "centre": [1670, 60], "flatRadius": 24, "minLevel": 20, "maxLevel": 20, "mountHint": null}
+  {"id": "location.answering_shore", "nameKey": "location.answering_shore", "region": "FarReach", "kind": "Camp", "centre": [1670, 60], "flatRadius": 24, "minLevel": 20, "maxLevel": 30, "mountHint": null}
 ] }

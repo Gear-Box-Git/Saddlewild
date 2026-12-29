@@ -27,7 +27,8 @@ public sealed record ForageDef(ContentId Id, ContentId Food, int Count) : Conten
 public sealed record PatchDef(ContentId Id, ContentId Forage, Vector2 Centre, int Count = 4, float Radius = 9) : Content.IContentDef;
 /// <summary>A place where wild mounts live, with their food growing nearby. They are only there while someone is near.</summary>
 /// <param name="Homes">One mount at each, in metres.</param>
-public sealed record WildDef(ContentId Id, ContentId Mount, int Level, IReadOnlyList<System.Numerics.Vector2> Homes, ContentId Forage, IReadOnlyList<System.Numerics.Vector2> Bushes) : Content.IContentDef;
+/// <param name="Breeds">The breed at each home, in the same order. Without it, the common one.</param>
+public sealed record WildDef(ContentId Id, ContentId Mount, int Level, IReadOnlyList<System.Numerics.Vector2> Homes, ContentId Forage, IReadOnlyList<System.Numerics.Vector2> Bushes, IReadOnlyList<int>? Breeds = null) : Content.IContentDef;
 
 /// <summary>How one kind of mount wins trust. Four parts, each a different test of keeping still.</summary>
 /// <param name="Seconds">How long each part takes before it comes to eat.</param>

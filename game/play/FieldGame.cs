@@ -61,6 +61,7 @@ public sealed partial class FieldGame : Node3D
         var card = new TrustCard { Hero = _hero, Hud = _hud, World = _world.Context }; layer.AddChild(card); layer.AddChild(_meter = new() { Hero = _hero }); AddChild(_taming = new() { World = _world.Context, Hero = _hero, Hud = _hud, Card = card, Sound = _sound, Cubes = _cubes, Views = _views }); var wings = new WingCard { Hero = _hero, Hud = _hud }; layer.AddChild(wings); AddChild(_flight = new() { World = _world.Context, Hero = _hero, Card = wings, Sound = _sound, Cubes = _cubes, Camera = _camera, Views = _views }); AddChild(_treasure = new() { World = _world, Hero = _hero, Sound = _sound, Cubes = _cubes });
         var beyond = new AfterCard { Hero = _hero, Camera = _camera }; layer.AddChild(beyond); AddChild(_after = new() { World = _world, Hero = _hero, Sound = _sound, Cubes = _cubes, Camera = _camera, Hud = _hud, Card = beyond, Fire = Campfire, Douse = (at, n) => { _campfires.Remove(at + Vector3.Up * .25f); n.QueueFree(); } });
         UiKit.Sound = id => _sound.Play(id); _friends = MeetFriends(); layer.AddChild(_menu = new() { Input = _input, Options = Options, Friends = _friends, Book = new GameBook(_session) });
+        MiniatureView.Prepare(_world.Terrain.Generator as Saddlewild.Sim.World.ReachGenerator ?? new(), _world.Terrain.Seed);
         _menu.Shown += Pause; _menu.Quit += () => GetTree().Quit(); _menu.Unstick += () => _session.Do(new Unstick()); Options.Changed += Option; Options.Announce();
         _sound.Caption += _hud.Caption;
         if (_story) OpenStory(layer);

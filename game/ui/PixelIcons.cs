@@ -91,6 +91,18 @@ public static class PixelIcons
         ["saddle"] = [".............", "..........m..", ".n.......mm..", ".nn.....nnm..", ".nnnnnnnnnn..", ".mnnnnnnnnm..", "..mnnnnnnm...", "...mnnnnm....", "...mnnnm.....", "....nnn......", ".....m.......", "....ggg......", "....g.g......"],
         ["barding"] = [".............", "..bbbbbbbbb..", ".bvvvvvvvvvb.", ".bvvvgggvvvb.", ".bvvvgggvvvb.", ".bvvvvgvvvvb.", ".bvvvvvvvvvb.", ".bvvb...bvvb.", ".bvvb...bvvb.", ".bvvb...bvvb.", ".bbbb...bbbb.", ".gg.g...g.gg.", "............."],
         ["tack"] = [".............", ".............", "..nn.....oo..", "..nnn...ooo..", "..nnnnnnooo..", ".nnnnnnnnnnn.", ".nnnnnnnnnnn.", "..nnnnnnnnn..", "...mm...mm...", "...m.....m...", "...g.....g...", "..ggg...ggg..", "............."],
+        ["tack.saddle.trail"] = ["..........g..", ".qq....oooo..", ".qqq...ozoo..", "..qnnnnoooo..", ".nnnnnnnnnn..", ".nnnnnnnnnn..", "..nnnnnnqqq..", "...nnnn.qgq..", "....qq..qqq..", "....qq.......", "....dd.......", "...d..d......", "...dddd......"],
+        ["tack.saddle.racing"] = [".............", ".b.........b.", ".bb.......bbc", "..bbbbbbbbbcc", ".bbbbbbbbb.c.", ".bcbbbcbb..cc", "..cbbbcb....c", "..cbbbcb.....", "...bbbb......", "....vv.......", "....ww.......", "...w..w......", "...wwww......"],
+        ["tack.saddle.war"] = ["..........mm.", "..........moo", "..........mm.", ".........sq..", "........mmsq.", ".m......mmsq.", ".mm....mmmsq.", ".mmmmmmmmmm..", "..mssmmmmm...", "..mssmmmm....", "....mm.......", "...s..s......", "...ssss......"],
+        ["tack.saddle.bell"] = ["......ggggggg", "......g.t.t.g", "......g.t.t.g", "......gttttgg", ".n....g.....g", ".nn...g.....g", ".nnnnnnnnnnng", "..ngnnnnngn..", "..gnnnnnng...", "...nnnnn.....", "....nn.......", "...g..g......", "...gggg......"],
+        ["tack.barding.quilt"] = [".............", "..bbbbbbbbb..", ".bvbvbvbvbvb.", ".bbvbvbvbvbb.", ".bvbvbvbvbvb.", ".bbvbvbvbvbb.", ".bvbvbvbvbvb.", ".bbvb...bvbb.", ".bvbb...bbvb.", ".bbvb...bvbb.", ".bbbb...bbbb.", ".c.c.....c.c.", "............."],
+        ["tack.barding.copper"] = [".............", "..ooooooooo..", ".ogzzzzzzzgo.", ".ozzzzzzzzzo.", ".onnnnnnnnno.", ".ogzzzzzzzgo.", ".ozzzzzzzzzo.", ".onnn...nnno.", ".ogzz...zzgo.", ".ozzz...zzzo.", ".onnn...nnno.", ".oooo...oooo.", "............."],
+        ["tack.barding.spiked"] = ["..w...w...w..", "..s...s...s..", ".ddddddddddd.", ".dvvvvvvvvvd.", "wsvvvvvvvvvsw", ".ddddddddddd.", ".dvvvvvvvvvd.", "wsvvv...vvvsw", ".dvvv...vvvd.", ".dddd...dddd.", ".dvvd...dvvd.", ".dddd...dddd.", "............."],
+        ["tack.barding.bell"] = [".............", "..yyyyyyyyy..", ".ygggggggggy.", ".yggnnnnnggy.", ".yggnyyynggy.", ".yggnnynnggy.", ".ygggnnngggy.", ".yggg...gggy.", ".yggg...gggy.", ".yyyy...yyyy.", ".y.y.....y.y.", ".g.g.....g.g.", "............."],
+        ["tack.bell.brass"] = [".............", "..mmmmmmmmm..", ".mm...m...mm.", ".m....m....m.", ".....ggg.....", "....gyggg....", "....gyggg....", "...gyggggg...", "...gyggggg...", "...gyggggg...", "..ggggggggg..", "......n......", "............."],
+        ["tack.bell.hunting"] = [".............", "..mmmmmmmmm..", ".mm...m...mm.", ".m....m....m.", ".cc..ooo..cc.", ".cc..ozo..cc.", ".cc..ozo..cc.", "..c.oozoo.c..", "..c.oozoo.c..", "....oozoo....", "...ooooooo...", "......q......", "......q......"],
+        ["tack.bell.silver"] = [".............", "mmmmmmmmmmmmm", ".m....m....m.", ".m....m....m.", ".s...sws...s.", "sws..sws..sws", "sws.sswss.sws", "ssssssssssssd", ".k..ssssd..k.", "....ssssd....", "...sssssss...", "......k......", "............."],
+        ["tack.bell.first"] = ["y...mmmmm...y", ".y....m....y.", "....ttttt....", "...ttwtttt...", "r..twttttt..r", "rr.twttttt.rr", "r.ttwtttttt.r", "r.twttttttt.r", "rrtwtttttttrr", "r.yyyyyyyyy.r", "r.....y.....r", "..y.......y..", ".y.........y."],
         ["bell_cap"] = [".............", "....ooooo....", "..ooowwooo...", ".ooooowooooo.", ".owwoooooowo.", "ooowoooowwooo", "ooooooooowooo", ".zzzzzzzzzzz.", ".....ccc.....", ".....ccc.....", ".....cccc....", "...eeeeeeee..", "............."],
         ["duskberry"] = [".............", "......ff.....", "...ff.f.ff...", "...fefffef...", "....fefef....", "..bbb.f.bbb..", ".bvvbb.bvvbb.", ".bvbbb.bvbbb.", ".bbbbbbbbbbb.", "..bbbbvvbbb..", "....bbvbbb...", ".....bbbb....", "............."],
         ["wild_barley"] = ["......y......", ".y....g....y.", ".g...ggg...g.", "ggg..gyg..ggg", "gyg..ggg..gyg", "ggg..gyg..ggg", "gyg..ggg..gyg", ".gg...n...gg.", "..n...n...n..", "..nn..n..nn..", "...nn.n.nn...", "....nnnnn....", ".....nnn....."],
@@ -106,17 +118,36 @@ public static class PixelIcons
         ["headbutt"] = [".............", "....w........", "...www....w..", "..wwsww..w...", ".wws.sww.....", ".ws...sw..gg.", ".ws.w.sw.gyyg", ".ww.wwsw.gyyg", "..w..ssw..gg.", ".....sww.....", "...sww...w...", "..........w..", "............."],
         ["cragram"] = [".ccc.....ccc.", "cc.cc...cc.cc", "c...sssss...c", "cc.sssssss.cc", ".ccssssssscc.", "...skssskss..", "...skssskss..", "...sssssss...", "...nnnnnnn...", "...nnkkknn...", "....nnnnn....", ".....nnn.....", "............."],
         ["pondback"] = [".............", "....eeeee....", "...eefeeee...", "..eeeeefeee..", ".efeeeeeeeet.", ".eeeefeeefett", ".eeeeeeeeeett", "ccccccccccctt", ".ccccccccc...", "..tt....tt...", "..tt....tt...", ".............", "............."],
+        ["map.town"] = [".............", "......o......", ".....ooo.....", "....ooooo....", "...ooooooo...", "..ooooooooo..", "...ccccccc...", "...cckccgc...", "...cckccgc...", "...cckcccc...", ".............", ".............", "............."],
+        ["map.camp"] = [".............", "......w......", ".....www.....", ".....owo.....", "....oowoo....", "....owkwo....", "...oowkwoo...", "...owkkkwo...", "..oowkkkwoo..", "..owkkkkkwo..", ".............", ".............", "............."],
+        ["map.dungeon"] = [".............", "...sssssss...", "..sssssssss..", "..ssdddddss..", "..sddkkkdds..", "..sdkkkkkds..", "..sdkkkkkds..", "..sdkktkkds..", "..sdkkkkkds..", "..sdkkkkkds..", ".sssssssssss.", ".............", "............."],
+        ["map.wreck"] = ["......n......", "......nww....", "......nwww...", "......nwwww..", "......nwwww..", "......n......", "..n...n...n..", "..nnnnnnnnn..", "..nqnnqnnqn..", "...nnnnnnn...", ".bb.bbb.bbb..", "..bbb.bbb.bb.", "............."],
+        ["map.ruin"] = [".............", "..ss.........", ".sssss.......", "..sds........", "..sds....ss..", "..sds...ssss.", "..sds....ds..", "..sds.ss.ds..", "..sds.sd.ds..", "..sds.sd.ds..", ".sssssssssss.", ".............", "............."],
+        ["map.race"] = [".............", "..n..........", "..nwwkkwwkk..", "..nwwkkwwkk..", "..nkkwwkkww..", "..nkkwwkkww..", "..nwwkkwwkk..", "..nwwkkwwkk..", "..n..........", "..n..........", "..n..........", "..n..........", "............."],
+        ["map.sight"] = [".............", "......g......", "......g......", ".....ggg.....", ".ggggggggggg.", "..ggggggggg..", "...ggggggg...", "...ggggggg...", "..ggggggggg..", "..ggg...ggg..", "..g.......g..", ".............", "............."],
         ["hushwing"] = [".b.........b.", ".bb.......bb.", ".bbbbbbbbbbb.", ".bwwwbbbwwwb.", ".bwkwwbwwkwb.", ".bwwwwgwwwwb.", ".bbwwgggwwbb.", ".bbbbwgwbbbb.", "..bbwwwwwbb..", "..bbbwwwbbb..", "...bbbbbbb...", "....g...g....", "............."],
     };
     static readonly Dictionary<string, Texture2D> Made = [];
     /// <summary>The picture for a content id, such as "skill.whirl" or "cube.copper"; a question mark until one is drawn.</summary>
     /// <summary>The picture for an id such as weapon.mace.third, gear.head.cap or potion.red.</summary>
-    public static string For(string id) { var p = id.Split('.'); foreach (string name in new[] { p[Math.Min(1, p.Length - 1)], p[^1], p[0] }) if (Art.ContainsKey(name)) return name; return "unknown"; }
-    public static Texture2D Get(string name)
+    public static string For(string id) { var p = id.Split('.'); foreach (string name in new[] { id, p[Math.Min(1, p.Length - 1)], p[^1], p[0] }) if (Art.ContainsKey(name)) return name; return "unknown"; }
+    /// <summary>The letters of each mount's picture that take a colour of its coat.</summary>
+    static readonly Dictionary<string, (char Ink, string Colour)[]> Coats = new()
     {
-        if (Made.TryGetValue(name, out var t)) return t;
-        var rows = Art[name]; var im = Image.CreateEmpty(13, 13, false, Image.Format.Rgba8);
-        for (int y = 0; y < rows.Length; y++) for (int x = 0; x < rows[y].Length && x < 13; x++) if (rows[y][x] != '.') im.SetPixel(x, y, Ink[rows[y][x]]);
-        return Made[name] = ImageTexture.CreateFromImage(im);
+        ["emberjack"] = [('o', "coat"), ('m', "ear"), ('w', "cream")], ["cragram"] = [('s', "face"), ('c', "horn"), ('n', "muzzle")],
+        ["pondback"] = [('e', "shell_mid"), ('f', "shell_dark"), ('c', "rim"), ('t', "skin")], ["hushwing"] = [('b', "coat"), ('w', "cream"), ('g', "beak")],
+    };
+    /// <summary>A mount's face in the colours of its breed.</summary>
+    public static string Of(Saddlewild.Sim.Mounts.MountKind kind, int breed)
+    {
+        string plain = kind.ToString().ToLowerInvariant(), name = $"{plain}.{breed}"; if (Made.ContainsKey(name)) return name; if (breed == 0 || Play.TackLooks.BreedOf("mount." + plain, breed) is not { Number: > 0 } b) return plain;
+        var ink = new Dictionary<char, Color>(Ink); foreach (var (c, from) in Coats[plain]) if (b.Colours.TryGetValue(from, out string? to)) ink[c] = new(to); Made[name] = Draw(Art[plain], ink); return name;
+    }
+    public static Texture2D Get(string name) => Made.TryGetValue(name, out var t) ? t : Made[name] = Draw(Art[name], Ink);
+    static ImageTexture Draw(string[] rows, Dictionary<char, Color> inks)
+    {
+        var im = Image.CreateEmpty(13, 13, false, Image.Format.Rgba8);
+        for (int y = 0; y < rows.Length; y++) for (int x = 0; x < rows[y].Length && x < 13; x++) if (rows[y][x] != '.') im.SetPixel(x, y, inks[rows[y][x]]);
+        return ImageTexture.CreateFromImage(im);
     }
 }

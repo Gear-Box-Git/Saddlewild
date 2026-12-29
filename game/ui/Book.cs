@@ -31,6 +31,8 @@ public interface IBook
     /// <summary>What the journal says when it has no pages.</summary>
     string NoPages { get; }
     string Text(string key);
+    BreedDef Breed(MountRecord m);
+    MapFacts Map { get; }
 }
 
 /// <summary>How an item is spoken of on the screens.</summary>
