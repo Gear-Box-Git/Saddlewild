@@ -18,6 +18,12 @@ public sealed record MountDef(ContentId Id, MountKind Kind, string NameKey, floa
     public bool Swims => SwimSpeed > RunSpeed;
 }
 
+/// <summary>One of the four breeds of a kind. It changes how a mount looks and where it lives, never what it can do, so nobody has to ride the one they like less.</summary>
+/// <param name="Number">0 to 3, as saved in MountRecord. 0 is the common breed, which the model's own colours show.</param>
+/// <param name="Region">Where a wild one lives. The map tells it.</param>
+/// <param name="Colours">Replaces the model's palette colours by name. The model's box group "breed.N" is its own shape.</param>
+public sealed record BreedDef(ContentId Id, MountKind Kind, byte Number, Content.Region Region, IReadOnlyDictionary<string, string> Colours) : Content.IContentDef { public string NameKey => Id.Value; public string AboutKey => Id.Value + ".about"; }
+
 /// <summary>Saved with the character.</summary>
 public sealed record MountRecord(Guid Id, MountKind Kind, byte Breed, string Name, int Level, long Xp, int Bond, IReadOnlyList<Guid> Tack);
 
@@ -41,15 +47,18 @@ public static class MountRules
     public static int HealthOf(Actors.Mount m) => (int)(Health(m.Level) * (1 + m.Gear.Health));
 
     /// <summary>A mount that nobody owns yet. The caller adds it to the world.</summary>
-    public static Actors.Mount Create(SimContext ctx, ContentId def, int level, Vector3 at, float yaw, string? tuning = null)
+    public static Actors.Mount Create(SimContext ctx, ContentId def, int level, Vector3 at, float yaw, string? tuning = null, int breed = 0)
     {
         var kind = ctx.Content.Get<MountDef>(def); int health = Health(level);
-        var m = new Actors.Mount { Id = ctx.NewId(), Def = def, Kind = kind, Tuning = ctx.Content.Get<Content.RideTuning>(new(tuning ?? "tuning.ride." + def.Value["mount.".Length..])), Level = level, HalfWidth = kind.BodyHalfWidth, Height = kind.BodyHeight, Health = health, MaxHealth = health, Wingbeats = kind.Wingbeats };
+        var m = new Actors.Mount { Id = ctx.NewId(), Def = def, Breed = (byte)breed, Kind = kind, Tuning = ctx.Content.Get<Content.RideTuning>(new(tuning ?? "tuning.ride." + def.Value["mount.".Length..])), Level = level, HalfWidth = kind.BodyHalfWidth, Height = kind.BodyHeight, Health = health, MaxHealth = health, Wingbeats = kind.Wingbeats };
         m.Place(at, yaw); m.Grounded = true; return m;
     }
 
     /// <summary>Null for a kind this version does not have.</summary>
     public static MountDef? DefOf(Content.IContentDb content, MountKind kind) { foreach (var d in content.All<MountDef>()) if (d.Kind == kind) return d; return null; }
+
+    /// <summary>The common breed for a number this version does not have.</summary>
+    public static BreedDef BreedOf(Content.IContentDb content, MountKind kind, int number) { BreedDef? common = null; foreach (var b in content.All<BreedDef>()) if (b.Kind == kind) { if (b.Number == number) return b; if (b.Number == 0) common = b; } return common!; }
 
     /// <summary>Drawn from the world's own random numbers, so the same play gives the same world.</summary>
     internal static Guid NewGuid(ref SimRandom r) { Span<byte> b = stackalloc byte[16]; BitConverter.TryWriteBytes(b, r.NextULong()); BitConverter.TryWriteBytes(b[8..], r.NextULong()); return new(b); }

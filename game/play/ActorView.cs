@@ -30,7 +30,7 @@ public sealed partial class ActorView : Node3D
     public static ActorView Create(Actor a, VoxelWorld land)
     {
         var v = new ActorView { Actor = a, _land = land, Name = $"actor{a.Id.Value}" };
-        v.Model = a is Mount beast ? TackLooks.Build(a.Def.Value, v._tack = beast.Wild is null ? beast.Look : null) : BoxModel.Create(a.Def.Value); v.Model.AutoAdvance = false; v.AddChild(v.Model);
+        v.Model = a is Mount beast ? TackLooks.Build(a.Def.Value, v._tack = beast.Wild is null ? beast.Look : null, beast.Breed) : BoxModel.Create(a.Def.Value); v.Model.AutoAdvance = false; v.AddChild(v.Model);
         if (a is Hero h) v.Arm(h.Class, h.Look);
         OffTheGround(v.Model); v._lastTickY = a.Feet.Y; return v;
     }
@@ -83,7 +83,7 @@ public sealed partial class ActorView : Node3D
     TackLook? _tack;
     public void Draw(float alpha, float delta)
     {
-        if (Actor is Mount { Wild: null } worn && !ReferenceEquals(worn.Look, _tack)) TackLooks.Put(Model, _tack = worn.Look);
+        if (Actor is Mount { Wild: null } worn && !ReferenceEquals(worn.Look, _tack)) TackLooks.Put(Model, _tack = worn.Look, worn.Breed);
         _lift *= MathF.Exp(-13 * delta);
         var p = Conv.View(Actor.PrevFeet).Lerp(Conv.View(Actor.Feet), alpha); if (Actor.PrevFeet == Actor.Feet) p = Conv.View(Actor.Feet);
         Feet = p + new Vector3(0, _lift, 0); Position = Feet;

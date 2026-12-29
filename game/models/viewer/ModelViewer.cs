@@ -7,7 +7,8 @@ namespace Saddlewild.Game.Models.Viewer;
 
 /// <summary>Draws models and clips to a picture, for checking art without playing. See tools/models/README.md.
 /// Each row after "--" is subject:clip:frames[:turn]. A subject is a class (warden, fletcher, stormhand, slipknife),
-/// emberjack, cragram, hushwing, wild, wild_cragram, a short name below, any model id such as enemy.snapper, or a class riding: warden@emberjack.
+/// a mount such as emberjack, emberjack/2 or emberjack/2/war/copper/first, a short name below, any model id such as enemy.snapper, or a class riding: warden@emberjack.
+/// Several subjects with commas between them stand side by side, one to a frame.
 /// With only "test" after "--" it checks every model and clip instead.</summary>
 public sealed partial class ModelViewer : Node3D
 {
@@ -28,7 +29,7 @@ public sealed partial class ModelViewer : Node3D
         var rows = args.Skip(1).DefaultIfEmpty("warden:idle:4").Select(a => a.Split(':')).ToArray();
         var size = GetViewport().GetVisibleRect().Size;
         int most = rows.Max(r => int.Parse(r[2]));
-        bool big = rows.Any(r => r[0].Contains("ember") || r[0].Contains("hush") || r[0].Contains("wild") || r[0].Contains("cragram"));
+        bool big = rows.Any(r => r[0].Contains("ember") || r[0].Contains("hush") || r[0].Contains("wild") || r[0].Contains("cragram") || r[0].Contains("pondback"));
         float cell = big ? 4.2f : 2.7f, high = big ? 3.4f : 2.6f; if (rows.Any(r => r[0] == "mother")) (cell, high) = (6.6f, 4.6f);
         var tilt = Basis.FromEuler(new Vector3(-.3f, 0, 0));
         for (int r = 0; r < rows.Length; r++)
@@ -42,7 +43,7 @@ public sealed partial class ModelViewer : Node3D
                 var stand = new Node3D { RotationDegrees = new(0, turn, 0) };
                 spot.AddChild(stand);
                 stand.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = cell * .38f, BottomRadius = cell * .38f, Height = .04f, Material = new StandardMaterial3D { AlbedoColor = new("93a94a"), Roughness = 1 } }, Position = new(0, -.02f, 0) });
-                Subject(stand, rows[r][0], rows[r][1], n == 1 ? 0 : i / (float)(n - 1));
+                var who = rows[r][0].Split(','); Subject(stand, who[i % who.Length], rows[r][1], n == 1 || who.Length > 1 ? 0 : i / (float)(n - 1));
             }
         }
         AddChild(new DirectionalLight3D { RotationDegrees = new(-42, -35, 0), LightEnergy = 1.35f, LightColor = new(1f, .94f, .82f) });
@@ -135,19 +136,20 @@ public sealed partial class ModelViewer : Node3D
         if (both.Length > 1) Act(m, both[1], at);
     }
 
-    static BoxModel Beast(string what) => what switch
+    /// <summary>emberjack/2 is its third breed; emberjack/2/war/copper/first wears those pieces, with - for none; emberjack/2/wild has no saddle.</summary>
+    static BoxModel Steed(string what)
+    {
+        var p = what.Split('/'); string Piece(int i, string slot) => p.Length > i && p[i] != "-" ? $"tack.{slot}.{p[i]}" : "";
+        return Play.TackLooks.Build("mount." + p[0], p.Length > 2 && p[2] == "wild" ? null : new(Piece(2, "saddle"), Piece(3, "barding"), Piece(4, "bell")), p.Length > 1 ? int.Parse(p[1]) : 0);
+    }
+
+    static BoxModel Beast(string what) => what.Split('/')[0] is "emberjack" or "cragram" or "pondback" or "hushwing" ? Steed(what) : what switch
     {
         "snapper" => BoxModel.Create("enemy.snapper"),
         "spitter" or "bruiser" => BoxModel.Create("enemy.snapper_" + what),
         "mother" => BoxModel.Create("enemy.mother_snapper"),
-        "pondback" => BoxModel.Create("mount.pondback"),
-        "cragram" => BoxModel.Create("mount.cragram"), "wild_cragram" => BoxModel.Create("mount.cragram", null, "tack", "barding", "bell"),
-        "hushwing" => BoxModel.Create("mount.hushwing"),
         "hare" or "boar" => BoxModel.Create("enemy.fraught_" + what),
         "bandit" => BoxModel.Create("enemy.reed_bandit"),
-        "wild" => BoxModel.Create("mount.emberjack", null, "tack", "barding", "bell"),
-        "clad" => BoxModel.Create("mount.emberjack"),
-        "emberjack" => BoxModel.Create("mount.emberjack", null, "barding", "bell"),
         _ => BoxModel.Create(what),
     };
 

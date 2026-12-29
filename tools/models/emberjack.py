@@ -1,5 +1,6 @@
 """The Emberjack: a coral fox-runner with dark socks and a huge white-tipped tail."""
 from boxkit import Clip, Model, cycle, wave
+from tack import EXTRA, Fit, dress
 
 FL, FR = ("fleg_l", "fshin_l", (-3.9, 0, -10), 1), ("fleg_r", "fshin_r", (3.9, 0, -10), 1)
 HL, HR = ("hleg_l", "hshin_l", (-3.9, 0, 10.5), -1), ("hleg_r", "hshin_r", (3.9, 0, 10.5), -1)
@@ -13,7 +14,8 @@ def emberjack():
     m = Model("mount.emberjack", palette=dict(
         coat="#e2603f", coat_dark="#c04a30", cream="#f6e6c8", sock="#5a1f33", eye="#1c1512", glint="#fff6e4", nose="#2a1a1c",
         ear="#7a2a3a", saddle="#5e2c1a", saddle_dark="#43200f", roll="#e08a2c", roll_dark="#b96a1c", buckle="#ffce4a", lid="#b34229",
-        barding="#4b63b8", barding_dark="#36498c", bell="#ffce4a"))
+        barding="#4b63b8", barding_dark="#36498c", bell="#ffce4a", **EXTRA))
+    m.glow = ["shine"]
     m.bone("body", None, 0, 17, 1)
     m.bone("rear", "body", 0, 18, 3)
     m.bone("neck", "body", 0, 19, -10)
@@ -89,6 +91,7 @@ def emberjack():
     m.pair("body", 7.1, 15.2, -1, .9, 2.4, 2.6, "saddle_dark", t)
     m.mid("body", 11.1, -1.2, 13.3, 12, 2.2, "saddle_dark", t)
     m.pair("body", 6.7, 17.6, -1.5, .9, 1.8, 2.8, "buckle", t)
+    t = "saddle.plain+trail"
     m.mid("rear", 22, 6.9, 13, 4.2, 4.4, "roll", t)
     m.pair("rear", 6.3, 22.4, 7.3, .6, 3.4, 3.6, "roll_dark", t)
     m.pair("rear", 3, 21.8, 6.7, 1.2, 4.7, 4.8, "saddle_dark", t)
@@ -106,9 +109,33 @@ def emberjack():
     m.mid("head", 30.4, -21.9, 3.2, 3.6, .8, "barding_dark", b)
     b = "bell"
     m.mid("neck", 19.4, -17.1, 9.9, 1.3, 10, "saddle_dark", b)
-    m.mid("neck", 16.6, -19.3, 3, 2.9, 2.4, "bell", b)
-    m.mid("neck", 15.9, -19.7, 3.8, .8, 3.2, "bell", b)
+    dress(m, Fit(panels=[("body", 6.4, 14.6, -12.9, .9, 7.4, 8.6), ("rear", 6.2, 15.4, 11.1, .9, 6.2, 2.7)], chest=("body", 14.2, -15.3, 9.6, 5.8), brow=("head", 34.4, -19.6, 7.4),
+                 flap=("body", 7.25, 14.6, 23, -3.4, 4), cantle=("body", 23.4, 7.8, 9), collar=("neck", 15.9, -18.1), pack=("rear", 22.2, 7.6)))
+    breeds(m)
     return m
+
+
+def breeds(m):
+    # Ashbrush: a deep ruff round the neck and a brush of dark hair down the back of it
+    g = "breed.1"
+    m.mid("neck", 15, -15.2, 12.4, 9.4, 3, "sock", g)
+    m.mid("neck", 14.2, -13.9, 10, 1, 3.6, "sock", g)
+    m.mid("neck", 24.3, -12.3, 4.6, 2, 5, "sock", g)
+    m.mid("body", 22.4, -10.6, 3.4, 1.4, 4, "sock", g)
+    # Dunfire: ears half as long again, and stripes over the hips
+    g = "breed.2"
+    m.pair("ear_{}", 3.2, 40.3, -14.9, 2.8, 3.6, 1.8, "coat", g)
+    m.pair("ear_{}", 3.6, 43.8, -14.7, 2, 1.9, 1.4, "ear", g)
+    for i, z in enumerate((3.4, 6, 8.6, 11.2)):
+        m.pair("rear", 5.95, 16.2 + i * .3, z, .6, 5, 1.2, "coat_dark", g)
+    # Frostember: thick cheeks, a tuft between the ears and long fur over the paws
+    g = "breed.3"
+    m.pair("head", 7.05, 21.6, -18.6, 1.7, 6.6, 6.4, "cream", g)
+    m.pair("head", 7.15, 20.2, -17.4, 1.2, 1.6, 4, "cream", g)
+    m.mid("head", 33.6, -15.8, 4.6, 1.8, 4, "cream", g)
+    m.mid("head", 35.3, -15, 2.4, 1.2, 2.6, "cream", g)
+    m.pair("fpaw_{}", 1.3, 1.9, -13.1, 5.4, 1.5, 5.4, "cream", g)
+    m.pair("hpaw_{}", 1.3, 1.9, 7.4, 5.4, 1.5, 5.4, "cream", g)
 
 
 def tail(up, u=0, sway=0, curl=8, lag=.12, bob=0):

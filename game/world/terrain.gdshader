@@ -1,4 +1,11 @@
 shader_type spatial;
+// Colours are written as they should look, and most renderers want them linear. Godot's OpenGL renderer, which stands in on a PC without Vulkan, adds up light
+// in the colours as they look instead, where the same light is brighter, so there they are only taken down a little.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+#define LINEAR(c) ((c) * 0.82)
+#else
+#define LINEAR(c) pow((c), vec3(2.2))
+#endif
 // One material for all land. The cube kind arrives in COLOR.r; tints and patches come from each cube's whole-number position,
 // so merged faces still look like single cubes and every chunk agrees with its neighbours.
 // Leaves between the lens and the hero open up, as dots rather than glass, so nothing needs sorting.
@@ -16,7 +23,7 @@ float patch_noise(vec2 p, uint salt) {
 	return mix(mix(cell(ivec3(c.x, 0, c.y), salt), cell(ivec3(c.x + 1, 0, c.y), salt), f.x),
 		mix(cell(ivec3(c.x, 0, c.y + 1), salt), cell(ivec3(c.x + 1, 0, c.y + 1), salt), f.x), f.y);
 }
-vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
+vec3 lin(vec3 c) { return LINEAR(c); }
 vec3 hex(int c) { return vec3(float((c >> 16) & 255), float((c >> 8) & 255), float(c & 255)) / 255.0; }
 
 void vertex() {

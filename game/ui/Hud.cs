@@ -105,12 +105,12 @@ public sealed partial class Hud : Control
         float skills = x - 12, raised = 40 + (x - 12) * k + 24 > size.X - 40 - 546 * k ? 126 * k : 0; DrawSetTransform(new(size.X - 40 - 546 * k, size.Y - 36 - 94 * k - raised), 0, Vector2.One * k);
         if (Hero.Stable.Count > 1) Say(_bold, new(6, -12), $"{Input.Label(Buttons.SwapPrev)}  {Input.Label(Buttons.SwapNext)}   Change mount", 19, new(White, .85f));
         x = 0; int used = 0, kinds = 0;
-        foreach (var r in Hero.Stable) { bool on = r.Id == Hero.Companion?.Record; kinds |= 1 << (int)r.Kind; used++; if (on) Active(Hero.Companion!, x); else Slot(r.Kind, x, true); x += on ? 262 : 98; }
+        foreach (var r in Hero.Stable) { bool on = r.Id == Hero.Companion?.Record; kinds |= 1 << (int)r.Kind; used++; if (on) Active(Hero.Companion!, x); else Slot(r.Kind, x, true, r.Breed); x += on ? 262 : 98; }
         foreach (var kind in Enum.GetValues<MountKind>()) if (used < MountRules.StableSize && (kinds & 1 << (int)kind) == 0) { Slot(kind, x, false); x += 98; used++; }
-        void Slot(MountKind what, float at, bool have) { Panel(new(at, 3, 88, 88), new Color(Indigo, have ? 1 : .72f)); Icon(what.ToString().ToLowerInvariant(), new(at + 16, 18, 56, 56), have ? 1 : .25f); }
+        void Slot(MountKind what, float at, bool have, int breed = 0) { Panel(new(at, 3, 88, 88), new Color(Indigo, have ? 1 : .72f)); Icon(PixelIcons.Of(what, breed), new(at + 16, 18, 56, 56), have ? 1 : .25f); }
         void Active(Mount pal, float at)
         {
-            Panel(new(at, 0, 252, 94), Indigo, ride ? Gold : null, 16, 5); Icon(pal.Kind.Kind.ToString().ToLowerInvariant(), new(at + 16, 18, 58, 58)); Say(_bold, new(at + 90, 44), pal.State switch { MountState.Retreated => $"Resting {MathF.Ceiling(pal.RetreatLeft)}", MountState.Waiting => "Waiting", _ => pal.Kind.Kind.ToString() }, 25, pal.State is MountState.Retreated or MountState.Waiting ? Gold : White);
+            Panel(new(at, 0, 252, 94), Indigo, ride ? Gold : null, 16, 5); Icon(PixelIcons.Of(pal.Kind.Kind, pal.Breed), new(at + 16, 18, 58, 58)); Say(_bold, new(at + 90, 44), pal.State switch { MountState.Retreated => $"Resting {MathF.Ceiling(pal.RetreatLeft)}", MountState.Waiting => "Waiting", _ => pal.Kind.Kind.ToString() }, 25, pal.State is MountState.Retreated or MountState.Waiting ? Gold : White);
             if (pal.Health < pal.MaxHealth) Bar(new(at + 90, 78, 150, 6), (float)pal.Health / pal.MaxHealth, Red);
             bool low = pal.Meter < pal.Tuning.ChargeCost; Bar(new(at + 90, 58, 150, 16), pal.Meter, low ? Gold : Teal); for (int i = 1; i * pal.Tuning.ChargeCost < 1; i++) DrawRect(new(at + 90 + 150 * i * pal.Tuning.ChargeCost, 58, 2, 16), Indigo); if (low) Warn(new(at + 240, 66));
         }

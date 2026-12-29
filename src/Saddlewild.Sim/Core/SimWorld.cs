@@ -13,6 +13,7 @@ public sealed class SimWorld
 {
     readonly ISimSystem[] _systems; readonly HeroSystem _heroes;
     readonly List<PackSpawn> _packs = []; readonly TamingSystem _taming;
+    public TamingSystem Taming => _taming;
     public SimContext Context { get; }
     public VoxelWorld Terrain { get; }
     /// <summary>Time of day and weather.</summary>
@@ -70,7 +71,7 @@ public sealed class SimWorld
     /// <summary>A wild mount that roams around a place and can be tamed.</summary>
     /// <summary>Every place in data/mounts where wild mounts live.</summary>
     public void AddWildFromData() => _taming.AddFromData(OnGround);
-    public Mount AddWild(string mount, float x, float z, int level) => _taming.AddHome(Context, mount, OnGround(x, z), level);
+    public Mount AddWild(string mount, float x, float z, int level, int breed = 0) => _taming.AddHome(Context, mount, OnGround(x, z), level, breed: breed);
     /// <summary>A mount caught in a snare. Its guards must be beaten before it can be freed.</summary>
     public Mount AddRescue(string mount, float x, float z, int level, params string[] guards) => _taming.AddHome(Context, mount, OnGround(x, z), level, true, guards.Length == 0 ? 0 : AddPack(x, z, level, guards));
     /// <summary>A bush that gives mount food, by its forage id.</summary>

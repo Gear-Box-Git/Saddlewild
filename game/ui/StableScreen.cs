@@ -22,7 +22,7 @@ public sealed partial class StableScreen : Screen
     public static BoxModel Beast(IBook book, MountRecord? r)
     {
         if (r is null || book.Kind(r) is not { } def) return TackLooks.Build("mount.emberjack", TackLook.Plain); string Of(string slot) => book.Worn(r, slot)?.Def.Value ?? "";
-        return TackLooks.Build(def.Id.Value, new(Of(TackSlots.Saddle), Of(TackSlots.Barding), Of(TackSlots.Bell)));
+        return TackLooks.Build(def.Id.Value, new(Of(TackSlots.Saddle), Of(TackSlots.Barding), Of(TackSlots.Bell)), r.Breed);
     }
 
     public override void Build()
@@ -39,7 +39,7 @@ public sealed partial class StableScreen : Screen
 
     Card Stall(MountRecord m, float wide, float tall)
     {
-        var c = new Card(new(wide, tall), null, 12); var words = UiKit.Column(2); words.Alignment = BoxContainer.AlignmentMode.Center; c.Body.AddChild(words);
+        var c = new Card(new(wide, tall), null, 12); var words = UiKit.Column(2); words.Alignment = BoxContainer.AlignmentMode.Center; var line = UiKit.Row(14); if (UiKit.Scale <= 1.1f) line.AddChild(UiKit.Icon(PixelIcons.Of(m.Kind, m.Breed), 62)); line.AddChild(words.Wide()); c.Body.AddChild(line);
         words.AddChild(Short(MountCare.NameOf(m), 24)); words.AddChild(Short(m.Id == Book.WithMe ? UiKit.Scale > 1.1f ? "With you" : $"Level {m.Level}, with you" : $"Level {m.Level}", 19, m.Id == Book.WithMe ? UiKit.Gold : UiKit.Soft)); words.AddChild(Hearts(m, 26));
         c.Chosen += () => { if (_at != m.Id || _view != View.Care) { _at = _last = m.Id; _view = View.Care; Fill(); } _act = ""; }; c.Pressed += () => { if (m.Id == Book.WithMe) _firstAct?.GrabFocus(); else Try(new ChooseMount(m.Id), "mount.up"); }; return _cards[m.Id] = c;
     }
@@ -72,14 +72,14 @@ public sealed partial class StableScreen : Screen
     void Care(MountRecord m)
     {
         var def = Book.Kind(m); var (gear, armour) = Book.GearOf(m); bool here = m.Id == Book.WithMe; int hearts = MountCare.Hearts(m.Bond);
-        _side.AddChild(UiKit.Say(MountCare.NameOf(m), 32, UiKit.Gold, true, true)); _side.AddChild(UiKit.Say($"{m.Kind}, level {m.Level}", 20, UiKit.Soft)); _side.AddChild(new Meter { CustomMinimumSize = new(0, 12), Colour = UiKit.Red, Share = MountCare.Along(m.Bond) });
+        _side.AddChild(UiKit.Say(MountCare.NameOf(m), 32, UiKit.Gold, true, true)); _side.AddChild(UiKit.Say($"{Book.Text(Book.Breed(m).NameKey)} {m.Kind}, level {m.Level}", 20, UiKit.Soft, true, true)); _side.AddChild(UiKit.Say(Book.Text(Book.Breed(m).AboutKey), 18, UiKit.Soft, false, true)); _side.AddChild(new Meter { CustomMinimumSize = new(0, 12), Colour = UiKit.Red, Share = MountCare.Along(m.Bond) });
         _side.AddChild(UiKit.Say(hearts >= MountCare.MostHearts ? "It would follow you anywhere" : "Ride it, fight beside it and feed it to win the next heart", 18, UiKit.Soft, true, true));
         var good = new List<string>(); void Add(string perk, float v) { if (v > 0) good.Add($"{Book.Text("perk." + perk).Replace(' ', '\u00a0')}\u00a0+{v * 100:0.#}%"); } Add("speed", gear.Speed); Add("breath", gear.Breath); Add("rush", gear.Rush); Add("bite", gear.Bite); Add("health", gear.Health); if (armour >= .5f) good.Add($"{Book.Text("perk.armour")}\u00a0+{armour:0}");
         if (good.Count > 0) _side.AddChild(UiKit.Say(string.Join("   ", good), 18, UiKit.Teal, true, true));
         if (!here) Act("ride", "Bring this one along", () => Try(new ChooseMount(m.Id), "mount.up"));
         foreach (string slot in TackSlots.All)
         {
-            string s = slot; var i = Book.Worn(m, slot); Act(slot, i is null ? slot == TackSlots.Saddle ? "Plain saddle" : $"No {Book.Text("tack." + slot).ToLowerInvariant()}" : ItemFace.Of(Book, i).Name, () => { Sound("ui.accept"); _slot = s; _view = View.Tack; Fill(); _firstAct?.GrabFocus(); }, i is null ? "Choose one" : Said(i), i is null ? null : ItemLooks.Of(i.Rarity), slot);
+            string s = slot; var i = Book.Worn(m, slot); Act(slot, i is null ? slot == TackSlots.Saddle ? "Plain saddle" : $"No {Book.Text("tack." + slot).ToLowerInvariant()}" : ItemFace.Of(Book, i).Name, () => { Sound("ui.accept"); _slot = s; _view = View.Tack; Fill(); _firstAct?.GrabFocus(); }, i is null ? "Choose one" : Said(i), i is null ? null : ItemLooks.Of(i.Rarity), i is null ? slot : PixelIcons.For(i.Def.Value));
         }
         if (def is not null) { int have = Book.Items.Count(def.Food); Act("feed", $"Feed it {Book.Text(Food(def)).ToLowerInvariant()}", () => Try(new FeedMount(m.Id), "ui.loot"), have == 0 ? "You have none" : $"You have {have}", null, PixelIcons.For(def.Food.Value)); }
         Act("name", "Give it a name", () => { Sound("ui.accept"); _view = View.Name; Fill(); _firstAct?.GrabFocus(); });

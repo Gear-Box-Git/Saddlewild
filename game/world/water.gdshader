@@ -1,5 +1,12 @@
 shader_type spatial;
 render_mode shadows_disabled, cull_disabled;
+// Colours are written as they should look, and most renderers want them linear. Godot's OpenGL renderer, which stands in on a PC without Vulkan, adds up light
+// in the colours as they look instead, where the same light is brighter, so there they are only taken down a little.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+#define LINEAR(c) ((c) * 0.82)
+#else
+#define LINEAR(c) pow((c), vec3(2.2))
+#endif
 uniform sampler2D depth_image : hint_depth_texture, filter_nearest;
 // Rings spreading from whatever moves in the water: x, z, how wide, how white.
 uniform vec4 rings[24];
@@ -27,7 +34,7 @@ void fragment() {
 		float away = length(VERTEX), up = clamp(dot(normalize(VERTEX), (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz), 0.0, 1.0);
 		vec2 q = floor(world_at.xz * 2.0 + vec2(sin(TIME * 0.6 + world_at.z * 0.4), cos(TIME * 0.5 + world_at.x * 0.3)) * 1.5);
 		float light = 0.5 + 0.5 * sin(TIME * 1.1 + hash(q) * 6.28);
-		vec3 low = pow(vec3(0.13, 0.51, 0.57), vec3(2.2)), high = pow(vec3(0.62, 0.95, 0.90), vec3(2.2));
+		vec3 low = LINEAR(vec3(0.13, 0.51, 0.57)), high = LINEAR(vec3(0.62, 0.95, 0.90));
 		vec3 c = mix(low, high, smoothstep(0.2, 0.95, up)) * (0.92 + 0.16 * light * (1.0 - smoothstep(10.0, 40.0, away)));
 		c = mix(c, vec3(0.9, 1.0, 0.97), ripple(world_at.xz, away) * 0.5);
 		ALBEDO = vec3(0.0); EMISSION = c * daylight; ALPHA = 1.0; ROUGHNESS = 1.0; SPECULAR = 0.0;
@@ -44,7 +51,7 @@ void fragment() {
 		float fleck = step(0.985, hash(floor(p))) * step(beat, 0.45);
 		fleck *= 1.0 - smoothstep(50.0, 170.0, length(VERTEX));       // too fine to draw cleanly far off
 		float shore = step(depth, 0.035) * (1.0 - smoothstep(60.0, 200.0, length(VERTEX)));
-		vec3 deep = pow(vec3(0.184, 0.702, 0.722), vec3(2.2)), shallow = pow(vec3(0.40, 0.83, 0.79), vec3(2.2));
+		vec3 deep = LINEAR(vec3(0.184, 0.702, 0.722)), shallow = LINEAR(vec3(0.40, 0.83, 0.79));
 		ALBEDO = mix(mix(shallow, deep, depth), vec3(0.95, 0.97, 0.92), max(max(fleck, shore), ripple(world_at.xz, length(VERTEX))) * 0.9);
 		ALPHA = mix(0.6, 0.93, depth);
 		ROUGHNESS = 0.35; SPECULAR = 0.25;
