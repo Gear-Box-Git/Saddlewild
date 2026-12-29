@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Saddlewild.Game.Models;
 using Saddlewild.Sim.Actors;
+using Saddlewild.Sim.After;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
 using Saddlewild.Sim.Core;
@@ -42,7 +43,7 @@ public sealed class GameBook(ISession session) : IBook
     IContentDb Db => session.World!.Context.Content;
     public string NoPages => "People you meet will ask for help. What they ask is kept here, so you can leave it and come back.";
     /// <summary>Quests under way, done, or on offer. Steps still to come are not told.</summary>
-    public IReadOnlyList<JournalPage> Pages => PagesOf(Db, Me.Facts, Me.Tracked);
+    public IReadOnlyList<JournalPage> Pages => [.. PagesOf(Db, Me.Facts, Me.Tracked), .. RecordsOf(Db, Me.Facts)];
     public static IReadOnlyList<JournalPage> PagesOf(IContentDb db, IFactStore facts, string pinned)
     {
         var all = new List<JournalPage>(); string? following = QuestLog.Tracked(db, facts, pinned)?.Def.Id.Value;
@@ -60,6 +61,24 @@ public sealed class GameBook(ISession session) : IBook
                 }
             all.Add(new(d.Id.Value, Words.Of(db, d.NameKey), about, d.Main, d.Level, v.State switch { QuestState.Offered => PageState.Offered, QuestState.Active => PageState.Active, _ => PageState.Done }, d.Id.Value == following, steps, d.RewardXp));
         }
+        return all;
+    }
+    /// <summary>Medals, tolls and leagues. A race or a bell not yet found is only hinted at, and a page with nothing on it is left out.</summary>
+    public static IReadOnlyList<JournalPage> RecordsOf(IContentDb db, IFactStore f)
+    {
+        var all = new List<JournalPage>(); string W(string k) => Words.Of(db, k); string At(ContentId l) => W(db.Get<LocationDef>(l).NameKey);
+        void Page(string id, string title, string about, List<JournalStep> steps) => all.Add(new("record." + id, title, about, false, 0, PageState.Record, false, steps, 0));
+        var races = new List<JournalStep>(); int medals = 0;
+        foreach (var r in db.All<RaceDef>())
+        {
+            var medal = (Medal)f.Get(r.MedalFact); if (medal > 0) medals++; bool found = f.Get("visited." + r.Start.Value) > 0;
+            races.Add(new(!found ? $"Somewhere in {W("region." + db.Get<LocationDef>(r.Start).Region.ToString().ToLowerInvariant())}, a race you have not found" : AfterStory.BestOf(f, r.BestFact) is { } b ? $"{W(r.NameKey)}: {(medal == 0 ? "no medal yet" : medal.ToString().ToLowerInvariant())}, {AfterCard.Clock(b / 100f)}" : $"{W(r.NameKey)}, made for a {r.Mount}. Not ridden yet", medal == Medal.Gold, found, 0, 0));
+        }
+        if (races.Any(r => r.Now)) Page("races", "Mount races", "Banners by the road mark the start. Ride up and call the race. Gold also leaves a treasure, once.", races);
+        var tolls = new List<JournalStep>(); foreach (var r in db.All<ReplayDef>()) if (f.Get(r.NeedsFact) > 0) { int deep = f.Get(r.TollFact); tolls.Add(new($"{At(r.Location)}: {(deep == 0 ? "not rung yet" : $"toll {deep} of {ReplaySystem.MostTolls}, best {AfterCard.Clock((AfterStory.BestOf(f, r.BestFact) ?? 0) / 100f, false)}")}", deep >= ReplaySystem.MostTolls, true, 0, 0)); }
+        if (tolls.Count > 0) Page("tolls", "Bells that remember", "Where you have beaten a place, a small bell stands outside it. Ring it, and everyone in there comes back, stronger with every toll.", tolls);
+        if (f.Get("visited.location.answering_shore") > 0) Page("far", "The Far Reach", "East over the causeway. Ring the old bells, hold out until they are answered, and follow the light.", [Count("Bells answered", "far.bells"), Count("Hoards opened", "far.hoards"), Count("Echoes laid to rest", "far.echoes"), Count("Furthest league", "far.league")]);
+        JournalStep Count(string what, string fact) => new($"{what}: {f.Get(fact)}", false, true, 0, 0);
         return all;
     }
     /// <summary>Shown at once. The rules take the same order at the next tick, and save it.</summary>

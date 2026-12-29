@@ -58,9 +58,15 @@ public sealed partial class ScreenShots : Node
             new("bellringer", "The silent bell", "Odile Marrow has not rung the evening bell for nine days. Someone in Marrow Ford must have seen her go.", true, 2, PageState.Active, _tracked == "bellringer", [new("Ask about Odile in Marrow Ford", true, false, 1, 1), new("Search her tower", false, true, 0, 1)], 220),
             new("pinkstripes", "Pink stripes in the barley", "Snappers have moved into the lower field, and the harvest cannot wait.", false, 3, PageState.Active, _tracked == "pinkstripes", [new("Drive off snappers in the lower field", false, true, 5, 8)], 90),
             new("ferry", "The ferry rope", "", false, 1, PageState.Done, false, [new("Bring rope to the ferry", true, false, 1, 1)], 40),
+            .. GameBook.RecordsOf(_db, Records()),
         ];
+        Saddlewild.Sim.Quests.FactBook Records()
+        {
+            var f = new Saddlewild.Sim.Quests.FactBook(); foreach (var r in _db.All<Saddlewild.Sim.After.ReplayDef>()) f.Add(r.NeedsFact, 1); f.Add("replay.snapper_hollow.toll", 4); f.Add("replay.snapper_hollow.best", 1_000_000 - 34200); f.Add("visited.location.answering_shore", 1); f.Add("far.bells", 17); f.Add("far.league", 9);
+            f.Add("visited.location.haywain_start", 1); f.Add("visited.location.canyon_run", 1); f.Add("race.haywain_downs.medal", 3); f.Add("race.haywain_downs.best", 1_000_000 - 6420); return f;
+        }
     }
-    static readonly string[] All = ["Class", "Stable", "Skills", "Smithy", "Craft", "Bag", "Journal", "Friends", "Trade", "Settings", "Menu"]; string _folder = ""; readonly Queue<string> _left = []; ScreenHost? _host; ClassStart? _start; string _now = ""; int _wait; PlayerInput _input = null!; CanvasLayer _layer = null!; bool _test;
+    static readonly string[] All = ["Class", "Stable", "Skills", "Smithy", "Craft", "Bag", "Journal", "Friends", "Trade", "Toll", "Settings", "Menu"]; string _folder = ""; readonly Queue<string> _left = []; ScreenHost? _host; ClassStart? _start; string _now = ""; int _wait; PlayerInput _input = null!; CanvasLayer _layer = null!; bool _test;
 
     public override void _Ready()
     {
@@ -72,7 +78,7 @@ public sealed partial class ScreenShots : Node
     {
         var loose = b.Items.Bag.Where(i => !b.Items.IsWorn(i.Uid)).ToList(); return new(0, new(1), new(8), 3, [.. loose.Take(1).Select(i => i with { Count = 1 })], [.. loose.Skip(1).Take(2).Select(i => i with { Uid = Guid.NewGuid() })], false, true);
     }
-    ScreenHost Host(HeroClass kind) { var h = new ScreenHost { Input = _input, Options = new(false), Book = new SampleBook(kind), Friends = Sample() }; h.Friends.Table = SampleTable(h.Book); h.Friends.TradingWith = "Wren"; _layer.AddChild(h); return h; }
+    ScreenHost Host(HeroClass kind) { var h = new ScreenHost { Input = _input, Options = new(false), Book = new SampleBook(kind), Friends = Sample() }; h.Friends.Table = SampleTable(h.Book); h.Friends.TradingWith = "Wren"; h.Toll = new("Snapper Hollow", 5, 4, 34200, 8, n => 23 + n, _ => { }); _layer.AddChild(h); return h; }
     void Next()
     {
         _host?.QueueFree(); _start?.QueueFree(); (_host, _start, _wait) = (null, null, 0); if (!_left.TryDequeue(out string? n)) { GetTree().Quit(); return; } _now = n;

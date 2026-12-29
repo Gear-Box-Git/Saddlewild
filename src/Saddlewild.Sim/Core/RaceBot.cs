@@ -18,7 +18,7 @@ public sealed class RaceBot(SimWorld world, Hero hero, RaceDef race)
     {
         _tick++; uint t = world.Context.Tick; if (hero.Riding is not { } m) return new(t, _tick % 40 == 0 ? Buttons.Whistle : 0, default, CameraYaw, 0);
         if (!_called) return new(t, _tick % 30 == 0 ? Buttons.Interact : 0, default, CameraYaw, 0);
-        if (t < _go) return new(t, 0, default, CameraYaw, 0);
+        if (t < _go || _gate >= _course.Gates.Count - 1) return new(t, 0, default, CameraYaw, 0);
         // The furthest point of the line it has come near, but never past a gate it has not been through.
         var line = _course.Line; int i = 0; while (i < line.Count - 1 && _course.Along[i] < _along) i++; float limit = _course.GateAlong[_gate + 1];
         for (int k = i; k < line.Count && _course.Along[k] < _along + 25 && _course.Along[k] <= limit; k++) if (Angles.Flat(line[k] - m.Feet).Length() < 6) _along = MathF.Max(_along, _course.Along[k]);

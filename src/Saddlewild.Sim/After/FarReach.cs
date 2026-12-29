@@ -25,7 +25,7 @@ public sealed class FarReach(SimWorld world) : ISimSystem
     public const int FirstPack = 1_000_000, BaseLevel = 19, Waves = 3; public const float BellReach = 4, ChestReach = 2.4f;
     /// <summary>Where the fire of an answered bell burns, from its middle.</summary>
     public static readonly Vector2 Fire = new(4.6f, 7.2f);
-    const int Roaming = 3; const float Wake = 115, Sleep = 190, Again = 300, WaveWait = 40, Leave = 75;
+    const int Roaming = 3; const float Wake = 115, Sleep = 190, Again = 300, WaveWait = 28, Leave = 75;
     static readonly float[] Worth = [8, 5, 6];
 
     sealed class Group { public Vector3 At; public int Id, Turn; public float Empty; public bool Out, Beaten, Nowhere; }
@@ -136,7 +136,7 @@ public sealed class FarReach(SimWorld world) : ISimSystem
     {
         var from = KinOf(s.Site.Kin); if (strong && from.Where(p => p.Members.Any(Elite)).ToList() is { Count: > 0 } led) from = led;
         var pick = from[Dice(s, salt) % from.Count].Members; var all = pick.ToList(); var plain = pick.Where(m => !Elite(m)).ToList(); if (plain.Count == 0) plain = all;
-        int most = Math.Clamp(3 + extra + s.Site.League / 5, 3, 8); for (int i = 0; all.Count < Math.Min(most, 4 + s.Site.League / 5); i++) all.Add(plain[i % plain.Count]);
+        int most = Math.Clamp(4 + extra + s.Site.League / 4, 4, 9); for (int i = 0; all.Count < Math.Min(most, 4 + extra + s.Site.League / 4); i++) all.Add(plain[i % plain.Count]);
         return all.Count > most ? all[..most] : all;
     }
     bool Elite(string id) => world.Context.Content.Get<EnemyDef>(new(id)).Rank == EnemyRank.Elite;

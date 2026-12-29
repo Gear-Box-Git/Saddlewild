@@ -24,6 +24,7 @@ public sealed partial class AfterShow : Node3D
     static readonly Color[] Gold = [new("ffce4a"), new("fff1b8"), new("ffffff")], Teal = [new("80e5da"), new("d8fff6"), new("ffffff")], Copper = [new("e79a58"), new("c8743c"), new("ffce4a")];
     public required SimWorld World; public required Hero Hero; public required SoundBank Sound; public required CubeEffects Cubes; public required ChaseCamera Camera; public required Hud Hud; public required AfterCard Card; public required Func<Vector3, Node3D> Fire; public required Action<Vector3, Node3D> Douse;
     public AfterView View { get; } = new();
+    public bool Racing => _racing is not null;
     IContentDb Db => World.Context.Content;
     string Said(string key) => Words.Of(Db, key);
     float _look, _time;
@@ -159,7 +160,7 @@ public sealed partial class AfterShow : Node3D
                     AddChild(b.Name = Tag("", 52, Metal[0])); b.Name.Position = at + Vector3.Up * 3.5f;
                 }
                 else if (far > Seen + 30 && b.Model is not null) { b.Model.QueueFree(); b.Name!.QueueFree(); (b.Model, b.Name) = (null, null); }
-                if (b.Name is { } n) { n.Visible = far < 12; int deep = Hero.Facts.Get(b.Def.TollFact); n.Text = !Hero.Facts.Has(b.Def.NeedsFact) ? "It keeps quiet, for now" : deep > 0 ? $"Rung {deep} deep" : "It remembers"; }
+                if (b.Name is { } n) { n.Visible = far < 12 && !Ringing(b.Def.Id); int deep = Hero.Facts.Get(b.Def.TollFact); n.Text = !Hero.Facts.Has(b.Def.NeedsFact) ? "It keeps quiet, for now" : deep > 0 ? $"Rung {deep} deep" : "It remembers"; }
             }
             if (b.Model is not { } m) continue; if (MathF.Abs(b.Swing) + MathF.Abs(b.Speed) > .004f) { b.Speed += (-b.Swing * 22 - b.Speed * .9f) * delta; b.Swing += b.Speed * delta; m.Skeleton!.SetBonePoseRotation(m.Skeleton.FindBone("bell"), new(Vector3.Right, b.Swing)); }
         }

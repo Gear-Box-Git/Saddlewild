@@ -132,4 +132,9 @@ public class AfterTests
         var (_, back) = Story.Create(Saddlewild.Sim.Save.CharacterSave.Fresh("a", HeroClass.Warden) with { Level = 22, Place = Saddlewild.Sim.Save.HeroSave.PlaceOf(h, world.Id) }, world); Assert.True(Vector3.Distance(at, back.Feet) < 1.5f, $"woke at {back.Feet}");
     }
     [Fact] public void EveryEchoIsABossThatStandsOnItsOwnFeet() => Assert.All(Db.All<EchoDef>(), e => { var foe = Db.Get<EnemyDef>(e.Enemy); Assert.Equal(EnemyRank.Boss, foe.Rank); Assert.False(foe.Swims); });
+    /// <summary>One level out there takes about an hour, so that twenty to thirty is ten to fourteen.</summary>
+    [Fact] public void ALevelInTheFarReachTakesAboutAnHour()
+    {
+        var t = Saddlewild.Sim.Balance.Beyond.Play(HeroClass.Warden, 1, new(), 20, 23, 8); Assert.Equal(23, t.Level); Assert.InRange(t.Hours / 3, 0.6f, 1.4f); Assert.True(t.Bells >= 5 && t.Hoards >= 3, $"{t}"); Assert.InRange(t.Falls, 0, t.Fights / 10);
+    }
 }
