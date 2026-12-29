@@ -8,7 +8,7 @@ public static class Formulas
     public const int MaxWeaponCubes = 32;
 
     /// <summary>Tuned: the brief starts from a power of 1.5. With that, measured play reached level 5 in half an hour and level 20 in ten, not in 1 and 15 to 20.</summary>
-    public static int XpToNext(int level) => level >= LevelCap ? 0 : (int)Math.Round(100 * Math.Pow(level, 1.75));
+    public static int XpToNext(int level) => level >= LevelCap ? 0 : (int)Math.Round(100 * Math.Pow(level, 1.8));
     public static int EnemyXp(int level) => 8 + 4 * level;
     public static int PlayerHealth(int level) => (int)Math.Round(100 * Math.Pow(1.10, level - 1));
     public static double WeaponPower(int level) => 10 * Math.Pow(1.12, level - 1);

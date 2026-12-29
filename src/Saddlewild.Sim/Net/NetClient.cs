@@ -446,6 +446,7 @@ public sealed class NetClient : ISession
     {
         if (e is PartBroken b && ctx.Find(b.Enemy) is Enemy limb) limb.Broken = b.Part < 0 ? (byte)0 : (byte)(limb.Broken | 1 << b.Part);
         if (e is Items.WeaponChanged k && ctx.Find(k.Hero) is Hero other && other != Me) other.Look = new(k.Weapon, k.Cubes);
+        if (e is Mounts.TackChanged t && ctx.Find(t.Mount) is Mount worn) worn.Look = t.Look;
         Pass(ctx, e);
     }
     static void Pass(SimContext ctx, ISimEvent e) { var about = EventCodec.Subject(e); if (about == EntityId.None || e is Spat || ctx.Find(about) is not null) ctx.Events.Add(e); }

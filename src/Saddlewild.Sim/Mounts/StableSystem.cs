@@ -21,8 +21,61 @@ public sealed class StableSystem(MountKits kits) : ISimSystem
 
     public void Step(SimContext ctx)
     {
+        foreach (var (h, c) in ctx.Commands) if (c is MountOrder o && (o is ChooseMount && _again.TryGetValue(h.Id, out uint soon) && ctx.Tick < soon ? "one at a time" : Do(ctx, h, o)) is { } no) ctx.Events.Add(new Refused(ctx.Tick, h.Id, no));
         for (int i = ctx.Actors.Count - 1; i >= 0; i--) if (ctx.Actors[i] is Hero { Swap: not 0 } h) { int way = h.Swap; h.Swap = 0; Next(ctx, h, way); }
+        Together(ctx);
+        foreach (var a in ctx.Actors)
+        {
+            if (a is not Mount { Owner: { } keeper } m) continue; if ((ctx.Tick + m.Id.Value) % 15 == 0) MountCare.Refresh(keeper, m);
+            // An order given while the world was paused is told here too.
+            if (m.LookTold is { } was && !ReferenceEquals(was, m.Look)) ctx.Events.Add(new TackChanged(ctx.Tick, m.Id, m.Look)); m.LookTold = m.Look;
+        }
         foreach (var a in ctx.Actors) if (a is Hero o && !(_told.TryGetValue(o.Id, out var was) && Same(was, o.Stable))) { var now = _told[o.Id] = [.. o.Stable]; ctx.Events.Add(new StableTold(ctx.Tick, o.Id, now)); }
+    }
+
+    readonly Dictionary<EntityId, float> _ridden = []; readonly Dictionary<Guid, uint> _hungry = [];
+    /// <summary>Bond grows by riding, a point for every hundred metres, and by fights won side by side.</summary>
+    void Together(SimContext ctx)
+    {
+        for (int n = 0, all = ctx.Events.Count; n < all; n++)
+        {
+            if (CalmSystem.Settled(ctx, ctx.Events[n]) is not { } e) continue;
+            foreach (var a in ctx.Actors) if (a is Hero { Alive: true, Companion: { State: not MountState.Retreated } m } h && Vector3.Distance(m.Feet, e.Feet) < 30 && MountCare.IndexOf(h, m.Record) is var i and >= 0) MountCare.AddBond(ctx, h, i, e.Kind.Rank switch { Content.EnemyRank.Boss => 30, Content.EnemyRank.Elite => 8, _ => 2 });
+        }
+        foreach (var a in ctx.Actors)
+        {
+            if (a is not Hero { Riding: { } m } h) continue;
+            float far = _ridden.GetValueOrDefault(h.Id) + Vector3.Distance(m.Feet, m.PrevFeet); if (far >= 100) { far -= 100; if (MountCare.IndexOf(h, m.Record) is var i and >= 0) MountCare.AddBond(ctx, h, i, 1); }
+            _ridden[h.Id] = MathF.Min(far, 100);
+        }
+    }
+
+    /// <summary>Does what a player asks with one of their mounts. Returns why not, or null when done.</summary>
+    public string? Do(SimContext ctx, Hero h, MountOrder order)
+    {
+        if (!h.Alive) return "not while you are down"; if (MountCare.WhyNot(h, order) is { } no) return no;
+        int at = MountCare.IndexOf(h, order.Mount); var r = h.Stable[at]; var here = h.Companion is { } c && c.Record == r.Id ? c : null;
+        switch (order)
+        {
+            case ChooseMount: { string? why = ChangeTo(ctx, h, r); if (why is null) _again[h.Id] = ctx.Tick + (uint)(Pause * SimConst.TicksPerSecond); return why; }
+            case NameMount o: h.Stable[at] = r with { Name = MountCare.Clean(o.Name) }; return null;
+            case FeedMount:
+                if (_hungry.TryGetValue(r.Id, out uint until) && ctx.Tick < until) return "it is full for now"; if (MountRules.DefOf(ctx.Content, r.Kind) is not { } def) return "made by a newer version of the game";
+                if (!Pantry.Take(h, def.Food)) return "you have none of its food";
+                _hungry[r.Id] = ctx.Tick + (uint)(MountCare.FedFor * SimConst.TicksPerSecond); MountCare.AddBond(ctx, h, at, MountCare.FeedBond); if (here is null) return null;
+                if (here.State != MountState.Retreated) here.Health = here.MaxHealth; here.Meter = 1; ctx.Events.Add(new MountFed(ctx.Tick, h.Id, here.Id)); return null;
+            case PutOnTack o:
+                {
+                    var slot = h.Items!.Def(h.Items.Find(o.Item)!)!.Tack!; var old = MountCare.Worn(h, r, slot)?.Uid;
+                    for (int i = 0; i < h.Stable.Count; i++) if (h.Stable[i].Tack.Contains(o.Item)) h.Stable[i] = h.Stable[i] with { Tack = [.. h.Stable[i].Tack.Where(t => t != o.Item)] };
+                    h.Stable[at] = r with { Tack = [.. r.Tack.Where(t => t != old), o.Item] }; break;
+                }
+            case TakeOffTack o: h.Stable[at] = r with { Tack = [.. r.Tack.Where(t => t != o.Item)] }; break;
+            case ReleaseMount:
+                if (here is not null && ChangeTo(ctx, h, h.Stable[at == 0 ? 1 : 0]) is { } stuck) return stuck;
+                h.Stable.RemoveAt(at); _away.Remove(r.Id); return null;
+        }
+        if (h.Companion is { } m) MountCare.Refresh(h, m); return null;
     }
 
     static bool Same(MountRecord[] a, List<MountRecord> b) { if (a.Length != b.Count) return false; for (int i = 0; i < a.Length; i++) if (!ReferenceEquals(a[i], b[i])) return false; return true; }
@@ -66,7 +119,7 @@ public sealed class StableSystem(MountKits kits) : ISimSystem
         if (riding || lift)
         {
             if (Room(ctx, m, from.Feet) is not { } at) return "no room for that mount here";
-            m.Place(at, from.Yaw); m.Velocity = from.Velocity; m.Speed = MathF.Min(Angles.Flat(from.Velocity).Length(), m.Kind.RunSpeed); m.Grounded = from.Grounded; m.InWater = from.InWater;
+            m.Place(at, from.Yaw); m.Velocity = from.Velocity; m.Speed = MathF.Min(Angles.Flat(from.Velocity).Length(), m.RunSpeed); m.Grounded = from.Grounded; m.InWater = from.InWater;
         }
         if (!from.Grounded && old is { Kind.Wingbeats: > 0 }) m.Wingbeats = Math.Min(m.Wingbeats, old.Wingbeats);             // two owls do not climb twice as high
         if (old is not null) { Put(ctx, old); m.State = old.State == MountState.Returning ? MountState.Returning : MountState.Following; }
@@ -86,7 +139,7 @@ public sealed class StableSystem(MountKits kits) : ISimSystem
 
     Mount Make(SimContext ctx, Hero h, MountRecord to, Vector3 at, float yaw)
     {
-        var m = MountRules.Create(ctx, MountRules.DefOf(ctx.Content, to.Kind)!.Id, h.Level, at, yaw); m.Owner = h; m.Record = to.Id; if (!_away.TryGetValue(to.Id, out var a)) return m;
+        var m = MountRules.Create(ctx, MountRules.DefOf(ctx.Content, to.Kind)!.Id, to.Level, at, yaw); m.Owner = h; m.Record = to.Id; MountCare.Refresh(h, m); m.MaxHealth = m.Health = MountRules.HealthOf(m); if (!_away.TryGetValue(to.Id, out var a)) return m;
         // Time in the stable heals and gives breath back as time outside would.
         float gone = (ctx.Tick - a.Since) * SimConst.Dt; if (a.RetreatLeft > 0) return m;
         m.Health = Math.Clamp((int)(m.MaxHealth * ((float)a.Health / a.MaxHealth + gone / 15)), 1, m.MaxHealth); m.Meter = MathF.Min(1, a.Meter + gone / m.Tuning.MeterRefill); return m;

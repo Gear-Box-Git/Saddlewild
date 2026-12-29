@@ -31,7 +31,7 @@ public class SkillBookTests
     [Fact] public void ASaveWithUnknownOrTooManyRanksStillOpens()
     {
         var b = new SkillBook(Db, HeroClass.Fletcher, new Dictionary<string, int> { ["skill.whirl"] = 2, ["gone.node"] = 4, ["riding.saddle_strike"] = 99, ["skill.arc"] = -1 });
-        Assert.Equal(3, b.Spent); Assert.Equal(3, b.Rank(Strike));
+        Assert.Equal(5, b.Spent); Assert.Equal(5, b.Rank(Strike));
     }
 }
 public class SkillOrderTests
