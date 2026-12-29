@@ -110,16 +110,18 @@ public sealed partial class BoxModel : Node3D
         foreach (var p in _props) p.SetFlash(amount);
     }
 
-    /// <summary>Dissolves the model and whatever it holds: 0 is solid, 1 is gone.</summary>
-    public void SetFade(float amount)
-    {
-        _mesh.SetInstanceShaderParameter("fade", amount);
-        _cubes?.SetInstanceShaderParameter("fade", amount);
-        foreach (var p in _props) p.SetFade(amount);
-    }
-
     public override void _Process(double delta) { if (AutoAdvance) Animator?.Advance((float)delta); }
 
+    /// <summary>0 is solid, 1 is gone. Only a model that is fading pays for it.</summary>
+    public void SetFade(float amount)
+    {
+        if (amount == _fade) return;
+        _fade = amount; foreach (var m in (ReadOnlySpan<MeshInstance3D?>)[_mesh, _cubes]) if (m is not null) { m.MaterialOverride = amount > 0 ? Faded : Material; if (amount > 0) m.SetInstanceShaderParameter("fade", amount); }
+        foreach (var p in _props) p.SetFade(amount);
+    }
+    float _fade;
+    static ShaderMaterial? _faded;
+    static ShaderMaterial Faded => _faded ??= new ShaderMaterial { Shader = new Shader { Code = Material.Shader.Code.Replace("shader_type spatial;", "shader_type spatial;\n#define FADED", StringComparison.Ordinal) } };
     static ShaderMaterial Material => _material ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://models/box_model.gdshader") };
 
     static ArrayMesh BuildMesh(ModelData d, IReadOnlyDictionary<string, Color>? colours, string[] hide)

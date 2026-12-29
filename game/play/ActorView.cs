@@ -55,8 +55,17 @@ public sealed partial class ActorView : Node3D
         _wasGrounded = Actor.Grounded;
     }
 
+    /// <summary>Thins out a mount that stands in front of the lens or between it and the hero.</summary>
+    public void KeepClearOf(Vector3 lens, Vector3 hero, float delta)
+    {
+        var middle = Feet + Vector3.Up * 1.1f; var line = hero - lens; float along = Mathf.Clamp((middle - lens).Dot(line) / MathF.Max(.01f, line.LengthSquared()), 0, 1);
+        float off = middle.DistanceTo(lens + line * along), want = along > .85f ? 0 : Mathf.Clamp((1.9f - off) / .8f, 0, 1) * .8f;
+        _thin = Mathf.MoveToward(_thin, want, delta * 5); Model.SetFade(MathF.Max(_faded, MathF.Round(_thin * 16) / 16));
+    }
+    float _thin;
+
     public void Flash(float amount = 1) => _flash = amount;
-    float _faded; public void Fade(float amount) { if (amount == _faded) return; _faded = amount; Model.SetFade(amount); }
+    float _faded; public void Fade(float amount) { if (amount == _faded) return; _faded = amount; Model.SetFade(MathF.Max(amount, MathF.Round(_thin * 16) / 16)); }
     public void Freeze(float seconds) => _freeze = MathF.Max(_freeze, seconds);
 
     public void SitOn(ActorView? mount)

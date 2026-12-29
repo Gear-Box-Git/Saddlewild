@@ -175,7 +175,7 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
                 ctx.Events.Add(new ActionStarted(ctx.Tick, m.Id, _bite.Id, _bite.Windup)); return;
             }
         }
-        else { goal = o.Feet; float gap = Angles.Flat(goal - m.Feet).Length(); speed = gap > 9 ? 12 : gap > 5 ? 6.5f : 3; arrive = m.Speed > 0.5f ? 3 : 4.5f; }
+        else (goal, speed, arrive) = Heel(m, o);
 
         var to = Angles.Flat(goal - m.Feet); float far = to.Length();
         if (far > arrive)
@@ -188,6 +188,16 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
         else { m.Speed = 0; Turn(m, m.Yaw, 0, 40); flat = Angles.Approach(flat, Vector3.Zero, 30 * Dt); }
         Move(ctx, m, flat, far > arrive + 2);
         if (m.StuckFor > 1.2f || far > 60) { BringClose(ctx, m, o, 14); }
+    }
+
+    /// <summary>Where to keep company: beside the hero, never between them and their player's view. Standing still, it only stirs to get out of the way.</summary>
+    static (Vector3 Goal, float Speed, float Arrive) Heel(Mount m, Hero o)
+    {
+        var ahead = Angles.Forward(o.AimYaw); var right = new Vector3(-ahead.Z, 0, ahead.X); var from = Angles.Flat(m.Feet - o.Feet);
+        float gap = from.Length(), across = Vector3.Dot(from, right), front = Vector3.Dot(from, ahead), pace = Angles.Flat(o.Velocity).Length(); bool inView = front is < 0.5f and > -8 && MathF.Abs(across) < 2;
+        if (pace < 0.5f && !inView) return (o.Feet, gap > 9 ? 12 : gap > 5 ? 6.5f : 3, m.Speed > 0.5f ? 3 : 4.5f);
+        var goal = o.Feet + right * (across < 0 ? -3 : 3) + ahead * (front < -3 ? 0 : 1); float far = Angles.Flat(goal - m.Feet).Length();
+        return (goal, far > 7 ? 12 : far > 1.5f ? MathF.Max(5, pace + 2) : MathF.Max(2, pace), 0.6f);
     }
 
     static void Move(SimContext ctx, Mount m, Vector3 flat, bool trying = false)

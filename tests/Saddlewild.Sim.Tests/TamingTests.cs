@@ -82,6 +82,17 @@ public class MountStateTests
     static void Run(SimWorld w, Hero h, float seconds, Buttons held = 0, Action<ISimEvent>? see = null)
     { for (int i = 0; i < seconds * 60; i++) { h.Input = new(w.Context.Tick, held, default, 0, 0); w.Step(); if (see is not null) foreach (var e in w.Events) see(e); } }
 
+    /// <summary>The camera stands behind the hero, so a companion must not.</summary>
+    [Theory] [InlineData(0f)] [InlineData(1.6f)] [InlineData(-2.4f)]
+    public void AFollowingMountKeepsOutOfThePicture(float turn)
+    {
+        var (w, h, m) = FirstField.Create(packs: false); int blocking = 0, ticks = 0; float far = 0; float yaw = 0;
+        void Walk(float seconds, bool judge) { for (int i = 0; i < seconds * 60; i++) { var way = Angles.Forward(yaw); h.Input = new(0, 0, new(way.X, way.Z), yaw, 0); w.Step(); if (!judge) continue; ticks++; var d = m.Feet - h.Feet; float front = Vector3.Dot(d, way), across = MathF.Abs(d.X * way.Z - d.Z * way.X); if (front is < -0.5f and > -6 && across < 1.2f) blocking++; far = MathF.Max(far, d.Length()); } }
+        Walk(3, false); yaw = turn; Walk(8, true); Assert.True(blocking < ticks * 0.1f, $"in the way for {blocking} of {ticks} ticks"); Assert.True(far < 9, $"{far} m away");
+        m.Place(h.Feet - Angles.Forward(yaw) * 3, yaw); for (int i = 0; i < 120; i++) { h.Input = new(0, 0, default, yaw, 0); w.Step(); } var rest = m.Feet - h.Feet; Assert.True(MathF.Abs(rest.X * Angles.Forward(yaw).Z - rest.Z * Angles.Forward(yaw).X) > 1.5f, "still behind a hero who stands");
+        var still = m.Feet; for (int i = 0; i < 120; i++) { h.Input = new(0, 0, default, yaw, 0); w.Step(); } Assert.True(Vector3.Distance(still, m.Feet) < 1, "it fidgets");
+    }
+
     [Fact] public void ABeatenMountRunsClearRestsAndComesBackWell()
     {
         var (w, h, m) = FirstField.Create(packs: false); var foe = w.AddEnemy("enemy.snapper", 9, w.OnGround(0, -40)); var combat = new CombatResolver();
