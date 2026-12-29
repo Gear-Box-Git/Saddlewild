@@ -5,15 +5,15 @@ Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays th
 **Everyday gear** means one level behind, Fine or Rare, with cubes filling the weapon by level 9. **Best** means Bellforged with 32 copper cubes, or saddle gold for riders.
 
 ## Fights, everyday gear, levels 1 to 30
-| | Aim | On foot | Emberjack | Hushwing | Cragram |
-|---|---|---|---|---|---|
-| Ordinary creature, alone | 3-6 s | 3.6-5.5 s | 2.2-4.5 s | 3.5-4.8 s | 3.6-5.9 s |
-| Elite, alone | 20-30 s | 21-31 s | 20-27 s | 20-26 s | 19-27 s |
-| Mother Snapper, hero of her level | 3-6 min | 3.3-5.9 min | 3.2-4.8 min | 3.1-4.8 min | 3.2-4.8 min |
+| | Aim | On foot | Emberjack | Hushwing | Cragram | Pondback |
+|---|---|---|---|---|---|---|
+| Ordinary creature, alone | 3-6 s | 3.6-5.5 s | 2.2-4.5 s | 3.5-4.8 s | 3.6-5.9 s | 3.2-5.2 s |
+| Elite, alone | 20-30 s | 21-31 s | 20-27 s | 20-26 s | 19-27 s | 20-31 s |
+| Mother Snapper, hero of her level | 3-6 min | 3.3-5.9 min | 3.2-4.8 min | 3.1-4.8 min | 3.2-4.8 min | 3.2-5.2 min |
 
 - A charge is meant to nearly finish a lone creature, so riders fall below 3 seconds there. The meter pays for it.
 - With the best gear an ordinary creature lasts 2.6-3.9 s on foot and an elite 14-25 s.
-- All four mounts exist, so this is all 16 class and mount pairs, plus the 4 classes on foot.
+- All four mounts exist, so this is all 16 class and mount pairs, plus the 4 classes on foot. Careful scripted heroes win at least three in four of their boss fights, and most pairs win all of them. A Fletcher of level 7 does worst.
 - Each class has two paths from level 10. `Fighter.Path` picks one, and `fights` prints them side by side: they end the same fight within a fifth of each other.
 - Mother Snapper is the only boss. Her figures at other levels come from placing her there.
 
@@ -22,7 +22,7 @@ A scripted player finishes all of Marrow Ford in 25 to 33 minutes. A person read
 
 | | Aim | Now |
 |---|---|---|
-| Level 5 | 1 hour | 51-60 minutes, 12 runs |
+| Level 5 | 1 hour | 49-59 minutes, 12 runs |
 | Level 20 | 15-20 hours | 16-17 hours, projected |
 
 One run swings by half an hour on luck alone, and anything new on the map changes the luck, so judge by a dozen runs, not one.
