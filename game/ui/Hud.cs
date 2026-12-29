@@ -66,7 +66,7 @@ public sealed partial class Hud : Control
     public override void _Draw()
     {
         TextureFilter = TextureFilterEnum.Nearest; float k = TextScale; var size = Size;
-        Target(); Numbers(); Foes();
+        Target(); Numbers(); Foes(); Friends();
         if (_hurt > 0) { var c = new Color(Red, _hurt * .28f); float e = 90 * _hurt; DrawRect(new(0, 0, size.X, e * .5f), c); DrawRect(new(0, size.Y - e * .5f, size.X, e * .5f), c); DrawRect(new(0, 0, e * .5f, size.Y), c); DrawRect(new(size.X - e * .5f, 0, e * .5f, size.Y), c); }
 
         DrawSetTransform(new(40, 36), 0, Vector2.One * k);
@@ -91,7 +91,8 @@ public sealed partial class Hud : Control
         DrawSetTransform(new(size.X - 40 - 546 * k, size.Y - 36 - 94 * k), 0, Vector2.One * k);
         if (Hero.Companion is { } pal)
         {
-            Panel(new(0, 0, 252, 94), Indigo, ride ? Gold : null, 16, 5); Icon("emberjack", new(16, 18, 58, 58)); Say(_bold, new(90, 44), "Emberjack", 25, White);
+            Panel(new(0, 0, 252, 94), Indigo, ride ? Gold : null, 16, 5); Icon("emberjack", new(16, 18, 58, 58)); Say(_bold, new(90, 44), pal.State switch { MountState.Retreated => $"Resting {MathF.Ceiling(pal.RetreatLeft)}", MountState.Waiting => "Waiting", _ => "Emberjack" }, 25, pal.State is MountState.Retreated or MountState.Waiting ? Gold : White);
+            if (pal.Health < pal.MaxHealth) Bar(new(90, 78, 150, 6), (float)pal.Health / pal.MaxHealth, Red);
             bool low = pal.Meter < pal.Tuning.ChargeCost; Bar(new(90, 58, 150, 16), pal.Meter, low ? Gold : Teal); for (int i = 1; i * pal.Tuning.ChargeCost < 1; i++) DrawRect(new(90 + 150 * i * pal.Tuning.ChargeCost, 58, 2, 16), Indigo);
         }
         x = 262; foreach (var other in (ReadOnlySpan<string>)["cragram", "pondback", "hushwing"]) { Panel(new(x, 3, 88, 88), new Color(Indigo, .72f)); Icon(other, new(x + 16, 18, 56, 56), .4f); x += 98; }
@@ -145,6 +146,17 @@ public sealed partial class Hud : Control
         var middle = Conv.View(e.PrevFeet) + new Vector3(0, e.Height / 2, 0); if (Camera.IsPositionBehind(middle)) return;
         var at = Camera.UnprojectPosition(middle); float r = MathF.Max(16, Camera.UnprojectPosition(middle + Camera.GlobalBasis.X * MathF.Max(e.HalfWidth, e.Height / 2) * 1.35f).DistanceTo(at)), l = r * .45f;
         for (int i = 0; i < 4; i++) { var s = new Vector2(i % 2 * 2 - 1, i / 2 * 2 - 1); var c = at + s * r; foreach (var (w, col) in new[] { (7f, Indigo), (3.5f, Gold) }) { DrawLine(c, c - new Vector2(s.X * l, 0), col, w); DrawLine(c, c - new Vector2(0, s.Y * l), col, w); } }
+    }
+
+    /// <summary>A name and health over each friend, from any distance, so you can find each other.</summary>
+    void Friends()
+    {
+        foreach (var a in World.Context.Actors)
+        {
+            if (a is not Hero h || h == Hero) continue;
+            var at = Conv.View(h.Feet) + new Vector3(0, h.Riding is null ? 2.3f : 3.4f, 0); if (Camera.IsPositionBehind(at)) continue; var p = Camera.UnprojectPosition(at);
+            Outline(_bold, new(p.X - 150, p.Y - 10), h.Name, (int)(24 * TextScale), White, 8, 300, 1); Panel(new(p.X - 39, p.Y - 4, 78, 15), Indigo, null, 5, 2); Bar(new(p.X - 35, p.Y, 70, 7), (float)h.Health / Math.Max(1, h.MaxHealth), Teal);
+        }
     }
 
     void Foes()

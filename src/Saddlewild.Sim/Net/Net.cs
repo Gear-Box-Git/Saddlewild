@@ -34,7 +34,7 @@ public interface ITransport : IDisposable
 [Flags]
 public enum ActorFlags : ushort
 {
-    None = 0, Grounded = 1, InWater = 2, Staggered = 4, Reeling = 8, Tumbling = 16, Leaping = 32, Dodging = 64, Charging = 128, ChargeWindup = 256, Rallied = 512, Skidding = 1024, Hidden = 2048, Hawk = 4096, Raining = 8192,
+    None = 0, Grounded = 1, InWater = 2, Staggered = 4, Reeling = 8, Tumbling = 16, Leaping = 32, Dodging = 64, Charging = 128, ChargeWindup = 256, Rallied = 512, Skidding = 1024, Wild = 2048, Hidden = 4096, Hawk = 8192, Raining = 16384,
 }
 /// <param name="ActionIndex">0 for none; otherwise one more than the place in the sorted action list, or in the creature's own attacks.</param>
 /// <param name="RidingOn">A hero's mount, or the hero a creature is after.</param>
@@ -44,6 +44,9 @@ public readonly record struct ActorState(EntityId Id, ContentId Def, Vector3 Fee
     public ActorFlags Flags { get; init; }
     public byte Mood { get; init; }
     public byte Level { get; init; }
+    /// <summary>Wild mounts only: trust in fiftieths of a part, and what it is doing. RidingOn is then whoever is winning it.</summary>
+    public byte Trust { get; init; }
+    public byte WildMood { get; init; }
 }
 public sealed record Snapshot(uint Tick, uint LastInputTick, IReadOnlyList<ActorState> Actors);
 
@@ -79,6 +82,6 @@ public interface ISession : IDisposable
     float Rate { get; }
     int PingMs { get; }
     void Step(in InputFrame input);
-    /// <summary>Asks to be put back on safe ground.</summary>
-    void Unstick();
+    /// <summary>Sends a choice to whoever runs the world, and returns its number. It has been handled once Me.LastCommand reaches that.</summary>
+    uint Do(IHeroCommand command);
 }

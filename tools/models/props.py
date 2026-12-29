@@ -1,0 +1,51 @@
+"""Things that stand in the world: the pepper bush, the snare, and the food held out to an animal."""
+from boxkit import Model
+
+
+def pepper(m, x, y, z, big=False):
+    s = 2 if big else 1.4
+    m.box("root", x - s / 2, y, z - s / 2, s, s * 1.5, s, "pepper")
+    m.box("root", x - s / 2 + .2, y - s * .6, z - s / 2 + .2, s - .4, s * .6, s - .4, "tip")
+    m.box("root", x - s / 4, y + s * 1.5, z - s / 4, s / 2, s * .4, s / 2, "stalk")
+
+
+def ember_pepper():
+    """In the hand."""
+    m = Model("food.ember_pepper", palette=dict(pepper="#ff6a2b", tip="#ffce4a", stalk="#3f8f3a"))
+    m.bone("root", None, 0, 0, 0)
+    pepper(m, 0, 0, 0, big=True)
+    return m
+
+
+def pepper_bush():
+    m = Model("forage.ember_pepper", unit=.075, palette=dict(leaf="#4f9a3c", leaf_dark="#38762f", wood="#62391f", pepper="#ff6a2b", tip="#ffce4a", stalk="#2f6e2a"))
+    m.bone("root", None, 0, 0, 0)
+    b = lambda *a: m.box("root", *a)
+    b(-1, 0, -1, 2, 4, 2, "wood")
+    b(-7, 3, -6, 14, 6, 12, "leaf_dark")
+    b(-5.5, 9, -5, 11, 4, 9.5, "leaf")
+    b(-3, 13, -3, 6, 2.5, 6, "leaf")
+    b(-9, 4.5, -3, 2, 4, 6, "leaf")
+    b(7, 4, -2.5, 2, 4, 6, "leaf")
+    for x, y, z in ((-4, 5, -7), (1.5, 6.5, -7), (5, 4.4, -7), (-3, 5, 7), (3.6, 6, 7), (-10, 5.4, 0), (10, 5.8, 1), (-2, 9.8, -6), (3.4, 10, 5.6)):
+        pepper(m, x, y, z)
+    return m
+
+
+def snare():
+    """Stakes and rope round a caught animal; open in the middle so the animal shows."""
+    m = Model("prop.snare", palette=dict(stake="#7a4a28", cut="#c79a63", rope="#e3cf9a", rope_dark="#b79c62"))
+    m.bone("root", None, 0, 0, 0)
+    b = lambda *a: m.box("root", *a)
+    for x, z in ((-20, -20), (17, -20), (-20, 17), (17, 17)):
+        b(x, -4, z, 3, 26, 3, "stake")
+        b(x + .5, 22, z + .5, 2, 2, 2, "cut")
+    for y, c in ((8, "rope"), (16, "rope_dark")):
+        b(-17, y, -19.2, 34, 1.4, 1.4, c)
+        b(-17, y, 17.8, 34, 1.4, 1.4, c)
+        b(-19.2, y, -17, 1.4, 1.4, 34, c)
+        b(17.8, y, -17, 1.4, 1.4, 34, c)
+    return m
+
+
+ALL = [ember_pepper, pepper_bush, snare]

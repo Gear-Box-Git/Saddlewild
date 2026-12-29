@@ -21,6 +21,7 @@ public sealed partial class HeroSystem : ISimSystem
 
     public void Step(SimContext ctx)
     {
+        foreach (var (h, c) in ctx.Commands) if (c is Unstick && h.Alive) Rescue(ctx, h, "stuck", h.Campfire);
         for (int i = 0; i < ctx.Actors.Count; i++) if (ctx.Actors[i] is Hero h) { ctx.Lag?.Enter(ctx, h); StepHero(ctx, h); ctx.Lag?.Leave(ctx, h); }
         for (int i = ctx.Projectiles.Count - 1; i >= 0; i--) if (ctx.Projectiles[i] is { ByHero: true } p && ctx.Find(p.From) is null) ctx.Projectiles.RemoveAt(i);      // the shooter has left
     }
@@ -28,7 +29,7 @@ public sealed partial class HeroSystem : ISimSystem
     void StepHero(SimContext ctx, Hero h)
     {
         var held = h.Input.Held; var pressed = held & ~h.Previous; h.Previous = held;
-        h.AimYaw = h.Input.AimYaw;
+        h.AimYaw = h.Input.AimYaw; h.Interact = h.Alive && (pressed & Buttons.Interact) != 0;
         Tick(ref h.BufferLeft); Tick(ref h.DodgeWait); Tick(ref h.RallyLeft); Tick(ref h.StaggerLeft); Tick(ref h.SafeLeft); Tick(ref h.WantsMount); Tick(ref h.ComboLeft); Tick(ref h.HiddenLeft); Tick(ref h.HawkLeft); Tick(ref h.RainLeft);
         if (h.RushLeft > 0 && (h.RushLeft -= Dt) <= 0) { h.RushLeft = 0; if (h.Riding is null) h.Velocity = Angles.Flat(h.Velocity) * 0.15f + new Vector3(0, h.Velocity.Y, 0); }
         for (int i = 0; i < 4; i++) Tick(ref h.Cooldowns[i]);
@@ -206,9 +207,10 @@ public sealed partial class HeroSystem : ISimSystem
         var m = h.Companion;
         ctx.Events.Add(new MountCalled(ctx.Tick, h.Id, m is not null));
         if (m is null) return;
+        if (m.State == MountState.Retreated) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "your mount is resting")); return; }
         h.WantsMount = 6; m.State = MountState.Returning; m.RunOn = 0;
         var gap = Angles.Flat(m.Feet - h.Feet);
-        if (gap.Length() > 45) MountSystem.BringClose(ctx, m, h, 24);
+        if (gap.Length() > 45 && !MountSystem.BringClose(ctx, m, h, 24)) { h.WantsMount = 0; ctx.Events.Add(new Refused(ctx.Tick, h.Id, "no room for your mount here")); }
     }
 
     /// <summary>A plain step down when standing still; at speed the player leaps with the leap button instead.</summary>

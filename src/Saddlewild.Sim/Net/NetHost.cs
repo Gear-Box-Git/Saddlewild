@@ -7,19 +7,20 @@ namespace Saddlewild.Sim.Net;
 /// <summary>Owns the world and lets others in. Solo play is this class with no transport; the console server is this class with no local hero.</summary>
 public sealed class NetHost : ISession
 {
-    const int Ring = 128, FarSeen = 120, FarForgotten = 150, PatienceTicks = 60 * 15;
+    const int Ring = 128, FarSeen = 120, FarForgotten = 150, PatienceTicks = 60 * 15, MostWaiting = 256;
+    const float CommandsAtOnce = 20, CommandsPerTick = 0.5f;
     enum Stage : byte { New, Checking, Playing }
 
     sealed class Peer
     {
         public int Id; public Stage Stage; public JoinRequest? Asked; public Hero? Hero; public Mount? Mount; public uint Since;
         public readonly SentInput[] Inputs = new SentInput[Ring]; public readonly bool[] Has = new bool[Ring];
-        public uint Newest; public SentInput Last; public Buttons Rescue; public int Missed, Margin = NoMargin; public uint UnstuckAt; public float Behind;
-        public readonly Dictionary<EntityId, float> Known = [];
+        public uint Newest; public SentInput Last; public Buttons Rescue; public int Missed, Margin = NoMargin; public float Behind;
+        public readonly Dictionary<EntityId, float> Known = []; public readonly Queue<(uint Number, IHeroCommand Command)> Commands = new(); public float Allowance;
     }
     const int NoMargin = 127;
 
-    readonly ITransport? _net; readonly SimWorld _world; readonly Hero? _me; readonly LagPolicy _lag = new(); readonly ActorCodec _codec; readonly WireWriter _w = new(), _one = new();
+    ITransport? _net; readonly SimWorld _world; readonly Hero? _me; readonly LagPolicy _lag = new(); readonly ActorCodec _codec; readonly WireWriter _w = new(), _one = new();
     readonly SortedDictionary<int, Peer> _peers = []; readonly List<int> _leaving = []; readonly List<(float Want, Actor Actor)> _order = []; readonly List<EntityId> _gone = [];
     readonly Func<SimWorld, JoinRequest, (Hero, Mount?)> _spawn; readonly int _seats; ulong _terrain; uint _lastShot;
 
@@ -42,9 +43,17 @@ public sealed class NetHost : ISession
     /// <param name="spawn">Makes the hero and mount for someone who joins.</param>
     public NetHost(SimWorld world, Hero? me = null, ITransport? net = null, Func<SimWorld, JoinRequest, (Hero, Mount?)>? spawn = null)
     {
-        _world = world; _me = me; _net = net; _spawn = spawn ?? DefaultSpawn; _codec = new(world.Context.Content); _seats = SimConst.MaxPlayers - (me is null ? 0 : 1);
-        if (net is null) return;
-        world.Context.Lag = _lag; _terrain = WorldCheck.TerrainHash(world.Terrain.Generator, world.Terrain.Seed); net.PeerChanged += Changed;
+        _world = world; _me = me; _spawn = spawn ?? DefaultSpawn; _codec = new(world.Context.Content); _seats = SimConst.MaxPlayers - (me is null ? 0 : 1);
+        if (net is not null) Open(net);
+    }
+
+    /// <summary>True once others may join, whether or not anyone has.</summary>
+    public bool IsOpen => _net is not null;
+    /// <summary>Lets others into a world that is already being played.</summary>
+    public void Open(ITransport net)
+    {
+        if (_net is not null) throw new InvalidOperationException("This world is already open.");
+        _net = net; _world.Context.Lag = _lag; _terrain = WorldCheck.TerrainHash(_world.Terrain.Generator, _world.Terrain.Seed); net.PeerChanged += Changed;
     }
 
     static (Hero, Mount?) DefaultSpawn(SimWorld w, JoinRequest r)
@@ -53,15 +62,24 @@ public sealed class NetHost : ISession
         var h = w.AddHero(r.Class, FirstField.HeroLevel, w.OnGround(n * 1.6f - 2.4f, 5.5f)); return (h, w.AddMount("mount.emberjack", h, w.OnGround(n * 1.6f - 2.4f, 8.5f)));
     }
 
-    public void Unstick() { if (_me is not null) HeroSystem.Rescue(_world.Context, _me, "stuck", _me.Campfire); }
+    public uint Do(IHeroCommand command)
+    {
+        if (_me is null) return 0;
+        _mine.Add(command); return _me.LastCommand + (uint)_mine.Count;
+    }
+    readonly List<IHeroCommand> _mine = [];
 
     public void Step(in InputFrame input)
     {
         if (State == SessionState.Ended) return;
         var ctx = _world.Context;
         if (_net is not null) Receive();
-        if (_me is not null) _me.Input = input with { Tick = ctx.Tick + 1 };
-        foreach (var p in _peers.Values) if (p.Hero is not null) Feed(p, ctx.Tick + 1);
+        if (_me is not null) { _me.Input = input with { Tick = ctx.Tick + 1 }; foreach (var c in _mine) { ctx.Commands.Add((_me, c)); _me.LastCommand++; } _mine.Clear(); }
+        foreach (var p in _peers.Values) if (p.Hero is { } h)
+            {
+                Feed(p, ctx.Tick + 1); p.Allowance = MathF.Min(CommandsAtOnce, p.Allowance + CommandsPerTick);
+                while (p.Allowance >= 1 && p.Commands.TryDequeue(out var c)) { p.Allowance--; ctx.Commands.Add((h, c.Command)); h.LastCommand = c.Number; }
+            }
         _lag.BeginTick(); _world.Step(); _lag.EndTick(ctx);
         if (_net is null) return;
         foreach (var p in _peers.Values)
@@ -86,7 +104,7 @@ public sealed class NetHost : ISession
         _peers.Remove(p.Id); if (p.Hero is not { } h) return;
         var ctx = _world.Context; _lag.SetDelay(h.Id, 0); h.Health = 0; if (h.Riding is { } m) { m.Rider = null; h.Riding = null; }
         foreach (var a in ctx.Actors) if (a is Enemy e && e.Target == h) { e.Target = null; e.Attack = null; if (e.Alive) e.Mood = EnemyMood.Return; }
-        ctx.Actors.Remove(h); if (p.Mount is not null) ctx.Actors.Remove(p.Mount); p.Hero = null;
+        ctx.Actors.Remove(h); ctx.Actors.RemoveAll(a => a is Mount m && m.Owner == h); p.Hero = null;
     }
 
     void Refuse(Peer p, string why)
@@ -127,7 +145,11 @@ public sealed class NetHost : ISession
                 _w.Clear(); _w.U8((byte)Msg.Spawned); _w.U32(ctx.Tick); _w.Id(p.Hero.Id); _w.Id(p.Mount?.Id ?? EntityId.None); _net!.Send(p.Id, Channel.Events, _w.Written);
                 Log?.Invoke($"{p.Hero.Name} joined"); break;
             case Msg.Inputs when p.Stage == Stage.Playing: Take(p, ref r, ctx.Tick + 1); break;
-            case Msg.Unstick when p.Hero is { } h && ctx.Tick >= p.UnstuckAt: p.UnstuckAt = ctx.Tick + 600; HeroSystem.Rescue(ctx, h, "stuck", h.Campfire); break;
+            case Msg.Command when p.Stage == Stage.Playing:
+                {
+                    uint number = r.U32(); var c = EventCodec.ReadCommand(ref r); if (p.Commands.Count >= MostWaiting) { Refuse(p, "Your game sent too much at once."); return; }
+                    p.Commands.Enqueue((number, c)); break;
+                }
         }
     }
 
@@ -169,12 +191,12 @@ public sealed class NetHost : ISession
     void Tell(Peer p)
     {
         var ctx = _world.Context; var at = p.Hero!.Feet;
-        foreach (var a in ctx.Actors) if (!p.Known.ContainsKey(a.Id) && (a is not Enemy || Vector3.DistanceSquared(a.Feet, at) < FarSeen * FarSeen)) Introduce(p, a);
+        foreach (var a in ctx.Actors) if (!p.Known.ContainsKey(a.Id) && (a is not (Enemy or Forage) || Vector3.DistanceSquared(a.Feet, at) < FarSeen * FarSeen)) Introduce(p, a);
         _w.Clear(); _w.U8((byte)Msg.Events); _w.U32(ctx.Tick); int start = _w.Length;
         for (int i = 0; i < ctx.Events.Count; i++)
         {
             var e = ctx.Events[i]; var about = EventCodec.Subject(e); bool mine = _lag.MadeBy(i) == p.Hero.Id;
-            if (e is FireLaid && mine || about != EntityId.None && !p.Known.ContainsKey(about) && ctx.Find(about) is not null) continue;      // they laid it themselves, or it is out of sight
+            if (e is IPersonalEvent && about != p.Hero.Id || e is FireLaid && mine || about != EntityId.None && !p.Known.ContainsKey(about) && ctx.Find(about) is not null) continue;      // they laid it themselves, or it is out of sight
             _w.U8(mine ? (byte)2 : (byte)1); EventCodec.Write(_w, e);
         }
         foreach (var s in ctx.Projectiles) if (s.Id.Value > _lastShot && s.From != p.Hero.Id) { _w.U8(3); _w.Id(s.Id); _w.Exact(s.At); _w.Exact(s.Velocity); _w.F32(s.Radius); _w.F32(s.Life); _w.F32(s.Fall); _w.Text(s.Kind); }
@@ -188,12 +210,12 @@ public sealed class NetHost : ISession
     void Show(Peer p)
     {
         var ctx = _world.Context; var h = p.Hero!;
-        _w.Clear(); _w.U8((byte)Msg.Snapshot); _w.U32(ctx.Tick); _w.U32(p.Newest); _w.I8((sbyte)p.Margin); p.Margin = NoMargin; _codec.WriteOwner(_w, h, p.Mount);
+        _w.Clear(); _w.U8((byte)Msg.Snapshot); _w.U32(ctx.Tick); _w.U32(p.Newest); _w.I8((sbyte)p.Margin); p.Margin = NoMargin; _codec.WriteOwner(_w, h, h.Companion);
         // Whoever has waited longest for their distance goes first, so a crowd costs smoothness far away, not near by.
         _order.Clear();
         foreach (var a in ctx.Actors)
         {
-            if (a == h || a == p.Mount || !p.Known.TryGetValue(a.Id, out float want)) continue;
+            if (a == h || a == h.Companion || a is Forage || !p.Known.TryGetValue(a.Id, out float want)) continue;
             want += a is not Enemy ? 3 : Math.Clamp(40 / (1 + Vector3.Distance(a.Feet, h.Feet)), 0.4f, 2); p.Known[a.Id] = want; _order.Add((want, a));
         }
         _order.Sort(static (x, y) => y.Want != x.Want ? y.Want.CompareTo(x.Want) : x.Actor.Id.Value.CompareTo(y.Actor.Id.Value));

@@ -54,7 +54,7 @@ public sealed partial class PlayerInput : Node
         if (!e.IsPressed() || e.IsEcho()) return;
         foreach (var d in Defaults)
             if (e is InputEventJoypadButton j && j.ButtonIndex == d.Pad && d.Pad != JoyButton.Invalid || e is InputEventKey k && KeyIs(k, _keys[d.Button]) || e is InputEventMouseButton mb && _keys[d.Button] == "Mouse" + (int)mb.ButtonIndex)
-                if (d.Button != Buttons.Interact) _latched |= d.Button;
+                if (d.Button != Buttons.Interact || e is not InputEventJoypadButton) _latched |= d.Button;
     }
 
     static bool KeyIs(InputEventKey e, string name) => OS.GetKeycodeString(e.PhysicalKeycode) == name;

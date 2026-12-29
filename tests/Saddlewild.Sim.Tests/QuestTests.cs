@@ -1,0 +1,133 @@
+using System.Numerics;
+using Saddlewild.Sim.Actors; using Saddlewild.Sim.Combat; using Saddlewild.Sim.Content; using Saddlewild.Sim.Core; using Saddlewild.Sim.Quests; using Saddlewild.Sim.Save; using Saddlewild.Sim.World;
+using Xunit;
+public class QuestTests
+{
+    static readonly ContentDb Db = ContentDb.Load();
+    static (SimWorld, Hero) Start(int level = 1) { var w = new SimWorld(7, Db); return (w, w.AddHero(HeroClass.Warden, level, w.OnGround(0, 4))); }
+    static void Kill(SimWorld w, Hero h, string def = "enemy.snapper") { var e = w.AddEnemy(def, 1, h.Feet + new Vector3(2, 0, 0)); e.Health = 0; w.Context.Events.Clear(); w.Context.Events.Add(new ActorDefeated(w.Context.Tick, e.Id, h.Id)); w.Quests.Step(w.Context); w.Context.Actors.Remove(e); }
+    static void Go(SimWorld w, Hero h, NpcDef n) { h.Place(TalkSystem.PlaceOf(w.Context, n) + new Vector3(1, 0.01f, 0), 0); }
+    static NpcDef Npc(string id) => Db.Get<NpcDef>(new(id));
+    static void Settle(SimWorld w) { w.Context.Events.Clear(); w.Quests.Step(w.Context); }
+    static void Press(SimWorld w, Hero h) { w.Context.Events.Clear(); h.Interact = true; w.Quests.Step(w.Context); }
+    /// <summary>Talks to someone, always taking the first answer.</summary>
+    static void Chat(SimWorld w, Hero h, string who, int pick = 0)
+    {
+        Go(w, h, Npc(who)); Press(w, h); Assert.True(h.Talk.Going);
+        for (int i = 0; i < 20 && h.Talk.Going; i++) { var n = h.Talk.Node!; var c = TalkSystem.Choices(n, h.Facts).ToList(); w.Quests.Talk.Answer(w.Context, h, new(new(who), n.Name, c.Count == 0 ? -1 : n.Choices!.ToList().IndexOf(c[Math.Min(pick, c.Count - 1)]))); }
+        Assert.False(h.Talk.Going); Settle(w);
+    }
+    static QuestState State(Hero h, string q) => QuestLog.StateOf(Db.Get<QuestDef>(new(q)), h.Facts);
+
+    [Fact] public void TheFirstQuestPlaysThrough()
+    {
+        var (w, h) = Start(); w.Step(); Assert.Contains(w.Events, e => e is QuestStarted); Assert.Equal("quest.main.01", h.Tracked); Assert.Equal(QuestState.Active, State(h, "quest.main.01"));
+        Chat(w, h, "npc.juniper"); Assert.Equal(1, QuestLog.Tracked(Db, h.Facts, h.Tracked)!.Step);
+        for (int i = 0; i < 3; i++) Kill(w, h);
+        Chat(w, h, "npc.juniper"); Assert.Equal(QuestState.Done, State(h, "quest.main.01")); Assert.Equal("", h.Tracked);
+        Assert.Equal(QuestState.Offered, State(h, "quest.marrow.rope"));
+    }
+
+    [Fact] public void EarlyKillsCountAndAStepDoneOutOfOrderIsNotAskedForAgain()
+    {
+        var (w, h) = Start(); for (int i = 0; i < 5; i++) Kill(w, h);
+        Assert.Equal(0, QuestLog.Tracked(Db, h.Facts, "")!.Step); Chat(w, h, "npc.juniper");
+        Assert.Equal(2, QuestLog.Tracked(Db, h.Facts, "")!.Step);
+    }
+
+    [Fact] public void ARewardIsGivenOnceEvenAcrossALoad()
+    {
+        var (w, h) = Start(); w.Step(); foreach (string f in new[] { "told.juniper.hello", "told.juniper.clear" }) h.Facts.Add(f, 1); h.Facts.Add("killed.enemy.snapper", 3);
+        long before = h.Xp; Settle(w); Assert.Single(w.Events.OfType<QuestCompleted>()); long after = h.Xp + (h.Level > 1 ? 100 : 0); Assert.Equal(80, after - before);
+        var s = HeroSave.Capture(h, CharacterSave.Fresh("a", HeroClass.Warden), Guid.Empty, 0); var (w2, h2) = Start(); HeroSave.Apply(h2, s, w2, Guid.Empty); long xp = h2.Xp; Settle(w2); Assert.Empty(w2.Events.OfType<QuestCompleted>()); Assert.Empty(w2.Events.OfType<QuestStarted>()); Assert.Equal(xp, h2.Xp);
+    }
+
+    [Fact] public void OnlyAnswersOnOfferCount()
+    {
+        var (w, h) = Start(); w.Step(); Go(w, h, Npc("npc.juniper")); Press(w, h); var at = h.Talk;
+        w.Quests.Talk.Answer(w.Context, h, new(new("npc.wick"), "hello", 0)); w.Quests.Talk.Answer(w.Context, h, new(new("npc.juniper"), "clear", 0)); w.Quests.Talk.Answer(w.Context, h, new(new("npc.juniper"), "hello", 9)); w.Quests.Talk.Answer(w.Context, h, new(new("npc.juniper"), "hello", -1));
+        Assert.Equal(at, h.Talk); h.Place(w.OnGround(40, 40), 0); Settle(w); Assert.False(h.Talk.Going);
+    }
+
+    [Fact] public void FriendsNearbyShareTheCredit()
+    {
+        var (w, h) = Start(); var near = w.AddHero(HeroClass.Warden, 1, w.OnGround(20, 4)); var far = w.AddHero(HeroClass.Warden, 1, w.OnGround(200, 4)); Kill(w, h);
+        Assert.Equal((1, 1, 0), (h.Facts.Get("killed.enemy.snapper"), near.Facts.Get("killed.enemy.snapper"), far.Facts.Get("killed.enemy.snapper")));
+    }
+
+    [Fact] public void ANewPlaceIsFoundOnce()
+    {
+        var (w, h) = Start(); int found = 0; h.Place(w.OnGround(-50, 118), 0);
+        for (int i = 0; i < 120; i++) { w.Step(); found += w.Events.Count(e => e is PlaceFound); } Assert.Equal(1, found); Assert.True(h.Facts.Has("visited.location.odiles_tower"));
+    }
+
+    /// <summary>The real start of the game, played with buttons alone and closed without warning every few seconds. Nothing but the last moments may be lost.</summary>
+    [Fact] public void TheOpeningCanBePlayedAndClosedAtAnyPoint()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "saddlewild-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            int minutes = 0, sittings = 0;
+            for (; sittings < 40; sittings++)
+            {
+                using var store = new SaveStore(folder); var (c, land) = Story.Continue(store, out var note); Assert.Null(note); var (w, h) = Story.Create(c, land); var auto = new Autosave(store, c, land); if (sittings == 0) auto.Now(h); var bot = new StoryBot(w, h);
+                for (int i = 0; i < 60 * 23; i++, minutes++) { h.Input = bot.Next(); w.Step(); auto.Step(w, h); }
+                if (h.Facts.Has(Facts.Done(new("quest.main.01")))) { auto.Now(h); break; }
+            }
+            using var last = new SaveStore(folder); var end = Story.Continue(last, out _).Item1; Assert.True(end.Facts.ContainsKey("quest.done.quest.main.01"), $"after {sittings} sittings: " + string.Join(", ", end.Facts)); Assert.True(end.Level >= 2); Assert.Single(last.Characters.List()); Assert.Single(last.Worlds.List());
+        }
+        finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
+    }
+
+    // ---- the content itself ----
+
+    static IEnumerable<string> Facts0() => Db.All<EnemyDef>().Select(e => "killed." + e.Id.Value).Concat(Db.All<LocationDef>().Select(l => "visited." + l.Id.Value)).Concat(["killed.any", "killed.mounted", "did.saddle_hit", "did.leap_off", "tamed.any", "tamed.emberjack", "level"]);
+
+    [Fact] public void EveryKeyHasWordsAndEveryNameLeadsSomewhere()
+    {
+        var bad = new List<string>(); void Key(string k) { if (Words.Of(Db, k) == k) bad.Add("no words for " + k); }
+        var told = Db.All<TalkDef>().SelectMany(t => t.Nodes).SelectMany(n => n.Facts ?? []).ToHashSet(); var known = Facts0().Concat(told).Concat(Db.All<QuestDef>().SelectMany(q => new[] { Facts.Started(q.Id), Facts.Done(q.Id) })).ToHashSet();
+        foreach (var q in Db.All<QuestDef>())
+        {
+            Key(q.NameKey); Assert.NotEmpty(q.Steps); foreach (var n in q.NeedsQuests) Db.Get<QuestDef>(n);
+            foreach (var s in q.Steps) { Key(s.TextKey); Assert.NotEmpty(s.Goals); if (s.MapLocation is { } l) Db.Get<LocationDef>(l); foreach (var g in s.Goals) if (!known.Contains(g.Fact) || g.Count < 1) bad.Add($"{q.Id}: nothing makes {g.Fact}"); }
+            if (q.Giver is { } who && !Db.All<TalkDef>().Any(t => t.Npc == who && t.Nodes.Any(n => n.Starts == q.Id))) bad.Add($"{who} never offers {q.Id}");
+        }
+        foreach (var n in Db.All<NpcDef>()) { Key(n.NameKey); Db.Get<LocationDef>(n.Place); Assert.Single(Db.All<TalkDef>(), t => t.Npc == n.Id); }
+        foreach (var t in Db.All<TalkDef>())
+        {
+            Db.Get<NpcDef>(t.Npc); if (!t.Nodes.Any(n => n.Open && n.When is null)) bad.Add($"{t.Id} can leave someone with nothing to say"); Assert.Equal(t.Nodes.Count, t.Nodes.Select(n => n.Name).Distinct().Count());
+            foreach (var n in t.Nodes)
+            {
+                Assert.NotEmpty(n.Lines); foreach (string l in n.Lines) Key(l); if (n.Starts is { } q) Db.Get<QuestDef>(q); foreach (var c in n.Choices ?? []) Key(c.TextKey);
+                if ((n.Choices?.Count ?? 0) > 4) bad.Add($"{t.Id}/{n.Name} has too many choices");
+                foreach (string to in (n.Choices ?? []).Select(c => c.Go).Append(n.Then).OfType<string>()) if (t.Nodes.All(x => x.Name != to)) bad.Add($"{t.Id}/{n.Name} leads to missing {to}");
+                foreach (var c in (n.When ?? []).Concat((n.Choices ?? []).SelectMany(x => x.When ?? []))) if (!known.Contains(c.Fact)) bad.Add($"{t.Id}/{n.Name} waits for unknown {c.Fact}");
+            }
+        }
+        Assert.True(bad.Count == 0, string.Join('\n', bad));
+    }
+
+    /// <summary>Does everything in a random order, walks out of talks, dies, and reloads between any two steps. Every quest must still end.</summary>
+    [Fact] public void EveryQuestCanBeFinishedInAnyOrder()
+    {
+        for (ulong seed = 1; seed <= 200; seed++)
+        {
+            var r = new SimRandom(seed); var (w, h) = Start(); var todo = Facts0().ToList(); var people = Db.All<NpcDef>(); int left = 0;
+            for (int i = 0; i < 6000 && Db.All<QuestDef>().Any(q => QuestLog.StateOf(q, h.Facts) != QuestState.Done); i++, left++)
+            {
+                int what = r.Range(0, 20);
+                if (what == 0) { var s = HeroSave.Capture(h, CharacterSave.Fresh("a", HeroClass.Warden), Guid.Empty, 0); w.Context.Actors.Clear(); h = w.AddHero(HeroClass.Warden, 1, h.Feet); HeroSave.Apply(h, s, w, Guid.Empty); }
+                else if (what == 1) { h.Health = 0; Settle(w); Assert.False(h.Talk.Going); h.Health = 1; }
+                else if (what < 8) { string f = todo[r.Range(0, todo.Count)]; h.Facts.Add(f, 1); Settle(w); }
+                else
+                {
+                    var n = people[r.Range(0, people.Count)]; Go(w, h, n); if (!When.All(n.When, h.Facts)) continue; Press(w, h);
+                    while (h.Talk.Node is { } at && r.Range(0, 10) > 0) w.Quests.Talk.Answer(w.Context, h, new(n.Id, at.Name, at.Choices is { Count: > 0 } c ? r.Range(0, c.Count) : -1));
+                    TalkSystem.End(w.Context, h); Settle(w);
+                }
+            }
+            Assert.True(left < 6000, $"seed {seed} stuck on " + string.Join(", ", QuestLog.All(Db, h.Facts).Where(v => v.State != QuestState.Done).Select(v => $"{v.Def.Id} step {v.Step} {v.State}")));
+        }
+    }
+}

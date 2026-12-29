@@ -16,9 +16,9 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
     {
         for (int i = 0; i < ctx.Actors.Count; i++)
         {
-            if (ctx.Actors[i] is not Mount m) continue;
+            if (ctx.Actors[i] is not Mount { Wild: null } m) continue;             // wild ones belong to TamingSystem
             if (m.Owner is { } mine) ctx.Lag?.Enter(ctx, mine);
-            m.BiteWait = MathF.Max(0, m.BiteWait - Dt);
+            m.BiteWait = MathF.Max(0, m.BiteWait - Dt); Mend(m);
             if (!m.Charging) m.Meter = MathF.Min(1, m.Meter + Dt / m.Tuning.MeterRefill);
             if (m.Meter > 0.5f) m.WarnedLow = false;
             if (m.Rider is { } r) Ridden(ctx, m, r); else Loose(ctx, m);
@@ -157,6 +157,8 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
         {   // carry on past the fight the rider leapt into, then come round
             m.RunOn -= Dt; flat = m.Forward * MathF.Max(7, flat.Length() - 10 * Dt); Move(ctx, m, flat); return;
         }
+        if (m.State == MountState.Retreated) { Rest(ctx, m, o, flat); return; }
+        if (m.State == MountState.Waiting) { Wait(ctx, m, o, flat); return; }
         if (m.State == MountState.Returning && o.WantsMount <= 0) m.State = MountState.Following;
         if (m.State == MountState.Returning)
         {
@@ -223,22 +225,60 @@ public sealed class MountSystem(IContentDb content, CombatResolver combat) : ISi
         var way = new Vector3(h.Input.Move.X, 0, h.Input.Move.Y);
         if (way.LengthSquared() > 0.1f) m.Yaw = Angles.Of(way); else speed = 0;
         m.Velocity = m.Forward * speed + new Vector3(0, m.Velocity.Y, 0); m.Speed = speed; m.YawRate = 0; m.StuckFor = 0;
-        m.State = MountState.Ridden; m.Rider = h; m.Action = default; h.Riding = m; h.WantsMount = 0; h.Action = default; h.Feet = m.Feet; h.Buffered = 0;
+        m.State = MountState.Ridden; m.Rider = h; m.RetreatLeft = 0; m.Action = default; h.Riding = m; h.WantsMount = 0; h.Action = default; h.Feet = m.Feet; h.Buffered = 0;
         ctx.Events.Add(new MountedUp(ctx.Tick, h.Id, m.Id, run));
     }
 
-    /// <summary>Moves a mount that is lost or blocked to open ground behind its hero, out of view.</summary>
-    public static void BringClose(SimContext ctx, Mount m, Hero h, float distance)
+    // ---- care ----
+
+    static void Mend(Mount m)
     {
-        if (ctx.World is not World.VoxelWorld w) return;
+        int most = MountRules.Health(m.Level); if (m.MaxHealth != most) { m.Health = Math.Clamp((int)((long)m.Health * most / Math.Max(1, m.MaxHealth)), 1, most); m.MaxHealth = most; }
+        m.SinceHurt = MathF.Min(99, m.SinceHurt + Dt); if (m.SinceHurt > 6 && m.Health < most && (int)(m.SinceHurt * 2) != (int)((m.SinceHurt - Dt) * 2)) m.Health = Math.Min(most, m.Health + Math.Max(1, most / 30));
+    }
+
+    /// <summary>A blow to a mount without its rider. It can be driven off, but never killed.</summary>
+    internal static HitResult Hurt(SimContext ctx, Mount m, in HitRequest r)
+    {
+        var none = new HitResult(r.Attacker, r.Target, r.HitId, 0, false, false, false); if (m.Owner is null || m.State == MountState.Retreated) return none;
+        int dealt = Math.Min(m.Health - 1, Math.Max(1, (int)Math.Round(Formulas.Mitigate(r.Power, m.Armour)))); m.Health -= dealt; m.SinceHurt = 0;
+        var result = none with { Damage = dealt }; ctx.Events.Add(new DamageDealt(ctx.Tick, result, r.Source, m.Centre)); if (m.Health > 1) return result;
+        m.State = MountState.Retreated; m.RetreatLeft = MountRules.RetreatSeconds; m.Action = default; m.RunOn = 0; m.Owner.WantsMount = 0; ctx.Events.Add(new MountRetreated(ctx.Tick, m.Id, m.RetreatLeft)); return result;
+    }
+
+    /// <summary>Runs clear of the fight, lies down, and comes back well.</summary>
+    static void Rest(SimContext ctx, Mount m, Hero o, Vector3 flat)
+    {
+        m.RetreatLeft -= Dt; var from = Angles.Flat(m.Feet - o.Feet);
+        if (m.RetreatLeft <= 0) { m.RetreatLeft = 0; m.Health = m.MaxHealth; m.State = MountState.Following; ctx.Events.Add(new MountRecovered(ctx.Tick, m.Id)); return; }
+        if (from.Length() < 20 && m.RetreatLeft > MountRules.RetreatSeconds - 5) { Turn(m, Angles.Of(Angles.FlatUnit(from, -o.Forward)), 7, 70); m.Speed = Angles.Approach(m.Speed, 11, 30 * Dt); flat = m.Forward * m.Speed; }
+        else { m.Speed = 0; Turn(m, m.Yaw, 0, 40); flat = Angles.Approach(flat, Vector3.Zero, 24 * Dt); }
+        Move(ctx, m, flat); m.StuckFor = 0;
+    }
+
+    /// <summary>Sits where it is until its hero is somewhere it can go.</summary>
+    static void Wait(SimContext ctx, Mount m, Hero o, Vector3 flat)
+    {
+        m.Speed = 0; Turn(m, m.Yaw, 0, 40); Move(ctx, m, Angles.Approach(flat, Vector3.Zero, 30 * Dt));
+        if (ctx.Tick % 30 != 0 || !o.Alive || o.InWater) return;
+        float gap = Angles.Flat(o.Feet - m.Feet).Length(); if (gap < 8 && MathF.Abs(o.Feet.Y - m.Feet.Y) < 1.5f) { m.State = MountState.Following; m.StuckFor = 0; return; }
+        BringClose(ctx, m, o, 14);
+    }
+
+    /// <summary>Moves a mount that is lost or blocked to open ground behind its hero, out of view. Where there is none, it sits down to wait and this returns false.</summary>
+    public static bool BringClose(SimContext ctx, Mount m, Hero h, float distance)
+    {
+        if (ctx.World is not World.VoxelWorld w) return false;
         for (int i = 0; i < 12; i++)
         {
             float turn = MathF.PI + (i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 0.45f; float reach = distance * (1 - i / 12 * 0.5f);
             var at = h.Feet + Angles.Forward(h.AimYaw + turn) * reach; at.Y = w.GroundAt(at.X, at.Z) + 0.01f;
             for (int up = 0; up < 3 && w.Overlaps(at, m.HalfWidth, m.Height); up++) at.Y += 0.5f;
-            if (at.Y < w.WaterLevel || w.Overlaps(at, m.HalfWidth, m.Height)) continue;
-            m.Place(at, Angles.Of(h.Feet - at)); m.StuckFor = 0; m.Speed = 0; m.Grounded = true; return;
+            if (at.Y < w.WaterLevel || MathF.Abs(at.Y - h.Feet.Y) > MathF.Max(4, reach * 0.7f) || w.Overlaps(at, m.HalfWidth, m.Height)) continue;    // not on the roof above, or down a cliff
+            m.Place(at, Angles.Of(h.Feet - at)); m.StuckFor = 0; m.Speed = 0; m.Grounded = true; if (m.State == MountState.Waiting) m.State = MountState.Following; return true;
         }
-        m.Place(h.Feet, h.Yaw); m.StuckFor = 0; m.Speed = 0;
+        if (m.Feet.Y < -20 || !float.IsFinite(m.Feet.Length())) m.Place(h.LastSafe, h.Yaw);
+        m.StuckFor = 0; m.Speed = 0; if (m.State is MountState.Retreated or MountState.Waiting) return false;
+        m.State = MountState.Waiting; ctx.Events.Add(new MountWaits(ctx.Tick, m.Id)); return false;
     }
 }

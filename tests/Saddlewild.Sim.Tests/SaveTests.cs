@@ -1,0 +1,155 @@
+using System.Numerics; using System.Reflection; using System.Text; using System.Text.Json.Nodes;
+using Saddlewild.Sim.Actors; using Saddlewild.Sim.Combat; using Saddlewild.Sim.Core; using Saddlewild.Sim.Items; using Saddlewild.Sim.Mounts; using Saddlewild.Sim.Save;
+using Xunit;
+public sealed class SaveTests : IDisposable
+{
+    readonly string _folder = Path.Combine(Path.GetTempPath(), "saddlewild-" + Guid.NewGuid().ToString("N"));
+    SaveFiles<CharacterSave> Files() => new(SaveFormats.Character, _folder, s => s.Id);
+    public void Dispose() { if (Directory.Exists(_folder)) Directory.Delete(_folder, true); }
+    string[] Copies(Guid id) => [.. Directory.GetFiles(Path.Combine(_folder, id.ToString("N")), "*.json").Order(StringComparer.Ordinal)];
+
+    static CharacterSave Full() => CharacterSave.Fresh("Wren", HeroClass.Fletcher) with
+    {
+        Level = 7, Xp = 321, Specialisation = 1, SkillRanks = new Dictionary<string, int> { ["riding.bond"] = 2 }, Facts = new Dictionary<string, int> { ["killed.enemy.snapper"] = 12 },
+        Bag = [new(Guid.NewGuid(), new("weapon.bow"), 6, Rarity.Rare, 1, [new(1, 2, -3, CubeMaterial.Copper)])], Equipped = new Dictionary<string, Guid> { ["weapon"] = Guid.NewGuid() },
+        Stable = [new(Guid.NewGuid(), MountKind.Emberjack, 2, "Biscuit", 7, 40, 3, [])], Place = new(Guid.NewGuid(), new(1.5f, 20.25f, -3), 0.5f, new(0, 1, 2)), Potions = 2, SavedAt = new(2026, 12, 29, 1, 2, 3, DateTimeKind.Utc),
+    };
+    static string Text(CharacterSave s) => Encoding.UTF8.GetString(SaveFormats.Character.Write(s));
+
+    [Fact] public void ASaveComesBackExactly()
+    {
+        var s = Full(); Files().Write(s); var back = Files().Read(s.Id);
+        Assert.Equal(SaveTrouble.None, back.Trouble); Assert.False(back.Older); Assert.Equal(Text(s), Text(back.Save!)); Assert.Equal(s.Bag[0].Cubes[0], back.Save!.Bag[0].Cubes[0]);
+    }
+
+    [Fact] public void KeepsFiveCopiesAndTheNewestWins()
+    {
+        var s = Full(); var files = Files(); for (int i = 1; i <= 12; i++) files.Write(s with { Xp = i });
+        Assert.Equal(5, Copies(s.Id).Length); Assert.Equal(12, files.Read(s.Id).Save!.Xp);
+    }
+
+    [Fact] public void TheLastCopyOfEachEarlierDayIsKeptToo()
+    {
+        var s = Full(); var files = Files(); var now = DateTime.UtcNow;
+        for (int day = 6; day >= 0; day--) for (int i = 0; i < 2; i++) { files.Write(s with { Xp = day * 10 + i }); File.SetLastWriteTimeUtc(Copies(s.Id)[^1], now.AddDays(-day)); }
+        for (int i = 0; i < 6; i++) files.Write(s with { Xp = 100 + i });
+        var kept = Copies(s.Id).Select(p => { SaveFormats.Character.Read(File.ReadAllBytes(p), out var c); return c!.Xp; }).ToArray();
+        Assert.Equal([31, 21, 11, 101, 102, 103, 104, 105], kept);
+    }
+
+    /// <summary>Cuts and spoils the newest file at every length and at every byte: the one before it must always load.</summary>
+    [Fact] public void ADamagedFileFallsBackToTheOneBefore()
+    {
+        var s = Full(); var files = Files(); files.Write(s with { Xp = 1 }); files.Write(s with { Xp = 2 });
+        string newest = Copies(s.Id)[^1]; byte[] good = File.ReadAllBytes(newest);
+        for (int i = 0; i < good.Length - 1; i++)
+        {
+            File.WriteAllBytes(newest, good[..i]); Check($"cut at {i}");
+            var bad = (byte[])good.Clone(); bad[i] ^= 0x15; File.WriteAllBytes(newest, bad); Check($"byte {i}");
+        }
+        void Check(string what)
+        {
+            var back = files.Read(s.Id); Assert.True(back.Trouble == SaveTrouble.None, what);
+            // A changed letter in the header's own field names may still leave a good save. It must then be the true one.
+            Assert.True(back.Older ? back.Save!.Xp == 1 : back.Save!.Xp == 2 && Text(back.Save) == Text(s with { Xp = 2 }), what);
+        }
+    }
+
+    [Fact] public void DamagedCopiesNeverPushOutGoodOnes()
+    {
+        var s = Full(); var files = Files(); for (int i = 1; i <= 5; i++) files.Write(s with { Xp = i });
+        foreach (string p in Copies(s.Id)[1..]) File.WriteAllText(p, "ruined");
+        files.Write(s with { Xp = 6 }); File.WriteAllText(Copies(s.Id)[^1], "ruined");
+        var back = files.Read(s.Id); Assert.True(back.Older); Assert.Equal(1, back.Save!.Xp);
+    }
+
+    [Fact] public void AHalfWrittenFileIsIgnoredAndCleanedUp()
+    {
+        var s = Full(); var files = Files(); files.Write(s); string part = Copies(s.Id)[0].Replace("0001", "0002", StringComparison.Ordinal) + ".part"; File.WriteAllText(part, "half");
+        Assert.False(files.Read(s.Id).Older); files.Write(s with { Xp = 9 }); Assert.False(File.Exists(part)); Assert.Equal(9, files.Read(s.Id).Save!.Xp);
+    }
+
+    [Fact] public void ASaveFromANewerGameIsRefusedAndNeverReplacedByAnOlderCopy()
+    {
+        var s = Full(); var files = Files(); files.Write(s);
+        var newer = new SaveFormat<CharacterSave>("character", SaveVersions.Character + 1, [], x => x); new SaveFiles<CharacterSave>(newer, _folder, x => x.Id).Write(s);
+        var back = files.Read(s.Id); Assert.Equal(SaveTrouble.TooNew, back.Trouble); Assert.Null(back.Save);
+    }
+
+    sealed class Rename(int from, string old, string now) : ISaveMigration
+    { public int From => from; public JsonObject Apply(JsonObject s) { var v = s[old]; s.Remove(old); s[now] = v; return s; } }
+    [Fact] public void OldSavesAreCarriedForwardStepByStepAndTheOldFileIsKept()
+    {
+        var s = Full(); var files = Files(); files.Write(s);
+        var later = new SaveFormat<CharacterSave>("character", 3, [new Rename(2, "gone", "xp"), new Rename(1, "xp", "gone")], SaveFormats.Tidy); var next = new SaveFiles<CharacterSave>(later, _folder, x => x.Id);
+        var back = next.Read(s.Id); Assert.Equal(SaveTrouble.None, back.Trouble); Assert.Equal(321, back.Save!.Xp);
+        next.Write(back.Save); Assert.Single(Directory.GetFiles(Path.Combine(_folder, s.Id.ToString("N")), "version-1.bak"));
+    }
+    [Fact] public void TheFirstVersionStillOpens()
+    {   // reading a version 1 file walks every step there is
+        Assert.Equal(SaveTrouble.None, SaveFormats.Character.Read(Example("character", 1), out var c)); Assert.Equal("Wren", c!.Name); Assert.Equal(12, c.Facts["killed.enemy.snapper"]); Assert.Equal("Biscuit", c.Stable[0].Name);
+        Assert.Equal(SaveTrouble.None, SaveFormats.World.Read(Example("world", 1), out var w)); Assert.Equal(7u, w!.Seed);
+    }
+
+    static byte[] Example(string kind, int version) => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "saves", $"{kind}-{version}.json"));
+    static SortedSet<string> Names(byte[] file)
+    {
+        var found = new SortedSet<string>(StringComparer.Ordinal); Walk(JsonNode.Parse(Encoding.UTF8.GetString(file).Split('\n')[1]), ""); return found;
+        void Walk(JsonNode? n, string at)
+        {
+            if (n is JsonObject o) foreach (var (k, v) in o) { string to = at + "/" + (at is "/facts" or "/skillRanks" or "/equipped" ? "*" : k); found.Add(to); Walk(v, to); }
+            if (n is JsonArray a) foreach (var v in a) Walk(v, at + "[]");
+        }
+    }
+    /// <summary>If this fails and the current version has been in a release, raise SaveVersions and add a migration. If it has not, write the examples again.</summary>
+    [Fact] public void TheShapeOfASaveOnlyChangesWithItsVersion()
+    {
+        Assert.Equal(Names(Example("character", SaveVersions.Character)), Names(SaveFormats.Character.Write(Full())));
+        Assert.Equal(Names(Example("world", SaveVersions.World)), Names(SaveFormats.World.Write(WorldSave.Fresh("Home", 7))));
+    }
+
+    [Fact] public void MissingAndOddValuesAreMadeSafe()
+    {
+        var s = SaveFormats.Tidy(Full() with { Level = 900, Xp = -4, Bag = null!, Stable = null!, Facts = null!, Equipped = null!, SkillRanks = null!, OverflowChest = null!, Name = " ", TrackedQuest = null!, PlayedSeconds = double.NaN });
+        Assert.Equal(30, s.Level); Assert.Equal(0, s.Xp); Assert.Empty(s.Bag); Assert.Equal("Rider", s.Name); Assert.Equal(0, s.PlayedSeconds);
+    }
+
+    [Fact] public void RemovingACharacterOnlyMovesIt()
+    {
+        var s = Full(); var files = Files(); files.Write(s); files.Remove(s.Id); Assert.Equal(SaveTrouble.Missing, files.Read(s.Id).Trouble); Assert.Empty(files.List());
+        Assert.Single(Directory.GetFiles(Path.Combine(_folder, "removed", s.Id.ToString("N")))); files.Write(s); files.Remove(s.Id); Assert.Equal(2, Directory.GetDirectories(Path.Combine(_folder, "removed")).Length);
+    }
+
+    [Fact] public void TheWorkerWritesTheLatestAndReportsTrouble()
+    {
+        var s = Full(); using (var store = new SaveStore(_folder)) { for (int i = 1; i <= 200; i++) store.Put(s with { Xp = i }); store.Put(WorldSave.Fresh("Home", 7)); Assert.True(store.Flush()); Assert.Equal(200, store.Characters.Read(s.Id).Save!.Xp); Assert.Single(store.Worlds.List()); }
+        string blocked = Path.Combine(_folder, "file"); File.WriteAllText(blocked, ""); using var bad = new SaveStore(blocked); bad.Put(s); Assert.False(bad.Flush()); Assert.NotNull(bad.Problem);
+    }
+
+    [Fact] public void AHeroReturnsAsTheyLeft()
+    {
+        var home = Guid.NewGuid(); var (w, h, _) = FirstField.Create(packs: false); h.Level = 5; h.Xp = 77; h.Potions = 1; h.Facts.Add("talked.npc.mara", 1); h.Place(w.OnGround(12, 9), 1); for (int i = 0; i < 30; i++) w.Step(); h.Tracked = "quest.other";
+        h.Stable[0] = h.Stable[0] with { Name = "Moss" }; var full = Full(); var s = HeroSave.Capture(h, full, home, 60); Assert.Equal("Moss", Assert.Single(s.Stable).Name); Assert.Equal(full.Bag, s.Bag);      // the running game holds the stable, but not yet the bag
+        var (w2, h2, _) = FirstField.Create(packs: false); HeroSave.Apply(h2, s, w2, home);
+        Assert.Equal((5, h.Xp, 1, 1, "quest.other"), (h2.Level, h2.Xp, h2.Potions, h2.Facts.Get("talked.npc.mara"), h2.Tracked)); Assert.True(Vector3.Distance(h.Feet, h2.Feet) < 0.01f); Assert.Equal(h2.MaxHealth, h2.Health);
+        var (w3, h3, _) = FirstField.Create(packs: false); var start = h3.Feet; HeroSave.Apply(h3, s, w3, Guid.NewGuid()); Assert.Equal(start, h3.Feet);
+        foreach (var odd in new[] { new Vector3(float.NaN, 0, 0), new(9e9f, 0, 0), h.Feet - new Vector3(0, 5, 0), h.Feet + new Vector3(0, 40, 0) })
+        {
+            var (w4, h4, _) = FirstField.Create(packs: false); HeroSave.Apply(h4, s with { Place = s.Place! with { Feet = odd } }, w4, home); Assert.False(w4.Terrain.Overlaps(h4.Feet, h4.HalfWidth, h4.Height)); for (int i = 0; i < 60; i++) w4.Step(); Assert.True(h4.Grounded);
+        }
+    }
+
+    [Fact] public void EveryHeroFieldIsSavedOrListedAsNotNeedingIt()
+    {
+        var fields = typeof(Hero).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly).Select(f => f.Name).ToHashSet();
+        string[] forgotten = [.. fields.Where(f => !HeroSave.Saved.Contains(f) && !HeroSave.NotSaved.ContainsKey(f))], gone = [.. HeroSave.Saved.Concat(HeroSave.NotSaved.Keys).Where(f => !fields.Contains(f))]; Assert.Empty(forgotten); Assert.Empty(gone);
+    }
+
+
+    /// <summary>Run by hand with SADDLEWILD_WRITE_SAVES=folder when a new version needs its example files.</summary>
+    [Fact] public void WriteExamples()
+    {
+        if (Environment.GetEnvironmentVariable("SADDLEWILD_WRITE_SAVES") is not { } to) return;
+        Directory.CreateDirectory(to); File.WriteAllBytes(Path.Combine(to, $"character-{SaveVersions.Character}.json"), SaveFormats.Character.Write(Full())); File.WriteAllBytes(Path.Combine(to, $"world-{SaveVersions.World}.json"), SaveFormats.World.Write(WorldSave.Fresh("Home", 7)));
+    }
+}

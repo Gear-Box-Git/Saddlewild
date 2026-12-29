@@ -133,16 +133,16 @@ public sealed partial class ClassEffects : Node3D
     void Stick(Vector3 at, Vector3 way, float size, float seconds, string kind) { if (_stuck.Count > 40) { _stuck[0].Node.QueueFree(); _stuck.RemoveAt(0); } var n = Body(kind); AddChild(n); n.Position = at; if (MathF.Abs(way.Normalized().Y) < .99f) n.LookAt(at + way); foreach (var c in n.GetChildren()) if (c is Node3D m) m.Scale *= size; _stuck.Add((n, seconds)); }
 
     /// <summary>Rings, claps and clouds. Returns false for waves that are not a class's own.</summary>
-    public bool Wave(Shockwave s, bool mine)
+    public bool Wave(Shockwave s, float near)
     {
         var at = Conv.View(s.At);
         switch (s.Kind)
         {
             case "skill.hawkeye": Cubes.Ring(at, s.Radius, 26, Gold, 1.1f, .14f); Cubes.Sparkle(at + Vector3.Up, 26, Gold); return true;
-            case "skill.thunderstep": Cubes.Ring(at, s.Radius, 34, Spark, 1.4f, .18f); if (mine) { Camera.Jolt(.3f); Camera.Kick(5); } return true;
+            case "skill.thunderstep": Cubes.Ring(at, s.Radius, 34, Spark, 1.4f, .18f); Camera.Jolt(.3f * near); Camera.Kick(5 * near); return true;
             case "skill.downburst":
                 for (int i = 0; i < 3; i++) Cubes.Lightning(at + new Vector3(i * 1.1f - 1.1f, 6, (i % 2) * 1.2f - .6f), at + new Vector3(i * 1.4f - 1.4f, 0, 1.2f - (i % 2) * 2), Spark, .24f);
-                Cubes.Ring(at, s.Radius, 60, Grass, 0, .32f); Cubes.Ring(at, s.Radius * .7f, 34, Spark, 1.4f, .2f); if (mine) { Camera.Jolt(.45f); Camera.Kick(5); } return true;
+                Cubes.Ring(at, s.Radius, 60, Grass, 0, .32f); Cubes.Ring(at, s.Radius * .7f, 34, Spark, 1.4f, .2f); Camera.Jolt(.45f * near); Camera.Kick(5 * near); return true;
             case "skill.mending_rain": Cubes.Ring(at, s.Radius, 40, Drops, .8f, .14f); return true;
             case "skill.smoke_fold": Cubes.Drift(at + Vector3.Up * .7f, 1.1f, 46, Smoke, .42f); return true;
         }
