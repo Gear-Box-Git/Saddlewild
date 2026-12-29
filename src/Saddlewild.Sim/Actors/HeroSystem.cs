@@ -226,6 +226,7 @@ public sealed partial class HeroSystem : ISimSystem
     static void StepDown(SimContext ctx, Hero h)
     {
         var m = h.Riding!; if (m.Doing == MountDoing.Climbing) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "find a ledge first")); return; }
+        if (m.Doing is MountDoing.Gliding or MountDoing.Dropping) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "land first, or leap off")); return; }
         if (Angles.Flat(m.Velocity).Length() > 4) { ctx.Events.Add(new Refused(ctx.Tick, h.Id, "slow down to step off")); return; }
         h.Riding = null; m.Rider = null; m.State = MountState.Following;
         var side = Angles.Forward(m.Yaw + MathF.PI / 2);
