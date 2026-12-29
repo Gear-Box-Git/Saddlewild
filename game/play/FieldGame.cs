@@ -167,7 +167,7 @@ public sealed partial class FieldGame : Node3D
         if (_taming.Beside() is { } side && !_camera.ReducedMotion && (_bot is not null || look == Vector2.Zero)) { look = Vector2.Zero; _camera.Yaw = Mathf.LerpAngle(_camera.Yaw, side, 1 - MathF.Exp(-1.6f * delta)); }
         if (_story && _talk.Open) look = new(TalkTurn(delta), 0);
         var at = riding is null ? me.Feet : _views[riding.Id].Feet;
-        _camera.FreeLook = riding is { Doing: MountDoing.Diving }; _camera.Follow(at, Conv.View(_hero.Velocity), riding?.Yaw ?? _hero.Yaw, riding is not null, riding is { Charging: true }, look, delta, _frameFights ? Foes() : null);
+        bool under = riding is not null && PondbackKit.Under(_world.Context, riding); _camera.FreeLook = riding is { Doing: MountDoing.Diving }; float sea = _world.Terrain.WaterLevel; _camera.Waterline = !under && _world.Terrain.GroundAt(at.X, at.Z) < sea ? sea : null; _camera.Follow(at, Conv.View(_hero.Velocity), riding?.Yaw ?? _hero.Yaw, riding is not null, riding is { Charging: true }, look, delta, _frameFights ? Foes() : null);
         _treasure.Refresh(delta);
         foreach (var v in _views.Values) if (v.Actor is Mount { Wild: null }) v.KeepClearOf(v.Actor == riding ? _camera.Position + Vector3.Up * 99 : _camera.Position, me.Feet + Vector3.Up, delta);
         me.Visible = _camera.Reach > 1.5f; if (riding is not null) _views[riding.Id].Visible = me.Visible;          // pressed against a wall, see past yourself
@@ -378,7 +378,7 @@ public sealed partial class FieldGame : Node3D
         if (_hero.Seat == 1) return _time - _seated < 6 ? ("Hop off", Buttons.Whistle, "Leap off", Buttons.Skill2) : null;
         if (m.Doing == MountDoing.Diving) return _dives < 3 ? ("Look up or down to steer", 0, "Rise", Buttons.Jump) : null;
         if (m.InWater && !m.Grounded && _dives < 2) return ("Dive", Buttons.Jump, null, 0);
-        return _walls < 2 && FoeNear() ? ("Hold to raise the Shell Wall", Buttons.Dodge, null, 0) : null;
+        return _walls < 2 && m.Doing != MountDoing.Shelled && FoeNear() ? ("Hold to raise the Shell Wall", Buttons.Dodge, null, 0) : null;
     }
     float _seated = -99;
 

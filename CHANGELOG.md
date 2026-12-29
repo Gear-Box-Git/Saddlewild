@@ -4,6 +4,10 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The Pondback, a giant turtle to tame on the beaches of Belltide with lantern lilies. It swims, and it dives for twenty seconds on one breath: look up or down to steer, jump to rise, and come up fast to leap from the sea.
+- Shell Wall, the Pondback's saddle skill: hold it to block everything from the front for both riders. Raised at the last moment it turns a blow back on whoever struck it.
+- A second seat: a friend can climb on behind you, fight from there and hop off whenever they like. The turtle carries them even if you leave the saddle.
+- The sea from below, with bubbles, moving light and muffled sound, and rings round whatever swims at the top.
 - The console server now opens the whole Reach instead of the practice field, and comes as its own download.
 - A guest who leaves and comes back stands where they were.
 - Invites: letting friends in makes a line of text to send them, which finds your world and lets them in. The game asks your router to open the way.
