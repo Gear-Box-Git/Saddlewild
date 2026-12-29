@@ -60,6 +60,7 @@ public sealed partial class HeroSystem : ISimSystem
     void OnFoot(SimContext ctx, Hero h, Buttons held)
     {
         var wish = new Vector3(h.Input.Move.X, 0, h.Input.Move.Y); if (wish.LengthSquared() > 1) wish = Vector3.Normalize(wish);
+        if (Travel(ctx, h, wish)) return;
         bool busy = h.Action.Running, free = h.StaggerLeft <= 0;
         if (free && h.DodgeWait <= 0 && h.DodgeLeft <= 0 && !h.Leaping && Take(h, Buttons.Dodge))
         {
@@ -80,7 +81,7 @@ public sealed partial class HeroSystem : ISimSystem
         else if (h.StaggerLeft > 0) flat = Angles.Approach(flat, Vector3.Zero, 22 * Dt);
         else
         {
-            float run = h.InWater ? _t.SwimSpeed : MountRules.OnFootSpeed;
+            float run = h.InWater ? _t.SwimSpeed * (1 + Path(h, "adventure.swimming").Power) : MountRules.OnFootSpeed;
             if ((held & Buttons.Walk) != 0) run *= 0.4f;
             if (busy) run *= MathF.Min(1, h.Action.Def!.Move * (1 + h.Gear.Handling));
             flat = Angles.Approach(flat, wish * run, (h.Grounded || h.InWater ? _t.Acceleration : _t.AirAcceleration * (h.Leaping ? 0.7f : 1)) * Dt);
@@ -178,7 +179,7 @@ public sealed partial class HeroSystem : ISimSystem
 
     void Mounted(SimContext ctx, Hero h)
     {
-        var m = h.Riding!;
+        var m = h.Riding!; h.Climbing = h.Gliding = false; h.Arms = 1;
         h.Grounded = m.Grounded; h.Velocity = m.Velocity; h.InWater = false; h.DodgeLeft = 0;
         if (h.StaggerLeft <= 0) StartActions(ctx, h);
         if (h.Riding is null) return;
@@ -357,7 +358,7 @@ public sealed partial class HeroSystem : ISimSystem
 
     static void Defeated(SimContext ctx, Hero h)
     {
-        if (h.DefeatedLeft <= 0) { h.DefeatedLeft = 3; h.Action = default; h.Leaping = false; h.RushLeft = h.HiddenLeft = h.HawkLeft = h.RainLeft = 0; if (h.Riding is { } m) { m.Rider = null; m.State = MountState.Following; h.Riding = null; } }
+        if (h.DefeatedLeft <= 0) { h.DefeatedLeft = 3; h.Action = default; h.Leaping = h.Climbing = h.Gliding = false; h.RushLeft = h.HiddenLeft = h.HawkLeft = h.RainLeft = 0; if (h.Riding is { } m) { m.Rider = null; m.State = MountState.Following; h.Riding = null; } }
         MoveBody(ctx, h, Angles.Approach(Angles.Flat(h.Velocity), Vector3.Zero, 20 * Dt), h.Velocity.Y, 25, 1, false, StepUp);
         if (h.DownLeft > 0) { h.DefeatedLeft = 1; return; }          // a friend may yet come: see FriendSystem
         h.DefeatedLeft -= Dt; if (h.DefeatedLeft > 0) return;
@@ -368,7 +369,7 @@ public sealed partial class HeroSystem : ISimSystem
     public static void Rescue(SimContext ctx, Hero h, string why, Vector3 to)
     {
         if (h.Riding is { } m) { m.Rider = null; m.State = MountState.Following; h.Riding = null; }
-        h.Place(to, float.IsFinite(h.Yaw) ? h.Yaw : 0); h.Action = default; h.Leaping = false; h.StaggerLeft = 0; h.WantsMount = 0; h.RushLeft = 0;
+        h.Place(to, float.IsFinite(h.Yaw) ? h.Yaw : 0); h.Action = default; h.Leaping = h.Climbing = h.Gliding = false; h.Arms = 1; h.StaggerLeft = 0; h.WantsMount = 0; h.RushLeft = 0;
         if (h.Companion is { } c) MountSystem.BringClose(ctx, c, h, 4);
         ctx.Events.Add(new HeroReturned(ctx.Tick, h.Id, why));
     }
