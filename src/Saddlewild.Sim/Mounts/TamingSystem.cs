@@ -140,7 +140,7 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
         w.Mood = WildMood.Grazing;
         if ((w.Wait -= Dt) <= 0)
         {
-            w.Wait = 3 + ctx.Random.NextFloat() * 5; float turn = ctx.Random.NextFloat() * MathF.Tau; w.GoTo = Dry(ctx, w.Home + Angles.Forward(turn) * (2 + ctx.Random.NextFloat() * (Roam - 2)), w.Home);
+            w.Wait = 3 + ctx.Random.NextFloat() * 5; float turn = ctx.Random.NextFloat() * MathF.Tau; w.GoTo = Dry(ctx, m, w.Home + Angles.Forward(turn) * (2 + ctx.Random.NextFloat() * (Roam - 2)), w.Home);
         }
         bool astray = Angles.Flat(m.Feet - w.Home).Length() > Roam + 4; Go(ctx, m, w.GoTo, astray ? 6 : 2, 1);
     }
@@ -150,9 +150,10 @@ public sealed class TamingSystem(IContentDb content) : ISimSystem
     {
         var away = Angles.FlatUnit(m.Feet - from.Feet, m.Forward); var to = m.Feet + away * distance; var out_ = Angles.Flat(to - w.Home);
         if (out_.Length() > 24) { var side = new Vector3(-away.Z, 0, away.X); if (Vector3.Dot(side, w.Home - m.Feet) < 0) side = -side; to = m.Feet + side * distance; }
-        w.GoTo = Dry(ctx, to, w.Home); w.Startled = seconds; w.Wait = 2;
+        w.GoTo = Dry(ctx, m, to, w.Home); w.Startled = seconds; w.Wait = 2;
     }
-    static Vector3 Dry(SimContext ctx, Vector3 to, Vector3 otherwise) => ctx.World is World.VoxelWorld g && g.GroundAt(to.X, to.Z) < g.WaterLevel ? otherwise : to;
+    /// <summary>Keeps wild ones out of the water, or for a swimmer in the shallows, where someone on foot can reach it.</summary>
+    static Vector3 Dry(SimContext ctx, Mount m, Vector3 to, Vector3 otherwise) => ctx.World is World.VoxelWorld g && g.GroundAt(to.X, to.Z) < g.WaterLevel - (m.Kind.Swims ? 0.9f : 0) ? otherwise : to;
 
     /// <summary>Someone is holding out food. Each part is its own test: it creeps closer, circles behind, rushes up to see whether they flinch, then walks up openly.</summary>
     static void Coax(SimContext ctx, Mount m, WildState w, TamingDef t)

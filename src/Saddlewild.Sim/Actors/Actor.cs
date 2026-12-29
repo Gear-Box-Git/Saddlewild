@@ -54,7 +54,10 @@ public sealed class Hero : Actor
     /// <summary>Seconds after a climb in which a wall is caught without a jump. The arms do not rest until it is over.</summary>
     public float ClimbOn; public bool Climbing, Gliding;
     public int Combo; public float ComboLeft; public bool Leaping, JumpHeld; public int Potions = 3;
-    public Mount? Riding; public Mount? Companion; public float WantsMount;
+    public Mount? Riding;
+    /// <summary>1 while riding behind a friend, on their mount. 0 on foot or in your own saddle.</summary>
+    public byte Seat;
+    public Mount? Companion; public float WantsMount;
     public Vector3 Campfire, LastSafe;
     /// <summary>True for the one tick the Interact button is pressed. Whichever system uses the press sets it back to false.</summary>
     public bool Interact;
@@ -99,17 +102,22 @@ public sealed class Mount : Actor
 {
     public required MountDef Kind; public required RideTuning Tuning;
     public MountState State = MountState.Following; public Hero? Owner; public Hero? Rider;
+    /// <summary>A friend in the second seat. Rider is always whoever steers.</summary>
+    public Hero? Passenger;
     public float Meter = 1, YawRate, Speed, ChargeWindup, ChargeLeft, FireTimer, RunOn, StuckFor, BiteWait; public bool Skidding, WarnedLow;
     /// <summary>For flyers: beats left, the wait before the next, how long it has rested on water, and what a dive is aimed at and from how high.</summary>
     public int Wingbeats; public float BeatWait, FloatFor, DropFrom; public EntityId DropMark;
     public readonly List<EntityId> ChargeHits = [];
     public MountDoing Doing;
+    /// <summary>Seconds a Shell Wall has been up.</summary>
+    public float ShellFor;
     /// <summary>What bond, tack and skills add. Kits use Gear.Rush for their skill.</summary>
     public MountGear Gear;
     /// <summary>The tack it is drawn with.</summary>
     public TackLook Look = TackLook.Plain;
     internal TackLook? LookTold;
     public float RunSpeed => Kind.RunSpeed * (1 + Gear.Speed);
+    public float SwimSpeed => Kind.SwimSpeed * (1 + Gear.Speed);
     /// <summary>A rush moved it this tick.</summary>
     public bool Rushed;
     public float RetreatLeft, SinceHurt = 99;
@@ -155,7 +163,7 @@ public sealed class Enemy : Actor
     public bool Has(string? part) { if (part is null || Kind.Parts is null) return true; for (int i = 0; i < Kind.Parts.Count; i++) if (Kind.Parts[i].Name == part) return (Broken & 1 << i) == 0; return true; }
 }
 
-/// <summary>A wave along the ground, running outwards.</summary>
+/// <summary>A wave along the ground, running outwards, or closing in when its speed is below 0. It is gone at Most.</summary>
 public sealed class Ring { public Vector3 At; public float Reach, Speed, Most, Power, Knock; public EntityId From; public readonly List<EntityId> Hit = []; }
 
 /// <summary>Ground that goes on hurting heroes who stand on it.</summary>

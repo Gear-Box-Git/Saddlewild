@@ -184,6 +184,10 @@ public partial class SoundBank : Node
         _music.Play();
     }
 
+    /// <summary>Lets the music sink away for this many seconds, then brings it back softly.</summary>
+    public void Hush(float seconds) => _hush = seconds;
+    private float _hush, _hushed = 1f;
+
     /// <summary>How hard the rider is going and how dangerous things are, each 0..1. Call as often as you like; changes are smoothed.</summary>
     public void SetMusic(float ride, float fight) { _ride = Math.Clamp(ride, 0f, 1f); _fight = Math.Clamp(fight, 0f, 1f); }
 
@@ -196,6 +200,11 @@ public partial class SoundBank : Node
         {
             _themeGain -= dt / 0.7f;
             if (_themeGain <= 0f) PlayTheme(_next); else _music.VolumeDb = Mathf.LinearToDb(_themeGain);
+        }
+        else if (_hush > 0f || _hushed < 1f)
+        {
+            _hush -= dt; _hushed = Mathf.MoveToward(_hushed, _hush > 0f ? 0f : 1f, dt / (_hush > 0f ? 0.5f : 4f));
+            _music.VolumeDb = Mathf.LinearToDb(Math.Max(_hushed, Silent));
         }
         if (_theme is not null)
             for (int i = 0; i < LayerOrder.Length; i++)

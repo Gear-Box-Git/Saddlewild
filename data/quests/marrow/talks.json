@@ -17,10 +17,14 @@
     {"name": "peppers_offer", "open": true, "when": [{"fact": "told.juniper.ember"}, {"fact": "quest.started.quest.marrow.peppers", "atLeast": 0, "below": 1}], "lines": ["talk.juniper.peppers_offer.1", "talk.juniper.peppers_offer.2"], "choices": [{"textKey": "talk.juniper.peppers_yes", "go": "peppers_go"}, {"textKey": "talk.juniper.peppers_no"}]},
     {"name": "peppers_go", "lines": ["talk.juniper.peppers_go.1"], "starts": "quest.marrow.peppers"},
     {"name": "peppers_wait", "open": true, "when": [{"fact": "quest.started.quest.marrow.peppers"}, {"fact": "told.juniper.peppers", "atLeast": 0, "below": 1}], "lines": ["talk.juniper.peppers_wait.1"]},
+    {"name": "rung", "open": true, "when": [{"fact": "told.odile.ending"}], "lines": ["talk.juniper.rung.1"]},
     {"name": "idle", "open": true, "lines": ["talk.juniper.idle.1"], "choices": [{"textKey": "talk.juniper.ask.bell", "go": "bell2"}, {"textKey": "talk.bye"}]},
     {"name": "bell2", "lines": ["talk.juniper.bell.1", "talk.juniper.bell.2"]}
   ]},
   {"id": "talk.bettany", "npc": "npc.bettany", "nodes": [
+    {"name": "recast", "open": true, "when": [{"fact": "quest.done.quest.main.19"}, {"fact": "told.bettany.recast", "atLeast": 0, "below": 1}], "lines": ["talk.bettany.recast.1", "talk.bettany.recast.2", "talk.bettany.recast.3", "talk.bettany.recast.4"], "facts": ["told.bettany.recast"], "choices": [{"textKey": "talk.bettany.ask.wobble", "go": "wobble"}, {"textKey": "talk.bettany.ask.wobble2", "go": "wobble2"}]},
+    {"name": "wobble", "lines": ["talk.bettany.wobble.1", "talk.bettany.wobble.2"]},
+    {"name": "wobble2", "lines": ["talk.bettany.wobble2.1", "talk.bettany.wobble2.2"]},
     {"name": "hello", "open": true, "when": [{"fact": "quest.done.quest.main.02"}, {"fact": "told.bettany.hello", "atLeast": 0, "below": 1}],
       "lines": ["talk.bettany.hello.1", "talk.bettany.hello.2", "talk.bettany.hello.3"], "facts": ["told.bettany.hello"],
       "choices": [{"textKey": "talk.bettany.ask.cubes", "go": "cubes"}, {"textKey": "talk.bettany.ask.where", "go": "where"}]},
@@ -51,6 +55,7 @@
       "lines": ["talk.wick.offer.1", "talk.wick.offer.2", "talk.wick.offer.3"], "choices": [{"textKey": "talk.wick.yes", "go": "yes"}, {"textKey": "talk.wick.later", "go": "later"}]},
     {"name": "yes", "lines": ["talk.wick.yes.1", "talk.wick.yes.2"], "starts": "quest.marrow.rope"},
     {"name": "later", "lines": ["talk.wick.later.1"]},
+    {"name": "rung", "open": true, "when": [{"fact": "told.odile.ending"}], "lines": ["talk.wick.rung.1", "talk.wick.rung.2"]},
     {"name": "after", "open": true, "when": [{"fact": "told.wick.rope"}], "lines": ["talk.wick.after.1"]},
     {"name": "early", "open": true, "lines": ["talk.wick.early.1"]}
   ]},

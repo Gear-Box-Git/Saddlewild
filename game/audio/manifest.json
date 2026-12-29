@@ -45,6 +45,17 @@
    "tell": 0.0,
    "caption": "[river]"
   },
+  "amb.underwater": {
+   "files": [
+    "sfx/amb.underwater.1.ogg"
+   ],
+   "bus": "Ambience",
+   "jitter": 0,
+   "range": 0,
+   "loop": true,
+   "tell": 0.0,
+   "caption": "[underwater]"
+  },
   "amb.wind": {
    "files": [
     "sfx/amb.wind.1.ogg"
@@ -127,6 +138,28 @@
    "loop": false,
    "tell": 0.55,
    "caption": "[bandit draws back a spear]"
+  },
+  "bell.answered": {
+   "files": [
+    "sfx/bell.answered.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[animals answer, near and far]"
+  },
+  "bell.new": {
+   "files": [
+    "sfx/bell.new.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0,
+   "range": 0,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the new bell, once]"
   },
   "boar.alert": {
    "files": [
@@ -246,6 +279,18 @@
    "loop": false,
    "tell": 0.0,
    "caption": "[humming]"
+  },
+  "captain.windup": {
+   "files": [
+    "sfx/captain.windup.1.ogg",
+    "sfx/captain.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 60,
+   "loop": false,
+   "tell": 0.7,
+   "caption": "[captain draws back]"
   },
   "cragram.answer": {
    "files": [
@@ -745,6 +790,116 @@
    "tell": 0.0,
    "caption": "[Hushwing tires]"
   },
+  "keepguard.alert": {
+   "files": [
+    "sfx/keepguard.alert.1.ogg",
+    "sfx/keepguard.alert.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[keepguard: halt]"
+  },
+  "keepguard.bell": {
+   "files": [
+    "sfx/keepguard.bell.1.ogg",
+    "sfx/keepguard.bell.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 70,
+   "loop": false,
+   "tell": 1.1,
+   "caption": "[order bell]"
+  },
+  "keepguard.clank": {
+   "files": [
+    "sfx/keepguard.clank.1.ogg",
+    "sfx/keepguard.clank.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 45,
+   "loop": false,
+   "tell": 0.7,
+   "caption": "[shield comes up]"
+  },
+  "keepguard.crank": {
+   "files": [
+    "sfx/keepguard.crank.1.ogg",
+    "sfx/keepguard.crank.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 55,
+   "loop": false,
+   "tell": 0.85,
+   "caption": "[crossbow is wound]"
+  },
+  "keepguard.defeat": {
+   "files": [
+    "sfx/keepguard.defeat.1.ogg",
+    "sfx/keepguard.defeat.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[a belt bell breaks]"
+  },
+  "keepguard.hurt": {
+   "files": [
+    "sfx/keepguard.hurt.1.ogg",
+    "sfx/keepguard.hurt.2.ogg",
+    "sfx/keepguard.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "keepguard.idle": {
+   "files": [
+    "sfx/keepguard.idle.1.ogg",
+    "sfx/keepguard.idle.2.ogg",
+    "sfx/keepguard.idle.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "keepguard.shoot": {
+   "files": [
+    "sfx/keepguard.shoot.1.ogg",
+    "sfx/keepguard.shoot.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.03,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "keepguard.windup": {
+   "files": [
+    "sfx/keepguard.windup.1.ogg",
+    "sfx/keepguard.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.02,
+   "range": 40,
+   "loop": false,
+   "tell": 0.61,
+   "caption": "[keepguard draws back]"
+  },
   "mother.alert": {
    "files": [
     "sfx/mother.alert.1.ogg"
@@ -1016,6 +1171,117 @@
    "tell": 0.0,
    "caption": "[whistle]"
   },
+  "pondback.answer": {
+   "files": [
+    "sfx/pondback.answer.1.ogg",
+    "sfx/pondback.answer.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 120,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Pondback answers]"
+  },
+  "pondback.charge": {
+   "files": [
+    "sfx/pondback.charge.1.ogg",
+    "sfx/pondback.charge.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.025,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Pondback digs in]"
+  },
+  "pondback.happy": {
+   "files": [
+    "sfx/pondback.happy.1.ogg",
+    "sfx/pondback.happy.2.ogg",
+    "sfx/pondback.happy.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.025,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Pondback hoots happily]"
+  },
+  "pondback.hurt": {
+   "files": [
+    "sfx/pondback.hurt.1.ogg",
+    "sfx/pondback.hurt.2.ogg",
+    "sfx/pondback.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.025,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Pondback hurt]"
+  },
+  "pondback.idle": {
+   "files": [
+    "sfx/pondback.idle.1.ogg",
+    "sfx/pondback.idle.2.ogg",
+    "sfx/pondback.idle.3.ogg",
+    "sfx/pondback.idle.4.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.025,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Pondback hums]"
+  },
+  "pondback.retreat": {
+   "files": [
+    "sfx/pondback.retreat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.025,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Pondback retreats]"
+  },
+  "pondback.tired": {
+   "files": [
+    "sfx/pondback.tired.1.ogg",
+    "sfx/pondback.tired.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.025,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Pondback needs air]"
+  },
+  "shell.block": {
+   "files": [
+    "sfx/shell.block.1.ogg",
+    "sfx/shell.block.2.ogg",
+    "sfx/shell.block.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[shell blocks]"
+  },
+  "shell.down": {
+   "files": [
+    "sfx/shell.down.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
   "shot.arrow": {
    "files": [
     "sfx/shot.arrow.1.ogg",
@@ -1232,6 +1498,17 @@
    "loop": false,
    "tell": 0.0,
    "caption": "[rallying call]"
+  },
+  "skill.shell_wall": {
+   "files": [
+    "sfx/skill.shell_wall.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[shell wall goes up]"
   },
   "skill.slipcut": {
    "files": [
@@ -1659,6 +1936,66 @@
    "tell": 0.0,
    "caption": ""
   },
+  "step.pondback.grass": {
+   "files": [
+    "sfx/step.pondback.grass.1.ogg",
+    "sfx/step.pondback.grass.2.ogg",
+    "sfx/step.pondback.grass.3.ogg",
+    "sfx/step.pondback.grass.4.ogg",
+    "sfx/step.pondback.grass.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "step.pondback.stone": {
+   "files": [
+    "sfx/step.pondback.stone.1.ogg",
+    "sfx/step.pondback.stone.2.ogg",
+    "sfx/step.pondback.stone.3.ogg",
+    "sfx/step.pondback.stone.4.ogg",
+    "sfx/step.pondback.stone.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "step.pondback.water": {
+   "files": [
+    "sfx/step.pondback.water.1.ogg",
+    "sfx/step.pondback.water.2.ogg",
+    "sfx/step.pondback.water.3.ogg",
+    "sfx/step.pondback.water.4.ogg",
+    "sfx/step.pondback.water.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "step.pondback.wood": {
+   "files": [
+    "sfx/step.pondback.wood.1.ogg",
+    "sfx/step.pondback.wood.2.ogg",
+    "sfx/step.pondback.wood.3.ogg",
+    "sfx/step.pondback.wood.4.ogg",
+    "sfx/step.pondback.wood.5.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.07,
+   "range": 40,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
   "swing.blades": {
    "files": [
     "sfx/swing.blades.1.ogg",
@@ -1708,6 +2045,149 @@
    "loop": false,
    "tell": 0.0,
    "caption": ""
+  },
+  "toll.alert": {
+   "files": [
+    "sfx/toll.alert.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the Hollow Toll rings]"
+  },
+  "toll.bite": {
+   "files": [
+    "sfx/toll.bite.1.ogg",
+    "sfx/toll.bite.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "toll.defeat": {
+   "files": [
+    "sfx/toll.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the Hollow Toll cracks, and is quiet]"
+  },
+  "toll.hurt": {
+   "files": [
+    "sfx/toll.hurt.1.ogg",
+    "sfx/toll.hurt.2.ogg",
+    "sfx/toll.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "toll.idle": {
+   "files": [
+    "sfx/toll.idle.1.ogg",
+    "sfx/toll.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "toll.order": {
+   "files": [
+    "sfx/toll.order.1.ogg",
+    "sfx/toll.order.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 140,
+   "loop": false,
+   "tell": 1.05,
+   "caption": "[an order]"
+  },
+  "toll.ring": {
+   "files": [
+    "sfx/toll.ring.1.ogg",
+    "sfx/toll.ring.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "toll.rise": {
+   "files": [
+    "sfx/toll.rise.1.ogg",
+    "sfx/toll.rise.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 110,
+   "loop": false,
+   "tell": 1.0,
+   "caption": "[the bell crouches]"
+  },
+  "toll.roar": {
+   "files": [
+    "sfx/toll.roar.1.ogg",
+    "sfx/toll.roar.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the Hollow Toll rings louder]"
+  },
+  "toll.splat": {
+   "files": [
+    "sfx/toll.splat.1.ogg",
+    "sfx/toll.splat.2.ogg",
+    "sfx/toll.splat.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.05,
+   "range": 80,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "toll.topple": {
+   "files": [
+    "sfx/toll.topple.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 140,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the Hollow Toll tips]"
+  },
+  "toll.windup": {
+   "files": [
+    "sfx/toll.windup.1.ogg",
+    "sfx/toll.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 100,
+   "loop": false,
+   "tell": 0.9,
+   "caption": "[chains drag]"
   },
   "ui.accept": {
    "files": [
@@ -1811,6 +2291,200 @@
    "tell": 0.0,
    "caption": ""
   },
+  "vane.alert": {
+   "files": [
+    "sfx/vane.alert.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Castellan Vane: good evening]"
+  },
+  "vane.bell": {
+   "files": [
+    "sfx/vane.bell.1.ogg",
+    "sfx/vane.bell.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 100,
+   "loop": false,
+   "tell": 1.05,
+   "caption": "[Vane rings for order]"
+  },
+  "vane.bite": {
+   "files": [
+    "sfx/vane.bite.1.ogg",
+    "sfx/vane.bite.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "vane.decree": {
+   "files": [
+    "sfx/vane.decree.1.ogg",
+    "sfx/vane.decree.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.01,
+   "range": 90,
+   "loop": false,
+   "tell": 0.95,
+   "caption": "[Vane raises the staff]"
+  },
+  "vane.defeat": {
+   "files": [
+    "sfx/vane.defeat.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Castellan Vane puts down his staff]"
+  },
+  "vane.hurt": {
+   "files": [
+    "sfx/vane.hurt.1.ogg",
+    "sfx/vane.hurt.2.ogg",
+    "sfx/vane.hurt.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "vane.idle": {
+   "files": [
+    "sfx/vane.idle.1.ogg",
+    "sfx/vane.idle.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "vane.ring": {
+   "files": [
+    "sfx/vane.ring.1.ogg",
+    "sfx/vane.ring.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "vane.roar": {
+   "files": [
+    "sfx/vane.roar.1.ogg",
+    "sfx/vane.roar.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Castellan Vane strikes the floor]"
+  },
+  "vane.splat": {
+   "files": [
+    "sfx/vane.splat.1.ogg",
+    "sfx/vane.splat.2.ogg",
+    "sfx/vane.splat.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.06,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "vane.topple": {
+   "files": [
+    "sfx/vane.topple.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 90,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[Vane loses his footing]"
+  },
+  "vane.windup": {
+   "files": [
+    "sfx/vane.windup.1.ogg",
+    "sfx/vane.windup.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.015,
+   "range": 70,
+   "loop": false,
+   "tell": 0.65,
+   "caption": "[Vane draws back]"
+  },
+  "water.dive": {
+   "files": [
+    "sfx/water.dive.1.ogg",
+    "sfx/water.dive.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[dives]"
+  },
+  "water.splash": {
+   "files": [
+    "sfx/water.splash.1.ogg",
+    "sfx/water.splash.2.ogg",
+    "sfx/water.splash.3.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[splash]"
+  },
+  "water.stroke": {
+   "files": [
+    "sfx/water.stroke.1.ogg",
+    "sfx/water.stroke.2.ogg",
+    "sfx/water.stroke.3.ogg",
+    "sfx/water.stroke.4.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.08,
+   "range": 30,
+   "loop": false,
+   "tell": 0.0,
+   "caption": ""
+  },
+  "water.surface": {
+   "files": [
+    "sfx/water.surface.1.ogg",
+    "sfx/water.surface.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 50,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[surfaces]"
+  },
   "weather.thunder": {
    "files": [
     "sfx/weather.thunder.1.ogg",
@@ -1837,6 +2511,39 @@
   }
  },
  "music": {
+  "castellan_vane": {
+   "layers": {
+    "bed": "music/castellan_vane.bed.ogg",
+    "lead": "music/castellan_vane.lead.ogg",
+    "ride": "music/castellan_vane.ride.ogg",
+    "fight": "music/castellan_vane.fight.ogg"
+   },
+   "seconds": 60.95238095238095,
+   "beatsPerMinute": 126,
+   "beatsPerBar": 4
+  },
+  "copperhold": {
+   "layers": {
+    "bed": "music/copperhold.bed.ogg",
+    "lead": "music/copperhold.lead.ogg",
+    "ride": "music/copperhold.ride.ogg",
+    "fight": "music/copperhold.fight.ogg"
+   },
+   "seconds": 73.84615384615384,
+   "beatsPerMinute": 104,
+   "beatsPerBar": 4
+  },
+  "hollow_toll": {
+   "layers": {
+    "bed": "music/hollow_toll.bed.ogg",
+    "lead": "music/hollow_toll.lead.ogg",
+    "ride": "music/hollow_toll.ride.ogg",
+    "fight": "music/hollow_toll.fight.ogg"
+   },
+   "seconds": 68.57142857142857,
+   "beatsPerMinute": 112,
+   "beatsPerBar": 4
+  },
   "marrow_ford": {
    "layers": {
     "bed": "music/marrow_ford.bed.ogg",

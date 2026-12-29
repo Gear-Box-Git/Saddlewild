@@ -13,7 +13,8 @@ It needs only Python 3.10 or later. Never edit the JSON by hand.
 |---|---|
 | `boxkit.py` | boxes, bones, sockets, poses, leg placement, gaits |
 | `hero.py` | one skeleton, four class outfits, all hero clips |
-| `emberjack.py`, `snapper.py`, `bruiser.py` | the mount and the first enemies |
+| `emberjack.py`, `snapper.py`, `bruiser.py` | the first mount and the first enemies |
+| `pondback.py` | the swimming turtle, with sockets `saddle` and `saddle2` |
 | `cragram.py` | the climbing mount. Its `climb`, `cling` and `slide` are drawn on level ground, and the game stands the whole animal against the wall |
 | `hushwing.py` | the owl, with folding wings and its flight clips |
 | `fraught.py`, `bandit.py` | the fraught hare and boar, which share their marks and many poses; the reed bandit, on the hero's skeleton |

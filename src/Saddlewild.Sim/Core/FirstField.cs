@@ -24,6 +24,7 @@ public static class FirstField
             w.AddWildFromData();
             RescueField.Place(w, 50, -22, 9);
             w.AddWild("mount.emberjack", 190, 60, 4); w.AddForage("forage.ember_pepper", 180, 52); w.AddForage("forage.ember_pepper", 199, 66);          // Ember Glade
+            ShoreField.Wild(w);
         }
         return (w, h, m);
     }
