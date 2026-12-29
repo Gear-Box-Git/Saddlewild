@@ -16,10 +16,10 @@ jobs:
     env:
       GODOT_HOME: ${{ github.workspace }}/.tools/godot
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with: { dotnet-version: 10.0.x }
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             .tools/godot
@@ -28,7 +28,7 @@ jobs:
       - run: tools/setup-linux.sh --export
       - run: dotnet test Saddlewild.sln -c Release --nologo
       - run: GODOT="$GODOT_HOME/godot" tools/export-windows.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: saddlewild-windows
           path: out/windows
@@ -39,7 +39,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: saddlewild-windows, path: game }
       - name: Run the exported game without graphics
         shell: pwsh
