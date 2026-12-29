@@ -26,7 +26,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - **Menus:** build with `UiKit`, so text size and pad focus work by themselves. An icon is a picture in letters in `PixelIcons`.
 - **Places:** each is a level pad with a simple stand-in building from `Structure`. Region work replaces those one by one; `data/world/<region>` holds the places, `data/text/en` their names. Folders ending in a language, such as `x.en.json`, are not built in: .NET takes them for translations.
 - **Creatures and bosses:** a row in `data/enemies`, a model and a voice. See [docs/creatures.md](docs/creatures.md).
-- **Classes:** numbers are in `data/actions/<class>.json`, what a skill does in `Sim/Combat/Classes/HeroSkills.cs`, how it looks in `game/play/ClassEffects.cs`. `Hero.HitPower` is where weapons come in.
+- **Classes:** numbers are in `data/actions/<class>.json`, what a skill does in `Sim/Combat/Classes/HeroSkills.cs`, how it looks in `game/play/ClassEffects.cs`. `Hero.HitPower` is where weapons come in. What a rank or a path adds is the `gain` of its node in `data/progression/skills.json`, read through `SkillBook.Gain`; its card is written from the same numbers.
 - **Regions:** `ReachGenerator.RegionAt` says which region a point is in, for music, creatures and signs.
 - **Network:** draw from an `ISession` (`Sim/Net/Net.cs`). `NetHost` is solo and hosting, `NetClient` is a joined game; both expose a `SimWorld` to read from. Call the session's `Step`, and multiply delta by its `Rate`. See [docs/network.md](docs/network.md).
 - A new field on `Hero`, `Mount` or `Actor` must be sent to its owner in `ActorCodec`. A test fails until it is.

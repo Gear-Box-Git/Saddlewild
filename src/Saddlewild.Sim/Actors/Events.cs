@@ -4,6 +4,11 @@ namespace Saddlewild.Sim.Actors;
 
 public sealed record Jumped(uint Tick, EntityId Actor) : ISimEvent;
 public sealed record Landed(uint Tick, EntityId Actor, float Speed) : ISimEvent;
+/// <summary>A hero has caught hold of a wall.</summary>
+public sealed record TookHold(uint Tick, EntityId Hero) : ISimEvent;
+/// <summary>A climber has a second or so left.</summary>
+public sealed record ArmsTiring(uint Tick, EntityId Hero) : ISimEvent;
+public sealed record GliderOpened(uint Tick, EntityId Hero) : ISimEvent;
 public sealed record Dodged(uint Tick, EntityId Actor) : ISimEvent;
 public sealed record Skidded(uint Tick, EntityId Mount) : ISimEvent;
 public sealed record ChargeBegan(uint Tick, EntityId Mount, bool Launched) : ISimEvent;

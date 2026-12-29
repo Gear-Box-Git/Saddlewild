@@ -56,7 +56,7 @@ public sealed class HushwingKit(IContentDb content, CombatResolver combat) : Mou
         var wish = new Vector3(r.Input.Move.X, 0, r.Input.Move.Y); float push = MathF.Min(1, wish.Length()); bool steer = push > 0.12f;
         Turn(m, steer ? Angles.Of(wish) : m.Yaw, steer ? _f.Turn : 0, 14);
         float fast = steer ? _f.SlowSpeed + (_f.GlideSpeed - _f.SlowSpeed) * push : _f.SlowSpeed; if ((r.Input.Held & Buttons.Walk) != 0) fast = _f.SlowSpeed;
-        m.Speed = Angles.Approach(m.Speed, fast, _f.Acceleration * Dt);
+        m.Speed = Angles.Approach(m.Speed, fast * (1 + m.Gear.Speed), _f.Acceleration * Dt);
         var flat = r.RushLeft > 0 ? r.Rush : Angles.Approach(Angles.Flat(m.Velocity), m.Forward * m.Speed, 30 * Dt);
         Glide(ctx, m, flat, vy, beat, Sink(m.Speed)); HeroSystem.PushOut(ctx, m);
         m.Speed = MathF.Min(m.Speed, MathF.Max(0, Vector3.Dot(Angles.Flat(m.Velocity), m.Forward)) + 3);                                  // a wall costs the speed
@@ -154,7 +154,7 @@ public sealed class HushwingKit(IContentDb content, CombatResolver combat) : Mou
 
     void Strike(SimContext ctx, Mount m, Hero r)
     {
-        float fell = MathF.Max(0, m.DropFrom - m.Feet.Y), power = r.HitPower(DamageSource.SaddleSkill) * _drop.Power * (1 + _f.DropHeightBonus * MathF.Min(1, fell / _f.DropFullHeight));
+        float fell = MathF.Max(0, m.DropFrom - m.Feet.Y), power = r.HitPower(DamageSource.SaddleSkill) * _drop.Power * (1 + m.Gear.Rush) * (1 + _f.DropHeightBonus * MathF.Min(1, fell / _f.DropFullHeight));
         Stop(m); r.SafeLeft = MathF.Max(r.SafeLeft, 0.3f); m.Speed = 2; m.Velocity = m.Forward * 2 + new Vector3(0, m.Grounded || m.InWater ? 0 : 5, 0);
         ctx.Events.Add(new Shockwave(ctx.Tick, m.Feet, _drop.Range, _drop.Id.Value));
         for (int i = 0; i < ctx.Actors.Count; i++)
