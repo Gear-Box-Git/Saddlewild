@@ -91,8 +91,8 @@ public sealed class QuestSystem : ISimSystem
         {
             if (Vector2.Distance(at, p.Centre) > p.FlatRadius + 4 || h.Facts.Has(_visited[p.Id])) continue;
             h.Facts.Add(_visited[p.Id], 1); ctx.Events.Add(new PlaceFound(ctx.Tick, h.Id, p.Id));
-            // Riding out to see things is worth about three fights, or less once the place is easy.
-            RewardSystem.Grant(ctx, h, 3 * Progression.Formulas.EnemyXp(Math.Min(h.Level, p.MaxLevel)), h.Centre);
+            // Riding out to see things is worth a couple of kills, or less once the place is easy.
+            RewardSystem.Grant(ctx, h, Progression.Formulas.PlaceXp * Progression.Formulas.EnemyXp(Math.Min(h.Level, p.MaxLevel)), h.Centre);
         }
     }
 

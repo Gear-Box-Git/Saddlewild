@@ -80,7 +80,15 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     bool Offers(QuestDef q) => _ctx.Content.All<TalkDef>().Where(t => t.Npc == q.Giver).SelectMany(t => t.Nodes).FirstOrDefault(n => n.Open && When.All(n.When, hero.Facts))?.Choices?.Any(c => c.Go is { } go && TalkSystem.Find(_ctx.Content, q.Giver!.Value, go)?.Starts == q.Id) == true;
 
     bool Tells(NpcDef n, string fact) => fact.StartsWith("quest.started.", StringComparison.Ordinal) ? _ctx.Content.Get<QuestDef>(new(fact[14..])).Giver == n.Id : fact == "did.place_cube" ? n.Id.Value == "npc.bettany" : _ctx.Content.All<TalkDef>().Any(t => t.Npc == n.Id && t.Nodes.Any(x => x.Facts?.Contains(fact) == true));
-    PackDef? Den(FactGoal g) => QuestLog.Den(_ctx.Content, g.Fact, null);
+    PackDef? Den(FactGoal g) => g.Fact == Facts.Level ? Practice() : QuestLog.Den(_ctx.Content, g.Fact, null);
+    PackDef? _practice;
+    /// <summary>Told only to get stronger: the nearest pack not yet beaten that is no match for the hero.</summary>
+    PackDef? Practice()
+    {
+        if (_practice is { } p && !hero.Facts.Has("cleared." + p.Id.Value)) return p;
+        var at = new Vector2(hero.Feet.X, hero.Feet.Z); var left = _ctx.Content.All<PackDef>().Where(d => d.Location.Value != "location.snapper_hollow" && !hero.Facts.Has("cleared." + d.Id.Value)).ToList();
+        return _practice = left.Where(d => d.Level <= hero.Level + 1).MinBy(d => Vector2.Distance(d.Centre, at)) ?? left.MinBy(d => d.Level);
+    }
     bool Sees(PackDef den) => Clear(world.OnGround(den.Centre.X, den.Centre.Y) + Vector3.UnitY * 1.5f);
     bool Clear(Vector3 to) => !world.Terrain.Raycast(hero.Centre, to - hero.Centre, Vector3.Distance(to, hero.Centre), out _);
     Vector3? Where(FactGoal g)

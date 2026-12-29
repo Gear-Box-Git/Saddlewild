@@ -158,7 +158,7 @@ public sealed class RewardSystem : ISimSystem
         {
             if (ctx.Events[i] is not ActorDefeated d || ctx.Find(d.Actor) is not Enemy e) continue;
             foreach (var a in ctx.Actors)
-                if (a is Hero h && (h.Alive || h.DownLeft > 0) && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, Formulas.EnemyXp(e.Level) * (e.Kind.Rank switch { EnemyRank.Elite => 5, EnemyRank.Boss => 25, _ => 1 }), e.Centre);
+                if (a is Hero h && (h.Alive || h.DownLeft > 0) && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, Formulas.EnemyXp(e.Level) * Formulas.RankXp(e.Kind.Rank), e.Centre);
         }
     }
     public static void Grant(SimContext ctx, Hero h, int xp, Vector3 at)
