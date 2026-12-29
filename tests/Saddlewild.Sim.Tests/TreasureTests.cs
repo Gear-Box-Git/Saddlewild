@@ -37,6 +37,6 @@ public class TreasureTests
     [Fact] public void EveryChestIsWellMade()
     {
         var c = new SimWorld(7).Context.Content; var all = c.All<TreasureDef>(); Assert.NotEmpty(all);
-        Assert.All(all, t => { c.Get<LootTableDef>(t.Loot); var l = c.Get<LocationDef>(t.Place); Assert.True(t.Offset.Length() <= l.FlatRadius); Assert.All(c.All<NpcDef>(), n => Assert.True(Vector2.Distance(l.Centre + t.Offset, c.Get<LocationDef>(n.Place).Centre + n.Offset) > TalkSystem.Reach + TreasureSystem.Reach)); });
+        Assert.All(all, t => { c.Get<LootTableDef>(t.Loot); var l = c.Get<LocationDef>(t.Place); Assert.True(t.Offset.Length() <= l.FlatRadius); Assert.All(c.All<NpcDef>(), n => Assert.True(Vector2.Distance(l.Centre + t.Offset, n.At(c)) > TalkSystem.Reach + TreasureSystem.Reach)); });
     }
 }

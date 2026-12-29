@@ -37,8 +37,8 @@ public sealed class SimWorld
     {
         Context.Tick++; Context.Events.Clear();
         foreach (var a in Context.Actors) { a.PrevFeet = a.Feet; a.PrevYaw = a.Yaw; }
-        foreach (var s in _systems) s.Step(Context);
-        Context.Commands.Clear(); Fallen(); Respawn(); Campfires();
+        foreach (var s in _systems) { if (s == Quests) Fallen(); s.Step(Context); }       // quests want to hear of a cleared pack in the same tick
+        Context.Commands.Clear(); Respawn(); Campfires();
     }
 
     public Vector3 OnGround(float x, float z) => new(x, Terrain.GroundAt(x, z) + 0.01f, z);

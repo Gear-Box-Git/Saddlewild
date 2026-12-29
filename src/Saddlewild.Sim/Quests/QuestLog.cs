@@ -51,11 +51,19 @@ public static class QuestLog
     public static IReadOnlyList<QuestView> All(IContentDb content, IFactStore f) =>
         [.. content.All<QuestDef>().OrderBy(q => !q.Main).ThenBy(q => q.Level).ThenBy(q => q.Id.Value, StringComparer.Ordinal).Select(q => View(q, f))];
 
-    /// <summary>Where the present step sends the player, east and south in metres: to the person who has to be spoken to, or else to the place it names.</summary>
+    /// <summary>Where the present step sends the player, east and south in metres: to the person who has to be spoken to, the pack that has to be beaten, or else the place it names.</summary>
     public static System.Numerics.Vector2? Where(IContentDb content, QuestView v)
     {
-        foreach (var g in v.Goals) if (!g.Met && Teller(content, g.Goal.Fact) is { } n) return content.Get<World.LocationDef>(n.Place).Centre + n.Offset;
+        foreach (var g in v.Goals) if (!g.Met && Teller(content, g.Goal.Fact) is { } n) return n.At(content);
+        foreach (var g in v.Goals) if (!g.Met && Den(content, g.Goal.Fact, v.Now?.MapLocation) is { } den) return den.Centre;
         return v.Now?.MapLocation is { } l ? content.Get<World.LocationDef>(l).Centre : null;
+    }
+    /// <summary>The pack a fact is about: the one to clear, or the easiest that holds a creature rarer than a plain snapper. With a place given, only packs there count.</summary>
+    public static PackDef? Den(IContentDb content, string fact, ContentId? place)
+    {
+        if (fact.StartsWith("cleared.", StringComparison.Ordinal)) return content.Get<PackDef>(new(fact[8..]));
+        if (!fact.StartsWith("killed.enemy.", StringComparison.Ordinal) || fact == "killed.enemy.snapper") return null;
+        return content.All<PackDef>().Where(p => p.Members.Contains(fact[7..]) && (place is null || p.Location == place)).MinBy(p => p.Level);
     }
     /// <summary>The person whose words make this fact true, if anyone's do.</summary>
     public static NpcDef? Teller(IContentDb content, string fact)
