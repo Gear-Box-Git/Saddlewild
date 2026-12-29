@@ -30,7 +30,7 @@ public sealed class NetClient : ISession
 
     public SessionState State { get; private set; } = SessionState.Connecting;
     public string? Ended { get; private set; }
-    public SimWorld? World => State == SessionState.Playing ? _world : null;
+    public SimWorld? World => State == SessionState.Playing && _running ? _world : null;
     public Hero? Me { get; private set; }
     public float Rate { get; private set; } = 1;
     public int PingMs => _net.PingMs(0);
@@ -53,7 +53,12 @@ public sealed class NetClient : ISession
         _w.Clear(); _w.U8((byte)Msg.Hello); _w.U16(Protocol.Version); _w.U64(WorldCheck.BuildStamp); _w.Text(_ask.Name, Protocol.MaxNameLength); _w.U8((byte)_ask.Class); _net.Send(0, Channel.Events, _w.Written); State = SessionState.Joining;
     }
     void End(string why) { if (State == SessionState.Ended) return; State = SessionState.Ended; Ended = why; }
-    public void Unstick() { _w.Clear(); _w.U8((byte)Msg.Unstick); _net.Send(0, Channel.Events, _w.Written); }
+    public uint Do(IHeroCommand command)
+    {
+        if (World is null) return 0;
+        _w.Clear(); _w.U8((byte)Msg.Command); _w.U32(++_commands); EventCodec.Write(_w, command); _net.Send(0, Channel.Events, _w.Written); return _commands;
+    }
+    uint _commands;
     public void Dispose() { End("You left."); _net.Dispose(); }
 
     public void Step(in InputFrame input)

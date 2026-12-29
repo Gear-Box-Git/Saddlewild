@@ -21,3 +21,9 @@ It needs 64-bit Windows 10 or later and a graphics card that supports Vulkan or 
 | Pause, options | Start | Esc |
 
 Keys can be changed in `controls.json`, in `%APPDATA%\Godot\app_userdata\Saddlewild`. For example: `{"Skill2": "C", "Potion": "T"}`.
+
+## With friends
+
+Up to four can play in one world. One person pauses and chooses "Let friends join". The others pause, type that person's address and choose "Join". On one home network the address looks like 192.168.1.20. Over the internet, the host's router must pass UDP port 28001 to their computer. Only let in people you trust: anyone who has the address can join while the world is open.
+
+Windows may ask whether to allow the game on your network the first time.

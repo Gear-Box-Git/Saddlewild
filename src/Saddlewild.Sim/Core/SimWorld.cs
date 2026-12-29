@@ -35,7 +35,7 @@ public sealed class SimWorld
         Context.Tick++; Context.Events.Clear();
         foreach (var a in Context.Actors) { a.PrevFeet = a.Feet; a.PrevYaw = a.Yaw; }
         foreach (var s in _systems) s.Step(Context);
-        Respawn();
+        Context.Commands.Clear(); Respawn();
     }
 
     public Vector3 OnGround(float x, float z) => new(x, Terrain.GroundAt(x, z) + 0.01f, z);
