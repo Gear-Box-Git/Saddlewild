@@ -7,13 +7,13 @@ It needs 64-bit Windows 10 or later and a graphics card that supports Vulkan or 
 | Action | Pad | Keyboard and mouse |
 |---|---|---|
 | Move, look | Left stick, right stick | WASD, mouse |
-| Jump | A | Space |
+| Jump (a wingbeat on a Hushwing) | A | Space |
 | Attack | X | Left button |
 | Brace | Y | Right button |
 | Whirl (leap off while riding) | B | Q |
 | Quake | RB | E |
 | Rally | RT | R |
-| Dodge (charge while riding) | LB | Shift |
+| Dodge (your mount's own skill while riding) | LB | Shift |
 | Whirl while riding | LT | F |
 | Whistle, or step off when slow | D-pad up | V |
 | Pick, open, offer food | Tap D-pad down | G |
@@ -21,6 +21,8 @@ It needs 64-bit Windows 10 or later and a graphics card that supports Vulkan or 
 | Bag | View | I |
 | Skills, journal | LB and RB in any menu | K, J |
 | Menu | Start | Esc |
+
+A Hushwing has five wingbeats, shown under your level. Each gains height; after that it glides and never drops. Landing gives them all back. Its own skill, Talon Drop, dives on the creature inside the gold corners.
 
 Every key and pad button can be changed under Menu, Settings, Controls. If the new one is already in use, the two swap. Text size, calmer motion, captions and loudness are there too.
 

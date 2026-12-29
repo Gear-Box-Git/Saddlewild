@@ -1,3 +1,3 @@
 { "kind": "mount", "items": [
-  { "id": "mount.hushwing", "kind": "Hushwing", "nameKey": "mount.hushwing", "runSpeed": 8, "swimSpeed": 3.5, "meterSeconds": 8, "wingbeats": 5, "seats": 1, "saddleSkill": "skill.talon_drop", "food": "food.moonmoth" }
+  { "id": "mount.hushwing", "kind": "Hushwing", "nameKey": "mount.hushwing", "runSpeed": 8, "swimSpeed": 3.5, "meterSeconds": 8, "wingbeats": 5, "seats": 1, "saddleSkill": "skill.talon_drop", "draught": 0.6, "food": "food.moonmoth" }
 ] }

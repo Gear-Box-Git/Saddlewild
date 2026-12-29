@@ -17,6 +17,7 @@ public sealed partial class FlightView : Node3D
     float _streak;
     /// <summary>How often this player has beaten their wings.</summary>
     public int Beats { get; private set; }
+    public int Drops { get; private set; }
 
     public void Refresh(float delta)
     {
@@ -34,7 +35,7 @@ public sealed partial class FlightView : Node3D
         switch (e)
         {
             case WingBeat b when Views.TryGetValue(b.Mount, out var v): if (Hero.Riding?.Id == b.Mount) Beats++; v.Anim.PlayAction("flap"); Sound.PlayAt("hushwing.beat", v.Feet); Cubes.Puff(v.Feet, Vector3.Down * 4, 10, .12f); break;
-            case DropBegan d when Views.TryGetValue(d.Mount, out var v): v.Anim.PlayAction("dive_windup"); Sound.PlayAt("hushwing.charge", v.Feet); Sound.PlayAt("skill.talon_drop", v.Feet); Cubes.Burst(v.Feet + Vector3.Up, Vector3.Up, 8, 3, .11f, Feathers); break;
+            case DropBegan d when Views.TryGetValue(d.Mount, out var v): if (Hero.Riding?.Id == d.Mount) Drops++; v.Anim.PlayAction("dive_windup"); Sound.PlayAt("hushwing.charge", v.Feet); Sound.PlayAt("skill.talon_drop", v.Feet); Cubes.Burst(v.Feet + Vector3.Up, Vector3.Up, 8, 3, .11f, Feathers); break;
             case Refused { Why: var why } r when r.Hero == Hero.Id && why.StartsWith("no wingbeats", StringComparison.Ordinal): Card.Refuse(); break;
             case Shockwave { Kind: "skill.talon_drop" } s:
                 {

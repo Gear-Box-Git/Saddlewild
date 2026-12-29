@@ -41,6 +41,11 @@ Newest first. Each entry says what was decided and why.
 - **2026-12-29. Freeing a snared mount wins the first trust part.** The rescue then needs three peppers, and six grow within sight.
 - **2026-12-29. A snared mount returns only for a player who has none.** In a party everyone gets their first mount, and nobody can farm them.
 - **2026-12-29. Only a mount without its rider can be hurt.** In the saddle, blows still land on the rider, so riding is as dangerous as before. A beaten mount rests 15 seconds and returns whole.
+- **2026-12-29. A wingbeat is worth about four and a half metres, and five are all you get in the air.** Five clear the tallest trees with room to spare. A full climb then glides far enough to cross a wood, so where to land is a real choice.
+- **2026-12-29. The owl sinks at a gentle, steady rate whatever it is doing.** The brief says owls glide and never drop. Rival: diving for speed, which would make falling the best way to travel. Only Talon Drop goes down fast.
+- **2026-12-29. Resting on water gives wingbeats back one at a time.** Nobody can be stranded at sea, and it is still quicker to reach land.
+- **2026-12-29. A second owl called in the air brings no more wingbeats than the first had left.** Otherwise two owls would climb for ever.
+- **2026-12-29. You cannot step off in the air, only leap.** Stepping off is for standing still, and a wrong press high up would be a cruel way to fall.
 - **2026-12-29. Corrections over a poor line are judged over twelve riders, not one.** Whether a single rider stayed under the limit depended on which fight the seed gave them: 3 of 12 went over it before taming was added.
 - **2026-12-29. Each save is a new numbered file, never a rewrite of the old one.** The plan was one file with five backups moved along behind it. With numbered files there is no moment when a crash leaves nothing under the expected name. The newest five are kept, and the last one of each of the three play days before.
 - **2026-12-29. A save from a newer game is refused, not replaced by an older copy.** Falling back would quietly lose what was done in the newer game.

@@ -39,7 +39,7 @@ public sealed partial class ChaseCamera : Camera3D
         {   // ease round behind; never when the rider turns to face the lens, which would spin the view
             float off = Mathf.Wrap(heading - Yaw, -Mathf.Pi, Mathf.Pi), ease = Smooth((_alone - .7f) / 1.2f) * Mathf.Clamp(speed / 13, 0, 1);
             if (MathF.Abs(off) < 2.3f) Yaw += off * (1 - MathF.Exp(-Trail * ease * delta));
-            Pitch += (-.19f - .13f * _aloft - Pitch) * (1 - MathF.Exp(-.8f * ease * delta));
+            Pitch += (-.19f - .2f * _aloft - Pitch) * (1 - MathF.Exp(-.8f * ease * delta));
         }
         var want = feet + new Vector3(0, riding ? 2.25f : 1.55f, 0);
         if (!_started || _pivot.DistanceTo(want) > 12) { _pivot = want; _started = true; }

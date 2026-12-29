@@ -114,7 +114,7 @@ public sealed class HushwingKit(IContentDb content, CombatResolver combat) : Mou
     }
 
     /// <summary>Whoever is nearest to where the rider looks, in plain sight and not above.</summary>
-    Enemy? Mark(SimContext ctx, Mount m, Hero r)
+    public Enemy? Mark(SimContext ctx, Mount m, Hero r)
     {
         Enemy? best = null; float least = float.MaxValue; var eye = m.Centre;
         foreach (var a in ctx.Actors)
