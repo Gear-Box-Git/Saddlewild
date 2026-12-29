@@ -9,7 +9,10 @@ public sealed partial class PauseMenu : PanelContainer
 {
     const string Path = "user://options.cfg";
     readonly ConfigFile _file = new(); Button _first = null!; VBoxContainer _controls = null!; public PlayerInput Input = null!;
-    public event Action? Resume, Unstick; public event Action<string, float>? Changed;
+    LineEdit _address = null!; Button _open = null!; Control _joinRow = null!; Button _leave = null!;
+    /// <summary>Whether this is someone else's world, and whether friends may join this one.</summary>
+    public bool Joined, IsOpen;
+    public event Action? Resume, Unstick, OpenWorld, LeaveWorld; public event Action<string>? Join, Named; public event Action<string, float>? Changed;
 
     public override void _Ready()
     {
@@ -25,8 +28,16 @@ public sealed partial class PauseMenu : PanelContainer
         _file.Load(Path);
         Slide(left, "Sound", "volume", 0, 1, .8f); Slide(left, "Look speed", "look", .3f, 2.5f, 1); Slide(left, "Text size", "text", .85f, 1.4f, 1);
         Tick(left, "Look up is down", "invert", false); Tick(left, "Less camera motion", "calm", false); Tick(left, "Captions for sounds", "captions", false); Tick(left, "Full screen", "full", false);
+        var right = new VBoxContainer { CustomMinimumSize = new(400, 0) }; right.AddThemeConstantOverride("separation", 12);
+        _controls = new VBoxContainer(); _controls.AddThemeConstantOverride("separation", 4); right.AddChild(_controls);
+        var called = new HBoxContainer(); called.AddChild(new Label { Text = "Your name", CustomMinimumSize = new(170, 0) }); var name = new LineEdit { Text = Online.Name, MaxLength = Sim.Net.Protocol.MaxNameLength, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        name.TextChanged += t => { Online.Name = t.Trim() is { Length: > 0 } n ? n : "Rider"; Named?.Invoke(Online.Name); _file.SetValue("online", "name", t); _file.Save(Path); }; called.AddChild(name); right.AddChild(called);
+        _open = Push(right, "Let friends join", () => OpenWorld?.Invoke()); _leave = Push(right, "Go back to my own world", () => LeaveWorld?.Invoke());
+        var join = new HBoxContainer(); _joinRow = join; _address = new LineEdit { PlaceholderText = "Friend's address", SizeFlagsHorizontal = SizeFlags.ExpandFill, Text = _file.GetValue("online", "address", "").AsString() }; join.AddChild(_address); right.AddChild(join);
+        void Go() { if (_address.Text.Trim() is not { Length: > 0 } a) { _address.GrabFocus(); return; } _file.SetValue("online", "address", a); _file.Save(Path); Join?.Invoke(a); }
+        Push(join, "Join", Go); _address.TextSubmitted += _ => Go();
         Push(left, "I'm stuck: back to the campfire", () => { Unstick?.Invoke(); Resume?.Invoke(); }); Push(left, "Quit", () => GetTree().Quit());
-        _controls = new VBoxContainer { CustomMinimumSize = new(400, 0) }; _controls.AddThemeConstantOverride("separation", 4); row.AddChild(_controls);
+        row.AddChild(right);
     }
     static Button Push(Container to, string text, Action act) { var b = new Button { Text = text, Alignment = HorizontalAlignment.Left }; b.Pressed += act; to.AddChild(b); return b; }
     void Set(string key, float v) { _file.SetValue("options", key, v); _file.Save(Path); Changed?.Invoke(key, v); }
@@ -46,6 +57,6 @@ public sealed partial class PauseMenu : PanelContainer
         void Line(string what, string key) { var r = new HBoxContainer(); r.AddChild(new Label { Text = what, SizeFlagsHorizontal = SizeFlags.ExpandFill }); var l = new Label { Text = key }; l.AddThemeColorOverride("font_color", new("ffce4a")); r.AddChild(l); _controls.AddChild(r); }
         Line("Move", Input.UsingPad ? "Left stick" : "WASD"); Line("Look", Input.UsingPad ? "Right stick" : "Mouse");
         foreach (var d in PlayerInput.Defaults) if (d.Button is not (Sim.Core.Buttons.SwapPrev or Sim.Core.Buttons.SwapNext or Sim.Core.Buttons.Interact)) Line(d.Name, Input.Label(d.Button));
-        Visible = true; _first.GrabFocus();
+        _open.Visible = !Joined && !IsOpen; _leave.Visible = Joined; _joinRow.Visible = !Joined; Visible = true; _first.GrabFocus();
     }
 }
