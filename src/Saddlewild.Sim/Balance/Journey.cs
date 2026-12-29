@@ -91,10 +91,11 @@ public static class Journey
     }
     /// <summary>A new character at Clover Rest, or, for a later region, one of the level it begins at, in everyday gear and with an Emberjack, standing at its first campfire
     /// with every quest done that its own quests wait for.</summary>
-    public static (SimWorld World, Hero Hero) Arrive(HeroClass kind, Region region)
+    /// <param name="at">The level to arrive at, or 0 for the one the region begins at.</param>
+    public static (SimWorld World, Hero Hero) Arrive(HeroClass kind, Region region, int at = 0)
     {
         var world = WorldSave.Fresh("w", FirstField.Seed); if (region == Region.MarrowFord) return Story.Create(CharacterSave.Fresh("a", kind), world);
-        var db = ContentDb.Load(); var mine = db.All<QuestDef>().Where(q => q.Region == region).ToArray(); int level = mine.Min(q => q.Level); var (w, h) = Story.Create(CharacterSave.Fresh("a", kind) with { Level = level }, world);
+        var db = ContentDb.Load(); var mine = db.All<QuestDef>().Where(q => q.Region == region).ToArray(); int level = at > 0 ? at : mine.Min(q => q.Level); var (w, h) = Story.Create(CharacterSave.Fresh("a", kind) with { Level = level }, world);
         void Done(Core.ContentId id) { var q = db.Get<QuestDef>(id); if (q.Region == region || h.Facts.Has(Facts.Done(id))) return; h.Facts.Add(Facts.Started(id), 1); h.Facts.Add(Facts.Done(id), 1); foreach (var n in q.NeedsQuests) Done(n); }
         foreach (var q in mine) foreach (var n in q.NeedsQuests) Done(n);
         var fires = db.All<World.SpotDef>().Where(s => s.Kind == World.SpotKind.Campfire && db.Get<World.LocationDef>(s.Location).Region == region).ToArray(); var fire = fires.OrderBy(s => db.Get<World.LocationDef>(s.Location).MinLevel).ThenBy(s => s.Centre.LengthSquared()).FirstOrDefault() ?? throw new InvalidOperationException($"{region} has no campfire");

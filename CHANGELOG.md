@@ -4,6 +4,8 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- More to do around Copperhold Keep: ten new groups of keepguard and fraught beasts, woven into the quests that were there. Before the Hollow Toll you hold the three doors of the keep beside Tuff, Dorrit and Hesper.
+- Creatures no longer go on fighting somebody they cannot reach, on top of a wall for example, and a guard knocked off a wall climbs back to its post.
 - Fernreach has more to do before the Thornworks: longer quests, four more packs, and four side quests that can be started sooner. Nobody has to wait outside the gate to reach level 10.
 - Marrow Ford has twice as much to do. Somebody has been selling Mother Snapper's eggs: the fourth main quest now follows the frightened hares to Bandit Weir and the reed captain before it goes down into Snapper Hollow, which has two more rooms. Bettany's tongs and Penn's map take you further too, and 26 more packs live in the valley from level 5 on. You should reach Fernreach at level 8 without having to go looking for fights.
 - Your stable is now the inside of a barn.
