@@ -20,7 +20,8 @@ public abstract class Actor
     public bool Grounded, InWater; public float StaggerLeft, SafeLeft;
     public ActionRun Action;
 
-    public bool Alive => Health > 0;
+    /// <summary>Still able to act and be fought. A calmed beast is not, although it has its health.</summary>
+    public virtual bool Alive => Health > 0;
     public Vector3 Forward => Angles.Forward(Yaw);
     public Vector3 Centre => Feet + new Vector3(0, Height * 0.5f, 0);
     public void Place(Vector3 feet, float yaw) { Feet = PrevFeet = feet; Yaw = PrevYaw = yaw; Velocity = Vector3.Zero; }
@@ -105,7 +106,7 @@ public sealed class Mount : Actor
     public bool Charging => ChargeLeft > 0;
 }
 
-public enum EnemyMood : byte { Idle, Alert, Fight, Return, Defeated }
+public enum EnemyMood : byte { Idle, Alert, Fight, Return, Defeated, Calm }
 
 public sealed class Enemy : Actor
 {
@@ -116,12 +117,35 @@ public sealed class Enemy : Actor
     /// <summary>How many heroes its health allows for, and its health against one.</summary>
     public int Crowd = 1, HealthAlone;
     public Vector3 AttackDirection;
-    public AttackDef? LastAttack; public int Phase = 1, Sent; public float Poise, Roar, SinceCall = 99, Blocked, Detour, Lost;
+    public AttackDef? LastAttack; public int Phase = 1, Sent; public float Poise, Roar, Blocked, Detour, Lost;
     public bool Boss => Kind.Rank == EnemyRank.Boss;
+    public override bool Alive => Health > 0 && Mood != EnemyMood.Calm;
+    /// <summary>When each of its attacks may be used again. Made on first use.</summary>
+    public uint[]? ReadyAt;
+    /// <summary>What it must do next: a follow-up, or the opening of a phase.</summary>
+    public AttackDef? Next;
+    /// <summary>Where the attack under way will land, once that is settled.</summary>
+    public Vector3 Spot; public bool Aimed;
+    /// <summary>Shield up, what is left of it, and seconds until it is raised again.</summary>
+    public bool Guarding; public float GuardLeft, GuardDown;
+    /// <summary>Seconds left of a friend's encouragement, and how much harder it hits meanwhile.</summary>
+    public float Roused, Boost;
+    /// <summary>One bit for each part that has been broken off, and the damage each has taken.</summary>
+    public byte Broken; public int[]? Wear;
+    /// <summary>How calm a fraught beast is, 0 to 1, and who is humming to it.</summary>
+    public float Calm, HummedFor; public Hero? Soother;
+    /// <summary>Someone is humming to it. Also known on a joined machine.</summary>
+    public bool Hummed;
+    /// <summary>Under the ground, where nothing can touch it.</summary>
+    public bool Buried => Attack is { Style: AttackStyle.Burrow } a && AttackTime >= a.Windup && AttackTime < a.Windup + a.Active;
+    public bool Has(string? part) { if (part is null || Kind.Parts is null) return true; for (int i = 0; i < Kind.Parts.Count; i++) if (Kind.Parts[i].Name == part) return (Broken & 1 << i) == 0; return true; }
 }
 
 /// <summary>A wave along the ground, running outwards.</summary>
 public sealed class Ring { public Vector3 At; public float Reach, Speed, Most, Power, Knock; public EntityId From; public readonly List<EntityId> Hit = []; }
+
+/// <summary>Ground that goes on hurting heroes who stand on it.</summary>
+public sealed class Pool { public Vector3 At; public float Radius, Life, Power; public EntityId From; }
 
 /// <summary>A bush or the like that can be picked.</summary>
 public sealed class Forage : Actor { public required ForageDef Kind; }
@@ -132,7 +156,7 @@ public sealed class Projectile { public EntityId Id, From; public Vector3 At, Pr
     /// <summary>Shot by a hero. HeroSystem moves these; EnemySystem moves the rest.</summary>
     public bool ByHero; public float Seek, Burst, Pin; public int Through; public EntityId Mark; public Combat.DamageSource Source; public List<EntityId>? Struck;
     /// <summary>Metres around the landing that are hit too, for creatures' shots. 0 hits only what it touches.</summary>
-    public float Blast; }
+    public float Blast, Linger, LingerPower; public string Attack = ""; }
 
 /// <summary>Burning ground left by a charge.</summary>
 public sealed class Hazard { public Vector3 At; public float Radius = 0.9f, Life = 3, Power; public EntityId From; }

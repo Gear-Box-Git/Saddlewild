@@ -224,6 +224,29 @@
    "tell": 0.9,
    "caption": "[bruiser rears up]"
   },
+  "calm.done": {
+   "files": [
+    "sfx/calm.done.1.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0,
+   "range": 70,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the beast is calm]"
+  },
+  "calm.hum": {
+   "files": [
+    "sfx/calm.hum.1.ogg",
+    "sfx/calm.hum.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[humming]"
+  },
   "emberjack.answer": {
    "files": [
     "sfx/emberjack.answer.1.ogg",
@@ -321,6 +344,42 @@
    "loop": true,
    "tell": 0.0,
    "caption": "[fire crackles]"
+  },
+  "foe.dig": {
+   "files": [
+    "sfx/foe.dig.1.ogg",
+    "sfx/foe.dig.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 45,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[something digs under the ground]"
+  },
+  "foe.erupt": {
+   "files": [
+    "sfx/foe.erupt.1.ogg",
+    "sfx/foe.erupt.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[the ground bursts]"
+  },
+  "foe.guard_break": {
+   "files": [
+    "sfx/foe.guard_break.1.ogg",
+    "sfx/foe.guard_break.2.ogg"
+   ],
+   "bus": "Sfx",
+   "jitter": 0.04,
+   "range": 60,
+   "loop": false,
+   "tell": 0.0,
+   "caption": "[guard breaks]"
   },
   "hare.alert": {
    "files": [

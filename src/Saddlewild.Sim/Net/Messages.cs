@@ -69,7 +69,7 @@ public sealed class ActorCodec(IContentDb content)
             case Mount m: if (m.Charging) f |= ActorFlags.Charging; if (m.ChargeWindup > 0) f |= ActorFlags.ChargeWindup; if (m.Skidding) f |= ActorFlags.Skidding; mood = (byte)((int)m.State | (int)m.Doing << 4);
                 if (m.Wild is { } wd) { f |= ActorFlags.Wild; trust = (byte)MathF.Round(wd.Trust * 50); wild = (byte)wd.Mood; other = wd.Suitor?.Id ?? EntityId.None; } break;
             case Enemy e:
-                other = e.Target?.Id ?? EntityId.None; mood = (byte)e.Mood; if (e.Tumbling) f |= ActorFlags.Tumbling;
+                other = e.Target?.Id ?? EntityId.None; mood = (byte)e.Mood; if (e.Tumbling) f |= ActorFlags.Tumbling; if (e.Guarding) f |= ActorFlags.Guarding; if (e.Roused > 0) f |= ActorFlags.Roused; if (e.Calm > 0) { f |= ActorFlags.Wild; trust = (byte)MathF.Ceiling(e.Calm * 200); wild = e.Soother is null ? (byte)0 : (byte)1; }
                 if (e.Attack is { } atk) { for (int i = 0; i < e.Kind.Attacks.Count; i++) if (ReferenceEquals(e.Kind.Attacks[i], atk)) action = (ushort)(i + 1); time = e.AttackTime; }
                 break;
         }
@@ -94,7 +94,7 @@ public sealed class ActorCodec(IContentDb content)
     public static void WriteAppear(WireWriter w, Actor a, uint tick)
     {
         w.U8((byte)Msg.Appear); w.U32(tick); w.Id(a.Id); w.U8(a switch { Hero => 0, Mount => 1, Forage => 3, _ => 2 }); w.Text(a.Def.Value); w.Var((ulong)a.Level); w.Var((ulong)a.Health); w.Var((ulong)a.MaxHealth); w.Place(a.Feet); w.Yaw(a.Yaw);
-        switch (a) { case Hero h: w.U8((byte)h.Class); w.Text(h.Name); BagCodec.Look(w, h.Look); break; case Mount m: w.Id(m.Owner?.Id ?? EntityId.None); w.Text(m.Tuning.Id.Value); w.U8((byte)m.State); w.Uid(m.Record); break; case Enemy e: w.Var((ulong)e.Pack); break; }
+        switch (a) { case Hero h: w.U8((byte)h.Class); w.Text(h.Name); BagCodec.Look(w, h.Look); break; case Mount m: w.Id(m.Owner?.Id ?? EntityId.None); w.Text(m.Tuning.Id.Value); w.U8((byte)m.State); w.Uid(m.Record); break; case Enemy e: w.Var((ulong)e.Pack); w.U8((byte)e.Mood); w.U8(e.Broken); break; }
     }
     public Actor ReadAppear(ref WireReader r, SimContext ctx, out EntityId owner)
     {
@@ -103,7 +103,7 @@ public sealed class ActorCodec(IContentDb content)
         {
             case 0: { var of = (HeroClass)r.U8(); a = new Hero { Class = of, Name = r.Text(), Skills = new(content, of), Look = BagCodec.Look(ref r) }; break; }
             case 1: { owner = r.Id(); var of = content.Get<Mounts.MountDef>(def); a = new Mount { Kind = of, Tuning = content.Get<RideTuning>(new(r.Text())), HalfWidth = of.BodyHalfWidth, Height = of.BodyHeight, Owner = ctx.Find(owner) as Hero, State = (Mounts.MountState)r.U8(), Record = r.Uid(), Wild = owner == EntityId.None ? new() : null }; break; }
-            case 2: { var e = content.Get<EnemyDef>(def); a = new Enemy { Kind = e, Side = Side.Beasts, Pack = r.Int(), HalfWidth = e.BodyHalfWidth, Height = e.BodyHeight, Home = feet, WanderTo = feet }; break; }
+            case 2: { var e = content.Get<EnemyDef>(def); a = new Enemy { Kind = e, Side = Side.Beasts, Pack = r.Int(), Mood = (EnemyMood)r.U8(), Broken = r.U8(), HalfWidth = e.BodyHalfWidth, Height = e.BodyHeight, Home = feet, WanderTo = feet }; break; }
             case 3: a = new Forage { Kind = content.Get<Mounts.ForageDef>(def), HalfWidth = 0.4f, Height = 0.9f }; break;
             default: throw new WireException("unknown kind of actor");
         }

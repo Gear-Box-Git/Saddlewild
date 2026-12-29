@@ -4,9 +4,15 @@ Newest first. Each entry says what was decided and why.
 
 - **2026-12-29. Difficulty belongs to the player, not the world.** It scales the damage one hero and their mount take and deal, and nothing else. Rival: tougher creatures for the whole world, which would force one setting on everybody in it. Against Mother Snapper a careful scripted Warden of level 7 wins 100, 100, 100 and 67% from Story to Fierce, and a careless one 100, 67, 0 and 0%.
 - **2026-12-29. Weather is worked out from the seed and the clock.** Every machine then agrees without a message, and a saved time brings back the same sky. It changes no rule: rain is to look at and listen to.
-- **2026-12-29. Night lasts 6.7 of 24 minutes and is never black.** Moonlight, and a small light round the hero, keep the ground readable. The first quarter of an hour of a new world is always fair, to match the picture of late summer.
+- **2026-12-29. Night lasts 6.7 of 24 minutes and is never black.** Moonlight, and a small light round the hero, keep the ground readable. The first 11 minutes of a new world are always fair, to match the picture of late summer.
 - **2026-12-29. Lightning is one soft pulse, at least 9 seconds after the last.** Fast flicker can harm people. "Softer flashes" takes the pulse away altogether.
 - **2026-12-29. No warning depends on colour alone, whatever the settings.** Bolder signs add black and white rings and a closing diamond over whoever is about to strike.
+- **2026-12-29. Calming is standing still in the middle of a fight.** Rivals: a skill, or an item to throw. It uses what every class already has, it costs safety and not a resource, and it is done with the same button and patience as taming. It gives a quarter more experience, because the hero gives up attacking for it, and it always counts wherever beating would, so nobody is punished for being kind.
+- **2026-12-29. Tired fraught beasts wait closer.** They circled at 6 m, just out of earshot, so a player had to chase them to calm them.
+- **2026-12-29. Creatures take turns against each hero, not in the whole world.** Before, two players fighting in different places slowed each other's enemies down.
+- **2026-12-29. Red rings and strips are warnings; plum cubes are ground that already hurts.** The shapes differ too, so it does not rest on colour.
+- **2026-12-29. A shield always has an answer: go round, hit hard, or ride.** A blow from the saddle counts three times against it, which gives every class a way through.
+- **2026-12-29. The console server keeps nothing.** Players own their characters and carry them in and out, as in a friend's game. So a lost server loses nobody's progress.
 - **2026-12-29. All fraught beasts share three marks: a snapped bell-cord with half a bell, plum hackles, and white all round the eyes.** Players can then tell a beast that may one day be calmed from a foe that cannot, whatever its shape.
 - **2026-12-29. Each new foe asks for a different answer.** Hares pounce from outside your reach, boars run in a line and daze themselves on walls, bandits hit from further away than a mace. More creatures that only bite would add nothing.
 - **2026-12-29. In a trade, each side agrees to a numbered table, and any change takes both agreements back.** Nobody can swap something out at the last moment. Everything but worn gear can be traded.

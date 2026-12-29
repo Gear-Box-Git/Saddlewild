@@ -16,7 +16,7 @@ It needs 64-bit Windows 10 or later and a graphics card that supports Vulkan or 
 | Dodge (charge while riding) | LB | Shift |
 | Whirl while riding | LT | F |
 | Whistle, or step off when slow | D-pad up | V |
-| Pick, open, offer food | Tap D-pad down | G |
+| Pick, open, offer food, calm | Tap D-pad down | G |
 | Potion | Hold D-pad down | 1 |
 | Bag | View | I |
 | Skills, journal | LB and RB in any menu | K, J |
@@ -31,11 +31,13 @@ Press Settings on the first screen (R, or Y on a pad) to set these before you st
 
 First choose who you are. The bottom of each menu always shows what the buttons do there. You gain a skill point with each level; take points back for free beside a campfire. In the bag you can wear what you find, break it down for scrap, and use scrap to bring old gear up to your level. In the smithy, put cubes on your weapon one at a time.
 
+Some beasts are fraught: they have a snapped bell-cord, plum hackles and wide eyes. When one is worn down to half its health, or dazed, stand close on foot, press the use button and keep still. Calming one counts as beating it, and gives more experience.
+
 ## With friends
 
 Up to four can play in one world. One person opens the menu, then Friends, and chooses "Let friends join". A moment later an invite is copied, ready to paste into a message. The others go to the same page, paste it and choose "Join". The host can remove someone from there too.
 
-The game asks your router to let friends in. Some routers and internet providers do not allow that, and the game says so. The invite then works at home only. For friends elsewhere, pass UDP port 28001 on to your computer in the router's settings, or run the server on a machine that can be reached. Send an invite only to people you trust: it holds your internet address. It stops working when you close the world.
+The game asks your router to let friends in. Some routers and internet providers do not allow that, and the game says so. The invite then works at home only. For friends elsewhere, pass UDP port 28001 on to your computer in the router's settings, or run the separate server on a machine that can be reached. Send an invite only to people you trust: it holds your internet address. It stops working when you close the world.
 
 Friends of different levels can play together: everyone fights a creature as if they were about its level.
 

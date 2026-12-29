@@ -33,8 +33,8 @@ public sealed class SimWorld
         Terrain = new VoxelWorld(generator ?? new ReachGenerator(), seed, ReachGenerator.WaterCube * SimConst.CubeSize + 0.35f);
         Context = new() { World = Terrain, Content = content, Sky = new(seed, content), Random = new(seed), Loot = new(seed ^ 0x100715) };
         var combat = new CombatResolver(); Kits = new(content, combat); _heroes = new(content, combat, Kits, heroTuning);
-        // Order is part of the contract: input and skills, mounts, enemies, friends, taming, stable, treasure, items, trades, loot, rewards, then quests.
-        _systems = [_heroes, new MountSystem(Kits, combat), new EnemySystem(combat), new FriendSystem(), _taming = new(content), Stable = new(Kits), Treasure = new(content), new ItemSystem(), new TradeSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
+        // Order is part of the contract: input and skills, mounts, enemies, friends, calming, taming, stable, treasure, items, trades, loot, rewards, then quests.
+        _systems = [_heroes, new MountSystem(Kits, combat), new EnemySystem(combat), new FriendSystem(), new CalmSystem(), _taming = new(content), Stable = new(Kits), Treasure = new(content), new ItemSystem(), new TradeSystem(), new LootSystem(), new RewardSystem(), Quests = new(content)];
     }
 
     public void Step()
@@ -118,7 +118,7 @@ public sealed class SimWorld
         int n = Context.Events.Count;
         for (int i = 0; i < n; i++)
         {
-            if (Context.Events[i] is not ActorDefeated d || Context.Find(d.Actor) is not Enemy { Pack: > 0 } e) continue;
+            if (CalmSystem.Settled(Context, Context.Events[i]) is not { Pack: > 0 } e) continue;
             if (e.Boss) EnemySystem.Dismiss(Context, e);
             if (e.Pack <= _packs.Count && _packs[e.Pack - 1].Def is { } pack && !Context.Actors.Exists(a => a is Enemy { Alive: true } o && o.Pack == e.Pack)) Context.Events.Add(new PackCleared(Context.Tick, pack.Id));
         }
@@ -160,9 +160,9 @@ public sealed class RewardSystem : ISimSystem
         int count = ctx.Events.Count;
         for (int i = 0; i < count; i++)
         {
-            if (ctx.Events[i] is not ActorDefeated d || ctx.Find(d.Actor) is not Enemy e) continue;
+            if (CalmSystem.Settled(ctx, ctx.Events[i]) is not { } e) continue; float worth = ctx.Events[i] is BeastCalmed ? CalmSystem.Worth : 1;
             foreach (var a in ctx.Actors)
-                if (a is Hero h && (h.Alive || h.DownLeft > 0) && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, Formulas.EnemyXp(h.RewardLevel(e.Level)) * (e.Kind.Rank switch { EnemyRank.Elite => 5, EnemyRank.Boss => 25, _ => 1 }), e.Centre);
+                if (a is Hero h && (h.Alive || h.DownLeft > 0) && Vector3.Distance(h.Feet, e.Feet) < 60) Grant(ctx, h, (int)(Formulas.EnemyXp(h.RewardLevel(e.Level)) * worth) * (e.Kind.Rank switch { EnemyRank.Elite => 5, EnemyRank.Boss => 25, _ => 1 }), e.Centre);
         }
     }
     public static void Grant(SimContext ctx, Hero h, int xp, Vector3 at)

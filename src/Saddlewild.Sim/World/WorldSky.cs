@@ -29,7 +29,7 @@ public sealed class WorldSky(uint seed, IContentDb content)
     public const float DaySeconds = 24 * 60, ChangeSeconds = 40; public const int SpellsADay = 6;
     /// <summary>Night runs from Dusk through midnight to Dawn: 6.7 of the 24 minutes.</summary>
     public const float Dawn = 0.14f, Dusk = 0.86f;
-    /// <summary>A new world has fair weather in the home meadow for this many spells, so that the first quarter of an hour is bright.</summary>
+    /// <summary>A new world has fair weather in the home meadow for this many spells, so that the first 11 minutes are bright.</summary>
     public const int FairSpells = 5;
 
     /// <summary>The time when the world's first tick ran. Comes from the save, or from the host.</summary>

@@ -76,10 +76,13 @@ public sealed class SimContext
     public List<Actors.Projectile> Projectiles { get; } = [];
     public List<Actors.Hazard> Hazards { get; } = [];
     public List<Actors.Ring> Rings { get; } = [];
+    public List<Actors.Pool> Pools { get; } = [];
     /// <summary>What players have chosen this tick, in order. Cleared when the tick ends.</summary>
     public List<(Actors.Hero Hero, IHeroCommand Command)> Commands { get; } = [];
     /// <summary>Allows for the delay of distant players. Null unless someone has joined over a network.</summary>
     public Net.ILagPolicy? Lag { get; set; }
+    /// <summary>True on a joined machine, which shows its own hits early but leaves everything that follows from them to the host.</summary>
+    public bool Guessing { get; init; }
     uint _nextId = 1, _nextHit = 1;
     /// <summary>Where new ids start. A joined game counts its own guesses from high up, clear of the host's.</summary>
     public uint FirstId { init => _nextId = value; }
