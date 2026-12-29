@@ -2,7 +2,7 @@
 
 An original voxel action RPG about exploring, fighting, growing stronger and riding the animals you befriend.
 
-The game is in early development. [STATUS.md](STATUS.md) says what works today, and [docs/design](docs/design) holds the feature list, world sheet and milestones.
+The whole story can be played, alone or with up to three friends: six regions, eight dungeons, seven bosses and four kinds of mount to tame. It is not yet released as 1.0. [STATUS.md](STATUS.md) says what works and what is still to be proven, and [docs/design](docs/design) holds the feature list, world sheet and milestones.
 
 ## Play
 

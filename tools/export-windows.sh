@@ -11,4 +11,5 @@ test -s out/windows/Saddlewild.exe
 test -s out/windows/Saddlewild.pck
 test -s out/windows/data_Saddlewild.Game_windows_x86_64/Saddlewild.Game.dll
 test -s out/windows/data_Saddlewild.Game_windows_x86_64/Saddlewild.Sim.dll
+GODOT="$GODOT" tools/licences/write.sh game out/windows
 du -sh out/windows

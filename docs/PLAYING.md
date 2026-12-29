@@ -33,7 +33,7 @@ Press Settings on the first screen (R, or Y on a pad) to set these before you st
 - **Motion and flashes:** less camera motion, how much the camera shakes, and softer flashes.
 - **Difficulty:** Story, Gentle, Normal or Fierce. It changes only the damage you and your mount take and deal, and you can change it at any time.
 
-First choose who you are. The bottom of each menu always shows what the buttons do there. You gain a skill point with each level; take points back for free beside a campfire. Cook at a campfire and have a smith make things on the Craft page, which Interact opens there; eat a meal from the bag. In the bag you can wear what you find, break it down for scrap, and use scrap to bring old gear up to your level. In the smithy, put cubes on your weapon one at a time.
+First choose who you are. The bottom of each menu always shows what the buttons do there. You gain two skill points with each level; take them back for free beside a campfire. Cook at a campfire and have a smith make things on the Craft page, which Interact opens there; eat a meal from the bag. In the bag you can wear what you find, break it down for scrap, and use scrap to bring old gear up to your level. In the smithy, put cubes on your weapon one at a time.
 
 Some beasts are fraught: they have a snapped bell-cord, plum hackles and wide eyes. When one is worn down to half its health, or dazed, stand close on foot, press the use button and keep still. Calming one counts as beating it, and gives more experience.
 
@@ -54,3 +54,7 @@ To trade, stand close together, open the menu, then Friends, and choose "Ask to 
 You bring your own character: what you earn in a friend's world comes home with you, and so do the quests you finish there.
 
 Windows may ask whether to allow the game on your network the first time.
+
+## Licences
+
+The `licences` folder holds the licences of the parts made by others, such as the engine. By using this program you accept them. Everything else belongs to the makers of Saddlewild; all rights reserved.

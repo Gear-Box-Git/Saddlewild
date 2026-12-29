@@ -5,3 +5,5 @@ out/
 *.user
 TestResults/
 *.tmp
+__pycache__/
+*.old

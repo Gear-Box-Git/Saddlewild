@@ -1,6 +1,6 @@
 # Feature list, tracked to delivery
 
-Sources: `cover`, `e1`-`e11` are the concept pictures (all twelve viewed at full size), `page` is its text, `brief` is the owner's brief. **Where they differ, the brief wins**; see the last section. M = milestone in `04-milestones.md`. Status starts as "not started" for every row; tick a row only after seeing it in the exported build.
+Sources: `cover`, `e1`-`e11` are the concept pictures (all twelve viewed at full size), `page` is its text, `brief` is the owner's brief. **Where they differ, the brief wins**; see the last section. M = milestone in `04-milestones.md`. Every row is in the game; [07-scorecard.md](07-scorecard.md) says how good each one is and how that was judged.
 
 ## Look and world
 | ID | Feature | Source | M |

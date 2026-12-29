@@ -31,6 +31,7 @@ jobs:
       - run: dotnet test Saddlewild.sln -c Release --nologo
       - run: GODOT="$GODOT_HOME/godot" tools/export-windows.sh
       - run: dotnet publish src/Saddlewild.Server -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o out/server-windows --nologo
+      - run: tools/licences/write.sh server out/server-windows
       - run: '"$GODOT_HOME/godot" --headless --path game res://models/viewer/viewer.tscn -- test'
       - run: '"$GODOT_HOME/godot" --headless --path game -- --screens test'
       - uses: actions/upload-artifact@v7
