@@ -47,8 +47,7 @@ public sealed partial class FieldGame : Node3D
     void Begin()
     {
         _begun = true; _waiting?.QueueFree(); (_world, _hero) = (_session.World!, _session.Me!);
-        if (_session is NetClient) _story = false;          // until the host sends a guest their quests
-        if (_story && _folder != "") _reader = new(_world, _hero) { AnswerDelay = 240 }; else if (_folder != "" || _bench || _trial || Online.Bot) _bot = new(_world, _hero); if (_bot is not null && Online.Rescue) _rescuer = new(_world, _hero);
+        if (_story && (_folder != "" || Online.Bot)) _reader = new(_world, _hero) { AnswerDelay = 240 }; else if (_folder != "" || _bench || _trial || Online.Bot) _bot = new(_world, _hero); if (_bot is not null && Online.Rescue) _rescuer = new(_world, _hero);
         AddChild(_sky = new()); _sky.Start(_world.Terrain.Seed, _world.Terrain.WaterLevel);
         AddChild(_terrain = new()); _terrain.Start(_world.Terrain.Generator, _world.Terrain.Seed);
         AddChild(_cubes = new()); _cubes.Start(_world.Terrain); AddChild(_loot = new());
@@ -156,6 +155,7 @@ public sealed partial class FieldGame : Node3D
         if (_story && _talk.Open) look = new(TalkTurn(delta), 0);
         var at = riding is null ? me.Feet : _views[riding.Id].Feet;
         _camera.Follow(at, Conv.View(_hero.Velocity), riding?.Yaw ?? _hero.Yaw, riding is not null, riding is { Charging: true }, look, delta, _frameFights ? Foes() : null);
+        foreach (var v in _views.Values) if (v.Actor is Mount { Wild: null }) v.KeepClearOf(v.Actor == riding ? _camera.Position + Vector3.Up * 99 : _camera.Position, me.Feet + Vector3.Up, delta);
         me.Visible = _camera.Reach > 1.5f; if (riding is not null) _views[riding.Id].Visible = me.Visible;          // pressed against a wall, see past yourself
         _terrain.Follow(at); _terrain.OpenLeaves(_camera.Reach); _sky.Follow(at, delta); _cubes.Step(delta); _loot.Step(delta, at + Vector3.Up * 1.1f); Ambient(delta, at); _taming.Refresh(delta); Prompts(); DrawBoss(delta); _hud.Refresh(delta); if (_story) Follow(delta);
         if (scripted) Capture(); if (_trial) Judge(); if (Online.For > 0 && _time > Online.For) Tell();
@@ -173,7 +173,7 @@ public sealed partial class FieldGame : Node3D
     void Tick()
     {
         InputFrame input;
-        if (_reader is not null) input = _reader.Next(); else if (_bot is not null) input = _rescuer?.Next() ?? _bot.Next();
+        if (_reader is not null) { input = _reader.Next(); if (_session is NetClient) { foreach (var (_, c) in _world.Context.Commands) _session.Do(c); _world.Context.Commands.Clear(); } } else if (_bot is not null) input = _rescuer?.Next() ?? _bot.Next();
         else
         {
             var stick = _input.Move(); var turn = new Basis(Vector3.Up, _camera.Yaw) * new Vector3(stick.X, 0, stick.Y);
