@@ -51,7 +51,7 @@ public static class HeroSave
         ["HealLeft"] = "this moment only", ["DefeatedLeft"] = "this moment only", ["SinceHurt"] = "this moment only", ["LeapPower"] = "this moment only", ["DodgeDirection"] = "this moment only",
         ["Combo"] = "this moment only", ["ComboLeft"] = "this moment only", ["Leaping"] = "this moment only", ["JumpHeld"] = "this moment only", ["WantsMount"] = "this moment only", ["Focus"] = "this moment only",
         ["Gear"] = "worked out from the items", ["Look"] = "worked out from the items",
-        ["LastSafe"] = "set from the place", ["Interact"] = "this moment only",
+        ["LastSafe"] = "set from the place", ["Talk"] = "this moment only", ["Interact"] = "this moment only",
         ["LastCommand"] = "counts from the start of each visit",
     };
     /// <summary>Fields of Hero that Capture and Apply carry.</summary>

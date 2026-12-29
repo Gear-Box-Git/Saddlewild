@@ -62,6 +62,7 @@ public sealed class Hero : Actor
     /// <summary>Raw damage of a blow of power 1, with gear counted.</summary>
     public float HitPower(DamageSource source) =>
         (float)Formulas.WeaponPower(Level) * (1 + Gear.Damage) * (source is DamageSource.SaddleSkill or DamageSource.Mount ? 1 : 1 + Gear.Copper) * (Riding is not null || source is DamageSource.SaddleSkill or DamageSource.LeapOff or DamageSource.Mount ? 1 + Gear.Mounted : 1);
+    public Quests.TalkPlace Talk;
     public float DamageBonus => RallyLeft > 0 ? 1.2f : 1f;
     public bool Bracing => Action.Def is { } d && d.Id.Value == "skill.brace" && Action.Phase == ActionPhase.Active;
 }

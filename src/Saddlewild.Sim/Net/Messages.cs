@@ -157,7 +157,7 @@ public static class OwnerFields
         ["PrevFeet"] = "only for drawing", ["PrevYaw"] = "only for drawing", ["Class"] = "sent once", ["Name"] = "sent once", ["Input"] = "the client made it",
         ["Kind"] = "sent once", ["Tuning"] = "sent once", ["Owner"] = "sent once", ["Companion"] = "sent once", ["Riding"] = "sent as a flag", ["Rider"] = "sent as a flag",
         ["Interact"] = "used up by the host within the tick", ["Stable"] = "grows by MountTamed", ["Record"] = "only the host saves", ["Wild"] = "nobody owns a wild one",
-        ["Facts"] = "each change is sent as FactRaised", ["Character"] = "only for saving", ["Tracked"] = "the client chose it",
+        ["Facts"] = "each change is sent as FactRaised", ["Character"] = "only for saving", ["Tracked"] = "the client chose it", ["Talk"] = "each turn is sent as TalkTurned",
         ["Items"] = "sent whole when it changes", ["Look"] = "sent on first sight and when it changes",
         ["ChargeHits"] = "the client keeps its own, so a replay never strikes twice",
     };

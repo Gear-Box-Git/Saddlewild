@@ -10,7 +10,8 @@ This project follows [semantic versioning](https://semver.org).
 - Taming: find the food a wild mount likes, hold it out and keep still while it makes up its mind, in four parts. An Emberjack caught in a snare can be rescued, and wild ones graze at Ember Glade.
 - Mounts can be driven off by a beating and come back rested, and wait near by when they cannot follow.
 - Play together: up to four players, from the pause menu or by address. Includes a console server, a client that hides delay, and tools to try a poor connection.
-- Save files for characters and worlds, with older copies kept and damage noticed. Not yet used by the game.
+- The start of the story, tried with `-- --story`: people to talk to, the first main quest, a side quest, a quest card, and saving by itself.
+- Save files for characters and worlds, with older copies kept and damage noticed.
 - The Reach: six regions, rivers and fords, roads between 70 named places, Marrow Ford town, Copperhold Keep, woods, peaks and isles, drawn to the horizon.
 
 ## 0.1.0 - 2026-12-29

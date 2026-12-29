@@ -13,6 +13,7 @@ public sealed class ContentDb : IContentDb
         ["heroTuning"] = typeof(HeroTuning), ["rideTuning"] = typeof(RideTuning),
         ["location"] = typeof(World.LocationDef), ["text"] = typeof(TextDef),
         ["item"] = typeof(Items.ItemDef), ["loot"] = typeof(Items.LootTableDef), ["weaponFrame"] = typeof(Items.WeaponFrameDef),
+        ["quest"] = typeof(Quests.QuestDef), ["person"] = typeof(Quests.NpcDef), ["talk"] = typeof(Quests.TalkDef),
     };
     static readonly JsonSerializerOptions Options = new()
     {
