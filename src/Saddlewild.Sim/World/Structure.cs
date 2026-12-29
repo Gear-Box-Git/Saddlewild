@@ -58,6 +58,7 @@ sealed partial class Structure
         {
             var l = land.Plan.Locations[i]; var pad = land.Pads[i]; var s = new Structure((int)pad.X, Noise.Floor(pad.Height) + 1, (int)pad.Z, land.Seed * 131ul + (ulong)i);
             string id = l.Id.Value["location.".Length..];
+            if (s.Rustlands(id)) { all.Add(s); continue; }
             switch (id)
             {
                 case "marrow_ford": s.MarrowFord(); break;
@@ -66,7 +67,6 @@ sealed partial class Structure
                 case "clover_rest": break;                                   // the campfire is all it needs
                 case "old_mill": s.Mill(); break;
                 case "fallen_giant": s.Box(Cube.Wood, -26, 0, 5, 22, 7, 13); s.Box(Cube.Moss, -20, 7, 6, 12, 8, 12); s.Box(Cube.Wood, 22, -1, 2, 28, 11, 16); s.Box(Cube.Air, -26, 2, 7, 18, 5, 11); break;
-                case "echo_arch": s.Box(Cube.Rust, -20, -3, -4, -11, 24, 5); s.Box(Cube.Rust, 12, -3, -4, 21, 22, 5); s.Box(Cube.Rust, -20, 21, -4, 21, 30, 5); s.Box(Cube.Rust, -14, 30, -2, 12, 33, 3); break;
                 case "icefall": s.Crag(Cube.Ice, 9, 22); break;
                 case "mushroom_ring": for (int k = 0; k < 8; k++) { var (x, z) = Round(k, 8, 15); int t = 5 + s._r.Range(0, 5); s.Box(Cube.Masonry, x - 1, 0, z - 1, x + 1, t, z + 1); s.Add(Shape.Disc, Cube.RoofOrange, x - 4, t, z - 4, x + 4, t + 2, z + 4); s.Add(Shape.Disc, Cube.RoofOrange, x - 2, t + 2, z - 2, x + 2, t + 3, z + 2); } break;
                 default:
