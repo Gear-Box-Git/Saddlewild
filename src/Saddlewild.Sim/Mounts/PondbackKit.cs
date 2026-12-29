@@ -134,6 +134,8 @@ public sealed class PondbackKit(IContentDb content, CombatResolver combat) : Mou
         if (m.Meter <= 0) ctx.Events.Add(new Refused(ctx.Tick, r.Id, "out of breath"));
     }
 
-    public override void Refill(SimContext ctx, Mount m, float faster) { if (m.Rider is null || m.Doing != MountDoing.Shelled && !Under(ctx, m)) base.Refill(ctx, m, faster); }
+    /// <summary>Afloat it fills its lungs at once; ashore, after the wall, it takes its time.</summary>
+    public override void Refill(SimContext ctx, Mount m, float faster) { if (m.Rider is null || m.Doing != MountDoing.Shelled && !Under(ctx, m)) base.Refill(ctx, m, m.InWater ? faster * AfloatRefill : faster); }
+    const float AfloatRefill = 2;
     public override void Stop(Mount m) { base.Stop(m); m.ShellFor = 0; }
 }

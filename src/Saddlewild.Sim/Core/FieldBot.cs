@@ -50,11 +50,12 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
             else if (m.Kind.Wingbeats > 0 && (m.Charging || m.ChargeWindup > 0 || gap < 28 && m.Meter >= m.Tuning.ChargeCost)) { b |= Wings(m, foe); return Frame(b, to); }
             else if (m.Kind.Kind == MountKind.Emberjack && gap is < 15 and > 6 && off < 0.25f && m.Meter >= m.Tuning.ChargeCost && _style != 2) b |= Buttons.Dodge;
             else if (m.Charging && gap > 3) { }
-            else if (_shoots && gap < 22 && _style == 1)
+            else if (_shoots && gap < 22 && (_style == 1 || m.Kind.Kind == MountKind.Pondback && m.Meter >= 0.6f))
             {   // circle and shoot
                 if (gap < 12) move = Vector3.Normalize(new Vector3(-to.Z, 0, to.X) - to * (gap < 7 ? 0.8f : 0)); if (_think <= 0) { _think = 0.12f; b |= h.Cooldowns[1] <= 0 && h.SaddleStrike > 0 ? Buttons.AltSkill : Buttons.Attack; }
             }
-            else if (gap < 9 && off < 0.6f && (h.Health > h.MaxHealth * 0.4f) && !m.Charging && _style != 1 && (m.Kind.Kind != MountKind.Pondback || m.Meter < 0.25f)) { b |= Buttons.Skill2; }     // a turtle is worth staying on while its wall can go up
+            else if (gap < 9 && off < 0.6f && (h.Health > h.MaxHealth * 0.4f) && !m.Charging && _style != 1 && (m.Kind.Kind != MountKind.Pondback || m.Meter < 0.6f)) { b |= Buttons.Skill2; }     // a turtle is worth staying on while its wall can go up
+            else if (gap < 4 && m.Kind.Kind == MountKind.Pondback) { if (_think <= 0) { _think = 0.12f + (1 - skill) * (h.Class == HeroClass.Slipknife ? 0.25f : 0.35f); b |= Buttons.Attack; } }     // it stays put, so it swings no faster than on foot
             else if (gap < 4) b |= Buttons.Attack;
             if (gap < 5 && off > 1.2f) move = m.Forward;                       // ride through, then come round
         }

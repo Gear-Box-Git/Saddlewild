@@ -4,6 +4,7 @@ Newest first. Each entry says what was decided and why.
 
 - **2026-12-29. A Pondback is steered under water by looking.** Up and down come from the view, so no extra buttons are needed on a pad, and jump always means "towards the air".
 - **2026-12-29. The Shell Wall and the dive share one meter.** Hiding under water and hiding in the shell cost the same breath, so neither lasts for ever.
+- **2026-12-29. A boss's blow on the Shell Wall costs a quarter of the breath, and the wall cannot topple a boss.** Without that, scripted riders stood behind it and beat Mother Snapper in two minutes, not three to six. On land the breath takes 14 seconds to come back, in the water 7.
 - **2026-12-29. A passenger fights but does not steer, and stays aboard when the driver leaves.** Nobody is dropped in deep water by a friend.
 - **2026-12-29. Each level needs 100 x level^1.75 experience, not level^1.5.** (Now 1.8, see below.) The brief gives 1.5 and also asks to tune by simulation for level 5 in an hour and level 20 in 15 to 20. At 1.5, scripted play with a person's pauses added reached them in about 30 minutes and, projected, 10 hours. Rival: keep 1.5 and shrink all rewards, which left quests worth two kills. Experience per creature is still 8 + 4 x level.
 - **2026-12-29. Quests, places, elites and bosses are worth a fixed number of ordinary creatures** (side quest 4, main quest 6, place 2, elite 4, boss 15). About half of what Marrow Ford gave before. A test holds new quests to it.

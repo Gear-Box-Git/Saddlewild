@@ -72,7 +72,7 @@ public sealed class CombatResolver : ICombatResolver
         bool perfect = shell.ShellFor <= Mounts.PondbackKit.Perfect;
         if (from is { Alive: true } && r.Ground is null && Vector3.Distance(from.Feet, shell.Feet) < 5 + from.HalfWidth)
         {
-            if (from.Boss) { if (perfect) Shake(ctx, from, BracePoise); }
+            if (from.Boss) { shell.Meter = MathF.Max(0, shell.Meter - 0.25f); }
             else { from.Velocity += Angles.FlatUnit(from.Feet - shell.Feet, shell.Forward) * (perfect ? 6 : 3); if (perfect) Interrupt(from, 1.6f); }
         }
         var result = new HitResult(r.Attacker, hero.Id, r.HitId, 0, true, false, false); ctx.Events.Add(new DamageDealt(ctx.Tick, result, r.Source, hero.Centre));
