@@ -113,7 +113,7 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
         Face(e, t.Feet, 8);
         AttackDef? pick = null;
         foreach (var a in e.Kind.Attacks)
-            if (gap <= a.Range + a.Lunge * 0.8f - 0.2f && gap >= a.MinRange) { pick = a; if (ctx.Random.NextFloat() < 0.5f) break; }
+            if (gap <= Within(e, a) && gap >= a.MinRange) { pick = a; if (ctx.Random.NextFloat() < 0.5f) break; }
         if (pick is not null && e.AttackWait <= 0 && e.Grounded && t.DodgeLeft <= 0 && _sinceAttack > 0.45f && Attackers(ctx, t, out bool boss) < (boss ? 1 : AttackersAtOnce)
             && MathF.Abs(Angles.Wrap(Angles.Of(to) - e.Yaw)) < 0.6f)
         {
@@ -121,14 +121,18 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
             ctx.Events.Add(new ActionStarted(ctx.Tick, e.Id, new(pick.Name), pick.Windup)); return Vector3.Zero;
         }
         bool ranged = e.Kind.Attacks[0].Projectile;
-        float near = ranged ? 8 : e.AttackWait <= 0.4f ? 1.6f : 4.2f, far = ranged ? 12 : near + 1.2f, speed = e.Kind.MoveSpeed;
+        float reach = Within(e, e.Kind.Attacks[0]) - 0.05f; bool ready = e.AttackWait <= 0.4f;       // once ready, it comes close enough for its first attack
+        float near = ranged ? 8 : ready ? MathF.Min(1.6f, reach * 0.8f) : e.Kind.Standoff, far = ranged ? 12 : ready ? MathF.Min(near + 1.2f, reach) : near + 1.2f, speed = e.Kind.MoveSpeed;
         if (ctx.Random.NextFloat() < 0.004f) e.OrbitSign = -e.OrbitSign;
         var side = new Vector3(-toward.Z, 0, toward.X) * e.OrbitSign;
         if (gap > far + 5) return toward * speed * 1.25f;
         if (gap > far) return (toward + side * 0.35f) * speed;
         if (gap < near) return (-toward * (ranged ? 1 : 0.6f) + side * 0.5f) * speed * 0.7f;
-        return side * speed * 0.45f;
+        return side * speed * e.Kind.Circling;
     }
+
+    /// <summary>The widest gap between the two bodies at which this attack is worth starting. A blow without a lunge is measured from the middle of whoever strikes it.</summary>
+    static float Within(Enemy e, AttackDef a) => a.Range + a.Lunge * 0.8f - 0.2f - (a is { Lunge: <= 0, Projectile: false, Style: AttackStyle.Strike } ? e.HalfWidth : 0);
 
     /// <summary>A boss is not counted, but beside one the rest hold back.</summary>
     static int Attackers(SimContext ctx, Hero t, out bool boss)

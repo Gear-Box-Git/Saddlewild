@@ -22,7 +22,8 @@ public sealed partial class FieldGame
 
     /// <summary>Every kind of creature has its own voice: snapper.hurt, mother.hurt.</summary>
     static string Voice(Enemy e, string call) => e.Kind.Voice + "." + call;
-    static Color[] Skin(Enemy e) => e.Boss ? Mossy : Snapper;
+    static Color[] Skin(Enemy e) => e.Boss ? Mossy : e.Kind.Voice switch { "hare" => Hare, "boar" => Boar, "bandit" => Bandit, _ => Snapper };
+    static readonly Color[] Hare = [new("b98d5e"), new("f0e2c6"), new("8f6942"), new("7a4390")], Boar = [new("6b4632"), new("4a2f24"), new("a07a58"), new("7a4390")], Bandit = [new("5f7a4a"), new("d9bf74"), new("a8433a"), new("43583a")];
 
     void Watch(ActorView v)
     {
@@ -46,6 +47,7 @@ public sealed partial class FieldGame
             case GroundMarked g: MarkGround(g); break;
             case Burst b: { var at = Conv.View(b.At); _cubes.Burst(at + Vector3.Up * .2f, Vector3.Up * 3, 26, 6, .24f, Goo); _cubes.Ring(at, b.Radius, 18, Goo, .3f, .2f); _sound.PlayAt("mother.splat", at); _camera.Jolt(.16f * Near(at, 9)); break; }
             case PhaseBegan p when _views.TryGetValue(p.Enemy, out var v): v.Anim.PlayAction("alert"); _sound.PlayAt("mother.roar", v.Feet); _camera.Jolt(.45f * Near(v.Feet, 40)); _cubes.Ring(v.Feet, 5, 50, Earth, 0, .3f); _bossBar.Pulse(); break;
+            case Toppled t when _views.TryGetValue(t.Enemy, out var v) && v.Actor is Enemy { Boss: false } dizzy: v.Anim.StopAction(); _sound.PlayAt(Voice(dizzy, "hurt"), v.Feet); _sound.PlayAt("hit.heavy", v.Feet); _camera.Jolt(.2f * Near(v.Feet, 14)); _cubes.Burst(v.Feet + Vector3.Up * .6f, Vector3.Up * 2, 16, 5, .22f, Earth); _hud.Pop(v.Feet + Vector3.Up * 1.9f, "Dazed!", "", Golden[0], 36); break;
             case Toppled t when _views.TryGetValue(t.Enemy, out var v): v.Anim.StopAction(); _sound.PlayAt("mother.topple", v.Feet); _camera.Jolt(.4f * Near(v.Feet, 30)); _camera.Kick(4); _cubes.Burst(v.Feet + Vector3.Up, Vector3.Up * 2, 30, 6, .28f, Earth); _hud.Pop(v.Feet + Vector3.Up * 3.4f, "Toppled!", "strike now", Golden[0], 46); break;
             case CampfireLit c when c.Hero == _hero.Id: _hud.Banner(_world.Context.Content.Get<TextDef>(_world.Context.Content.Get<SpotDef>(c.Spot).Location).Text, "You will wake at this fire"); _cubes.Sparkle(Conv.View(_hero.Feet), 26, Golden); _sound.Play("ui.accept"); break;
             default: return false;

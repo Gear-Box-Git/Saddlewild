@@ -9,6 +9,22 @@
     "attacks": [
       { "name": "slam", "windup": 0.9, "active": 0.12, "recovery": 1.2, "range": 3.4, "arcDegrees": 360, "power": 0.22, "poseKey": "slam", "soundKey": "bruiser.windup", "blockable": false, "cooldown": 3.2, "knock": 9, "launch": 5 },
       { "name": "sweep", "windup": 0.65, "active": 0.15, "recovery": 0.8, "range": 3.0, "arcDegrees": 150, "power": 0.15, "poseKey": "sweep", "soundKey": "bruiser.windup", "blockable": true, "lunge": 1.5, "cooldown": 2.2, "knock": 7 } ] },
+  { "id": "enemy.fraught_hare", "nameKey": "enemy.fraught_hare", "region": "MarrowFord", "rank": "Normal", "healthScale": 0.9, "damageScale": 1.0, "moveSpeed": 6.8, "calmable": true, "lootTable": "loot.snapper",
+    "voice": "hare", "halfWidth": 0.42, "height": 1.05, "sight": 16, "standoff": 6, "circling": 0.8,
+    "attacks": [
+      { "name": "box", "windup": 0.45, "active": 0.16, "recovery": 0.55, "range": 1.9, "arcDegrees": 90, "power": 0.08, "poseKey": "box", "soundKey": "hare.windup", "blockable": true, "cooldown": 1.8, "knock": 3 },
+      { "name": "pounce", "windup": 0.65, "active": 0.35, "recovery": 0.7, "range": 1.6, "arcDegrees": 100, "power": 0.11, "poseKey": "pounce", "soundKey": "hare.drum", "blockable": true, "lunge": 6.5, "minRange": 3, "cooldown": 2.4, "knock": 5 } ] },
+  { "id": "enemy.fraught_boar", "nameKey": "enemy.fraught_boar", "region": "MarrowFord", "rank": "Normal", "healthScale": 1.7, "damageScale": 1.0, "moveSpeed": 4.6, "calmable": true, "lootTable": "loot.snapper",
+    "voice": "boar", "halfWidth": 0.55, "height": 1.15, "sight": 14, "standoff": 6.5,
+    "attacks": [
+      { "name": "gore", "windup": 0.55, "active": 0.16, "recovery": 0.8, "range": 2.3, "arcDegrees": 90, "power": 0.12, "poseKey": "gore", "soundKey": "boar.windup", "blockable": true, "cooldown": 2.0, "knock": 6, "launch": 4 },
+      { "name": "charge", "windup": 0.9, "active": 1.1, "recovery": 0.9, "range": 14, "arcDegrees": 130, "power": 0.18, "poseKey": "paw", "soundKey": "boar.scrape", "blockable": true, "cooldown": 3.2, "minRange": 4, "knock": 10, "launch": 4, "style": "Rush", "speed": 13, "wallStun": 2.6 } ] },
+  { "id": "enemy.reed_bandit", "nameKey": "enemy.reed_bandit", "region": "MarrowFord", "rank": "Normal", "healthScale": 1.1, "damageScale": 1.0, "moveSpeed": 5.4, "calmable": false, "lootTable": "loot.snapper",
+    "voice": "bandit", "halfWidth": 0.4, "height": 1.7, "sight": 17, "standoff": 4.6, "circling": 0.55,
+    "attacks": [
+      { "name": "thrust", "windup": 0.55, "active": 0.14, "recovery": 0.6, "range": 2.7, "arcDegrees": 34, "power": 0.1, "poseKey": "thrust", "soundKey": "bandit.windup", "blockable": true, "cooldown": 1.8, "knock": 4 },
+      { "name": "sweep", "windup": 0.7, "active": 0.18, "recovery": 0.75, "range": 2.4, "arcDegrees": 190, "power": 0.12, "poseKey": "sweep", "soundKey": "bandit.windup", "blockable": true, "cooldown": 2.2, "knock": 7 },
+      { "name": "vault", "windup": 0.75, "active": 0.4, "recovery": 0.9, "range": 1.6, "arcDegrees": 110, "power": 0.15, "poseKey": "vault", "soundKey": "bandit.vault", "blockable": false, "lunge": 5.5, "minRange": 3, "cooldown": 3.0, "knock": 6 } ] },
   { "id": "enemy.mother_snapper", "nameKey": "enemy.mother_snapper", "region": "MarrowFord", "rank": "Boss", "healthScale": 0.75, "damageScale": 0.82, "moveSpeed": 4.4, "calmable": false, "lootTable": "loot.mother_snapper",
     "voice": "mother", "halfWidth": 1.45, "halfLength": 1.2, "height": 2.9, "sight": 17, "leash": 20, "poise": 14, "phases": [0.67, 0.34],
     "attacks": [

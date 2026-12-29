@@ -2,6 +2,8 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. All fraught beasts share three marks: a snapped bell-cord with half a bell, plum hackles, and white all round the eyes.** Players can then tell a beast that may one day be calmed from a foe that cannot, whatever its shape.
+- **2026-12-29. Each new foe asks for a different answer.** Hares pounce from outside your reach, boars run in a line and daze themselves on walls, bandits hit from further away than a mace. More creatures that only bite would add nothing.
 - **2026-12-29. A boss cannot be knocked about, but hard blows and walls topple it.** Rival: bosses that shrug everything off. Then the Warden's heavy skills and the Emberjack's charge would mean nothing against her. The gold line under her health shows how near she is.
 - **2026-12-29. Each of Mother Snapper's attacks has its own answer: jump the wave, leave the marks, sidestep the rush, brace or dodge the bite and the tail.** All can be answered on foot or mounted. A scripted Warden of level 7 who answers most of them won 17 of 24 fights, and one who answers few usually loses.
 - **2026-12-29. For players far away, a wave or a landing shot is judged by where they stood on their own screen, like a bite.** At 220 ms, twelve waves in twelve hit someone standing still and none hit someone who jumped.

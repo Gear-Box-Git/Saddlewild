@@ -47,6 +47,18 @@ public class MarrowTests
         foreach (var s in w.Context.Content.All<SpotDef>()) if (s.Location == hollow.Id) Assert.True(Reached(flat, s.Centre, 2), $"seed {seed}: {s.Id} cannot be reached");
     }
 
+    [Theory] [InlineData(7u)] [InlineData(41u)] [InlineData(20261229u)]
+    public void NobodyInAPackStartsInsideSomethingSolid(uint seed)
+    {
+        var w = new SimWorld(seed); w.AddPacksFromData(); var h = w.AddHero(HeroClass.Warden, 8, w.OnGround(0, 0)); int seen = 0;
+        foreach (var p in w.Context.Content.All<PackDef>())
+        {
+            h.Health = h.MaxHealth; for (int i = 0; i < 61 && !w.Context.Actors.Any(a => a is Enemy e && e.Pack == w.PackNumber(p.Id.Value)); i++) { h.Place(w.OnGround(p.Centre.X, p.Centre.Y + 70), 0); w.Step(); }
+            foreach (var e in w.Context.Actors.OfType<Enemy>().Where(e => e.Pack == w.PackNumber(p.Id.Value))) { seen++; Assert.False(w.Terrain.Overlaps(e.Home, e.HalfWidth, e.Height), $"{e.Def} of {p.Id} is stuck"); }
+        }
+        Assert.Equal(w.Context.Content.All<PackDef>().Sum(p => p.Members.Count), seen);
+    }
+
     [Fact] public void PacksAndSpotsStandOnGoodGround()
     {
         var w = new SimWorld(7); var db = w.Context.Content;
@@ -154,5 +166,38 @@ public class MotherSnapperTests(ITestOutputHelper say)
             for (; t < 60 * 480 && h.Alive && b.Alive; t++) { h.Input = bot.Next(); w.Step(); } if (!b.Alive) times.Add(t / 60f);
         });
         say.WriteLine($"{(ride ? "mounted" : "on foot")}: won {times.Count} of 8, {string.Join(" ", times.Order().Select(t => t.ToString("0")))} s"); Assert.True(times.Count >= 5, $"won only {times.Count} of 8");
+    }
+}
+
+/// <summary>The valley's own creatures: hares that pounce from outside your reach, boars that run, bandits with long spears.</summary>
+public class ValleyFoesTests
+{
+    static (SimWorld W, Hero H, Enemy E) Facing(string kind, float gap, string attack)
+    {
+        var (w, h, m) = FirstField.Create(packs: false); w.Context.Actors.Remove(m); h.Companion = null; h.Place(w.OnGround(0, 0), 0); var e = w.AddEnemy("enemy." + kind, 6, w.OnGround(0, -gap), 1); e.Yaw = MathF.PI;
+        e.Kind = e.Kind with { Attacks = [e.Kind.Attacks.First(a => a.Name == attack)] }; return (w, h, e);
+    }
+    /// <summary>Lets it start its one attack, then does as told until the blow is over. True if it hurt.</summary>
+    static bool Struck(SimWorld w, Hero h, Enemy e, Func<float, InputFrame>? answer = null)
+    {
+        for (int i = 0; i < 900 && e.Attack is null; i++) { h.Input = new(w.Context.Tick, 0, default, 0, 0); w.Step(); } Assert.NotNull(e.Attack); bool hurt = false;
+        for (int i = 0; i < 240 && e.Attack is { } a; i++) { h.Input = answer?.Invoke(e.AttackTime - a.Windup) ?? new(w.Context.Tick, 0, default, 0, 0); w.Step(); hurt |= w.Events.Any(x => x is DamageDealt d && d.Hit.Target == h.Id && d.Hit.Damage > 0); }
+        return hurt;
+    }
+
+    [Theory] [InlineData("fraught_hare", "box", 2)] [InlineData("fraught_hare", "pounce", 6)] [InlineData("fraught_boar", "gore", 2)] [InlineData("fraught_boar", "charge", 9)] [InlineData("reed_bandit", "thrust", 3)] [InlineData("reed_bandit", "sweep", 2)] [InlineData("reed_bandit", "vault", 5)]
+    public void EveryAttackLandsOnSomeoneWhoStandsStillAndMissesOneWhoDodges(string kind, string attack, float gap)
+    {
+        var (w, h, e) = Facing(kind, gap, attack); Assert.True(Struck(w, h, e), $"{kind} {attack} never lands");
+        (w, h, e) = Facing(kind, gap, attack); var aside = new Vector2(1, 0);
+        Assert.False(Struck(w, h, e, t => new(w.Context.Tick, t is > -0.12f and < -0.08f ? Buttons.Dodge : 0, t > -0.2f ? aside : default, 0, 0)), $"{kind} {attack} cannot be dodged");
+    }
+
+    [Fact] public void ABoarThatRunsIntoAWallIsDazed()
+    {
+        // Across the floor of Snapper Hollow, at its north wall.
+        var w = new SimWorld(7); var h = w.AddHero(HeroClass.Warden, 6, w.OnGround(20, -412)); var e = w.AddEnemy("enemy.fraught_boar", 6, w.OnGround(20, -396), 1);
+        e.Mood = EnemyMood.Fight; e.Target = h; e.Attack = e.Kind.Attacks.First(a => a.Name == "charge"); e.Yaw = 0; e.AttackDirection = e.Forward; bool dazed = false;
+        for (int i = 0; i < 150; i++) { w.Step(); dazed |= w.Events.Any(x => x is Toppled t && t.Enemy == e.Id && t.Seconds > 2); } Assert.True(dazed); Assert.True(e.StaggerLeft > 0 || e.Attack is null);
     }
 }

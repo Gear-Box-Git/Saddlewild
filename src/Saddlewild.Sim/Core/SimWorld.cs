@@ -97,12 +97,15 @@ public sealed class SimWorld
         }
         p.Empty = 0; p.Asleep = false;
     }
-    /// <summary>Standing room at or just above the ground, so nothing starts inside a rock or a tree.</summary>
+    /// <summary>The nearest standing room, so nothing starts inside a rock, a tree or a tent.</summary>
     Vector3 Room(Vector3 at, EnemyDef kind)
     {
-        at = OnGround(at.X, at.Z); var up = at;
-        for (int i = 0; i < 8; i++) { if (!Terrain.Overlaps(up, kind.BodyHalfWidth, kind.BodyHeight)) return up; up.Y += SimConst.CubeSize; }
-        return at;
+        for (int k = 0; k < 41; k++)
+        {
+            var near = k == 0 ? at : at + Angles.Forward(k * MathF.Tau / 8) * (0.75f * ((k - 1) / 8 + 1)); near = OnGround(near.X, near.Z);
+            for (int i = 0; i < (k == 0 ? 8 : 3); i++) { if (!Terrain.Overlaps(near, kind.BodyHalfWidth, kind.BodyHeight)) return near; near.Y += SimConst.CubeSize; }
+        }
+        return OnGround(at.X, at.Z);
     }
 
     /// <summary>Tells when the last of a pack has fallen. The young of a boss go when it does.</summary>
