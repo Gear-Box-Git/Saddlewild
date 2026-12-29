@@ -35,13 +35,14 @@ public class WireTests
             {
                 if (f.FieldType == typeof(ActionRun)) o.Action = new() { Def = c.All<ActionDef>()[2], Time = 0.3f, Struck = 2, StartTick = 77, Released = true };
                 else if (f.FieldType == typeof(float[])) { var v = (float[])f.GetValue(o)!; for (int i = 0; i < v.Length; i++) v[i] = ++n; }
+                else if (f.Name == "Skills") { a.Skills = new(c, default, new Dictionary<string, int> { ["skill.quake"] = 4, ["riding.saddle_strike"] = 2 }); b.Skills = new(c, default); }
                 else if (f.FieldType == typeof(int)) f.SetValue(o, f.Name == "Combo" ? 2 : ++n);
                 else f.SetValue(o, Sample(f.FieldType, ref n));
             }
         a.Riding = m; m.Rider = a; var w = new WireWriter(); codec.WriteOwner(w, a, m); var r = new WireReader(w.Written); codec.ReadOwner(ref r, b, k); Assert.Equal(0, r.Left); Assert.Same(k, b.Riding); Assert.Same(b, k.Rider);
         foreach (var (x, y) in new (Actor, Actor)[] { (a, b), (m, k) }) foreach (var f in Fields(x.GetType())) Assert.True(Same(f.GetValue(x), f.GetValue(y)), $"{x.GetType().Name}.{f.Name} is not sent to its owner");
         Assert.True(w.Length < 420, $"{w.Length} bytes");
-        static bool Same(object? x, object? y) => x is float[] p && y is float[] q ? p.SequenceEqual(q) : Equals(x, y);
+        static bool Same(object? x, object? y) => x is Saddlewild.Sim.Progression.SkillBook s && y is Saddlewild.Sim.Progression.SkillBook t ? s.Spent == 6 && s.Ranks.Count == t.Ranks.Count && !s.Ranks.Except(t.Ranks).Any() : x is float[] p && y is float[] q ? p.SequenceEqual(q) : Equals(x, y);
     }
 
     [Fact] public void PlacesAndTurnsKeepTheirAccuracy()

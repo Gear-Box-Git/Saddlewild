@@ -74,7 +74,7 @@ public sealed class NetHost : ISession
     {
         int n = 0; foreach (var a in w.Context.Actors) if (a is Hero) n++;
         // Every class fights as a Warden until the others are built.
-        var h = w.AddHero(HeroClass.Warden, FirstField.HeroLevel, w.OnGround(n * 1.6f - 2.4f, 5.5f)); return (h, w.AddMount("mount.emberjack", h, w.OnGround(n * 1.6f - 2.4f, 8.5f)));
+        var h = w.AddHero(HeroClass.Warden, FirstField.HeroLevel, w.OnGround(n * 1.6f - 2.4f, 5.5f)); FirstField.Gift(h); return (h, w.AddMount("mount.emberjack", h, w.OnGround(n * 1.6f - 2.4f, 8.5f)));
     }
 
     public uint Do(IHeroCommand command)

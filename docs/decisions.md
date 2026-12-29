@@ -2,6 +2,10 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. A skill whose ranks do nothing yet takes no points.** Its tile says "Coming later". A point spent on nothing would feel like a fault. Whoever makes a rank count sets `works` in `data/progression/skills.json`.
+- **2026-12-29. Taking a control that is in use swaps the two.** Nothing is ever left without a button by accident. Esc and the pad's menu button cannot be given away, so the menu can always be reached.
+- **2026-12-29. One character for each class.** The start screen carries on with whoever was last played in the class you choose, so there is no list of saves to manage.
+- **2026-12-29. The smithy is open from any menu until the town has a smith.** Then building cubes on a weapon may need a visit.
 - **2026-12-29. A fallen player with a friend within 60 m waits 20 seconds to be helped up.** A friend holds the use button beside them for 2.5 seconds, and they rise with 40% health. Holding the same button while down goes to the campfire at once. With nobody near it takes three seconds, as it does alone.
 - **2026-12-29. Creatures gain 60% health for each hero after the first, and hit no harder.** Less than a full share, so company always makes a fight shorter. It grows when a friend arrives during a fight, never shrinks until the fight is over, and keeps the part of the health that was left.
 - **2026-12-29. Creatures notice the nearest hero, and turn to another when theirs falls.** Before, whoever joined last was always noticed first.

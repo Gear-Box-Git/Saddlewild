@@ -8,7 +8,7 @@ dotnet run -c Release --project src/Saddlewild.Server -- --join 127.0.0.1:28002 
 ```
 The last one joins as a scripted player for 30 seconds and reports how it went. Type `players` or `stop` at the host. To host for people elsewhere, let UDP port 28001 through your router and firewall.
 
-From the game: pause, then "Let friends join", or type a friend's address and choose "Join". The same from a command line, after `--`: `--host [port]`, `--join address`, `--name Ada`. For checks, `--bot` lets the scripted player play and `--for seconds [picture.jpg]` reports who was there and stops.
+From the game: open the menu, Friends, then "Let friends join", or type a friend's address and choose "Join". The same from a command line, after `--`: `--host [port]`, `--join address`, `--name Ada`. For checks, `--bot` lets the scripted player play and `--for seconds [picture.jpg]` reports who was there and stops.
 
 ## Who decides what
 The host runs the only real `SimWorld`. Clients send buttons, never positions, so there is nothing to forge about where they are. The one addition is `InputFrame.Facing`: which way and how far an attack on foot would lunge on the player's own screen. The host still limits the length. Without it, a creature that had died or been thrown on one side only made the lunge differ, and the player was dragged back.
