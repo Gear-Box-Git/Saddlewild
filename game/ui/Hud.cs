@@ -15,6 +15,7 @@ namespace Saddlewild.Game.Ui;
 public sealed partial class Hud : Control
 {
     static readonly Color Indigo = new("2a2350"), Dark = new("1a1535"), Gold = new("ffce4a"), Red = new("ff6b6b"), Teal = new("80e5da"), White = new("ffffff");
+    static readonly MountKind[] Kinds = Enum.GetValues<MountKind>();
     public Hero Hero = null!; public PlayerInput Input = null!; public Camera3D Camera = null!; public SimWorld World = null!; public IReadOnlyList<ActionDef> Skills = [];
     /// <summary>1 is normal, up to 1.5 for larger text and panels.</summary>
     public float TextScale = 1;
@@ -107,9 +108,13 @@ public sealed partial class Hud : Control
         // With large text both groups do not fit side by side, so the mounts stand above the skills.
         float skills = x - 12, raised = 40 + (x - 12) * k + 24 > size.X - 40 - 546 * k ? 126 * k : 0; DrawSetTransform(new(size.X - 40 - 546 * k, size.Y - 36 - 94 * k - raised), 0, Vector2.One * k);
         if (Hero.Stable.Count > 1) Say(_bold, new(6, -12), $"{Input.Label(Buttons.SwapPrev)}  {Input.Label(Buttons.SwapNext)}   Change mount", 19, new(White, .85f));
-        x = 0; int used = 0, kinds = 0;
-        foreach (var r in Hero.Stable) { bool on = r.Id == Hero.Companion?.Record; kinds |= 1 << (int)r.Kind; used++; if (on) Active(Hero.Companion!, x); else Slot(r.Kind, x, true, r.Breed); x += on ? 262 : 98; }
-        foreach (var kind in Enum.GetValues<MountKind>()) if (used < MountRules.StableSize && (kinds & 1 << (int)kind) == 0) { Slot(kind, x, false); x += 98; used++; }
+        // Each kind keeps its place in the row, so that a tile is always where you last saw it. Kinds you have none of are shown faintly while there is room.
+        x = Hero.Companion is { } with && Hero.Stable.Exists(r => r.Id == with.Record) ? 0 : 164; int spare = MountRules.StableSize - Hero.Stable.Count;
+        foreach (var kind in Kinds)
+        {
+            bool any = false; foreach (var r in Hero.Stable) if (r.Kind == kind) { any = true; bool on = r.Id == Hero.Companion?.Record; if (on) Active(Hero.Companion!, x); else Slot(kind, x, true, r.Breed); x += on ? 262 : 98; }
+            if (!any && spare > 0) { Slot(kind, x, false); x += 98; spare--; }
+        }
         void Slot(MountKind what, float at, bool have, int breed = 0) { Panel(new(at, 3, 88, 88), new Color(Indigo, have ? 1 : .72f)); Icon(PixelIcons.Of(what, breed), new(at + 16, 18, 56, 56), have ? 1 : .25f); }
         void Active(Mount pal, float at)
         {
