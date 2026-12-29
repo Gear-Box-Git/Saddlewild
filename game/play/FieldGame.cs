@@ -333,13 +333,17 @@ public sealed partial class FieldGame : Node3D
     }
     float _flame; int _flicker;
 
+    /// <summary>A returning character is not taught again what it has already done.</summary>
+    bool Untaught(string did) => !_story || !_hero.Facts.Has("did." + did);
+    bool FoeNear() { foreach (var a in _world.Context.Actors) if (a is Enemy { Alive: true } && (a.Feet - _hero.Feet).LengthSquared() < 45 * 45) return true; return false; }
+
     /// <summary>Teaches in play: one idea at a time, gone once it has been done.</summary>
     void Prompts()
     {
         (_hud.Prompt, _hud.Prompt2, _hud.PromptButton, _hud.PromptButton2) = (null, null, 0, 0); void Show(string a, Buttons b, string? c = null, Buttons d = 0) => (_hud.Prompt, _hud.PromptButton, _hud.Prompt2, _hud.PromptButton2) = (a, b, c, d);
         bool ride = _hero.Riding is not null; if (!_hero.Alive) return;
         if (_story && Ask() is { } ask) { Show(ask, Buttons.Interact); return; }
-        if (_taming.Prompt() is { } offer) Show(offer, Buttons.Interact); else if (!ride && _calls < 1 && _hero.Companion is not null) Show("Whistle for your Emberjack", Buttons.Whistle); else if (ride && _charges < 2) Show("Charge through the snappers", Buttons.Dodge); else if (ride && _leaps < 2) Show("Leap off into a heavy hit", Buttons.Skill2, "Swing from the saddle", Buttons.Attack);
+        if (_taming.Prompt() is { } offer) Show(offer, Buttons.Interact); else if (!ride && _calls < 1 && _hero.Companion is not null) Show("Whistle for your Emberjack", Buttons.Whistle); else if (ride && _charges < 2 && Untaught("saddle_hit") && FoeNear()) Show("Charge through the snappers", Buttons.Dodge); else if (ride && _leaps < 2 && Untaught("leap_off") && FoeNear()) Show("Leap off into a heavy hit", Buttons.Skill2, "Swing from the saddle", Buttons.Attack);
         else if (!ride && _leaps > 0 && _calls < 3 && _hero.Companion is not null && _fight < .1f) Show("Whistle, even while running", Buttons.Whistle); else if (!ride && _swings < 4 && _fight > .5f) Show("Attack", Buttons.Attack, "Dodge", Buttons.Dodge);
         else if (_hero.Health < _hero.MaxHealth * .4f && _hero.Potions > 0) Show("Drink a potion", Buttons.Potion);
     }

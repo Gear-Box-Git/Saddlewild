@@ -12,6 +12,7 @@ public static class Story
         // The clover by the camp, where the first fight is. The valley's own packs come with its other creatures.
         const string s = "enemy.snapper";
         w.AddPack(6, -26, 1, s, s); w.AddPack(-22, -30, 1, s, s); w.AddPack(38, -34, 2, s, s, s);
+        var ruin = w.Context.Content.Get<World.LocationDef>(new("location.orchard_ruin")).Centre; w.AddPack(ruin.X, ruin.Y, 3, "enemy.snapper_bruiser", s);     // the one with the smith's crate
         if (h.Stable.Count == 0) { var glade = w.Context.Content.Get<World.LocationDef>(new("location.ember_glade")).Centre; RescueField.Place(w, glade.X, glade.Y, 2); }
         return (w, h);
     }
