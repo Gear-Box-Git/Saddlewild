@@ -32,7 +32,7 @@ public class AfterTests
     [Fact] public void ARaceTakesFriendsAlongAndEndsForWhoeverGetsOff()
     {
         var (w, h, _) = AtHaywain(); var f = w.AddHero(HeroClass.Fletcher, 5, w.OnGround(-404, -22)); var m = w.AddMount("mount.emberjack", f, w.OnGround(-404, -22)); m.Rider = f; f.Riding = m; m.State = Saddlewild.Sim.Mounts.MountState.Ridden; var foot = w.AddHero(HeroClass.Warden, 5, w.OnGround(-399, -21));
-        var all = Run(w, 5, h); Assert.Equal([h.Id, f.Id], all.OfType<RaceCalled>().Select(c => c.Hero).Order()); Assert.DoesNotContain(all.OfType<RaceCalled>(), c => c.Hero == foot.Id);
+        var all = Run(w, 5, h); Assert.Equal([h.Id, f.Id], all.OfType<RaceCalled>().Select(c => c.Hero).OrderBy(i => i.Value)); Assert.DoesNotContain(all.OfType<RaceCalled>(), c => c.Hero == foot.Id);
         m.Rider = null; f.Riding = null; m.State = Saddlewild.Sim.Mounts.MountState.Following; all = Run(w, 60 * 11); Assert.Contains(all, e => e is RaceLeft l && l.Hero == f.Id); Assert.DoesNotContain(all, e => e is RaceLeft l && l.Hero == h.Id); Assert.NotNull(w.After.Races.RunBy(h));
     }
     [Fact] public void MedalsNeverGetWorseAndPayTheirDifferenceOnce()
@@ -42,7 +42,7 @@ public class AfterTests
             var race = Db.Get<RaceDef>(new("race.haywain_downs")); var course = RaceCourse.Of(w.Terrain, Db, race); var m = h.Riding!; m.Place(course.Line[0], 0); h.Place(course.Line[0], 0); Run(w, 5, h); long xp = h.Xp; h.Input = default; uint go = w.Context.Tick + 180; while (w.Context.Tick < go + (uint)(seconds * 60) - 40) { m.Place(course.Line[0], 0); w.Step(); }
             var said = new List<ISimEvent>(); foreach (var g in course.Gates.Skip(1)) { m.Place(g, 0); w.Step(); said.AddRange(w.Events); } Assert.Single(said.OfType<RaceFinished>()); return h.Xp - xp;
         }
-        var (w, h, _) = AtHaywain(); h.Level = 20; long one = Formulas(20), bronze = Win(w, h, 90), again = Win(w, h, 90), gold = Win(w, h, 40), slow = Win(w, h, 90);
+        var (w, h, _) = AtHaywain(); h.Level = 20; Run(w, 30); long one = Formulas(20), bronze = Win(w, h, 90), again = Win(w, h, 90), gold = Win(w, h, 40), slow = Win(w, h, 90);
         Assert.Equal((one * 6, one * 2, one * 13, one * 2), (bronze, again, gold, slow)); Assert.Equal((int)Medal.Gold, h.Facts.Get("race.haywain_downs.medal")); Assert.InRange(AfterStory.BestOf(h.Facts, "race.haywain_downs.best")!.Value, 3900, 4100);
         static int Formulas(int l) => Saddlewild.Sim.Progression.Formulas.EnemyXp(l);
     }

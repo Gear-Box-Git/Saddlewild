@@ -91,7 +91,7 @@ public sealed class FarReach(SimWorld world) : ISimSystem
             s.Own = _next++; s.Out = true; var at = world.OnGround(s.Site.Centre.X, s.Site.Centre.Y); int level = LevelOf(ctx, s.Site.Centre, s.Site.League);
             if (s.Site.Kind == FarSiteKind.Echo && _echoes.Count > 0) world.Place([_echoes[Dice(s, 40) % _echoes.Count].Enemy.Value], level, at, s.Own); else world.Place(Drawn(s, 41, true, 1), level, at + new Vector3(0, 0, 4), s.Own);
         }
-        if (s.Out && Roused(ctx, s.Own)) { s.Phase = FarPhase.Busy; s.Alone = 0; Tell(ctx, s); }
+        if (s.Out && (Roused(ctx, s.Own) || !Standing(ctx, s.Own))) { s.Phase = FarPhase.Busy; s.Alone = 0; Tell(ctx, s); }
     }
 
     /// <summary>Everyone has gone or fallen: the place goes back to how it was.</summary>
