@@ -2,6 +2,9 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Each save is a new numbered file, never a rewrite of the old one.** The plan was one file with five backups moved along behind it. With numbered files there is no moment when a crash leaves nothing under the expected name. The newest five are kept, and the last one of each of the three play days before.
+- **2026-12-29. A save from a newer game is refused, not replaced by an older copy.** Falling back would quietly lose what was done in the newer game.
+- **2026-12-29. Removing a character moves its folder aside.** Erasing it could not be undone.
 - **2026-12-29. Hits rewind up to 350 ms, not 200.** At a 150 ms ping a player sees creatures about 300 ms late once drawing delay and jitter are counted. Players never fight each other, so the longer reach costs nobody.
 - **2026-12-29. A creature's hit on a distant player waits until their answer could have arrived.** Otherwise a dodge made in time on screen would still be bitten. The host's own player is judged at once.
 - **2026-12-29. Clients run slightly ahead of the host and send input for a numbered tick.** Input then arrives in time instead of late, and replaying it gives the host's own numbers. Your hits show at once and the host confirms them; only the host may say a creature has fallen.

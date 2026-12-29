@@ -4,6 +4,7 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Save files for characters and worlds, with older copies kept and damage noticed. Not yet used by the game.
 - Network play, not yet in the game's menus: a console server for up to four players, a client that hides delay, and tools to try a poor connection.
 
 ## 0.1.0 - 2026-12-29

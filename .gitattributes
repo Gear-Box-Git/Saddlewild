@@ -3,3 +3,4 @@
 *.ogg binary
 *.wav binary
 *.ttf binary
+tests/Saddlewild.Sim.Tests/saves/*.json -text
