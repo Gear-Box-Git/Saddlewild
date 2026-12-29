@@ -96,7 +96,7 @@ public sealed partial class SettingsScreen : Screen
     {
         string code = Host.Input.Map.Code(id, pad); l.Text = code == "" ? "None" : Written(code, pad); l.AddThemeColorOverride("font_color", code == "" ? UiKit.Soft : UiKit.White);
     }
-    static string Written(string code, bool pad) => (code, pad) switch { ("Mouse1", _) => "Left mouse", ("Mouse2", _) => "Right mouse", ("Mouse3", _) => "Middle mouse", ("L3", _) => "Left stick press", ("R3", _) => "Right stick press", ("UP", true) => "D-pad up", ("DOWN", true) => "D-pad down", ("LEFT", true) => "D-pad left", ("RIGHT", true) => "D-pad right", _ => PlayerInput.Face(code, pad) };
+    static string Written(string code, bool pad) => (code, pad) switch { ("Mouse1", _) => "Left mouse", ("Mouse2", _) => "Right mouse", ("Mouse3", _) => "Middle mouse", ("L3", _) => "Left stick in", ("R3", _) => "Right stick in", ("UP", true) => "D-pad up", ("DOWN", true) => "D-pad down", ("LEFT", true) => "D-pad left", ("RIGHT", true) => "D-pad right", _ => PlayerInput.Face(code, pad) };
 
     public override bool Grab(InputEvent e)
     {

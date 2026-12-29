@@ -1,0 +1,23 @@
+{ "kind": "text", "items": [
+  {"id": "item.tack.saddle.trail", "text": "Trail Saddle"},
+  {"id": "item.tack.saddle.racing", "text": "Ford Racer's Saddle"},
+  {"id": "item.tack.saddle.war", "text": "Charger's Saddle"},
+  {"id": "item.tack.saddle.bell", "text": "Bellwright's Saddle"},
+  {"id": "item.tack.barding.quilt", "text": "Quilted Coat"},
+  {"id": "item.tack.barding.copper", "text": "Copper Barding"},
+  {"id": "item.tack.barding.spiked", "text": "Bristle Barding"},
+  {"id": "item.tack.barding.bell", "text": "Bellforged Barding"},
+  {"id": "item.tack.bell.brass", "text": "Brass Harness Bell"},
+  {"id": "item.tack.bell.hunting", "text": "Hunting Bell"},
+  {"id": "item.tack.bell.silver", "text": "Silver Bell"},
+  {"id": "item.tack.bell.first", "text": "Bell of First Light"},
+  {"id": "tack.saddle", "text": "Saddle"},
+  {"id": "tack.barding", "text": "Barding"},
+  {"id": "tack.bell", "text": "Bell"},
+  {"id": "perk.speed", "text": "Speed"},
+  {"id": "perk.breath", "text": "Breath"},
+  {"id": "perk.rush", "text": "Saddle skill"},
+  {"id": "perk.bite", "text": "Bite"},
+  {"id": "perk.health", "text": "Health"},
+  {"id": "perk.armour", "text": "Armour"}
+] }

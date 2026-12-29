@@ -299,9 +299,9 @@ public sealed partial class FieldGame : Node3D
         var def = _world.Context.Content.Get<ItemDef>(l.Item); string name = ItemLooks.Name(_world.Context.Content, def.NameKey); var colour = ItemLooks.Of(def, l.Rarity);
         _loot.Toss(def, l.Rarity, l.Count, Conv.View(l.At), () =>
         {
-            var at = _views[_hero.Id].Feet; _sound.Play("ui.loot", def.Wearable ? 1 : .6f); _cubes.Sparkle(at, def.Wearable ? 14 : 3, [colour, new("ffffff")]);
+            var at = _views[_hero.Id].Feet; _sound.Play("ui.loot", def.Made ? 1 : .6f); _cubes.Sparkle(at, def.Made ? 14 : 3, [colour, new("ffffff")]);
             _lootLine = _time - _lootAt < .7f ? (_lootLine + 1) % 4 : 0; _lootAt = _time;       // several at once stand above each other
-            _hud.Pop(at + Vector3.Up * (2.1f + _lootLine * .45f), def.Wearable || l.Count == 1 ? name : $"{name} ×{l.Count}", l.ToChest ? "sent to your chest" : def.Wearable ? ItemLooks.Name(_world.Context.Content, "rarity." + l.Rarity.ToString().ToLowerInvariant()) : "", colour.Lightened(.35f), def.Wearable ? 34 : 28);
+            _hud.Pop(at + Vector3.Up * (2.1f + _lootLine * .45f), def.Made || l.Count == 1 ? name : $"{name} ×{l.Count}", l.ToChest ? "sent to your chest" : def.Made ? ItemLooks.Name(_world.Context.Content, "rarity." + l.Rarity.ToString().ToLowerInvariant()) : "", colour.Lightened(.35f), def.Made ? 34 : 28);
         });
     }
     float _lootAt = -9; int _lootLine;
