@@ -16,6 +16,8 @@ public static class Protocol
     /// <summary>Unreliable messages stay under this, so no router has to split them.</summary>
     public const int MaxDatagram = 980;
     public const int MaxNameLength = 20;
+    /// <summary>The largest saved character either side will read, and how often the host sends each player theirs.</summary>
+    public const int MaxCharacterBytes = 512 * 1024, KeepEverySeconds = 15;
 }
 public enum Channel : byte { Input /* unreliable */, Snapshot /* unreliable, newest wins */, Events /* reliable ordered */, Bulk /* reliable, own order */ }
 
@@ -54,7 +56,8 @@ public sealed record Snapshot(uint Tick, uint LastInputTick, IReadOnlyList<Actor
 public sealed record Welcome(ushort ProtocolVersion, uint WorldSeed, ulong TerrainHash, uint Tick, int YourPeer, Guid WorldId);
 
 /// <summary>What a player asks for when joining. The host decides what they get.</summary>
-public sealed record JoinRequest(string Name, HeroClass Class);
+/// <param name="Character">Who they bring, or null for someone the host makes up. Players own their characters, so the host checks that one is sound, not that it was earned.</param>
+public sealed record JoinRequest(string Name, HeroClass Class, Save.CharacterSave? Character = null);
 
 /// <summary>Lets the rules allow for the delay of distant players. Null in solo play and on clients.</summary>
 public interface ILagPolicy

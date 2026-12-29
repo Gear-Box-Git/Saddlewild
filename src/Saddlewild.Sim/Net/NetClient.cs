@@ -2,6 +2,7 @@ using System.Numerics;
 using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Save;
 namespace Saddlewild.Sim.Net;
 
 /// <summary>Someone else's world. Your own hero and mount answer at once and are corrected if the host disagrees;
@@ -45,7 +46,7 @@ public sealed class NetClient : ISession
     public Report Stats { get; } = new();
 
     /// <param name="build">Builds the empty world for a seed; it must match the host's.</param>
-    public NetClient(ITransport net, JoinRequest ask, Func<uint, SimWorld>? build = null) { _net = net; _ask = ask; _build = build ?? (seed => new SimWorld(seed)); net.PeerChanged += Changed; }
+    public NetClient(ITransport net, JoinRequest ask, Func<uint, SimWorld>? build = null) { _net = net; _ask = ask; Character = ask.Character; _build = build ?? (seed => new SimWorld(seed)); net.PeerChanged += Changed; }
 
     void Changed(int peer, bool joined)
     {
@@ -61,6 +62,16 @@ public sealed class NetClient : ISession
         return _commands;
     }
     uint _commands;
+    /// <summary>The character that was brought, with what has happened to them here as far as the host has said. Null if none was brought.</summary>
+    public CharacterSave? Character { get; private set; }
+    /// <summary>The host has sent the character back: every few seconds, on leaving, and when the world closes. Save it then.</summary>
+    public event Action<CharacterSave>? Kept;
+    /// <summary>Asks to go. Keep stepping: the host sends the character back and then the session ends.</summary>
+    public void Leave()
+    {
+        if (State != SessionState.Playing) { End("You left."); return; }
+        _w.Clear(); _w.U8((byte)Msg.Leaving); _net.Send(0, Channel.Events, _w.Written);
+    }
 
     // ---- your own things: changed here at once, then put right by the host ----
 
@@ -105,13 +116,20 @@ public sealed class NetClient : ISession
                     _world = _build(seed); _world.Context.Actors.Clear(); var c = _world.Context.Content; _codec = new(c); var combat = new CombatResolver();
                     _mind = new() { World = _world.Terrain, Content = c }; _heroes = new(c, combat); _mounts = new(c, combat);
                     _hash = WorldCheck.TerrainHash(_world.Terrain.Generator, _world.Terrain.Seed); if (_hash != hash) End("Your world came out differently from the host's.");
-                    _w.Clear(); _w.U8((byte)Msg.Ready); _w.U64(_hash); _net.Send(0, Channel.Events, _w.Written); _asked = _clock; break;
+                    _w.Clear(); _w.U8((byte)Msg.Ready); _w.U64(_hash); var who = Character is { } mine ? SaveFormats.Character.Write(mine) : []; _w.Var((ulong)who.Length); _w.Raw(who); _net.Send(0, Channel.Events, _w.Written); _asked = _clock; break;
+                }
+            case Msg.Character when Character is { } had:
+                {
+                    // Only what was played for comes back. Which character it is, and where they stand at home, are not the host's to change.
+                    int size = r.Count(Protocol.MaxCharacterBytes); if (SaveFormats.Character.Read(r.Raw(size), out var now) != SaveTrouble.None || now!.Id != had.Id || now.PlayedSeconds < had.PlayedSeconds) break;
+                    Character = now with { Name = had.Name, Class = had.Class, Place = had.Place, SavedAt = DateTime.UtcNow }; Kept?.Invoke(Character); break;
                 }
             case Msg.Refused or Msg.Closing: End(r.Text()); break;
             case Msg.Appear when _world is not null: Appear(ref r); break;
             case Msg.Spawned when _world is not null:
                 {
                     r.U32(); Me = _world.Context.Find(r.Id()) as Hero ?? throw new WireException("no hero"); _mount = _world.Context.Find(r.Id()) as Mount; _tracks.Remove(Me.Id); if (_mount is not null) { _tracks.Remove(_mount.Id); Me.Companion = _mount; }
+                    if (Character is { } c) { Me.Character = c.Id; Me.Tracked = c.TrackedQuest; Me.Facts.Restore(c.Facts); Me.Stable.Clear(); Me.Stable.AddRange(c.Stable); }
                     _mind.Actors.Add(Me); if (_mount is not null) _mind.Actors.Add(_mount); _roundTrip = _clock - _asked; State = SessionState.Playing; Unpack(); break;
                 }
             case Msg.Gone: { uint tick = r.U32(); int n = r.Count(4096); for (int i = 0; i < n; i++) _later.Enqueue((tick, r.Id())); break; }
@@ -151,6 +169,7 @@ public sealed class NetClient : ISession
             if (e is DamageDealt { Hit: var hit } d && hit.Attacker == Me?.Id) Wounded(d, tick);
             if (e is ActorDefeated f && f.By == Me?.Id) Killed(f, tick);
             if (e is Mounts.MountTamed { Player: var by } won && by == Me?.Id) Me.Stable.Add(won.Mount);
+            if (e is Quests.FactRaised { Hero: var who } fact && who == Me?.Id) Me.Facts.Hear(fact.Fact, fact.Value);
             if (mine) { if (!Expected(e)) _now.Add((e, true)); } else _later.Enqueue((tick, e));
         }
     }

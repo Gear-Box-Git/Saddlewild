@@ -4,6 +4,7 @@ using Godot;
 using Saddlewild.Net;
 using Saddlewild.Sim.Core;
 using Saddlewild.Sim.Net;
+using Saddlewild.Sim.Save;
 
 namespace Saddlewild.Game.Play;
 
@@ -20,6 +21,10 @@ public static class Online
     public static bool Bot { get; private set; }
     public static float For { get; private set; }
     public static string? Picture { get; private set; }
+    /// <summary>Who is being played, as last loaded or captured. Travels to a friend's world and back.</summary>
+    public static CharacterSave? Character { get; set; }
+    /// <summary>Which world is your own, so that you come home to where you stood.</summary>
+    public static Guid Home { get; set; } = Guid.NewGuid();
     /// <summary>Start without a mount, beside a snared Emberjack: "--rescue", or a recording called "rescue".</summary>
     public static bool Rescue { get; private set; }
     static bool _read;
@@ -40,10 +45,24 @@ public static class Online
         if (Join is { } address)
         {
             Join = null;
-            try { return new NetClient(UdpTransport.Join(address), new(Name, default)); } catch (System.IO.IOException e) { Notice = e.Message; }
+            try { return new NetClient(UdpTransport.Join(address), new(Name, Character?.Class ?? default, Character)); } catch (System.IO.IOException e) { Notice = e.Message; }
         }
-        SimWorld world; Sim.Actors.Hero hero; if (own is not null) (world, hero) = own(); else (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create();
-        hero.Name = Name; world.Context.Loot = new((ulong)DateTime.UtcNow.Ticks); var host = new NetHost(world, hero); if (HostPort is not null) Open(host); return host;
+        SimWorld world; Sim.Actors.Hero hero;
+        if (own is not null) (world, hero) = own(); else { (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create(); if (Character is { } c) HeroSave.Apply(hero, c, world, Home); }
+        hero.Name = Name; world.Context.Loot = new((ulong)DateTime.UtcNow.Ticks); var host = new NetHost(world, hero) { WorldId = Home }; if (HostPort is not null) Open(host); return host;
+    }
+
+    /// <summary>Ends a session and keeps the character. Takes up to a second, while a friend's host sends the last of it.</summary>
+    public static void Finish(ISession session)
+    {
+        if (session is NetHost { Me: { } me } host) Character = HeroSave.Capture(me, Character ?? CharacterSave.Fresh(Name, me.Class), host.WorldId, (Character?.PlayedSeconds ?? 0) + host.World.Context.Tick / (double)SimConst.TicksPerSecond);
+        else if (session is NetClient client)
+        {
+            client.Leave(); long until = System.Environment.TickCount64 + 1000;
+            while (client.State != SessionState.Ended && System.Environment.TickCount64 < until) { client.Step(default); System.Threading.Thread.Sleep(5); }
+            Character = client.Character ?? Character;
+        }
+        session.Dispose();
     }
 
     /// <summary>Lets friends into the world being played. False with a notice if the port is taken.</summary>

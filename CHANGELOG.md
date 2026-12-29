@@ -4,13 +4,14 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The third main quest: win back the smith's crate, and set your first weapon cube. Quests now give items as well as experience, and the quest card points to the person you need to see.
 - Loot: creatures drop weapon cubes, scrap, potions and gear in five rarities. Everyone nearby gets their own, and it flies to them.
 - Gear for five slots, a bag of 40 places, and a chest that catches whatever does not fit.
 - Weapon cubes: up to 32 placed by hand on any weapon. They show on it and change speed, damage, handling and mounted power. The screens for this come next.
 - Taming: find the food a wild mount likes, hold it out and keep still while it makes up its mind, in four parts. An Emberjack caught in a snare can be rescued, and wild ones graze at Ember Glade.
 - Mounts can be driven off by a beating and come back rested, and wait near by when they cannot follow.
 - A mount that follows you keeps to your side, out of the picture, and thins out if it does get in front of you.
-- Play together: up to four players, from the pause menu or by address. Includes a console server, a client that hides delay, and tools to try a poor connection.
+- Play together: up to four players, from the pause menu or by address. You bring your own character and keep what they earn. Includes a console server, a client that hides delay, and tools to try a poor connection.
 - The game now begins with the story: people to talk to, the first two main quests, up to riding your own Emberjack, a side quest, a quest card, and saving by itself. `-- --field` still opens the practice field.
 - Save files for characters and worlds, with older copies kept and damage noticed.
 - The Reach: six regions, rivers and fords, roads between 70 named places, Marrow Ford town, Copperhold Keep, woods, peaks and isles, drawn to the horizon.

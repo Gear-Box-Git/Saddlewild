@@ -3,6 +3,7 @@ using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
 using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Items;
 using Saddlewild.Sim.Mounts;
 namespace Saddlewild.Sim.Quests;
 
@@ -81,6 +82,7 @@ public sealed class QuestSystem : ISimSystem
     void Look(SimContext ctx, Hero h)
     {
         if (!h.Alive) return;
+        if (h.Items?.Worn(Slots.Weapon) is { Cubes.Count: > 0 }) Once(ctx, h.Id, "did.place_cube");      // looked at, not heard of, so any way of getting there counts
         var at = new Vector2(h.Feet.X, h.Feet.Z);
         foreach (var p in _places)
         {
@@ -111,7 +113,7 @@ public sealed class QuestSystem : ISimSystem
                 if (step + 1 > before) { h.Facts.Add(told, step + 1 - before); if (step < q.Steps.Count) ctx.Events.Add(new QuestAdvanced(ctx.Tick, h.Id, q.Id, step)); }
                 if (step < q.Steps.Count) continue;
                 h.Facts.Add(Facts.Done(q.Id), 1); if (h.Tracked == q.Id.Value) h.Tracked = "";
-                ctx.Events.Add(new QuestCompleted(ctx.Tick, h.Id, q.Id)); RewardSystem.Grant(ctx, h, q.RewardXp, h.Centre); again = true;
+                ctx.Events.Add(new QuestCompleted(ctx.Tick, h.Id, q.Id)); RewardSystem.Grant(ctx, h, q.RewardXp, h.Centre); if (q.RewardLoot is { } loot) LootSystem.GiveTable(ctx, h, loot, h.Level, h.Centre); again = true;
             }
             if (h.Level > h.Facts.Get(Facts.Level)) { h.Facts.Add(Facts.Level, h.Level - h.Facts.Get(Facts.Level)); again = true; }
         } while (again);
