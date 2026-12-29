@@ -183,9 +183,16 @@ public class PartyTests(ITestOutputHelper say)
         Assert.Contains("removed you", c.Ended); Assert.Equal(321, c.Character!.Xp); Assert.Equal(SessionState.Playing, p.Clients[0].State); Assert.Single(p.Host.Guests); Assert.False(p.Host.Dismiss(h.Id));
         var again = p.Join("Not Ada", character: c.Character); p.Run(2); Assert.Contains("not to come back", again.Ended); Assert.Single(p.Host.Guests);
     }
+    [Fact] public void GuestsCanTradeAndBothAreSavedAtOnce()
+    {
+        using var p = new Party(0, 150, 20, 0.02f, packs: false); var ada = p.Join("Ada", character: Traveller()); var bo = p.Join("Bo", character: Traveller() with { Id = Guid.NewGuid() }); p.Run(4); var scrap = Saddlewild.Sim.Items.ItemIds.Scrap; int before = p.OnHost(bo).Items!.Count(scrap);
+        p.OnHost(bo).Place(p.OnHost(ada).Feet + new Vector3(1, 0, 0), 0); p.OnHost(ada).Items!.Add(scrap, 9); p.Run(1); TradeTable? table = null; p.After = c => { foreach (var e in c.World?.Events ?? []) if (e is TradeTable t && c == bo) table = t; };
+        ada.Do(new AskToTrade(p.OnHost(bo).Id)); p.Run(1); bo.Do(new AskToTrade(ada.Me!.Id)); p.Run(1); var pile = ada.Me.Items!.Bag.Last(i => i.Def == scrap); ada.Do(new OfferItem(pile.Uid, 6)); p.Run(1); Assert.Equal(6, table!.Theirs.Single().Count);
+        int kept = 0; ada.Kept += _ => kept++; bo.Kept += _ => kept++; ada.Do(new AgreeToTrade(table.Version)); bo.Do(new AgreeToTrade(table.Version)); p.Run(1); Assert.Equal(before + 6, bo.Me!.Items!.Count(scrap)); Assert.InRange(kept, 2, 4); Assert.Equal(before + 6, bo.Character!.Bag.Where(i => i.Def == scrap).Sum(i => i.Count));
+    }
     [Fact] public void ADamagedCharacterIsRefused()
     {
-        var net = new BadNetwork(); var (w, me, _) = FirstField.Create(packs: false); using var host = new NetHost(w, me, net.Host); var line = net.Connect(); var m = new WireWriter(); m.U8(1); m.U16(Protocol.Version); m.U64(WorldCheck.BuildStamp); m.Text("Odd"); m.U8(0); line.Send(0, Channel.Events, m.Written);
+        var net = new BadNetwork(); var (w, me, _) = FirstField.Create(packs: false); using var host = new NetHost(w, me, net.Host); var line = net.Connect(); var m = new WireWriter(); m.U8(1); m.U16(Protocol.Version); m.U64(WorldCheck.BuildStamp); m.Text("Odd"); m.U8(0); m.U32(0); line.Send(0, Channel.Events, m.Written);
         var bytes = SaveFormats.Character.Write(Traveller()); bytes[^20] ^= 1; m.Clear(); m.U8(2); m.U64(WorldCheck.TerrainHash(w.Terrain.Generator, w.Terrain.Seed)); m.Var((ulong)bytes.Length); m.Raw(bytes); line.Send(0, Channel.Events, m.Written);
         for (int i = 0; i < 5; i++) { net.Advance(17); host.Step(default); } string last = ""; while (line.TryReceive(out _, out _, out var data)) { var r = new WireReader(data.Span); if (r.U8() == 33) last = r.Text(); } Assert.Contains("could not read your character", last); Assert.Single(w.Context.Actors, a => a is Hero);
     }
