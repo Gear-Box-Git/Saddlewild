@@ -46,6 +46,6 @@ public class TreasureTests(Xunit.Abstractions.ITestOutputHelper say)
         var w = new SimWorld(7); var c = w.Context.Content; var all = w.Treasure.All; Assert.NotEmpty(all);
         Assert.Equal(c.All<SpotDef>().Where(s => s.Kind == SpotKind.Chest).Select(s => s.Id.Value).Order(), all.Where(t => t.Spot is not null).Select(t => t.Spot!.Value.Value).Order());
         Assert.All(all, t => Assert.True(t.Needs is null || t.Needs.StartsWith("killed.") && c.All<EnemyDef>().Any(e => "killed." + e.Id.Value == t.Needs)));
-        Assert.All(all, t => { c.Get<LootTableDef>(t.Loot); var l = c.Get<LocationDef>(t.Place); Assert.True(t.Spot is not null || t.Offset.Length() <= l.FlatRadius); Assert.All(c.All<NpcDef>(), n => Assert.True(Vector2.Distance(l.Centre + t.Offset, c.Get<LocationDef>(n.Place).Centre + n.Offset) > TalkSystem.Reach + TreasureSystem.Reach)); });
+        Assert.All(all, t => { c.Get<LootTableDef>(t.Loot); var l = c.Get<LocationDef>(t.Place); Assert.True(t.Spot is not null || t.Offset.Length() <= l.FlatRadius); Assert.All(c.All<NpcDef>(), n => Assert.True(Vector2.Distance(l.Centre + t.Offset, n.At(c)) > TalkSystem.Reach + TreasureSystem.Reach)); });
     }
 }
