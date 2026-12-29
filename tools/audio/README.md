@@ -42,6 +42,7 @@ Add `game/audio/SoundBank.cs` as an autoload. It makes the Music, Sfx, Ui and Am
 | Pondback | the same names under `pondback.`, and `step.pondback.*`; `skill.shell_wall` as the wall goes up, `shell.block` per blow it stops, `shell.down` |
 | water | `water.splash` on falling in, `.dive`, `.surface`, `.stroke` on each paddle; loop `amb.underwater` while the camera is under |
 | snappers | `snapper.idle`, `.alert`, `.windup`, `.bite`, `.hurt`, `.defeat`; `spitter.windup`, `.spit`, `.splat`; `bruiser.windup`, `.slam` |
+| hare, boar, bandit | `.idle`, `.alert`, `.windup`, `.hurt`, `.defeat`; before the big attack `hare.drum`, `boar.scrape`, `bandit.vault` |
 | Mother Snapper | `mother.idle`, `.alert`, `.roar` on a new phase, `.windup`, `.rear`, `.gurgle`, `.call`, `.bite`, `.ring`, `.splat`, `.hurt`, `.topple`, `.defeat`; theme `mother_snapper`, its fight layer up with each phase |
 | interface | `ui.move`, `.accept`, `.back`, `.xp`, `.level_up`, `.meter_low`, `.skill_ready`, `.loot`, `.quest` |
 | loops | `wind.ride`, `amb.meadow`, `amb.river` |
