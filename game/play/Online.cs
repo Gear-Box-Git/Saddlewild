@@ -43,7 +43,7 @@ public static class Online
             try { return new NetClient(UdpTransport.Join(address), new(Name, default)); } catch (System.IO.IOException e) { Notice = e.Message; }
         }
         SimWorld world; Sim.Actors.Hero hero; if (own is not null) (world, hero) = own(); else (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create();
-        hero.Name = Name; var host = new NetHost(world, hero); if (HostPort is not null) Open(host); return host;
+        hero.Name = Name; world.Context.Loot = new((ulong)DateTime.UtcNow.Ticks); var host = new NetHost(world, hero); if (HostPort is not null) Open(host); return host;
     }
 
     /// <summary>Lets friends into the world being played. False with a notice if the port is taken.</summary>

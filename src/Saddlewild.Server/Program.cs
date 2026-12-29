@@ -49,7 +49,7 @@ void Run(Func<float> rate, Action tick, Func<bool> done)
 
 int Host(int port)
 {
-    uint seed = (uint)Number("--seed", FirstField.Seed, 0, 16777216); var (world, _, _) = FirstField.Create(seed); world.Context.Actors.RemoveAll(a => a is Hero or Mount);
+    uint seed = (uint)Number("--seed", FirstField.Seed, 0, 16777216); var (world, _, _) = FirstField.Create(seed); world.Context.Loot = new((ulong)DateTime.UtcNow.Ticks); world.Context.Actors.RemoveAll(a => a is Hero or Mount);
     using var host = new NetHost(world, null, UdpTransport.Listen(port)); host.Log += Say;
     Say($"World {seed} is open on port {port}. Type \"players\" or \"stop\".");
     var typed = new System.Collections.Concurrent.ConcurrentQueue<string>();

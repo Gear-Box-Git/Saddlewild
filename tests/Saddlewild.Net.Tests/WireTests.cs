@@ -7,7 +7,7 @@ public class WireTests
     static object Sample(Type t, ref int n)
     {
         n++; if (t.IsEnum) return Enum.GetValues(t).GetValue(n % Enum.GetValues(t).Length)!;
-        if (t == typeof(uint)) return (uint)n; if (t == typeof(int)) return -n; if (t == typeof(long)) return (long)n << 33; if (t == typeof(byte)) return (byte)n; if (t == typeof(float)) return n * 1.25f; if (t == typeof(bool)) return true;
+        if (t == typeof(uint)) return (uint)n; if (t == typeof(int)) return -n; if (t == typeof(long)) return (long)n << 33; if (t == typeof(byte)) return (byte)n; if (t == typeof(sbyte)) return (sbyte)(-n % 100); if (t == typeof(float)) return n * 1.25f; if (t == typeof(bool)) return true;
         if (t == typeof(string)) return "text é " + n; if (t == typeof(EntityId)) return new EntityId((uint)n); if (t == typeof(ContentId)) return new ContentId("id." + n); if (t == typeof(Vector3)) return new Vector3(n, -n, 0.1f); if (t == typeof(Guid)) return new Guid(n, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
         if (t.IsGenericType) { var a = Array.CreateInstance(t.GetGenericArguments()[0], 2); for (int i = 0; i < 2; i++) a.SetValue(Sample(t.GetGenericArguments()[0], ref n), i); return a; }
         var make = t.GetConstructors().OrderByDescending(c => c.GetParameters().Length).First(); var args = new List<object>(); foreach (var p in make.GetParameters()) args.Add(Sample(p.ParameterType, ref n)); return make.Invoke([.. args]);

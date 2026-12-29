@@ -56,9 +56,24 @@ public sealed class NetClient : ISession
     public uint Do(IHeroCommand command)
     {
         if (World is null) return 0;
-        _w.Clear(); _w.U8((byte)Msg.Command); _w.U32(++_commands); EventCodec.Write(_w, command); _net.Send(0, Channel.Events, _w.Written); return _commands;
+        _w.Clear(); _w.U8((byte)Msg.Command); _w.U32(++_commands); EventCodec.Write(_w, command); _net.Send(0, Channel.Events, _w.Written);
+        if (command is Items.ItemOrder order && Me?.Items is { } mine) { _orders.Add((_commands, order)); mine.Do(order); Hold(); }
+        return _commands;
     }
     uint _commands;
+
+    // ---- your own things: changed here at once, then put right by the host ----
+
+    readonly List<(uint Number, Items.ItemOrder Order)> _orders = []; readonly Queue<byte[]> _bags = new();
+    void Unpack()
+    {
+        while (_bags.TryDequeue(out var data))
+        {
+            var r = new WireReader(data); r.U8(); uint done = r.U32(); Me!.Items ??= new(_world!.Context.Content, Me); BagCodec.Read(ref r, Me.Items);
+            _orders.RemoveAll(o => o.Number <= done); foreach (var (_, order) in _orders) Me.Items.Do(order); Hold();
+        }
+    }
+    void Hold() => Me!.Look = Items.HeroStats.LookOf(Me.Items!, Me.Look);
     public void Dispose() { End("You left."); _net.Dispose(); }
 
     public void Step(in InputFrame input)
@@ -97,10 +112,11 @@ public sealed class NetClient : ISession
             case Msg.Spawned when _world is not null:
                 {
                     r.U32(); Me = _world.Context.Find(r.Id()) as Hero ?? throw new WireException("no hero"); _mount = _world.Context.Find(r.Id()) as Mount; _tracks.Remove(Me.Id); if (_mount is not null) { _tracks.Remove(_mount.Id); Me.Companion = _mount; }
-                    _mind.Actors.Add(Me); if (_mount is not null) _mind.Actors.Add(_mount); _roundTrip = _clock - _asked; State = SessionState.Playing; break;
+                    _mind.Actors.Add(Me); if (_mount is not null) _mind.Actors.Add(_mount); _roundTrip = _clock - _asked; State = SessionState.Playing; Unpack(); break;
                 }
             case Msg.Gone: { uint tick = r.U32(); int n = r.Count(4096); for (int i = 0; i < n; i++) _later.Enqueue((tick, r.Id())); break; }
             case Msg.Events: Hear(ref r); break;
+            case Msg.Bag: _bags.Enqueue(data.ToArray()); if (Me is not null) Unpack(); break;      // it can overtake Spawned
             case Msg.Snapshot when Me is not null: See(ref r, data); break;
         }
     }
@@ -396,7 +412,12 @@ public sealed class NetClient : ISession
         // Forgotten after the events, so whoever draws them can still find who they were about.
         foreach (var id in _done) Forget(id); _done.Clear();
     }
-    static void Say(SimContext ctx, ISimEvent e) { var about = EventCodec.Subject(e); if (about == EntityId.None || e is Spat || ctx.Find(about) is not null) ctx.Events.Add(e); }
+    void Say(SimContext ctx, ISimEvent e)
+    {
+        if (e is Items.WeaponChanged k && ctx.Find(k.Hero) is Hero other && other != Me) other.Look = new(k.Weapon, k.Cubes);
+        Pass(ctx, e);
+    }
+    static void Pass(SimContext ctx, ISimEvent e) { var about = EventCodec.Subject(e); if (about == EntityId.None || e is Spat || ctx.Find(about) is not null) ctx.Events.Add(e); }
     static void Burst(SimContext ctx, Vector3 at)
     {
         int best = -1; float near = 3; for (int i = 0; i < ctx.Projectiles.Count; i++) { float d = Vector3.Distance(ctx.Projectiles[i].At, at); if (d < near) { near = d; best = i; } }

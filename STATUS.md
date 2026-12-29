@@ -22,6 +22,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - A new field on `Hero`, `Mount` or `Actor` must be sent to its owner in `ActorCodec`. A test fails until it is.
 - **Quests and people:** add to `data/quests` and `data/text/en`; no code is needed. Facts written for you: `killed.<enemy>`, `visited.<location>`, `tamed.<kind>`, `talked.<person>`, `did.<action>`, `level`, `quest.done.<quest>`. Conversations set their own, such as `told.juniper.clear`. A step that needs talking must wait for such a fact, not for `talked`. `QuestTests` finds missing words, dead ends and quests that cannot be finished in some order.
 - **Saving:** a new field on `Hero` must be carried by `HeroSave` or listed there as not needing it. Changing the shape of a save after a release needs a new version, a migration and a new example file in `tests/Saddlewild.Sim.Tests/saves`.
+- **Items:** see [docs/items.md](docs/items.md). Anything that gives a hero something calls `LootSystem.Give` or `GiveTable`. Anything that hits uses `Hero.HitPower`, so gear counts.
 
 ## Look at it without a screen
 ```
@@ -55,6 +56,7 @@ Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, m
 | `Sim/Mounts`, `MountSystem`, `data/mounts`, `game/play/TamingView.cs`, `game/ui/TrustCard.cs` | Mount taming |
 | `src/Saddlewild.Sim/Net`, `src/Saddlewild.Net`, `src/Saddlewild.Server` | Online co-op |
 | `src/Saddlewild.Sim/Quests`, `src/Saddlewild.Sim/Save`, `data/quests` | Quests and saves |
+| `src/Saddlewild.Sim/Items`, `data/items`, `data/loot` | Loot and weapon cubes |
 | Everything else | First playable field, until this table says otherwise |
 
 ## Not proven
