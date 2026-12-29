@@ -1,0 +1,3 @@
+{ "kind": "flightTuning", "items": [
+  { "id": "tuning.flight.hushwing", "glideSpeed": 12.5, "slowSpeed": 7, "sink": 1.5, "slowSink": 2.1, "turn": 2.1, "acceleration": 7, "beatWait": 0.3, "floatBeatSeconds": 2, "dropReach": 14, "dropFullHeight": 18, "dropHeightBonus": 0.8 }
+] }
