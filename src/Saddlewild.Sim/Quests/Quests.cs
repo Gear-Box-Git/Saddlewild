@@ -3,8 +3,9 @@ namespace Saddlewild.Sim.Quests;
 
 /// <summary>A quest is a set of facts, not a script position. A step is complete when its facts are true, however and in whatever order
 /// they became true, so early kills, death, or a disconnect cannot break it.</summary>
+/// <param name="Region">Where it belongs. Only for telling quests apart: no region is ever locked.</param>
 public sealed record QuestDef(ContentId Id, string NameKey, bool Main, int Level, ContentId? Giver, IReadOnlyList<ContentId> NeedsQuests,
-    IReadOnlyList<QuestStepDef> Steps, int RewardXp, ContentId? RewardLoot) : Content.IContentDef;
+    IReadOnlyList<QuestStepDef> Steps, int RewardXp, ContentId? RewardLoot, Content.Region Region = Content.Region.MarrowFord) : Content.IContentDef;
 public sealed record QuestStepDef(string TextKey, IReadOnlyList<FactGoal> Goals, bool AnyGoal, ContentId? MapLocation);
 /// <param name="Fact">e.g. "killed.boss.tidemaw", "talked.npc.mara", "has.shard".</param>
 public sealed record FactGoal(string Fact, int Count);

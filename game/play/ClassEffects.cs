@@ -73,7 +73,7 @@ public sealed partial class ClassEffects : Node3D
         if (h.RainLeft <= 0) return;
         if (!_rain.TryGetValue(h.Id, out var c)) { _rain[h.Id] = c = new() { Node = Heap("cfd6ee", 2.2f), Size = .05f }; AddChild(c.Node); c.Node.Position = at + Vector3.Up * 6.2f; }
         c.Size = MathF.Min(1, c.Size + delta * 3); c.Node.Scale = Vector3.One * c.Size; c.Node.Position = c.Node.Position.Lerp(at + Vector3.Up * 6.2f, 1 - MathF.Exp(-5 * delta));
-        if (_beat) Cubes.Shower(c.Node.Position, at.Y, HeroSystem.RainReach * .8f, 7, Drops);
+        if (_beat) Cubes.Shower(c.Node.Position, at.Y, HeroSystem.RainReachOf(h) * .8f, 7, Drops);
     }
 
     static Node3D Heap(string colour, float size)

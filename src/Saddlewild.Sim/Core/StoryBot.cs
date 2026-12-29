@@ -7,6 +7,8 @@ namespace Saddlewild.Sim.Core;
 /// <summary>A scripted player that follows the pinned quest using only buttons and answers. It proves that a quest can be finished; it says nothing about how that feels.</summary>
 public sealed class StoryBot(SimWorld world, Hero hero)
 {
+    /// <summary>The region it plays. Quests and packs of the others are left alone.</summary>
+    public Region Region { get; init; } = Region.MarrowFord;
     readonly SimContext _ctx = world.Context; uint _stuckAt; Vector3 _was; float _dodgeFor, _side = 1; List<Vector3> _path = []; int _on; Vector3 _aim; public int AnswerDelay = 6; uint _next;
     readonly RescueBot _tamer = new(world, hero); readonly FieldBot _rider = new(world, hero, 0.8f); FieldBot? _fighter;
     public float CameraYaw { get; private set; }
@@ -77,8 +79,8 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     /// <summary>What to do next. When the main quest only asks for a higher level, or there is none, other people's errands come first.</summary>
     FactGoal? Aim()
     {
-        var main = QuestLog.Tracked(_ctx.Content, hero.Facts, hero.Tracked)?.Goals.FirstOrDefault(g => !g.Met).Goal; if (main is not null && main.Fact != Facts.Level) return main;
-        var other = QuestLog.All(_ctx.Content, hero.Facts).Where(v => !v.Def.Main && v.State is QuestState.Active or QuestState.Offered && v.Def.Level <= hero.Level && !v.Def.Main).OrderBy(v => v.Def.Level).FirstOrDefault(v => v.State == QuestState.Active || Offers(v.Def));
+        var active = QuestLog.All(_ctx.Content, hero.Facts).Where(v => v.State == QuestState.Active && v.Def.Region == Region).ToList(); var main = (active.Find(v => v.Def.Id.Value == hero.Tracked) ?? active.FirstOrDefault())?.Goals.FirstOrDefault(g => !g.Met).Goal; if (main is not null && main.Fact != Facts.Level) return main;
+        var other = QuestLog.All(_ctx.Content, hero.Facts).Where(v => !v.Def.Main && v.Def.Region == Region && (v.State == QuestState.Active || v.State == QuestState.Offered && v.Def.Level <= hero.Level)).OrderBy(v => v.Def.Level).FirstOrDefault(v => v.State == QuestState.Active || Offers(v.Def));
         return other is null ? main : other.State == QuestState.Offered ? new(Facts.Started(other.Def.Id), 1) : other.Goals.First(g => !g.Met).Goal;
     }
     /// <summary>Whether its giver would bring it up now.</summary>
@@ -88,11 +90,12 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     PackDef? Den(FactGoal g) => g.Fact == Facts.Level ? Practice() : QuestLog.Den(_ctx.Content, g.Fact, null);
     PackDef? _practice; uint _chosen, _walk; readonly HashSet<PackDef> _tried = [];
     /// <summary>Told only to get stronger: the nearest pack not yet beaten that is no match for the hero. One that takes more than two and a half minutes to get at is left for later.</summary>
+    IEnumerable<PackDef> Open() => _ctx.Content.All<PackDef>().Where(d => _ctx.Content.Get<World.LocationDef>(d.Location) is { Kind: not World.LocationKind.Dungeon } l && l.Region == Region);
     PackDef? Practice()
     {
         if (_practice is { } p && !hero.Facts.Has("cleared." + p.Id.Value) && _ctx.Tick - _chosen < 9000) return p;
         if (_practice is { } done) _tried.Add(done); _chosen = _ctx.Tick;
-        var at = new Vector2(hero.Feet.X, hero.Feet.Z); var left = _ctx.Content.All<PackDef>().Where(d => d.Location.Value != "location.snapper_hollow" && !hero.Facts.Has("cleared." + d.Id.Value)).ToList(); if (left.Count == 0) left = [.. _ctx.Content.All<PackDef>().Where(d => d.Location.Value != "location.snapper_hollow" && Vector2.Distance(d.Centre, at) > 60)]; if (left.All(_tried.Contains)) _tried.Clear();
+        var at = new Vector2(hero.Feet.X, hero.Feet.Z); var left = Open().Where(d => !hero.Facts.Has("cleared." + d.Id.Value)).ToList(); if (left.Count == 0) left = [.. Open().Where(d => Vector2.Distance(d.Centre, at) > 60)]; if (left.All(_tried.Contains)) _tried.Clear();
         return _practice = left.Where(d => d.Level <= hero.Level + 1 && !_tried.Contains(d)).MinBy(d => Vector2.Distance(d.Centre, at)) ?? left.Where(d => !_tried.Contains(d)).MinBy(d => d.Level);
     }
     bool Sees(PackDef den) => Clear(world.OnGround(den.Centre.X, den.Centre.Y) + Vector3.UnitY * 1.5f);
@@ -107,6 +110,6 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         Enemy? best = null; float d = float.MaxValue; foreach (var a in _ctx.Actors) if (a is Enemy { Alive: true } e && "killed." + e.Def.Value == g.Fact && Vector3.Distance(e.Feet, hero.Feet) < d) { d = Vector3.Distance(e.Feet, hero.Feet); best = e; }
         if (best is not null) return best.Feet;
         // None is awake near here, so go to where the weakest of them live.
-        var home = _ctx.Content.All<PackDef>().Where(p => p.Members.Contains(g.Fact[7..])).MinBy(p => p.Level); return home is null ? null : world.OnGround(home.Centre.X, home.Centre.Y);
+        var home = _ctx.Content.All<PackDef>().Where(p => p.Members.Contains(g.Fact[7..])).OrderBy(p => _ctx.Content.Get<World.LocationDef>(p.Location).Region != Region).ThenBy(p => p.Level).FirstOrDefault(); return home is null ? null : world.OnGround(home.Centre.X, home.Centre.Y);
     }
 }
