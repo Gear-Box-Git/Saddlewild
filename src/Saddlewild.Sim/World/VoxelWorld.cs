@@ -125,4 +125,18 @@ public sealed class VoxelWorld(IWorldGenerator generator, uint seed, float water
 
     /// <summary>Height in metres of the ground surface, ignoring trees.</summary>
     public float GroundAt(float x, float z) => (generator.SurfaceCube(seed, Cell(x), Cell(z)) + 1) * Cs;
+
+    readonly Dictionary<(float, float), Vector3> _standing = [];
+    /// <summary>Room for a person to stand, at this spot or on whatever lies there: ground that slopes or carries a ledge would hold their feet inside it.
+    /// Remembered, so ask only about fixed spots, such as campfires and where people live.</summary>
+    public Vector3 StandingAt(float x, float z)
+    {
+        if (_standing.TryGetValue((x, z), out var at)) return at;
+        for (int k = 0; k < 97; k++)
+        {   // here, or as near as there is room
+            float off = (k + 15) / 16 * 0.75f; var (dx, dz) = k == 0 ? (0, 0) : MathF.SinCos(k * MathF.Tau / 16); at = new(x + dx * off, 0, z + dz * off); at.Y = GroundAt(at.X, at.Z) + 0.01f;
+            for (int up = 0; up < 8; up++, at.Y += Cs) if (!Overlaps(at, 0.35f, 1.7f)) return _standing[(x, z)] = at;
+        }
+        return _standing[(x, z)] = new(x, GroundAt(x, z) + 0.01f, z);
+    }
 }

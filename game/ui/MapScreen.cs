@@ -52,7 +52,7 @@ public sealed partial class MapScreen : Screen
 
     void Whole(bool now)
     {
-        _land!.Look(new(-40, 130), 4300, now); Card? first = null; People();
+        _land!.Look(new(40, 190), 5000, now); Card? first = null; People();
         foreach (var f in _regions)
         {
             bool here = f.Region == _here; var c = new Card(new(0, 0), here ? UiKit.Gold : UiKit.Indigo, 12, 14, here ? UiKit.Indigo : null); var ink = here ? UiKit.Indigo : UiKit.White;

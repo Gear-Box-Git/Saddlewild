@@ -29,6 +29,9 @@ public sealed class FarLand
 
     /// <summary>Whether a place in metres belongs to the Far Reach, its beach and the end of the causeway included.</summary>
     public static bool Holds(float x) => x * 2 >= West;
+    /// <summary>Whether a place in metres is still part of the world, with a stretch of open sea all round. Beyond that there is only water, and places can no longer be saved or sent.</summary>
+    public static bool InWorld(in Vector3 at) => Holds(at.X) ? at.X < End / 2 + Offing && MathF.Abs(at.Z) < End / 2 + Offing : at.X > -SimConst.WorldMetres / 2 - Offing && MathF.Abs(at.Z) < SimConst.WorldMetres / 2 + Offing;
+    const float Offing = 80;
     /// <summary>How far out a place in metres is: 1 at the landing, one more every 400 m.</summary>
     public int League(float x, float z) => 1 + (int)(Vector2.Distance(new(x, z), _landing) / LeagueMetres);
     public static (int X, int Z) CellAt(float x, float z) => (Math.Max(0, Noise.FloorDiv(Noise.Floor(x * 2) - FirstX, Cell)), Noise.FloorDiv(Noise.Floor(z * 2) - RowZ, Cell));
