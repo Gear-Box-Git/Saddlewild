@@ -10,6 +10,7 @@ This project follows [semantic versioning](https://semver.org).
 - Weapon cubes: up to 32 placed by hand on any weapon. They show on it and change speed, damage, handling and mounted power. The screens for this come next.
 - Taming: find the food a wild mount likes, hold it out and keep still while it makes up its mind, in four parts. An Emberjack caught in a snare can be rescued, and wild ones graze at Ember Glade.
 - Mounts can be driven off by a beating and come back rested, and wait near by when they cannot follow.
+- A mount that follows you keeps to your side, out of the picture, and thins out if it does get in front of you.
 - Play together: up to four players, from the pause menu or by address. You bring your own character and keep what they earn. Includes a console server, a client that hides delay, and tools to try a poor connection.
 - The game now begins with the story: people to talk to, the first two main quests, up to riding your own Emberjack, a side quest, a quest card, and saving by itself. `-- --field` still opens the practice field.
 - Save files for characters and worlds, with older copies kept and damage noticed.
