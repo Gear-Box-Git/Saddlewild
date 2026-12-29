@@ -15,8 +15,8 @@ public sealed partial class FieldGame
     {
         // A recording must not touch, or depend on, anyone's saves.
         CharacterSave character; WorldSave world;
-        if (_folder != "") (character, world) = (CharacterSave.Fresh("Rider", Sim.Combat.HeroClass.Warden), WorldSave.Fresh("The Reach", FirstField.Seed));
-        else { _store = new(ProjectSettings.GlobalizePath("user://saves")); (character, world) = Story.Continue(_store, out _note); _autosave = new(_store, character, world); }
+        if (_folder != "") (character, world) = (CharacterSave.Fresh("Rider", Online.Kind ?? default), WorldSave.Fresh("The Reach", FirstField.Seed));
+        else { _store = new(ProjectSettings.GlobalizePath("user://saves")); (character, world) = Story.Continue(_store, out _note, Online.Kind); _autosave = new(_store, character, world); }
         return Story.Create(character, world);
     }
 
@@ -24,7 +24,7 @@ public sealed partial class FieldGame
     {
         var content = _world.Context.Content;
         AddChild(_people = new() { World = _world, Hero = _hero }); layer.AddChild(_card = new() { Hero = _hero, Content = content, Camera = _camera }); layer.AddChild(_talk = new() { Hero = _hero, Content = content });
-        layer.MoveChild(_menu, -1); _menu.Announce();
+        layer.MoveChild(_menu, -1); Options.Announce();
         _talk.Answered += (node, choice) => { if (_with is { } n) _session.Do(new AnswerTalk(n.Id, node, choice)); };
         if (_note is not null) _hud.Banner("Save restored", _note);
     }

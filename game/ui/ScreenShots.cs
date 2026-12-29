@@ -1,0 +1,104 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using Godot;
+using Saddlewild.Game.Play;
+using Saddlewild.Sim.Combat;
+using Saddlewild.Sim.Content;
+using Saddlewild.Sim.Core;
+using Saddlewild.Sim.Items;
+using Saddlewild.Sim.Progression;
+
+namespace Saddlewild.Game.Ui;
+
+/// <summary>Pictures of the menus with an invented hero in them: "-- --screens folder [text size] [names...]".
+/// "-- --screens test" opens every menu at every text size and presses every button many times instead, without graphics.</summary>
+public sealed partial class ScreenShots : Node
+{
+    sealed class SampleBook : IBook
+    {
+        readonly ContentDb _db = ContentDb.Load(); string _tracked = "bellringer";
+        public SampleBook(HeroClass kind)
+        {
+            Class = kind; Skills = new(_db, kind, new Dictionary<string, int> { ["riding.saddle_strike"] = 2 }); var g = new TrialGoods(kind, 12); Goods = g; string blade = kind == HeroClass.Warden ? "weapon.sword" : g.Bag[0].Def.Value;
+            var w = new ItemInstance(Guid.NewGuid(), new(blade), 12, Rarity.Rare, 1, []); g.Add(w); g.Equip(w.Uid); for (int i = 0; i < 9; i++) g.Add(new(Guid.NewGuid(), new(i % 2 == 0 ? blade : "weapon.mace"), 8 + i % 5, (Rarity)(i % 5), 1, [])); for (int i = 0; i < 3; i++) g.Add(new(Guid.NewGuid(), new("cube.oak"), 1, Rarity.Common, 7 + i, []), true);
+            var r = new SimRandom(5); int tries = 0; while (g.Bag.First(i => i.Uid == w.Uid).Cubes.Count < 14 && tries++ < 20000) g.Place(w.Uid, new((sbyte)r.Range(-3, 3), (sbyte)r.Range(-4, 23), (sbyte)r.Range(-4, 4), (CubeMaterial)r.Range(0, 4)));
+        }
+        public HeroClass Class { get; } public int Level => 12; public SkillBook Skills { get; } public bool ByCampfire => true; public IGoods Goods { get; }
+        public string? Raise(ContentId n) => Skills.Raise(n, Level); public string? Respec() { Skills.Respec(); return null; }
+        public string? Track(string q) { _tracked = q; return null; } public string NoPages => ""; public string Text(string k) => _db.Text(k);
+        public IReadOnlyList<JournalPage> Pages =>
+        [
+            new("bellringer", "The silent bell", "Odile Marrow has not rung the evening bell for nine days. Someone in Marrow Ford must have seen her go.", true, 2, PageState.Active, _tracked == "bellringer", [new("Ask about Odile in Marrow Ford", true, false, 1, 1), new("Search her tower", false, true, 0, 1)], 220),
+            new("pinkstripes", "Pink stripes in the barley", "Snappers have moved into the lower field, and the harvest cannot wait.", false, 3, PageState.Active, _tracked == "pinkstripes", [new("Drive off snappers in the lower field", false, true, 5, 8)], 90),
+            new("ferry", "The ferry rope", "", false, 1, PageState.Done, false, [new("Bring rope to the ferry", true, false, 1, 1)], 40),
+        ];
+    }
+    static readonly string[] All = ["Class", "Skills", "Smithy", "Bag", "Journal", "Friends", "Settings", "Menu"]; string _folder = ""; readonly Queue<string> _left = []; ScreenHost? _host; ClassStart? _start; string _now = ""; int _wait; PlayerInput _input = null!; CanvasLayer _layer = null!; bool _test;
+
+    public override void _Ready()
+    {
+        var a = OS.GetCmdlineUserArgs(); _folder = a.Length > 1 ? a[1] : "."; _test = _folder == "test"; int k = 2; if (a.Length > 2 && float.TryParse(a[2], CultureInfo.InvariantCulture, out float s)) { UiKit.Scale = s; k++; } foreach (string n in a.Length > k ? a[k..] : All) _left.Enqueue(n);
+        AddChild(_input = new()); AddChild(_layer = new()); if (_test) { SetProcess(false); try { Test(); } catch (Exception e) { GD.PrintErr(e); GD.Print("SCREENS FAILED"); GetTree().Quit(1); } } else Next();
+    }
+    ScreenHost Host(HeroClass kind) { var h = new ScreenHost { Input = _input, Options = new(false), Book = new SampleBook(kind) }; _layer.AddChild(h); return h; }
+    void Next()
+    {
+        _host?.QueueFree(); _start?.QueueFree(); (_host, _start, _wait) = (null, null, 0); if (!_left.TryDequeue(out string? n)) { GetTree().Quit(); return; } _now = n;
+        if (n == "Class") AddChild(_start = new() { Options = new(false) }); else { _host = Host(HeroClass.Warden); _host.Open(n); }
+    }
+    public override void _Process(double step)
+    {
+        RenderingServer.RenderLoopEnabled = _start is null or { Ready0: true }; if (_start is { Ready0: false }) return; if (++_wait == (_start is null ? 12 : 40)) Save();
+    }
+    async void Save() { await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); GetViewport().GetTexture().GetImage().SaveJpg(Path.Combine(_folder, _now + ".jpg"), .92f); GD.Print("saved " + _now); Next(); }
+
+    /// <summary>Presses buttons at random in every menu. Fails if anything throws, if the choice is ever lost, or if words fall outside the view.</summary>
+    async void Test()
+    {
+        var bad = new List<string>(); int presses = 0; var r = new SimRandom(11);
+        try
+        {
+            await Whole(bad);
+            foreach (float scale in (float[])[.85f, 1, 1.4f]) foreach (var kind in Enum.GetValues<HeroClass>()) foreach (string name in All[1..])
+            {
+                UiKit.Scale = scale; var h = Host(kind); h.Open(name); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); Fits(h, $"{name} at {scale}", bad);
+                for (int i = 0; i < 40; i++)
+                {
+                    var b = (JoyButton[])[JoyButton.A, JoyButton.X, JoyButton.Y, JoyButton.B, JoyButton.DpadUp, JoyButton.DpadDown, JoyButton.DpadLeft, JoyButton.DpadRight, JoyButton.DpadDown]; var pick = b[r.Range(0, b.Length)]; presses++;
+                    foreach (bool down in new[] { true, false }) Godot.Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = pick, Pressed = down }); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                    if (h.Current is null) { h.Open(name); continue; } if (h.Name0 is not "Smithy" && GetViewport().GuiGetFocusOwner() is null && h.Current.Prompts().Length > 1) { bad.Add($"{h.Name0}: nothing chosen after {pick}"); break; }
+                }
+                h.Close(); h.QueueFree();
+            }
+        }
+        catch (Exception e) { bad.Add(e.ToString()); }
+        foreach (string b in bad.Distinct()) GD.PrintErr(b); GD.Print(bad.Count == 0 ? $"SCREENS OK: {presses} presses" : $"SCREENS FAILED: {bad.Count}"); GetTree().Quit(bad.Count == 0 ? 0 : 1);
+    }
+    /// <summary>The real thing with a pad: choose a class, ride, open each menu, spend a point, and come back to a running game.</summary>
+    async System.Threading.Tasks.Task Whole(List<string> bad)
+    {
+        async System.Threading.Tasks.Task Press(JoyButton b) { foreach (bool down in new[] { true, false }) { Godot.Input.ParseInputEvent(new InputEventJoypadButton { ButtonIndex = b, Pressed = down }); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); } await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        async System.Threading.Tasks.Task Wait(Func<bool> until, string what) { ulong from = Time.GetTicksMsec(); while (!until()) { if (Time.GetTicksMsec() - from > 20000) throw new TimeoutException(what); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); } }
+        void Want(bool ok, string what) { if (!ok) bad.Add("whole game: " + what); }
+        var options = new Options(false); HeroClass? kind = null; var start = new ClassStart { Options = options }; start.Picked += k => kind = k; AddChild(start); await Wait(() => GetViewport().GuiGetFocusOwner() is Card c && start.IsAncestorOf(c), "the class cards"); await Press(JoyButton.A); await Wait(() => kind is not null, "a class to be chosen"); Want(kind == HeroClass.Warden, $"chose {kind}"); start.QueueFree();
+        Online.Kind = kind; var game = new FieldGame { Options = options }; AddChild(game); await Wait(() => Find<ScreenHost>(game) is not null, "the game to begin"); var host = Find<ScreenHost>(game)!; var book = host.Book;
+        await Press(JoyButton.Start); Want(host.Name0 == "Menu" && host.Visible, "Start did not open the menu"); await Press(JoyButton.B); Want(!host.Visible, "B did not close the menu");
+        await Press(JoyButton.Back); Want(host.Name0 == "Bag" && host.Visible, "View did not open the bag"); await Press(JoyButton.RightShoulder); await Press(JoyButton.RightShoulder); Want(host.Name0 == "Skills", $"RB twice from the bag led to {host.Name0}");
+        int had = book.Skills.Spent; await Press(JoyButton.A); Want(book.Skills.Spent == had + 1, "a skill point was not spent"); await Press(JoyButton.Y); await Press(JoyButton.Y); Want(book.Skills.Spent == 0, "points did not come back"); await Press(JoyButton.Start); Want(!host.Visible, "Start did not close the menu"); Want(!GetViewport().Disable3D, "the world stayed hidden");
+        for (int i = 0; i < 30; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); game.QueueFree();
+    }
+    static T? Find<T>(Node n) where T : class { foreach (var c in n.GetChildren()) { if (c is T t) return t; if (Find<T>(c) is { } deeper) return deeper; } return null; }
+    static bool Scrolled(Node n) { for (var p = n.GetParent(); p is not null; p = p.GetParent()) if (p is ScrollContainer) return true; return false; }
+    static void Fits(ScreenHost h, string where, List<string> bad)
+    {
+        var view = new Rect2(0, 0, h.Size.X, h.Size.Y).Grow(1); void Look(Node n)
+        {
+            if (n is Label { Visible: true } l && l.Text != "") { var box = l.GetGlobalRect(); if (!Scrolled(l) && !view.Encloses(box)) bad.Add($"{where}: '{l.Text}' is outside the view, {box}"); }
+            if (n is Card c && (c.Body.GetCombinedMinimumSize().Y > c.Size.Y + 1 || c.Body.GetCombinedMinimumSize().X > c.Size.X + 1)) bad.Add($"{where}: a card is too small for its words, {c.Body.GetCombinedMinimumSize()} in {c.Size}"); foreach (var k in n.GetChildren()) Look(k);
+        }
+        if (h.Current is { } s) Look(s);
+    }
+}

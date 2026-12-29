@@ -37,7 +37,10 @@ public struct ActionRun
 
 public sealed class Hero : Actor
 {
-    public HeroClass Class; public string Name = "Hero"; public long Xp; public int SaddleStrike = 1;
+    public HeroClass Class; public string Name = "Hero"; public long Xp;
+    /// <summary>Where the skill points went. Set as soon as the hero is made.</summary>
+    public Progression.SkillBook? Skills;
+    public int SaddleStrike => Skills?.Rank("riding.saddle_strike") ?? 0;
     public InputFrame Input; public Buttons Previous, Buffered; public float BufferLeft;
     public readonly float[] Cooldowns = new float[4];
     public float DodgeLeft, DodgeWait, Coyote, AimYaw, RallyLeft, HealLeft, DefeatedLeft, SinceHurt = 99, LeapPower; public Vector3 DodgeDirection;

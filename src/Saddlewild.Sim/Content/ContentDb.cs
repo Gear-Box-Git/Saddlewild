@@ -13,7 +13,7 @@ public sealed class ContentDb : IContentDb
         ["heroTuning"] = typeof(HeroTuning), ["rideTuning"] = typeof(RideTuning),
         ["location"] = typeof(World.LocationDef), ["text"] = typeof(TextDef),
         ["item"] = typeof(Items.ItemDef), ["loot"] = typeof(Items.LootTableDef), ["weaponFrame"] = typeof(Items.WeaponFrameDef),
-        ["quest"] = typeof(Quests.QuestDef), ["person"] = typeof(Quests.NpcDef), ["talk"] = typeof(Quests.TalkDef),
+        ["quest"] = typeof(Quests.QuestDef), ["person"] = typeof(Quests.NpcDef), ["talk"] = typeof(Quests.TalkDef), ["skillNode"] = typeof(Progression.SkillNodeDef),
     };
     static readonly JsonSerializerOptions Options = new()
     {
@@ -50,6 +50,9 @@ public sealed class ContentDb : IContentDb
         if (!_lists.TryGetValue(typeof(T), out var list)) _lists[typeof(T)] = list = _defs.Values.OfType<T>().OrderBy(d => d.Id.Value, StringComparer.Ordinal).ToArray();
         return (IReadOnlyList<T>)list;
     }
+
+    public bool Has<T>(ContentId id) where T : class, IContentDef => _defs.ContainsKey((typeof(T), id));
+    public string Text(string key) => _defs.TryGetValue((typeof(TextDef), new(key)), out var d) ? ((TextDef)d).Text : key;
 
     sealed class IdConverter : JsonConverter<ContentId>
     {

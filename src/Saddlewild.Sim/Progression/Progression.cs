@@ -21,5 +21,7 @@ public static class Formulas
 }
 
 public enum SkillColumn : byte { Class, Adventure, Riding }
+/// <param name="Order">Place in its column, top first.</param>
+/// <param name="Works">False until something in the rules reads its rank. The skills screen shows it but takes no points.</param>
 public sealed record SkillNodeDef(Core.ContentId Id, SkillColumn Column, string NameKey, int MaxRank, int UnlockLevel,
-    Core.ContentId? NeedsNode, int NeedsRank) : Content.IContentDef;
+    Core.ContentId? NeedsNode = null, int NeedsRank = 0, int Order = 0, bool Works = true) : Content.IContentDef;

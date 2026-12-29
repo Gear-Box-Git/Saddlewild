@@ -15,6 +15,8 @@ public static class Online
     public static int? HostPort { get; set; }
     /// <summary>What friends see. Chosen in the menu, never taken from the computer's account.</summary>
     public static string Name { get; set; } = "Rider";
+    /// <summary>Who you play. Null until chosen, so the start screen asks once.</summary>
+    public static Sim.Combat.HeroClass? Kind { get; set; }
     /// <summary>Something to tell the player once the next world opens.</summary>
     public static string? Notice { get; set; }
     public static bool Bot { get; private set; }
@@ -40,9 +42,9 @@ public static class Online
         if (Join is { } address)
         {
             Join = null;
-            try { return new NetClient(UdpTransport.Join(address), new(Name, default)); } catch (System.IO.IOException e) { Notice = e.Message; }
+            try { return new NetClient(UdpTransport.Join(address), new(Name, Kind ?? default)); } catch (System.IO.IOException e) { Notice = e.Message; }
         }
-        SimWorld world; Sim.Actors.Hero hero; if (own is not null) (world, hero) = own(); else (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create();
+        SimWorld world; Sim.Actors.Hero hero; if (own is not null) (world, hero) = own(); else (world, hero, _) = Rescue ? RescueField.Create() : FirstField.Create(kind: Kind ?? default);
         hero.Name = Name; world.Context.Loot = new((ulong)DateTime.UtcNow.Ticks); var host = new NetHost(world, hero); if (HostPort is not null) Open(host); return host;
     }
 
