@@ -8,6 +8,11 @@ This project follows [semantic versioning](https://semver.org).
 - Four breeds of each mount, sixteen in all, each with its own colours and shape and a home in the wild. A breed changes how a mount looks, never what it can do.
 - Saddles, barding and bells now look like what they are, on every mount, and have pictures of their own in the bag and the stable.
 - On a PC without Vulkan graphics the colours of the land and its creatures are now right, no longer far too strong.
+- Fernreach, the autumn forest, for levels 8 to 12: Amberfall and twelve more places to find, seven new creatures in 53 packs, plants to gather, chests, and music of its own.
+- The Thornworks, a dungeon of five halls that ends with the Head Gardener.
+- Bramble Bully, the second boss: a hedge with horns who can be made to run into his own gateposts. Three phases and his own music.
+- Three main quests and six side quests in Fernreach, with eight people to meet.
+- On older graphics cards, rivers and lakes are blue again instead of white. Bright gaps no longer show when the camera backs into a hedge or a wall.
 - Copperhold Keep, for levels 18 to 20, and the end of the story. Get in by the gate, by the old drain or by the watchers' winch; face Castellan Vane in his court and the Hollow Toll in its pit; then take the pieces home to Marrow Ford and ring the new bell, once. Four main quests, eleven side quests, closing pages with the credits, and the Reach stays open afterwards.
 - The copper keepguard: spears, crossbows, ringers who keep the rest in step, and captains behind their shields. Break the bell on the belt and they sit down and ask what day it is.
 - Bosses can say what they are about to do, and a wave can close in as well as spread. "Go" and "come" are jumped; "stay" is not.
@@ -64,7 +69,7 @@ This project follows [semantic versioning](https://semver.org).
 - Mounts can be driven off by a beating and come back rested, and wait near by when they cannot follow.
 - The Cragram, a woolly ram. It runs up sheer cliffs for 12 seconds, gets its grip back on any ledge, and slides rather than falls when grip runs out. Headbutt throws whatever is in front of it. Wild ones live at Frostmoss Ledge and Ram Stair in the Whitehorn, and eat frost moss.
 - Change between the mounts in your stable at any time, even at a gallop. A tired or beaten one rests while it is away.
-- The Hushwing, a blue owl you can ride. Five wingbeats gain height, then it glides and never drops. Its Talon Drop dives on a foe and hits harder from higher up. Wild ones roost in Fernreach and eat moonmoths. It wears saddles, barding and bells like any mount.
+- The Hushwing, a blue owl you can ride. Five wingbeats gain height, then it glides and never drops. Its Talon Drop dives on a foe and hits harder from higher up. Wild ones come to a roost in Fernreach at night and eat moonmoths. It wears saddles, barding and bells like any mount.
 - An owl from your stable can catch you in mid-air, or lift you out of deep water.
 - A mount that follows you keeps to your side, out of the picture, and thins out if it does get in front of you.
 - Play together: up to four players, from the pause menu or by address. You bring your own character and keep what they earn. Includes a console server, a client that hides delay, and tools to try a poor connection.

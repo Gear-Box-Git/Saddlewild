@@ -27,6 +27,18 @@ public class BalanceTests(ITestOutputHelper say)
     [Fact] public void ABossLastsThreeToSixMinutesAndCanBeBeatenByEveryone() =>
         Check("boss", (c, m, l) => Lab.Many(12, i => Lab.Boss(new(c, m, l, Skill: 0.8f, Path: l == 14 ? 1 : 0), i)), [6, 14], _ => (160, 380), 0.65f);
 
+    /// <summary>Bramble Bully is met at 12. The band leaves room for his charges: a fight with more topples is a shorter one.</summary>
+    [Fact] public void BrambleBullyLastsThreeToSixMinutesAndCanBeBeatenByEveryone() =>
+        Check("bully", (c, m, l) => Lab.Many(12, i => Lab.Boss(new(c, m, l, Skill: 0.8f, Path: 1), i, l, "enemy.bramble_bully")), [12], _ => (160, 380), 0.55f);
+
+    /// <summary>Every class finishes Fernreach from its gate, at about the level where the next region begins.</summary>
+    [Fact] public void EveryClassCanFinishFernreach()
+    {
+        var all = Classes.AsParallel().AsOrdered().Select(c => (Class: c, Run: Journey.Play(c, 1, new Person(), 2.5f, Region.Fernreach))).ToArray();
+        foreach (var (c, r) in all) say.WriteLine($"{c}: finished {r.Finished} level {r.Level}, {r.Diary.Minutes(new Person()):0} min for a person");
+        Assert.All(all, r => { Assert.True(r.Run.Finished, $"{r.Class} did not finish"); Assert.InRange(r.Run.Level, 10, 13); });
+    }
+
     /// <summary>Level 5 in about an hour, level 20 in 15 to 20. The first is played; the second carries the measured pace over to regions that are not built yet.</summary>
     [Fact] public void LevelsComeAtTheIntendedPace()
     {

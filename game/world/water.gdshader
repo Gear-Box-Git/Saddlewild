@@ -40,6 +40,8 @@ void fragment() {
 		ALBEDO = vec3(0.0); EMISSION = c * daylight; ALPHA = 1.0; ROUGHNESS = 1.0; SPECULAR = 0.0;
 	} else {
 		float d = texture(depth_image, SCREEN_UV).r;
+		// The sheet runs under the land too. Close by, water with no lake bed behind it is a hole under a wall the camera stands in, not a lake.
+		if (d <= 0.0 && length(VERTEX) < 150.0) discard;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 		d = d * 2.0 - 1.0;          // OpenGL keeps depth from -1 to 1
 #endif

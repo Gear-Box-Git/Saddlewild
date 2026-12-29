@@ -5,6 +5,7 @@ using Godot;
 using Saddlewild.Game.Audio;
 using Saddlewild.Game.Ui;
 using Saddlewild.Game.World;
+using Saddlewild.Sim.Quests;
 using Saddlewild.Sim.Actors;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
@@ -207,6 +208,7 @@ public sealed partial class FieldGame : Node3D
             input = new(_world.Context.Tick, _input.Held(), new(turn.X, turn.Z), _camera.Yaw, _camera.Pitch);
         }
         if (_tour.StartsWith("cliff", StringComparison.Ordinal)) input = Climbing();
+        if (_tour.StartsWith("meet.", StringComparison.Ordinal)) input = new(_world.Context.Tick, _world.Context.Tick is > 60 and < 66 ? Buttons.Interact : 0, default, _camera.Yaw, 0);
         if (_tour.StartsWith("chest", StringComparison.Ordinal)) input = new(_world.Context.Tick, _world.Context.Tick is > 150 and < 156 ? Buttons.Interact : 0, default, _camera.Yaw, 0);
         if (_story) input = Hold(input);
         Pressing(input);
@@ -394,6 +396,7 @@ public sealed partial class FieldGame : Node3D
         if (Humming(_hero)) Show("Keep still", 0); else if ((CalmPrompt() ?? _taming.Prompt() ?? _treasure.Prompt() ?? PassagePrompt()) is { } offer) Show(offer, Buttons.Interact); else if (SecondSeat.Near(_world.Context, _hero) is { Owner: { } friend }) Show($"Ride with {friend.Name}", Buttons.Interact); else if (Seaside(ride) is { } sea) Show(sea.Say, sea.Press, sea.Also, sea.Press2); else if (!ride && _calls < 1 && _hero.Companion is not null) Show($"Whistle for your {_hero.Companion.Kind.Kind}", Buttons.Whistle); else if (Winged(_hero) && _flight.Drops < 2 && FoeNear() && _world.Kits.Of(_hero.Riding!).Ready(_hero.Riding!)) Show("Look at one and drop, talons first", Buttons.Dodge); else if (ride && _hero is { Seat: 0, Riding.Kind.Kind: MountKind.Emberjack or MountKind.Cragram } && _charges < 2 && Untaught("saddle_hit") && FoeNear()) Show(_hero.Riding is { Kind.Kind: MountKind.Cragram } ? "Headbutt the strongest one" : "Charge through the snappers", Buttons.Dodge); else if (_climbs < 2 && Untaught("climb") && CliffAhead()) Show("Run into the cliff to climb it", 0); else if (Winged(_hero) && _flight.Beats < 3) Show("Beat your wings", Buttons.Jump); else if (ride && _leaps < 2 && Untaught("leap_off") && FoeNear()) Show("Leap off into a heavy hit", Buttons.Skill2, "Swing from the saddle", Buttons.Attack);
         else if (!ride && _leaps > 0 && _calls < 3 && _hero.Companion is not null && _fight < .1f) Show("Whistle, even while running", Buttons.Whistle); else if (!ride && _swings < 4 && _fight > .5f) Show("Attack", Buttons.Attack, "Dodge", Buttons.Dodge);
         else if (_hero.Health < _hero.MaxHealth * .4f && _hero.Potions > 0) Show("Drink a potion", Buttons.Potion);
+        else if (_flight.Hint() is { } hint) Show(hint, 0);
         else if (Maker() is { } make) { Show(make, Buttons.Interact); _offered = _bot is null && _reader is null; }
     }
 
@@ -459,8 +462,9 @@ public sealed partial class FieldGame : Node3D
             var c = _world.Treasure.All[_tour.Length > 5 ? int.Parse(_tour[5..], CultureInfo.InvariantCulture) : 0]; var at = _world.Treasure.PlaceOf(_world.Context, c); float s = MathF.Sin(c.Yaw), k = MathF.Cos(c.Yaw); Go(at.X - s * 1.5f, at.Z - k * 1.5f); _hero.Place(_hero.Feet with { Y = at.Y + .05f }, c.Yaw + MathF.PI); _bot!.Pack = -1; _camera.Yaw = c.Yaw + 4.0f;
         }
         else if (_tour == "menu") _menu.Open("Menu");
+        else if (_tour.StartsWith("meet.", StringComparison.Ordinal)) { var at = TalkSystem.PlaceOf(_world.Context, _world.Context.Content.Get<NpcDef>(new("npc." + _tour[5..]))); Go(at.X, at.Z + 2.4f); _reader = null; }
         else if (_world.PackNumber("pack." + _tour) is > 0 and var den) { var def = _world.Context.Content.Get<PackDef>(new("pack." + _tour)); _bot!.Pack = den; if (def.Needs is { } need) _hero.Facts.Add(need, 1); _hero.Level = Math.Max(_hero.Level, def.Level); HeroStats.Refresh(_hero); _hero.Health = _hero.MaxHealth; bool narrow = _tour.Contains("roof") || _tour.Contains("sewer"); Go(def.Centre.X + (narrow ? 11 : 0), def.Centre.Y + (narrow ? 0 : def.Location.Value == "location.copperhold_keep" ? 11 : 18)); }
-        void Go(float x, float z) { _hero.Place(_world.OnGround(x, z), 0); _hero.Companion!.Place(_world.OnGround(x + 2, z), 0); foreach (var v in _views.Values) v.Ticked(); }
+        void Go(float x, float z) { _hero.Place(_world.OnGround(x, z), 0); _hero.Companion?.Place(_world.OnGround(x + 2, z), 0); foreach (var v in _views.Values) v.Ticked(); }
     }
 
     /// <summary>For checks: says who shared the world, keeps a picture if asked, and stops.</summary>
