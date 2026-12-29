@@ -46,6 +46,13 @@ foreach (int kind in new[] { -1, 0, 1, 2, 3 })
     Console.WriteLine($"{(kind < 0 ? "none" : ((CubeMaterial)kind).ToString()),-32} {one,18:0.0} s {foot,20:0.0} s {ride,18:0.0} s");
 }
 
+Console.WriteLine("\nMOTHER SNAPPER, level 7, careful player    on foot: wins, seconds, health lost    mounted");
+foreach (var c in Enum.GetValues<HeroClass>())
+{
+    string Line(bool foot) { var r = Enumerable.Range(0, 12).AsParallel().Select(s => Boss(7, 0.8f, foot, s, c)).ToArray(); var won = r.Where(x => x.Won).ToArray(); return $"{won.Length / 12.0,8:0%} {(won.Length == 0 ? 0 : won.Average(x => x.Time)),8:0} s {r.Average(x => x.Lost),8:0%}"; }
+    Console.WriteLine($"{c,-40} {Line(true)}      {Line(false)}");
+}
+
 /// Only the count and material of cubes matter to the rules once they are placed.
 static void Load(Hero h, int kind)
 {
@@ -87,9 +94,9 @@ static (bool Won, float Time, double Lost, int Size) Fight(int pack, float skill
     }
     return (false, t / 60f, lost, size);
 }
-static (bool Won, float Time, double Lost, int Topples, int Walls) Boss(int level, float skill, bool foot, int seed)
+static (bool Won, float Time, double Lost, int Topples, int Walls) Boss(int level, float skill, bool foot, int seed, HeroClass c = HeroClass.Warden)
 {
-    var w = new SimWorld(FirstField.Seed); w.AddPacksFromData(); int pack = w.PackNumber("pack.snapper_hollow.boss"); var h = w.AddHero(HeroClass.Warden, level, w.OnGround(20, -340)); if (!foot) w.AddMount("mount.emberjack", h, w.OnGround(24, -340));
+    var w = new SimWorld(FirstField.Seed); w.AddPacksFromData(); int pack = w.PackNumber("pack.snapper_hollow.boss"); var h = w.AddHero(c, level, w.OnGround(20, -340)); if (!foot) w.AddMount("mount.emberjack", h, w.OnGround(24, -340));
     for (int i = 0; i < 61; i++) { h.Place(w.OnGround(20, -340), 0); w.Step(); } w.Context.Actors.RemoveAll(a => a is Enemy e && e.Pack != pack); h.Health = h.MaxHealth; h.Place(w.OnGround(20, -372), 0);
     var her = w.Context.Actors.OfType<Enemy>().Single(); var bot = new FieldBot(w, h, skill, (uint)seed * 7 + 3) { Pack = pack, OnFootOnly = foot, AimError = 0.3f }; double lost = 0; int t = 0, topples = 0, walls = 0;
     for (; t < 60 * 600 && h.Alive && her.Alive; t++)

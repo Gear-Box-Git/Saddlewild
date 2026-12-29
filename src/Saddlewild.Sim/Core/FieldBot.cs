@@ -72,11 +72,12 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
         if (Avoid(out var away, out var act)) { if (away != Vector3.Zero) move = away; if (act != 0) b = act; else if (h.Riding is null) b &= Buttons.Attack | Buttons.Potion | Buttons.Whistle; }
         return Frame(b, move);
     }
+    bool Ready(Hero h, int skill) => h.Cooldowns[skill] <= 0 && h.Level >= world.SkillsOf(h.Class)[skill].UnlockLevel;
     /// <summary>The best skill for the moment, or a plain attack.</summary>
     Buttons Cast(Hero h, Enemy foe, float gap)
     {
         int near = 0, crowd = 0; foreach (var a in world.Context.Actors) if (a is Enemy { Alive: true } e) { if (Vector3.Distance(e.Feet, h.Feet) < 5) near++; if (Vector3.Distance(e.Feet, foe.Feet) < 5) crowd++; }
-        bool tough = foe.Kind.Rank != Content.EnemyRank.Normal, B = h.Cooldowns[1] <= 0, C = h.Cooldowns[2] <= 0, D = h.Cooldowns[3] <= 0;
+        bool tough = foe.Kind.Rank != Content.EnemyRank.Normal, B = Ready(h, 1), C = Ready(h, 2), D = Ready(h, 3);
         return h.Class switch
         {
             HeroClass.Fletcher => D && (crowd > 1 || tough) ? Buttons.Skill4 : C && crowd > 1 ? Buttons.Skill3 : B && (gap < 9 || tough) ? Buttons.Skill2 : Buttons.Attack,
