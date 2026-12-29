@@ -37,7 +37,7 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
             else if (m.Charging && gap > 3) { }
             else if (_shoots && gap < 22 && _style == 1)
             {   // circle and shoot
-                if (gap < 12) move = Vector3.Normalize(new Vector3(-to.Z, 0, to.X) - to * (gap < 7 ? 0.8f : 0)); if (_think <= 0) { _think = 0.12f; b |= h.Cooldowns[1] <= 0 && h.SaddleStrike > 0 ? Buttons.AltSkill : Buttons.Attack; }
+                if (gap < 12) move = Vector3.Normalize(new Vector3(-to.Z, 0, to.X) - to * (gap < 7 ? 0.8f : 0)); if (_think <= 0) { _think = 0.12f; b |= Ready(h, 1) && h.SaddleStrike > 0 ? Buttons.AltSkill : Buttons.Attack; }
             }
             else if (gap < 9 && off < 0.6f && (h.Health > h.MaxHealth * 0.4f) && !m.Charging && _style != 1) { b |= Buttons.Skill2; }
             else if (gap < 4) b |= Buttons.Attack;
@@ -72,7 +72,17 @@ public sealed class FieldBot(SimWorld world, Hero hero, float skill = 0.7f, uint
         if (h.Riding is null && Round(h, foe) is { } way) { move = way; if (_shoots) b &= ~(Buttons.Attack | Buttons.Skill2 | Buttons.Skill3); }
         else if (foe.Boss && _shoots && Angles.Flat(h.Feet - foe.Home).Length() > foe.Kind.Leash - 8) move = Vector3.Normalize(Angles.FlatUnit(foe.Home - h.Feet, h.Forward) + move * 0.5f);      // do not back out of the arena
         if (Avoid(out var away, out var act)) { if (away != Vector3.Zero) move = away; if (act != 0) b = act; else if (h.Riding is null) b &= Buttons.Attack | Buttons.Potion | Buttons.Whistle; }
-        return Frame(b, move);
+        if (foe.Boss && Angles.Flat(h.Feet - foe.Home).Length() > foe.Kind.Leash - 4) { move = Angles.FlatUnit(foe.Home - h.Feet, h.Forward); b &= ~(Buttons.Dodge | Buttons.Skill1); }      // outside, a boss gives up and heals
+        return Frame(b | Wedged(h, ref move), move);
+    }
+    Vector3 _was; float _still, _off; int _side = 1;
+    /// <summary>What anyone does who is caught on something: hops off to one side.</summary>
+    Buttons Wedged(Hero h, ref Vector3 move)
+    {
+        _still = h.Riding is null && move.Length() > 0.5f && Angles.Flat(h.Feet - _was).Length() < 0.01f ? _still + SimConst.Dt : 0; _was = h.Feet;
+        if (_still > 1) { _still = 0; _off = 0.8f; _side = -_side; }
+        if ((_off -= SimConst.Dt) <= 0 || move == Vector3.Zero) return 0;
+        move = Vector3.Normalize(new Vector3(-move.Z, 0, move.X) * _side - move * 0.4f); return Buttons.Jump;
     }
     List<Vector3> _path = []; int _on; float _hidden;
     /// <summary>The way to a foe that has been out of sight for a second, round whatever hides it. Null while it can be seen.</summary>
