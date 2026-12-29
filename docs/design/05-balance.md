@@ -21,8 +21,10 @@ A scripted player finishes all of Marrow Ford in 25 to 33 minutes. A person read
 
 | | Aim | Now |
 |---|---|---|
-| Level 5 | 1 hour | 48-59 minutes, 12 runs |
-| Level 20 | 15-20 hours | 15-16 hours, projected |
+| Level 5 | 1 hour | 51-62 minutes, 12 runs |
+| Level 20 | 15-20 hours | 16-18 hours, projected |
+
+One run swings by half an hour on luck alone, and anything new on the map changes the luck, so judge by a dozen runs, not one.
 
 The second row carries Marrow Ford's measured pace over to regions that do not exist. It is a projection, not a measurement.
 

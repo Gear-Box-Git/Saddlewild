@@ -8,7 +8,7 @@ public static class Formulas
     public const int MaxWeaponCubes = 32;
 
     /// <summary>Tuned: the brief starts from a power of 1.5. With that, measured play reached level 5 in half an hour and level 20 in ten, not in 1 and 15 to 20.</summary>
-    public static int XpToNext(int level) => level >= LevelCap ? 0 : (int)Math.Round(100 * Math.Pow(level, 1.75));
+    public static int XpToNext(int level) => level >= LevelCap ? 0 : (int)Math.Round(100 * Math.Pow(level, 1.8));
     public static int EnemyXp(int level) => 8 + 4 * level;
     public static int PlayerHealth(int level) => (int)Math.Round(100 * Math.Pow(1.10, level - 1));
     public static double WeaponPower(int level) => 10 * Math.Pow(1.12, level - 1);
@@ -23,7 +23,7 @@ public static class Formulas
     /// <summary>Tuned with tools/Balance, so that time to kill holds at every level: 3 to 6 seconds for a normal creature, 20 to 30 for an elite and 3 to 6 minutes for a boss.
     /// The numbers are blows of plain weapon power.</summary>
     public static int EnemyHealth(int level, Content.EnemyRank rank) => (int)Math.Round(WeaponPower(level) * GearGrowth(level) * SkillGrowth(level) * rank switch
-    { Content.EnemyRank.Normal => 5.6, Content.EnemyRank.Elite => 36, _ => 300 });
+    { Content.EnemyRank.Normal => 5.6, Content.EnemyRank.Elite => 37, _ => 300 });
 
     /// <summary>Tuned: what a defeated creature is worth, in creatures of its level.</summary>
     public static int RankXp(Content.EnemyRank rank) => rank switch { Content.EnemyRank.Elite => 4, Content.EnemyRank.Boss => 15, _ => 1 };
