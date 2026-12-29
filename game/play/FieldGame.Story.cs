@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using Saddlewild.Game.Ui;
+using Saddlewild.Sim.Content;
 using Saddlewild.Sim.Core;
 using Saddlewild.Sim.Net;
 using Saddlewild.Sim.Quests;
@@ -17,9 +19,18 @@ public sealed partial class FieldGame
     {
         // A recording or a check must not touch, or depend on, anyone's saves.
         CharacterSave character; WorldSave world;
-        if (_folder != "" || Array.IndexOf(OS.GetCmdlineUserArgs(), "--screens") >= 0) (character, world) = (CharacterSave.Fresh("Rider", Online.Kind ?? default) with { Level = _folder == "" ? FirstField.HeroLevel : 1 }, WorldSave.Fresh("The Reach", FirstField.Seed));
+        if (_folder != "" || Array.IndexOf(OS.GetCmdlineUserArgs(), "--screens") >= 0) (character, world) = (_folder == "" ? CharacterSave.Fresh("Rider", Online.Kind ?? default) with { Level = FirstField.HeroLevel } : Chapter(CharacterSave.Fresh("Rider", Online.Kind ?? default)), WorldSave.Fresh("The Reach", FirstField.Seed));
         else { _store = Saves(); (character, world) = Story.Continue(_store, out _note, Online.Kind); _autosave = new(_store, character, world); }
         (Online.Character, Online.Home) = (character, world.Id); return Story.Create(character, world);
+    }
+
+    /// <summary>"--chapter 4" starts a recording at the fourth main quest, at a level that suits it.</summary>
+    static CharacterSave Chapter(CharacterSave c)
+    {
+        var a = OS.GetCmdlineUserArgs(); int i = Array.IndexOf(a, "--chapter"); if (i < 0) return c;
+        int n = int.Parse(a[i + 1], System.Globalization.CultureInfo.InvariantCulture); var facts = new Dictionary<string, int>();
+        for (int q = 1; q < n; q++) { var id = new ContentId($"quest.main.{q:00}"); facts[Facts.Started(id)] = facts[Facts.Done(id)] = 1; }
+        return c with { Level = n + 3, Facts = facts };
     }
 
     void OpenStory(CanvasLayer layer)
@@ -53,7 +64,7 @@ public sealed partial class FieldGame
         {
             case TalkTurned t when t.Hero == _hero.Id:
                 if (t.Node == "") { Quiet(); break; }
-                if (TalkSystem.Find(content, t.Npc, t.Node) is not { } node) break; var n = _with = content.Get<NpcDef>(t.Npc);
+                if (TalkSystem.Find(content, t.Npc, t.Node) is not { } node) break; var n = _with = content.Get<NpcDef>(t.Npc); if (!_talk.Open) _lean = Lean(n);
                 _input.Active = false; Input.MouseMode = Input.MouseModeEnum.Visible; _talk.Show(n, node); _people.Speak(n.Id.Value); _sound.Play("ui.accept"); break;
             case QuestStarted q when q.Hero == _hero.Id: _card.Glow(); _hud.Banner(Words.Of(content, content.Get<QuestDef>(q.Quest).NameKey), "New quest"); break;
             case QuestAdvanced q when q.Hero == _hero.Id: _card.Glow(); _sound.Play("ui.xp"); break;
@@ -69,11 +80,20 @@ public sealed partial class FieldGame
         if (_store?.Problem is { } why && !_toldTrouble) { _toldTrouble = true; _hud.Banner("Could not save", why); } else if (_store?.Problem is null) _toldTrouble = false;
     }
 
+    float _lean;
+    float Towards(NpcDef n) { var to = Conv.View(TalkSystem.PlaceOf(_world.Context, n)) - Conv.View(_hero.Feet); return Mathf.Atan2(-to.X, -to.Z); }
+    /// <summary>The first side with room for the camera, or the roomiest: people also work under low roofs.</summary>
+    float Lean(NpcDef n)
+    {
+        float at = Towards(n), best = 1.15f, most = 0;
+        foreach (float lean in (ReadOnlySpan<float>)[1.15f, -1.15f, 1.6f, -1.6f, .7f, -.7f]) { float room = _camera.Room(at + lean); if (room > most + .2f) (best, most) = (lean, room); if (room > 4.5f) break; }
+        return best;
+    }
     /// <summary>During a talk the view swings to one side, so the hero does not stand in front of whoever is speaking.</summary>
     float TalkTurn(float delta)
     {
         if (!_talk.Open || _with is not { } n) return 0;
-        var to = Conv.View(TalkSystem.PlaceOf(_world.Context, n)) - Conv.View(_hero.Feet); float want = Mathf.Atan2(-to.X, -to.Z) + .75f; return Mathf.Wrap(_camera.Yaw - want, -Mathf.Pi, Mathf.Pi) * (1 - Mathf.Exp(-4 * delta));
+        float want = Towards(n) + _lean; return Mathf.Wrap(_camera.Yaw - want, -Mathf.Pi, Mathf.Pi) * (1 - Mathf.Exp(-4 * delta));
     }
 
     string? Ask() => _talk.Open ? null : _world.Quests.Talk.Near(_world.Context, _hero) is { } n ? $"Talk to {Words.Of(_world.Context.Content, n.NameKey)}" : null;
