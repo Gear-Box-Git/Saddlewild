@@ -90,11 +90,28 @@ public class CopperholdTests(ITestOutputHelper say)
         foreach (Actor a in new Actor[] { h, f, m }) Assert.True(Vector2.Distance(new(a.Feet.X, a.Feet.Z), to.Centre) < 4, $"{a.GetType().Name} is at {a.Feet}"); Assert.Same(f, m.Passenger);
     }
 
+    /// <summary>Guards at the foot of the wall cannot get at somebody on top of it, so they go home. On level ground they stay in the fight.</summary>
+    [Theory] [InlineData(true)] [InlineData(false)] public void GuardsBelowAWallGiveUpOnSomebodyOnTopOfIt(bool up)
+    {
+        var w = new SimWorld(7); var h = w.AddHero(HeroClass.Warden, 20, up ? By(w, new(790, 21)) : By(w, new(790, -4))); foreach (string id in new[] { "spear", "crossbow", "bell" }) w.AddEnemy("enemy.keepguard_" + id, 18, By(w, new(786 + id.Length, 4)), 1);
+        var guards = w.Context.Actors.OfType<Enemy>().ToArray(); Assert.Equal(3, guards.Length); foreach (var g in guards) { g.Target = h; g.Mood = EnemyMood.Fight; }
+        if (up) Assert.True(h.Feet.Y - guards[0].Feet.Y > 12, $"{h.Feet} over {guards[0].Feet}"); int fighting = 0;
+        for (int t = 0; t < 60 * 20; t++) { h.Health = h.MaxHealth; w.Step(); if (t > 60 * 15) fighting += guards.Count(g => g.Mood == EnemyMood.Fight); }
+        if (up) Assert.Equal(0, fighting); else Assert.True(fighting > 0, "they gave up on level ground");
+    }
+
+    /// <summary>A guard knocked off the wall goes back up when the fight is over. Left at the foot of it, nobody could clear the wall.</summary>
+    [Fact] public void AGuardWhoFellOffTheWallGoesBackUp()
+    {
+        var w = new SimWorld(7); var top = By(w, new(784, 21)); w.AddEnemy("enemy.keepguard_crossbow", 18, top, 1); var g = w.Context.Actors.OfType<Enemy>().Single(); var home = g.Home; g.Place(By(w, new(784, 10)), 0); Assert.True(home.Y - g.Feet.Y > 12);
+        w.AddHero(HeroClass.Warden, 18, By(w, new(900, 21))); for (int t = 0; t < 60 * 15; t++) w.Step(); Assert.True(Vector3.Distance(g.Feet, home) < 8, $"stands at {g.Feet}, home is {home}");
+    }
+
     /// <summary>From the campfire by the toll road to the end of the story, as each class, with buttons and answers only.</summary>
     [Theory] [InlineData(HeroClass.Warden)] [InlineData(HeroClass.Fletcher)] [InlineData(HeroClass.Stormhand)] [InlineData(HeroClass.Slipknife)] public void TheEndingCanBeReached(HeroClass kind)
     {
         var (w, h) = Journey.Arrive(kind, Region.CopperholdKeep); var bot = new StoryBot(w, h) { Region = Region.CopperholdKeep }; int t = 0;
-        for (; t < 60 * 60 * 45 && !h.Facts.Has("quest.done.quest.main.20"); t++) { h.Input = bot.Next(); w.Step(); }
+        for (; t < 60 * 60 * 90 && !h.Facts.Has("quest.done.quest.main.20"); t++) { h.Input = bot.Next(); w.Step(); }
         Assert.True(h.Facts.Has("quest.done.quest.main.20"), $"after {t / 3600} minutes at {h.Feet}: " + string.Join(", ", Saddlewild.Sim.Quests.QuestLog.All(w.Context.Content, h.Facts).Where(v => v.Def.Main && v.State == Saddlewild.Sim.Quests.QuestState.Active).Select(v => $"{v.Def.Id} step {v.Step}")));
     }
 

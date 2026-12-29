@@ -46,7 +46,7 @@ The three shard stories are played in any order. **Never mention another shard r
 | 14, 15, 16 | Whitehorn | The Pale Antler yields, the **horn shard** is held | 7 |
 | 17 | Copperhold | One of three ways in: gate, sewer, roof | 10, 13 and 16 |
 | 18 | Copperhold | Castellan Vane beaten, Odile found | 17 |
-| 19 | Copperhold | The Hollow Toll beaten with your mount | 18 |
+| 19 | Copperhold | The three doors held, then the Hollow Toll beaten with your mount | 18 |
 | 20 | Marrow Ford | A bell that asks, hung in the town where it all began | 19 |
 
 Ids are `quest.main.05` to `quest.main.20`. In each shard region: the first quest meets the keeper and shows what the silence did there, the second goes down a dungeon and finds Odile's note, the third wins the shard and returns to the keeper.

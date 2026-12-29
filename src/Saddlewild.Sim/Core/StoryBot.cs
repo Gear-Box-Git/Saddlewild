@@ -58,11 +58,11 @@ public sealed class StoryBot(SimWorld world, Hero hero)
         // Set upon by a pack on the way: fight it properly, on foot, and then go on.
         if (foe is { Pack: > 0 } && hero.Riding is null && goal?.Fact.StartsWith("calmed.", StringComparison.Ordinal) != true && (_chased[foe.Id] = _chased.GetValueOrDefault(foe.Id) + 1) < 2700) { _fighter ??= new(world, hero, 0.8f) { OnFootOnly = true }; _fighter.Pack = foe.Pack; var f = _fighter.Next(); CameraYaw = _fighter.CameraYaw; return f; }
         _hounded = foe is null || hero.Riding is null ? Math.Max(0, _hounded - 1) : _hounded + 1;      // chased in circles for half a minute: enough
-        if (foe is not null && hero.Riding is not null && (_hounded > 1800 || goal?.Fact.StartsWith("killed.", StringComparison.Ordinal) == true || goal?.Fact.StartsWith("calmed.", StringComparison.Ordinal) == true)) { if (t % 60 < 3) held |= Buttons.Whistle; }      // step off and fight
+        if (foe is not null && hero.Riding is not null && (_hounded > 1800 || goal?.Fact.StartsWith("killed.", StringComparison.Ordinal) == true || goal?.Fact.StartsWith("calmed.", StringComparison.Ordinal) == true || goal is not null && Den(goal) is { } there && Vector2.Distance(there.Centre, new(hero.Feet.X, hero.Feet.Z)) < 12)) { if (t % 60 < 3) held |= Buttons.Whistle; }      // step off and fight
         else if (foe is not null && hero.Riding is null) { to = foe.Feet; near = 1.4f; if (foe.Attack is { } atk && foe.AttackTime > atk.Windup * .6f && foe.AttackTime < atk.Windup && gap < 4) held |= Buttons.Dodge; else if (gap < 2.6f && t % 12 < 6) held |= Buttons.Attack; }
         else if (hero.Health < hero.MaxHealth / 2) { }       // stand and recover, as a careful player would
         else if (goal is not null) to = prey?.Feet ?? Where(goal);
-        if (to is not null && foe is null && Fire() is { } fire && Vector2.Distance(fire, new(hero.Feet.X, hero.Feet.Z)) < 40) { to = world.OnGround(fire.X + 2.2f, fire.Y + 1.4f); near = .5f; }      // wake up nearer next time
+        if (to is not null && foe is null && !Hunted() && Fire() is { } fire && Vector2.Distance(fire, new(hero.Feet.X, hero.Feet.Z)) < 40) { to = world.OnGround(fire.X + 2.2f, fire.Y + 1.4f); near = .5f; }      // wake up nearer next time
         // A galloping mount circles whoever is waiting, so rein in and step off a little way short.
         if (hero.Riding is not null && goal is not null && to is { } person && Vector3.Distance(person, hero.Feet) < 9 && QuestLog.Teller(_ctx.Content, goal.Fact, hero.Facts) is not null) { to = null; if (t % 60 < 3) held |= Buttons.Whistle; }
         // Hemmed in on a mount, between tables perhaps: step off and walk a while. Otherwise ride when it is a long way.
@@ -148,6 +148,8 @@ public sealed class StoryBot(SimWorld world, Hero hero)
     }
     /// <summary>The nearest campfire, unless it is the one the hero would wake at.</summary>
     Vector2? Fire() { var at = new Vector2(hero.Feet.X, hero.Feet.Z); return _ctx.Content.All<World.SpotDef>().Where(s => s.Kind == World.SpotKind.Campfire).MinBy(s => Vector2.Distance(s.Centre, at)) is { } f && Vector2.Distance(f.Centre, new(hero.Campfire.X, hero.Campfire.Z)) > 7 ? f.Centre : null; }
+    /// <summary>Somebody is after the hero, so this is no time to look for a fire.</summary>
+    bool Hunted() { foreach (var a in _ctx.Actors) if (a is Enemy { Alive: true, Mood: EnemyMood.Fight } e && e.Target == hero) return true; return false; }
     Vector3? Chest(FactGoal? g) => g?.Fact.StartsWith("opened.", StringComparison.Ordinal) == true && world.Treasure.All.FirstOrDefault(c => c.Fact == g.Fact) is { } c ? world.Treasure.PlaceOf(_ctx, c) : null;
     /// <summary>When each home was last found with nobody in.</summary>
     readonly Dictionary<PackDef, uint> _empty = [];

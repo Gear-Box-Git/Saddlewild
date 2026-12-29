@@ -4,6 +4,8 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- More to do around Copperhold Keep: ten new groups of keepguard and fraught beasts, woven into the quests that were there. Before the Hollow Toll you hold the three doors of the keep beside Tuff, Dorrit and Hesper.
+- Creatures no longer go on fighting somebody they cannot reach, on top of a wall for example, and a guard knocked off a wall climbs back to its post.
 - Eleven places that were still plain huts are now themselves: Odile's Tower with a red stair you can climb, Pinkstripe Den, Miller's Rise and its duck, Reedbank Camp, Bandit Weir, Haywain Start, Hare Warren, the Orchard Ruin, Ember Glade, Southwater Landing and Saltwind Point. Clover Rest, where you wake, has Juniper's cart, a shelter and a signpost.
 - The whole story has been read as one and put right: dates agree in every region, directions point the right way, and no two people share a name.
 - The Far Reach: ride the causeway east of Copperhold Keep to a land with no end. Ring its old bells, hold out until each is answered, and follow the light to the next. Hoards with keepers, echoes of old enemies, and creatures that grow stronger with every league. It carries you from level 20 to 30, and on from there. A quest from Dorrit, and music of its own.

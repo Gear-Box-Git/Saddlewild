@@ -18,7 +18,7 @@ Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays th
 - Bramble Bully lasts 3 to 6 minutes at level 12 and is won at least 55% of the time by scripted players of ordinary skill, for every class, on foot and mounted. `BalanceTests` holds this.
 - Mother Snapper's figures at other levels come from placing her there.
 - Castellan Vane takes 2.9-4.6 minutes and the Hollow Toll 2.9-5.3, alone, for every class on foot and riding. The scripted player wins 83-100% of six fights each. `CopperholdTests` holds both.
-- Copperhold Keep holds about 200 creatures' worth: `dotnet run -c Release --project tools/Balance -- region CopperholdKeep`.
+- Copperhold Keep holds about 350 creatures' worth, enough to go from halfway through level 17 to 19: `dotnet run -c Release --project tools/Balance -- region CopperholdKeep`.
 
 ## Pace
 A scripted player finishes all of Marrow Ford in 25 to 33 minutes. A person reads, looks round, fumbles and opens menus. `Person` in `Sim/Balance/Journey.cs` adds that: reading at 200 words a minute, 2.2 times as long on the way, 1.3 times as long in fights, and so on. **Those are guesses.** Timing one real player would be worth more than any run here.

@@ -62,11 +62,12 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
         if (e.Attack is { } a) { want = Attacking(ctx, e, a, ref turn); }
         else switch (e.Mood)
         {
+            case EnemyMood.Idle when MathF.Abs(e.Home.Y - e.Feet.Y) > OutOfReach && e.Grounded: e.Mood = EnemyMood.Return; e.Lost = 0; break;       // knocked off a wall and forgotten there
             case EnemyMood.Idle: want = Wander(ctx, e); break;
             case EnemyMood.Alert: Face(e, e.Target!.Feet, 9); if (e.Wait <= 0) e.Mood = EnemyMood.Fight; break;
             case EnemyMood.Fight: want = Around(e, e.Boss ? Stalk(ctx, e) : Fight(ctx, e)); break;
             case EnemyMood.Return:
-                bool home = Angles.Flat(e.Home - e.Feet).Length() < 2, over = !e.Boss || e.Lost > GiveUp;
+                bool home = Angles.Flat(e.Home - e.Feet).Length() < 2 && MathF.Abs(e.Home.Y - e.Feet.Y) < OutOfReach, over = !e.Boss || e.Lost > GiveUp;
                 want = home ? Vector3.Zero : Angles.FlatUnit(e.Home - e.Feet, Vector3.Zero) * e.Kind.MoveSpeed * 1.2f; if (over) e.Health = Math.Min(e.MaxHealth, e.Health + Math.Max(1, e.MaxHealth / 60));
                 want = Around(e, want); e.Lost += Dt;
                 if (e.Lost > 9 && !home) e.Place(e.Home, e.Yaw);                       // something is in the way and nobody is looking
@@ -107,6 +108,10 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
             if (e.Boss && Other(ctx, e) is { } next) { e.Target = next; return; }
             e.Target = null; e.Attack = null; e.Mood = EnemyMood.Return; e.Lost = 0; return;
         }
+        if (!e.Boss && e.Mood == EnemyMood.Fight && e.Target is { } high)
+        {   // up on a wall, or down in a pit: it cannot get there, so after a while it stops trying
+            e.Lost = Beyond(ctx, e, high) ? e.Lost + Dt : 0; if (e.Lost > Patience) { e.Target = null; e.Attack = null; e.Mood = EnemyMood.Return; e.Lost = 0; return; }
+        }
         if (e.Target is { HiddenLeft: > 0 } && !(e.Boss && e.Attack is not null))
         {   // lost in the smoke
             if (e.Boss && Other(ctx, e) is { } next) { e.Target = next; return; }
@@ -116,12 +121,16 @@ public sealed partial class EnemySystem(CombatResolver combat) : ISimSystem
         Hero? seen = null; float near = float.MaxValue;
         foreach (var a in ctx.Actors)
             if (a is Hero { Alive: true, HiddenLeft: <= 0 } h && Vector3.Distance(h.Feet, e.Feet) is var far && far < near && far < (e.Health < e.MaxHealth ? 60 : h.Riding is null ? e.Kind.Sight : e.Kind.Sight * 1.46f)
-                && (e.Health < e.MaxHealth || far < 4 || Sees(ctx, e, h))) (seen, near) = (h, far);
+                && (e.Health < e.MaxHealth || far < 4 || Sees(ctx, e, h)) && (e.Boss || e.Health < e.MaxHealth || !Beyond(ctx, e, h))) (seen, near) = (h, far);
         if (seen is null || e.Boss && Angles.Flat(seen.Feet - e.Home).Length() > e.Kind.Leash) return;
         foreach (var a in ctx.Actors)
             if (a is Enemy { Alive: true, Mood: EnemyMood.Idle } o && o.Pack == e.Pack)
             { o.Target = seen; o.Mood = EnemyMood.Alert; o.Wait = 0.35f + ctx.Random.NextFloat() * 0.35f; o.AttackWait = 0.5f + ctx.Random.NextFloat() * 1.4f; ctx.Events.Add(new PackStirred(ctx.Tick, o.Id)); }
     }
+
+    const float Patience = 6, OutOfReach = 7;
+    /// <summary>Whether the hero stands far above or below, where this creature can neither walk to them nor shoot them.</summary>
+    static bool Beyond(SimContext ctx, Enemy e, Hero h) => MathF.Abs(h.Feet.Y - e.Feet.Y) > OutOfReach && !(e.Kind.Attacks.Any(a => Shoots(a) && Vector3.Distance(h.Feet, e.Feet) < a.Range + 4) && Sees(ctx, e, h));
 
     static bool Sees(SimContext ctx, Enemy e, Hero h)
     {

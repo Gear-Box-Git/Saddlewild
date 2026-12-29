@@ -2,6 +2,7 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-29. Copperhold's side quests begin at level 17.** Heroes arrive at 17 or 18, and what there is to do before the last two main quests takes them to 19 without beating packs only to grow stronger.
 - **2026-12-29. Copperhold keeps eleven side quests, so there are 41, not 30.** The brief's thirty are there, six in each open region. The other eleven come after or around the end of the story and none is needed for it.
 - **2026-12-29. The *Long Vesper* was lost sixty years ago, not last month.** Her crew saved the harbour when nobody rang the great bell. With the later date Odile would have drowned forty people by silencing it, and nobody in the story said so.
 - **2026-12-29. One calendar for the story**, in [design/06-main-story.md](design/06-main-story.md). Regions can be played in any order, so each dates things from the day the player wakes.
