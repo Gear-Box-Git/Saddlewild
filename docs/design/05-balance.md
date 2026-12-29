@@ -13,7 +13,7 @@ Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays th
 
 - A charge is meant to nearly finish a lone creature, so riders fall below 3 seconds there. The meter pays for it.
 - With the best gear an ordinary creature lasts 2.6-3.9 s on foot and an elite 14-25 s.
-- Only the Emberjack exists, so this is 8 of the 16 class and mount pairs, and 4 classes on foot. The other mounts join by themselves, but `FieldBot` must learn to use each one's saddle skill.
+- Only the Emberjack exists, so this is 4 of the 16 class and mount pairs, plus the 4 classes on foot. The other mounts join by themselves, but `FieldBot` must learn to use each one's saddle skill.
 - Mother Snapper is the only boss. Her figures at other levels come from placing her there.
 
 ## Pace
