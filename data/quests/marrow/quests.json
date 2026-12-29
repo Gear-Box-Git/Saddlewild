@@ -1,0 +1,11 @@
+{ "kind": "quest", "items": [
+  {"id": "quest.main.01", "nameKey": "quest.main.01", "main": true, "level": 1, "giver": null, "needsQuests": [], "rewardXp": 80, "rewardLoot": null, "steps": [
+    {"textKey": "quest.main.01.1", "goals": [{"fact": "told.juniper.hello", "count": 1}], "anyGoal": false, "mapLocation": "location.clover_rest"},
+    {"textKey": "quest.main.01.2", "goals": [{"fact": "killed.enemy.snapper", "count": 3}], "anyGoal": false, "mapLocation": "location.clover_rest"},
+    {"textKey": "quest.main.01.3", "goals": [{"fact": "told.juniper.clear", "count": 1}], "anyGoal": false, "mapLocation": "location.clover_rest"}
+  ]},
+  {"id": "quest.marrow.rope", "nameKey": "quest.marrow.rope", "main": false, "level": 2, "giver": "npc.wick", "needsQuests": ["quest.main.01"], "rewardXp": 90, "rewardLoot": null, "steps": [
+    {"textKey": "quest.marrow.rope.1", "goals": [{"fact": "visited.location.orchard_ruin", "count": 1}, {"fact": "visited.location.old_mill", "count": 1}], "anyGoal": false, "mapLocation": "location.old_mill"},
+    {"textKey": "quest.marrow.rope.2", "goals": [{"fact": "told.wick.rope", "count": 1}], "anyGoal": false, "mapLocation": "location.odiles_tower"}
+  ]}
+] }
