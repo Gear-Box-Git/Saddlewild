@@ -106,6 +106,8 @@ public sealed partial class FieldGame : Node3D
         if (_bench) { _frameTimes.Add(step * 1000); if (_time > 20) { Report(); return; } }
         if (_paused) { _hud.Refresh(delta); return; }
         _time += delta; float alpha = 1;
+        // A recording hurries through the ticks before its first picture, then steps one tick a frame for the last second.
+        for (int i = 0; scripted && i < 19 && _frame < _first - 60; i++) { Tick(); _frame++; }
         if (scripted || _trial) Tick(); else { _left += delta; int most = 6; while (_left >= SimConst.Dt && most-- > 0) { Tick(); _left -= SimConst.Dt; } if (most < 0) _left = 0; alpha = _left / SimConst.Dt; }
 
         var riding = _hero.Riding; foreach (var v in _views.Values) if (v.Actor is not Hero) v.Draw(alpha, delta);
@@ -281,9 +283,9 @@ public sealed partial class FieldGame : Node3D
 
     void Capture()
     {
-        _frame++; if (_frame % 60 == 0) GD.Print($"frame {_frame} at {Time.GetTicksMsec()} ms");
+        _frame++; if (_frame % 60 == 0) GD.Print($"frame {_frame} at {Time.GetTicksMsec()} ms, {Engine.GetFramesDrawn()} drawn");
         // Only draw the frames that are kept, plus one before each. Needs no --fixed-fps, because a recording steps one tick a frame.
-        int next = _frame < _first ? _first : _first + ((_frame - _first) / _every + 1) * _every; RenderingServer.RenderLoopEnabled = next - _frame <= 1 || (_frame - _first) % _every == 0;
+        int next = _frame < _first ? _first : _first + ((_frame - _first) / _every + 1) * _every; RenderingServer.RenderLoopEnabled = next - _frame <= 1 || (_frame >= _first && (_frame - _first) % _every == 0);
         if (_frame >= _first && (_frame - _first) % _every == 0) CallDeferred(nameof(Save), _frame);
         if (_frame > _last) GetTree().Quit();
     }
