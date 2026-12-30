@@ -77,6 +77,11 @@ def clips(m):
         if c.name in ("idle", "walk", "run"):
             for _, _, p in c.keys:
                 p.update(guard, hand_r=(-34 if c.name == "run" else -38, 0, 0))
+        if c.name == "defeated":                          # face down on so wide a hat, the legs have to reach further
+            for t, _, p in c.keys:
+                x, y, z = p["body"]
+                p["body"] = (x + 16 * max(0, min(1, (t - .62) / .38)), y, z)
+            m.keep_above_ground(c, lying=1.0)
 
     def add(name, length, **kw):
         c = Clip(name, length, **dict(dict(mask="full"), **kw))

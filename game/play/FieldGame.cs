@@ -284,7 +284,7 @@ public sealed partial class FieldGame : Node3D
             case GliderOpened g when _views.TryGetValue(g.Hero, out var v): _sound.PlayAt("mount.leap_off", v.Feet, .7f); break;
             case ArmsTiring t when Mine(t.Hero): _sound.Play("ui.meter_low"); break;
             case Landed l when _views.TryGetValue(l.Actor, out var v) && v.Actor is not Enemy: _sound.PlayAt("player.land", v.Feet, Mathf.Clamp(l.Speed / 14, .3f, 1.3f)); _cubes.Puff(v.Feet, Vector3.Zero, (int)Mathf.Clamp(l.Speed, 4, 18), .15f); if (l.Speed > 13 && Mine(l.Actor)) _camera.Jolt(.16f); if (v.Actor is Mount && !v.Actor.Action.Running && v.SpeedNow < 6) v.Anim.PlayAction("land"); break;
-            case Dodged d: _views[d.Actor].Anim.PlayAction("dodge"); _sound.PlayAt("player.dodge", _views[d.Actor].Feet); _cubes.Puff(_views[d.Actor].Feet, -Conv.View(_views[d.Actor].Actor.Velocity) * .3f, 9); break;
+            case Dodged d: _views[d.Actor].Dodge(); _sound.PlayAt("player.dodge", _views[d.Actor].Feet); _cubes.Puff(_views[d.Actor].Feet, -Conv.View(_views[d.Actor].Actor.Velocity) * .3f, 9); break;
             case ClimbBegan or ClimbEnded or GripLost: SeeClimb(e); break;
             case Skidded s: { var v = _views[s.Mount]; v.Anim.PlayAction("skid"); _cubes.Puff(v.Feet, Conv.View(v.Actor.Velocity) * .5f, 18, .18f); _sound.PlayAt("player.dodge", v.Feet, .8f); break; }
             case ChargeBegan c:

@@ -85,8 +85,8 @@ def clips(m):
     for i in range(17):
         u = i / 16
         c.key(round(u * 1.2, 4), "l", P(body=(0, wave(u, 8), wave(u, 34, .2)), head=(0, wave(u, 14, .3), 0), jaw=(-18, 0, 0), tail1=(0, wave(u, 10, .4), 0), tail2=(0, wave(u, 14, .3), 0)))
-    c = add("defeated", 1.2).key(0, _pose=P(jaw=(-30, 0, 0))).key(.3, "o", body=(20, 20, 60), body_p=(0, 6, 0)).key(.7, "s", body=(0, 40, 180), body_p=(0, 4, 0), tail1=(0, 10, 0)).key(1.2, "s", body=(0, 46, 184), body_p=(0, 3, 0), jaw=(-12, 0, 0), fin_r=(0, 0, -30), fin_l=(0, 0, 30)).event(.7, "thud")
-    m.keep_above_ground(c)
+    c = add("defeated", 1.2).key(0, _pose=P(jaw=(-30, 0, 0))).key(.3, "o", body=(20, 20, 60), body_p=(0, 6, 0)).key(.7, "s", body=(0, 40, 104), body_p=(0, 4, 0), tail1=(0, 10, 0), fin_l=(0, 0, 60)).key(.85, "o", body=(0, 43, 92), body_p=(0, 5, 0)).key(1.2, "s", body=(0, 46, 98), body_p=(0, 3, 0), jaw=(-12, 0, 0), fin_r=(0, 0, -30), fin_l=(0, 0, 70)).event(.7, "thud")
+    m.keep_above_ground(c, lying=.7)
     return out
 
 

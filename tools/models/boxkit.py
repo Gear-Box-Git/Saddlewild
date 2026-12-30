@@ -162,24 +162,60 @@ class Model:
             pose[foot] = (pitch - math.degrees(math.atan2(r[2][1], r[2][2])) - base - knee * al + be, 0, 0)
         return max(0, want - d)
 
-    def lowest(self, pose):
+    def lowest(self, pose, but=()):
         w = self.world(pose)
         return min(self.place(w, self.bones[b]["name"], (x + i * dx, y + j * dy, z + k * dz))[1]
-                   for b, x, y, z, dx, dy, dz, c, _ in self.boxes if not self.bones[b]["scale"]
+                   for b, x, y, z, dx, dy, dz, c, _ in self.boxes if not self.bones[b]["scale"] and self.bones[b]["name"] not in but
                    for i in (0, 1) for j in (0, 1) for k in (0, 1))
 
-    def keep_above_ground(self, clip, steps=14, rolling=False):
-        """Re-key a tumble so no part of the body sinks. rolling=True also brings it down to touch all the way round."""
-        keys = []
+    def keep_above_ground(self, clip, steps=14, rolling=False, lying=None):
+        """Re-key a tumble so no part of the body sinks. rolling=True also brings it down to touch all the way round.
+        lying: when the body has come to rest, for a clip that ends on the ground. It then ends up touching it, and
+        whatever the hands hold is laid down instead of propping the body up."""
+        held = [h for h in ("hand_r", "hand_l") if lying is not None and sum(self.bones[b[0]]["name"] == h for b in self.boxes) > 4]
+        drop = max(0, self.lowest(clip.sample(clip.length), held) + .3) if lying is not None else 0
+        keys, turns = [], {}
         for i in range(steps + 1):
             t = clip.length * i / steps
             pose = clip.sample(t)
-            low = self.lowest(pose) + .3
+            x, y, z = pose.get("body.p", (0, 0, 0))
+            if drop:
+                y -= drop * min(1, t / lying) ** 2
+                pose["body.p"] = (x, y, z)
+            low = self.lowest(pose, held) + .3
             if low < 0 or (rolling and 0 < i < steps):
-                x, y, z = pose.get("body.p", (0, 0, 0))
                 pose["body.p"] = (x, y - low, z)
+            for h in held:
+                turns[h] = pose[h] = self.lay_down(pose, h, turns.get(h) if i else None, t >= lying)
             keys.append((round(t, 4), "l", pose))
         clip.keys = keys
+
+    def lay_down(self, pose, hand, near, flat):
+        """The turn of a hand that keeps what it holds out of the ground, close to its turn a moment before. flat=True rests it there."""
+        w, i = self.world(pose), self.index[hand]
+        b = self.bones[i]
+        off = tuple(b["pivot"][k] - self.bones[b["parent"]]["pivot"][k] for k in range(3))
+        points = {(x + i_ * dx - b["pivot"][0], y + j * dy - b["pivot"][1], z + k * dz - b["pivot"][2])
+                  for n, x, y, z, dx, dy, dz, _, _ in self.boxes if n == i for i_ in (0, 1) for j in (0, 1) for k in (0, 1)}
+        meant = pose.get(hand, (0, 0, 0))
+        near = near or meant
+
+        def cost(turn):
+            m = mul(w[b["parent"]], (rot(*turn), off))
+            ys = [apply(m, p)[1] for p in points]
+            out = 20 * max(0, -.3 - min(ys)) + .01 * sum(abs(a - c) for a, c in zip(turn, near))
+            return out + (max(ys) if flat else .01 * sum(abs(a - c) for a, c in zip(turn, meant)))
+        best, turn = min((cost(t), t) for t in {near, meant})
+        for size in 30, 10, 3:
+            moved = True
+            while moved:
+                moved = False
+                for k in range(3):
+                    for d in size, -size:
+                        t = tuple(a + (d if n == k else 0) for n, a in enumerate(turn))
+                        if (c := cost(t)) < best - .001:
+                            best, turn, moved = c, t, True
+        return turn
 
     def land_blow(self, clip, times, points, arms):
         """Lift the arms in the keys at `times` until the striking points rest on the ground instead of passing through it."""

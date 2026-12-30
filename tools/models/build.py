@@ -103,7 +103,7 @@ def covered(m, ax, side, at, a, b, o):
     return False
 
 
-OFF_GROUND = {"ride_climb", "ride_cling", "cling", "slide", "ride_idle", "ride_walk", "ride_run", "ride_charge", "ride_air", "mount_up", "leap_off", "swim", "tread", "glide", "climb", "fall", "defeated", "knocked", "get_up", "dodge", "spawn", "lie_down", "rest", "dive", "drift", "swim_fast", "shell_swim", "flap", "dive_windup", "dig"}
+OFF_GROUND = {"ride_climb", "ride_cling", "cling", "slide", "ride_idle", "ride_walk", "ride_run", "ride_charge", "ride_air", "mount_up", "leap_off", "swim", "tread", "glide", "climb", "fall", "defeated", "knocked", "get_up", "dodge", "dodge_back", "spawn", "lie_down", "rest", "dive", "drift", "swim_fast", "shell_swim", "flap", "dive_windup", "dig"}
 
 
 def check_clip(m, c):
@@ -138,7 +138,11 @@ def check_clip(m, c):
     if c.stride and m.feet and c.name in ("walk", "trot", "run", "charge", "back", "climb"):
         bad += slips(m, c, tag)
     if c.name in ("swim", "swim_fast", "dive"):
-        bad += backstrokes(m, c, tag)
+        bad += backstrokes(m, c, tag, ("hand_r", "hand_l", "fpaw_r", "fpaw_l"), "strokes")
+    if not m.feet and c.name in ("walk", "run", "charge"):
+        bad += backstrokes(m, c, tag, [n for n in m.index if n.startswith(("shin", "fin_"))], "steps")
+    if c.name == "defeated":
+        bad += hovers(m, c, tag)
     if m.rig.startswith("enemy.") and c.active is not None and c.active < .35:
         bad.append(f"{tag}: wind-up {c.active}s is under the 0.35s players need")
     return bad
@@ -156,16 +160,25 @@ def slips(m, c, tag):
     return [f"{tag}: planted foot slips {worst:.0%}"] if worst > .3 else []
 
 
-def backstrokes(m, c, tag):
-    """A hand or front flipper pushes back while it is low and returns while it is high. The other way round, the swim plays in reverse."""
+def hovers(m, c, tag):
+    """A beaten body lies on the ground. It does not hang in the air, or from what its hands hold."""
+    low = m.lowest(c.sample(c.length), ("hand_r", "hand_l"))
+    return [f"{tag}: ends {low:.1f} cubes above the ground"] if low > 4 else []
+
+
+def backstrokes(m, c, tag, limbs, does):
+    """A hand, flipper or leg pushes back while it is low and returns while it is high. The other way round, the clip plays in reverse."""
     bad, n = [], 64
-    for b in ("hand_r", "hand_l", "fpaw_r", "fpaw_l"):
+    for b in limbs:
         if b not in m.index:
             continue
         x, y, z = m.bones[m.index[b]]["pivot"]
-        pts = [m.place(m.world(c.sample(c.length * i / n)), b, (x, y - 1, z)) for i in range(n + 1)]
+        tip = (x, y - 1, z) if does == "strokes" else max(((q[1] + i * q[4], q[2], q[3] + q[6] / 2) for q in m.boxes if q[0] == m.index[b] for i in (0, 1)), key=lambda p: abs(p[0] - x) + abs(p[1] - y))
+        pts = [m.place(m.world(c.sample(c.length * i / n)), b, tip) for i in range(n + 1)]
+        if does == "steps" and min(p[1] for p in pts) > 1:
+            continue                                      # held up, or only for balance
         if sum(p[2] * q[1] - q[2] * p[1] for p, q in zip(pts, pts[1:])) < 0:
-            bad.append(f"{tag}: {b} strokes backwards")
+            bad.append(f"{tag}: {b} {does} backwards")
     return bad
 
 
