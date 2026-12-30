@@ -4,6 +4,8 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+## 0.4.1 - 2026-12-30
+
 - Your hero's arms no longer turn backwards while swimming: each hand reaches ahead, pulls back under the water and returns over the top.
 - Creatures that circle or back away step the way they are going, with their eyes still on you, instead of walking forwards on the spot.
 - Fighting while walking sideways or backwards moves your hero's feet that way with every weapon.
