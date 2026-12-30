@@ -1,20 +1,45 @@
+# Publishes a release when main carries a version number that has none yet.
+# The owner agreed to this for every version on 2026-12-30.
 name: release
 on:
   push:
-    tags: ['v*.*.*']
+    branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
 jobs:
+  version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.look.outputs.tag }}
+      fresh: ${{ steps.look.outputs.fresh }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: look
+        run: |
+          tag="v$(sed -n 's/^config\/version="\(.*\)"$/\1/p' game/project.godot)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "No version in project.godot"; exit 1; }
+          known=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
+          if grep -qxF "$tag" <<< "$known"; then fresh=false; else fresh=true; test -s "docs/releases/$tag.md" || { echo "Write docs/releases/$tag.md first"; exit 1; }; fi
+          echo "$tag, not yet released: $fresh"
+          printf 'tag=%s\nfresh=%s\n' "$tag" "$fresh" >> "$GITHUB_OUTPUT"
   checks:
+    needs: version
+    if: needs.version.outputs.fresh == 'true'
     uses: ./.github/workflows/ci.yml
   publish:
-    needs: checks
+    needs: [version, checks]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
     env:
-      TAG: ${{ github.ref_name }}
+      TAG: ${{ needs.version.outputs.tag }}
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
@@ -25,11 +50,9 @@ jobs:
         with: { name: saddlewild-server-windows, path: Saddlewild-server }
       - name: Pack, add checksums and publish
         run: |
-          grep -q "config/version=\"${TAG#v}\"" game/project.godot || { echo "The tag and the version in project.godot differ"; exit 1; }
-          notes=docs/releases/$TAG.md; test -s "$notes"
           cp docs/PLAYING.md Saddlewild/README.txt; test -s Saddlewild/licences/godot.txt; test -s Saddlewild-server/licences/dotnet.txt
           zip -qr "Saddlewild-$TAG-windows.zip" Saddlewild
           rm -f Saddlewild-server/*.pdb; cp docs/SERVER.md Saddlewild-server/README.txt
           zip -qr "Saddlewild-server-$TAG-windows.zip" Saddlewild-server
           sha256sum "Saddlewild-$TAG-windows.zip" "Saddlewild-server-$TAG-windows.zip" > SHA256SUMS.txt
-          gh release create "$TAG" "Saddlewild-$TAG-windows.zip" "Saddlewild-server-$TAG-windows.zip" SHA256SUMS.txt --title "Saddlewild $TAG" --notes-file "$notes" --prerelease
+          gh release create "$TAG" "Saddlewild-$TAG-windows.zip" "Saddlewild-server-$TAG-windows.zip" SHA256SUMS.txt --target "$GITHUB_SHA" --title "Saddlewild $TAG" --notes-file "docs/releases/$TAG.md" --prerelease

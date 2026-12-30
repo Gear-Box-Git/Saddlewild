@@ -2,6 +2,7 @@
 
 Newest first. Each entry says what was decided and why.
 
+- **2026-12-30. Merging a new version number publishes it.** The owner chose this for 0.4.0 and all later versions. Version tags cannot be pushed from where the work is done, so the release workflow makes the tag.
 - **2026-12-29. Licence texts are gathered when the game is built, not kept by hand.** The engine and .NET each carry their own list of parts, which changes with every version. Two .NET files for Windows are not under MIT but the Microsoft .NET Library licence, so its text ships too.
 - **2026-12-29. Copperhold's side quests begin at level 17.** Heroes arrive at 17 or 18, and what there is to do before the last two main quests takes them to 19 without beating packs only to grow stronger.
 - **2026-12-29. Fernreach's level 10 gate stays, and the quests before it are longer.** Runs of the whole story spent an hour beating packs only to pass it. Rival: lower the gate, which sends heroes into the Thornworks too weak.

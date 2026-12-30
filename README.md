@@ -6,7 +6,7 @@ The whole story can be played, alone or with up to three friends: six regions, e
 
 ## Play
 
-Builds are on the [releases page](https://github.com/Gear-Box-Git/Saddlewild/releases) once a version is tagged. To run from source, see below.
+Builds are on the [releases page](https://github.com/Gear-Box-Git/Saddlewild/releases). To run from source, see below.
 
 ## Build from source
 
