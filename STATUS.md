@@ -2,7 +2,7 @@
 
 Read this first when picking the work up. Keep it true: change it in the same pull request as the work.
 
-**Milestone:** 0.9 Release candidate. All content is in and two of the three play-and-fix rounds are done; the third waits for a person to play. **Playable:** the whole story from a fresh save to the ending, with any class and any order of the three middle regions, alone or with up to three friends, and the Far Reach, races and tolls after it. By level: Marrow Ford 1 to 8, Fernreach 8 to 12, the Rustlands 10 to 15, the Belltide Sea 12 to 18, Whitehorn 14 to 20, Copperhold Keep 18 to 20. No version has been tagged yet; see "Before 1.0" below.
+**Milestone:** 0.9 Release candidate. All content is in and two of the three play-and-fix rounds are done; the third waits for a person to play. **Playable:** the whole story from a fresh save to the ending, with any class and any order of the three middle regions, alone or with up to three friends, and the Far Reach, races and tolls after it. By level: Marrow Ford 1 to 8, Fernreach 8 to 12, the Rustlands 10 to 15, the Belltide Sea 12 to 18, Whitehorn 14 to 20, Copperhold Keep 18 to 20. The published version is on the [releases page](https://github.com/Gear-Box-Git/Saddlewild/releases); see "Before 1.0" below for what is missing.
 
 **How good it is, row by row, and what still needs a person:** [docs/design/07-scorecard.md](docs/design/07-scorecard.md). Score a row again when you change it.
 
@@ -96,7 +96,7 @@ Add `--chapter 8 --from -560,-506` to a `--story --record` to begin at a later m
 A drawn recording can take a minute or two without a graphics card. Search its output for `SHADER ERROR`: a broken shader still draws, in grey.
 
 ## Making a release
-Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, merge, then push the tag `vX.Y.Z`. `tools/licences/write.sh` puts the licence texts in each build. The release workflow tests, exports, starts the game on Windows and publishes the download with checksums.
+Set `config/version` in `game/project.godot`, write `docs/releases/vX.Y.Z.md`, give the changelog a heading for it, and merge. `tools/licences/write.sh` puts the licence texts in each build. When main carries a version with no release yet, the release workflow tests, exports, starts the game on Windows, then tags that commit and publishes the downloads with checksums. The owner agreed to this for all later versions.
 
 ## Before 1.0
 Checked against the brief on 2026-12-29.
@@ -110,7 +110,7 @@ Checked against the brief on 2026-12-29.
 | Licences clean | Done. The full texts travel in the `licences` folder of each download. What the source and game themselves may be used for is the owner's choice: all rights are reserved until then |
 | 60 frames a second at 1080p on a mid-range PC | **Unmeasured** (#6). Needs a real graphics card |
 | Feel, sound, a real pad | **Unjudged** (#7). Needs a person |
-| A public 1.0, downloaded and checked | **Not published.** Needs a version tag, which the owner has to allow, and a try on a clean Windows PC |
+| A public 1.0, downloaded and checked | **Not published.** Early versions are, from 0.4.0. 1.0 needs a person's verdict and a try on a clean Windows PC |
 | Then the ten weakest things, again and again | Third round, after a person has played |
 
 ## Who owns what

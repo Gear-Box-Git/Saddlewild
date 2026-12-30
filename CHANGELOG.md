@@ -4,6 +4,8 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-30
+
 - Every download now has a `licences` folder with the full licence of each part that is not ours.
 - Playing together: a friend who reaches a camp after the others have beaten it no longer waits at an empty place. If their quest still asks for it, its creatures come back for them after about half a minute.
 - Wick no longer takes an unfinished quest away with him when he leaves Odile's Tower. He can be asked about the rope wherever he is, and the journal says where that is.
