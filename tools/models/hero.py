@@ -287,8 +287,9 @@ def clips(m):
         c.key(round(u * .8, 4), "l", dict(body_p=(wave(u, .7, .25), wave(u, .4, 0, 0, 2), 0), chest=(2, wave(u, 8, 0), 0), head=(14, 0, 0),
               arm_r=(wave(u, 32, 0, 132), 0, 8), fore_r=(wave(u, -26, 0, 34), 0, 0), arm_l=(wave(u, 32, .5, 132), 0, -8), fore_l=(wave(u, -26, .5, 34), 0, 0),
               thigh_r=(wave(u, 28, .5, 52), 0, 14), shin_r=(wave(u, -26, .5, -66), 0, 0), thigh_l=(wave(u, 28, 0, 52), 0, -14), shin_l=(wave(u, -26, 0, -66), 0, 0)))
+        # front crawl: face down, an arm reaches ahead (170), pulls down (90) and back to the hip (0), and comes over the top with a bent elbow
         s_.key(round(u, 4), "l", dict(body=(-68, 0, wave(u, 6)), body_p=(0, wave(u, .5, 0, 0, 2), 0), chest=(4, wave(u, 12, 0), 0), head=(46, wave(u, -8, 0), 0),
-               arm_r=(360 * u - 10, 0, 14), fore_r=(wave(u, 24, .4, 28), 0, 0), arm_l=(360 * u + 170, 0, -14), fore_l=(wave(u, 24, .9, 28), 0, 0),
+               arm_r=(170 - 360 * u, 0, 14), fore_r=(wave(-u, 24, .9, 28), 0, 0), arm_l=(-10 - 360 * u, 0, -14), fore_l=(wave(-u, 24, .4, 28), 0, 0),
                thigh_r=(wave(u, 24, 0, 0, 3), 0, 3), shin_r=(wave(u, 14, .75, -18, 3), 0, 0), thigh_l=(wave(u, 24, .5, 0, 3), 0, -3), shin_l=(wave(u, 14, .25, -18, 3), 0, 0)))
         g.key(round(u * 1.6, 4), "l", dict(body=(-26, 0, wave(u, 2)), chest=(6, 0, 0), head=(24, 0, 0), **both("arm", 172, 0, 16), **both("fore", 8),
               thigh_r=(wave(u, 5, 0, -8), 0, 4), shin_r=(wave(u, 6, .1, -26), 0, 0), thigh_l=(wave(u, 5, .4, -2), 0, -4), shin_l=(wave(u, 6, .5, -34), 0, 0)))

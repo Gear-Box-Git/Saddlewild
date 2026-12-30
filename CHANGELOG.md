@@ -4,6 +4,8 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- Your hero's arms no longer turn backwards while swimming: each hand reaches ahead, pulls back under the water and returns over the top.
+
 ## 0.4.0 - 2026-12-30
 
 - Every download now has a `licences` folder with the full licence of each part that is not ours.

@@ -137,6 +137,8 @@ def check_clip(m, c):
             bad.append(f"{tag}: the blow should land on the ground, but its lowest point is {low:.1f} cubes up at {t}s")
     if c.stride and m.feet and c.name in ("walk", "trot", "run", "charge", "back", "climb"):
         bad += slips(m, c, tag)
+    if c.name in ("swim", "swim_fast", "dive"):
+        bad += backstrokes(m, c, tag)
     if m.rig.startswith("enemy.") and c.active is not None and c.active < .35:
         bad.append(f"{tag}: wind-up {c.active}s is under the 0.35s players need")
     return bad
@@ -152,6 +154,19 @@ def slips(m, c, tag):
             if p[1] < .12 and q[1] < .12:
                 worst = max(worst, abs((q[2] - p[2]) / (c.length / n) / speed - 1))
     return [f"{tag}: planted foot slips {worst:.0%}"] if worst > .3 else []
+
+
+def backstrokes(m, c, tag):
+    """A hand or front flipper pushes back while it is low and returns while it is high. The other way round, the swim plays in reverse."""
+    bad, n = [], 64
+    for b in ("hand_r", "hand_l", "fpaw_r", "fpaw_l"):
+        if b not in m.index:
+            continue
+        x, y, z = m.bones[m.index[b]]["pivot"]
+        pts = [m.place(m.world(c.sample(c.length * i / n)), b, (x, y - 1, z)) for i in range(n + 1)]
+        if sum(p[2] * q[1] - q[2] * p[1] for p, q in zip(pts, pts[1:])) < 0:
+            bad.append(f"{tag}: {b} strokes backwards")
+    return bad
 
 
 def close(a, b):
