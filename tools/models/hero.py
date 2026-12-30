@@ -354,8 +354,14 @@ def clips(m):
     fight(m, add, P)
     for c in out:
         if c.name in ("dodge", "backspring", "knocked", "get_up", "defeated"):
-            m.keep_above_ground(c, rolling=c.name == "dodge")
+            m.keep_above_ground(c, rolling=c.name == "dodge", lying=1.0 if c.name == "defeated" else None)
         m.land_blow(c, HEAVY.get(c.name, ()), STRIKES, ["arm_r"])
+    # Without a direction the hero dodges backwards, still facing the enemy: the same roll, the other way round.
+    roll = next(c for c in out if c.name == "dodge")
+    back = add("dodge_back", roll.length, mask="full").event(0, "dodge")
+    for t, e, p in reversed(roll.keys):
+        x, y, z = p["body"]
+        back.keys.append((round(roll.length - t, 4), e, dict(p, body=(x + 360, y, z))))
     return out
 
 

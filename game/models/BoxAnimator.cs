@@ -76,7 +76,7 @@ public sealed class BoxAnimator
     /// turnRate is yaw in radians a second, which the tail trails.</summary>
     public void SetLean(float roll, float pitch = 0, float turnRate = 0) => (_roll, _pitch, _turn) = (roll, pitch, turnRate);
 
-    /// <summary>Call every frame or on change. Clips with a stride are paced so planted feet hold still at this speed.</summary>
+    /// <summary>Call every frame or on change. Clips with a stride are paced so planted feet hold still at this speed. A speed below zero plays the steps backwards.</summary>
     public void SetLocomotion(string clip, float speed = 0, float fade = .12f)
     {
         var c = _data.Clips[clip];
@@ -167,7 +167,7 @@ public sealed class BoxAnimator
     /// <summary>Poses the current action at a fraction of its length and holds it there.</summary>
     public void SeekAction(float fraction) { _actTime = fraction * _action.Length * .9999f; _actWeight = _actFade = 1; _blinkIn = 9; Advance(0); }
 
-    float LowerTarget(AnimData.Clip c) => Mounted || c.Mask == Mask.Upper || (c.Mask == Mask.Auto && _moveSpeed > .4f) ? 0 : 1;
+    float LowerTarget(AnimData.Clip c) => Mounted || c.Mask == Mask.Upper || (c.Mask == Mask.Auto && MathF.Abs(_moveSpeed) > .4f) ? 0 : 1;
 
     /// <summary>Clip seconds per real second in the current phase.</summary>
     float ActionRate()

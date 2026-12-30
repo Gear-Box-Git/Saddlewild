@@ -63,12 +63,22 @@ def clips(m):
         look = 26 * max(0, 1 - abs(u - .35) / .12) - 26 * max(0, 1 - abs(u - .75) / .12)
         c.key(round(u * 2, 4), "l", P(chest=(6 + wave(u, 1.4, 0, 0, 2), 0, 0), head=(-4, look, look * .2), jaw=(wave(u, 3, 0, -3, 6), 0, 0), bell=(wave(u, 6, 0, 0, 2), 0, wave(u, 6)), tail1=(0, wave(u, 8), 0), tail2=(4 + 10 * max(0, wave(u, 1, 0, 0, 2)), wave(u, 10, -.1), 0)))
 
+    def pose_of(p):
+        return {k[:-2] + ".p" if k.endswith("_p") else k: v for k, v in p.items()}
+
     def hump(name, length, stride, amp):
         c = add(name, length, loop=True, stride=stride)
         for i in range(17):
             u = i / 16
-            c.key(round(u * length, 4), "l", P(body_p=(0, max(0, wave(u, 2.2 * amp)), 0), body=(wave(u, 9 * amp, .1), 0, 0), chest=(wave(u, 12 * amp, .4, 6), 0, 0), head=(wave(u, 10 * amp, .85, -4), 0, 0), jaw=(-4, 0, 0), bell=(wave(u, 24 * amp, .2), 0, 0),
-                  tail1=(wave(u, 16 * amp, .6), 0, 0), tail2=(wave(u, 20 * amp, .5, 4), 0, 0), **fins(wave(u, 34 * amp, .3), wave(u, 14 * amp), 0)))
+            pose = P(body_p=(0, max(0, wave(u, 2.2 * amp)), 0), body=(wave(u, 9 * amp, .1), 0, 0), chest=(wave(u, 12 * amp, .4, 6), 0, 0), head=(wave(u, 10 * amp, .85, -4), 0, 0), jaw=(-4, 0, 0), bell=(wave(u, 24 * amp, .2), 0, 0),
+                  tail1=(wave(u, 16 * amp, .6), 0, 0), tail2=(wave(u, 20 * amp, .5, 4), 0, 0), **fins(wave(u, 34 * amp, .3), wave(u, 14 * amp, .3)))
+            # the flippers stay on the ground while they push back and the body is up, and lift to reach ahead
+            want = max(0, -wave(u, 2.4 * amp, .05))
+            for _ in range(12):
+                x, y, z = pose["fin_r"]
+                z = max(-48, min(40, z + 7 * (want - m.place(m.world(pose_of(pose)), "fin_r", (12.5, 0, -3))[1])))
+                pose |= dict(fin_r=(x, y, z), fin_l=(x, -y, -z))
+            c.key(round(u * length, 4), "l", pose)
         c.event(0, "step", "body")
     hump("walk", .56, .6, .6)
     hump("run", .4, 1.7, 1)

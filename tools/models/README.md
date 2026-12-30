@@ -49,7 +49,7 @@ A new script is picked up by itself. End it with `MODELS = [(model, clips)]`, wi
 - `settle` moves such parts a hair apart where two faces would lie in one plane.
 
 ## What the checks catch
-Stale files, faces that would flicker, loops that jump, planted feet that slip or float, swimming strokes that run backwards, feet under the ground, overhead blows that miss the ground, enemy wind-ups too short to read, and weapon boxes off the grid.
+Stale files, faces that would flicker, loops that jump, planted feet that slip or float, strokes and steps that run backwards, beaten bodies that hang in the air, feet under the ground, overhead blows that miss the ground, enemy wind-ups too short to read, and weapon boxes off the grid.
 
 ## In the game
 ```csharp

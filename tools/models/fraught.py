@@ -147,7 +147,7 @@ class Moves:
         for c in self.out:
             c.raise_tail()
             if c.name == "defeated":
-                self.m.keep_above_ground(c)
+                self.m.keep_above_ground(c, lying=.78)
         return self.out
 
 

@@ -1,5 +1,7 @@
 """Crabs of the Belltide Sea. The wreck crab carries a slab of deck on its back and runs sideways; the hull crab has grown into a whole
 rowing boat and is as big as a cart. They share one skeleton and all of their moves."""
+import math
+
 from boxkit import Clip, Model, wave
 
 RIG = "enemy.wreck_crab"
@@ -100,15 +102,16 @@ def clips(m):
         lu, lo = left or (up, out_)
         return dict(arm_r=(up, -out_, 0), arm_l=(lu, lo, 0), claw_r=(0, 14, 0), claw_l=(0, -14, 0), pinch_r=(open_, 0, 0), pinch_l=(open_, 0, 0))
 
-    def legs(u, step, lift, spread=0):
-        """Two sets of three, half a turn apart. Shins stay near upright."""
+    def legs(u, step, lift, spread=0, turn=0):
+        """Two sets of three, half a turn apart. Shins stay near upright. With the body turned side on, the feet reach across it instead of along it."""
+        along, across = math.cos(math.radians(turn)), math.sin(math.radians(turn))
         p = {}
         for s, x in ("r", 1), ("l", -1):
             for n, _ in LEGS:
                 ph = u + (.5 if (n + (s == "l")) % 2 else 0)
                 up = max(0, wave(ph, lift, .25))
-                p[f"leg{n}_{s}"] = (0, wave(ph, step) * x, (up - spread) * x)
-                p[f"shin{n}_{s}"] = (0, 0, (-up * .7 + spread + wave(ph, step * .3, .5)) * x)
+                p[f"leg{n}_{s}"] = (0, wave(ph, step) * x * along, (up - spread) * x)
+                p[f"shin{n}_{s}"] = (0, 0, (-up * .7 + spread + wave(ph, step * .3, .5) * along) * x + wave(ph, step * 1.5) * across)
         return p
     calm = dict(body=(0, 0, 0), body_p=(0, 0, 0), jaw=(0, 0, 0), eye_r=(0, 0, 0), eye_l=(0, 0, 0), **arms(4, 6), **legs(0, 0, 0))
     P = lambda **k: dict(calm, **k)
@@ -123,7 +126,7 @@ def clips(m):
         c = add(name, length, loop=True, stride=stride)
         for i in range(17):
             u = i / 16
-            c.key(round(u * length, 4), "l", P(body=(0, turn, wave(u, 4, 0, lean, 2)), body_p=(0, wave(u, .5, .1, .3, 2), 0), eye_r=(-lean, -turn * .7, wave(u, 8, 0, 0, 2)), eye_l=(-lean, -turn * .7, wave(u, 8, .1, 0, 2)), **arms(up + wave(u, 5, 0, 0, 2), 10, 14), **legs(u, step, lift)))
+            c.key(round(u * length, 4), "l", P(body=(0, turn, wave(u, 4, 0, lean, 2)), body_p=(0, wave(u, .5, .1, .3, 2), 0), eye_r=(-lean, -turn * .7, wave(u, 8, 0, 0, 2)), eye_l=(-lean, -turn * .7, wave(u, 8, .1, 0, 2)), **arms(up + wave(u, 5, 0, 0, 2), 10, 14), **legs(u, step, lift, turn=turn)))
     scuttle("walk", .36, .5, 0, 16, 16, 6)
     scuttle("run", .26, 1.3, 58, 24, 26, 14)
     scuttle("charge", .18, 2.2, 88, 30, 30, 30, 9)
@@ -160,7 +163,7 @@ def clips(m):
     fold = {f"{b}{n}_{s}": (0, 0, z * x) for s, x in (("r", 1), ("l", -1)) for n, _ in LEGS for b, z in (("leg", 50), ("shin", -120))}
     c = add("defeated", 1.1).key(0, _pose=P(body=(16, 0, 0))).key(.3, "o", body=(0, 0, 90), body_p=(0, 13, 0), **arms(40, 50, 40)).key(.55, "i", body=(0, 0, 180), body_p=(0, 14, 0)).key(.7, "o", body=(0, 0, 176), body_p=(0, 15, 0), **arms(20, 60, 20))
     c.key(1.1, "s", dict(fold, body=(0, 0, 180), body_p=(0, 14, 0), arm_r=(10, 30, 0), arm_l=(10, -30, 0))).event(.55, "thud")
-    m.keep_above_ground(c)
+    m.keep_above_ground(c, lying=.55)
     return out
 
 

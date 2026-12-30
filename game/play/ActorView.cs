@@ -87,6 +87,9 @@ public sealed partial class ActorView : Node3D
     /// <summary>Drawn larger than it was modelled, to look like an animal that carries people. Riders keep their own size, and the rules do not know.</summary>
     float Big => Actor is Mount { Kind.Kind: var k } ? k switch { MountKind.Pondback => 1.42f, MountKind.Hushwing => 1.3f, _ => 1 } : 1;
 
+    /// <summary>Speed over the ground for the clips. A larger body takes longer strides, so it needs fewer of them.</summary>
+    float Pace => SpeedNow / Big;
+
     TackLook? _tack;
     public void Draw(float alpha, float delta)
     {
@@ -129,13 +132,14 @@ public sealed partial class ActorView : Node3D
         Anim.SetAim(0, 0);
         if (!h.Alive) { Glider(false); if (Anim.Locomotion != "defeated") { Anim.StopAction(); Anim.SetLocomotion("defeated"); } return; }
         Glider(h.Gliding); bool busy = h.Climbing || h.Gliding; if (busy != _handsFull) { _handsFull = busy; for (int i = 0; i < _held.Count; i++) _held[i].Visible = !busy || h.Class == HeroClass.Warden && i == _held.Count - 1; }      // both hands are needed; the shield hangs on the arm
-        if (h.Climbing) { Anim.SetLocomotion("climb", MathF.Max(.01f, h.Velocity.Length())); return; }
+        if (h.Climbing) { float pace = MathF.Max(.01f, h.Velocity.Length()); Anim.SetLocomotion("climb", h.Velocity.Y < -.3f && -h.Velocity.Y >= SpeedNow ? -pace : pace); return; }
         if (h.Gliding) { Anim.SetLocomotion("glide"); return; }
-        if (h.InWater) Anim.SetLocomotion(SpeedNow > .5f ? "swim" : "tread", SpeedNow);
+        float off = SpeedNow > .3f ? Mathf.Wrap(Angles.Of(h.Velocity) - h.Yaw, -Mathf.Pi, Mathf.Pi) : 0; bool faces = h.Action.Running || h.Bracing || h.StaggerLeft > 0 || Offering;       // looking at something, whichever way the feet go
+        if (h.InWater) Anim.SetLocomotion(SpeedNow > .5f && !(faces && MathF.Abs(off) > 1.2f) ? "swim" : "tread", SpeedNow);
         else if (!h.Grounded && (h.Velocity.Y > 1 || h.Velocity.Y < -3)) Anim.SetLocomotion(h.Velocity.Y > 1 ? "jump" : "fall");
-        else if (h.Action.Def is { Far: true } && SpeedNow > .6f)
+        else if (faces && SpeedNow > .6f)
         {   // shooting one way and walking another
-            float off = Mathf.Wrap(Angles.Of(h.Velocity) - h.Yaw, -Mathf.Pi, Mathf.Pi); Anim.SetLocomotion(MathF.Abs(off) < .8f ? SpeedNow > 3.2f ? "run" : "walk" : MathF.Abs(off) > 2.3f ? "back" : off > 0 ? "strafe_l" : "strafe_r", SpeedNow);
+            Anim.SetLocomotion(MathF.Abs(off) < .8f ? SpeedNow > 3.2f ? "run" : "walk" : MathF.Abs(off) > 2.3f ? "back" : off > 0 ? "strafe_l" : "strafe_r", SpeedNow);
         }
         else if (SpeedNow > 3.2f) Anim.SetLocomotion("run", SpeedNow); else if (SpeedNow > .3f) Anim.SetLocomotion("walk", SpeedNow); else Anim.SetLocomotion(Offering ? "offer" : "idle", 0, .16f);
     }
@@ -145,10 +149,11 @@ public sealed partial class ActorView : Node3D
         if (m.Kind.Swims && (m.InWater || m.Doing != MountDoing.None)) { DrawSwimmer(m, delta); return; }
         if (Stand(m, delta)) return;
         bool wings = m.Kind.Wingbeats > 0, aloft = wings && !m.Grounded && !m.InWater; if (aloft) _airFor += delta; else { if (_airFor > .5f && m.Grounded && Anim.Action is null) Anim.PlayAction("land"); _airFor = 0; }
-        if (aloft) Anim.SetLocomotion(m.Doing == MountDoing.Dropping && m.ChargeWindup <= 0 ? "dive" : "glide", 0, m.Doing == MountDoing.Dropping ? .08f : .2f); else if (wings && m.InWater) Anim.SetLocomotion("swim", SpeedNow);
+        if (aloft) Anim.SetLocomotion(m.Doing == MountDoing.Dropping && m.ChargeWindup <= 0 ? "dive" : "glide", 0, m.Doing == MountDoing.Dropping ? .08f : .2f); else if (wings && m.InWater) Anim.SetLocomotion("swim", Pace);
         else if (!m.Grounded && MathF.Abs(m.Velocity.Y) > 2) Anim.SetLocomotion(m.Velocity.Y > 0 ? "jump" : "fall");
-        else if (m.Charging) Anim.SetLocomotion("charge", SpeedNow, .05f);
-        else if (SpeedNow > 7) Anim.SetLocomotion("run", SpeedNow); else if (SpeedNow > 3.4f) Anim.SetLocomotion("trot", SpeedNow); else if (SpeedNow > .4f) Anim.SetLocomotion("walk", SpeedNow); else Anim.SetLocomotion(Resting(m), 0, .2f);
+        else if (m.Charging) Anim.SetLocomotion("charge", Pace, .05f);
+        else if (SpeedNow > .4f && System.Numerics.Vector3.Dot(m.Velocity, m.Forward) < -.5f * SpeedNow) Anim.SetLocomotion("walk", -Pace);        // thrown back off a wall
+        else if (SpeedNow > 7) Anim.SetLocomotion("run", Pace); else if (SpeedNow > 3.4f) Anim.SetLocomotion("trot", Pace); else if (SpeedNow > .4f) Anim.SetLocomotion("walk", Pace); else Anim.SetLocomotion(Resting(m), 0, .2f);
         var f = Angles.Forward(m.Yaw) * .9f; float ahead = _land.GroundAt(m.Feet.X + f.X, m.Feet.Z + f.Z), behind = _land.GroundAt(m.Feet.X - f.X, m.Feet.Z - f.Z);
         float slope = m.Grounded && !m.InWater ? Mathf.Clamp(MathF.Atan2(ahead - behind, 1.8f), -.5f, .5f) : Mathf.Clamp(m.Velocity.Y * .03f, -.3f, .3f);
         _pitch += (slope - _pitch) * (1 - MathF.Exp(-7 * delta));
@@ -216,12 +221,30 @@ public sealed partial class ActorView : Node3D
         }
         if (e.Tumbling && !e.Grounded) { _tumble += delta * 8; Pivot(e.Height); Anim.SetLocomotion("stagger"); return; }
         if (_tumble != 0) { _tumble = 0; Model.Transform = Transform3D.Identity; }
+        float step = Step(e, delta);
         if (e.StaggerLeft > .35f) Anim.SetLocomotion("stagger");
         else if (e.Attack is { Style: AttackStyle.Rush } r && e.AttackTime >= r.Windup && e.AttackTime < r.Windup + r.Active) Anim.SetLocomotion("charge", SpeedNow, .05f);
-        else if (SpeedNow > 3) Anim.SetLocomotion("run", SpeedNow); else if (SpeedNow > .25f) Anim.SetLocomotion("walk", SpeedNow); else Anim.SetLocomotion("idle", 0, .15f);
+        else if (SpeedNow > 3) Anim.SetLocomotion("run", step); else if (SpeedNow > .25f) Anim.SetLocomotion("walk", step); else Anim.SetLocomotion("idle", 0, .15f);
         if (e.Attack is { } a && e.AttackTime < a.Windup && e.AttackTime > a.Windup * .72f) Model.SetFlash(.35f * Brightness);          // the moment it commits
         else if (_flash <= 0) Model.SetFlash(0);
     }
+    /// <summary>A hero dodging without a direction goes backwards, still facing the enemy, and rolls that way too.</summary>
+    public void Dodge()
+    {   // only the host and the player themselves know the direction; for everyone else the movement shows it
+        var way = Actor is Hero h && h.DodgeDirection.LengthSquared() > .01f ? h.DodgeDirection : Actor.Velocity;
+        Anim.PlayAction(System.Numerics.Vector3.Dot(way, Actor.Forward) < -.1f ? "dodge_back" : "dodge");
+    }
+    /// <summary>Creatures circle and back away with their eyes on the hero. The legs turn to where the body is going, the chest and head stay on the target,
+    /// and going backwards plays the steps backwards.</summary>
+    /// <returns>Speed for the clip, below zero when it backs away.</returns>
+    float Step(Enemy e, float delta)
+    {
+        float off = SpeedNow > .25f && e.Attack is null && e.StaggerLeft <= .35f ? Mathf.Wrap(Angles.Of(e.Velocity) - e.Yaw, -Mathf.Pi, Mathf.Pi) : 0;
+        _backs = MathF.Abs(off) > (_backs ? 1.35f : 1.9f); if (_backs) off = Mathf.Wrap(off + Mathf.Pi, -Mathf.Pi, Mathf.Pi);
+        _twist += (Mathf.Clamp(off, -MostTwist, MostTwist) - _twist) * (1 - MathF.Exp(-9 * delta)); if (MathF.Abs(_twist) < .001f) _twist = 0;
+        Model.Rotation = new(0, _twist, 0); Anim.SetAim(-_twist, 0); return _backs ? -SpeedNow : SpeedNow;
+    }
+    const float MostTwist = 1.2f; float _twist; bool _backs;
     void Pivot(float height) { var c = new Vector3(0, height * .5f, 0); var b = Basis.FromEuler(new(_tumble, 0, 0)); Model.Transform = new(b, c - b * c); }
 
     public void Act(string action, float windup)
