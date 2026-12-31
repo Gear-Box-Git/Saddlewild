@@ -85,7 +85,7 @@ public sealed class SaveFormat<T> where T : class
 public static class SaveFormats
 {
     /// <summary>Add new steps at the end; never change one that has been released.</summary>
-    static readonly ISaveMigration[] CharacterSteps = [], WorldSteps = [];
+    static readonly ISaveMigration[] CharacterSteps = [new WeaponForPath()], WorldSteps = [];
     public static readonly SaveFormat<CharacterSave> Character = new("character", SaveVersions.Character, CharacterSteps, Tidy);
     public static readonly SaveFormat<WorldSave> World = new("world", SaveVersions.World, WorldSteps, Tidy);
 

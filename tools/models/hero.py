@@ -401,6 +401,25 @@ def fight(m, add, P):
           (.56, "o", P(4.5, -6, body_p=(0, -4.6, -1.7), hips=(-12, 0, 0), chest=(-46, 6, 0), head=(28, -4, 0), arm_r=(52, 8, 4), fore_r=(12, 0, 0), hand_r=(-44, 0, 0), arm_l=(20, 0, -34), fore_l=(30, 0, 0), hand_l=(0, 0, 0))),
           (.7, "s", P(4.5, -6, body_p=(0, -4.3, -1.6), hips=(-12, 0, 0), chest=(-42, 6, 0), head=(26, -4, 0), arm_r=(50, 8, 4), fore_r=(16, 0, 0), hand_r=(-44, 0, 0), arm_l=(20, 0, -34), fore_l=(30, 0, 0), hand_l=(0, 0, 0))),
           (1.0, "s", end), hit=.5)
+    # The sword is quicker and stays in front: a flat cut each way, then a thrust from behind the shield.
+    swing("sword_1", .6, .2, .3,
+          (0, "s", end),
+          (.2, "o", P(4, -2, body_p=(0, -1, .6), hips=(0, -20, 0), chest=(2, -34, 0), head=(2, 48, 0), arm_r=(98, -56, 0), fore_r=(58, 0, 0), hand_r=(10, 0, 0), **shield)),
+          (.26, "i", P(3.6, -4, body_p=(0, -1.4, -1), hips=(0, 10, 0), chest=(-10, 12, 0), head=(4, -18, 0), arm_r=(88, 0, 0), fore_r=(4, 0, 0), hand_r=(-70, 0, 0), arm_l=(6, 0, -30), fore_l=(60, 0, 0), hand_l=(0, 0, 0))),
+          (.31, "l", P(3.6, -4.2, body_p=(0, -1.5, -1), hips=(0, 18, 0), chest=(-12, 36, 0), head=(4, -46, 0), arm_r=(80, 50, 0), fore_r=(10, 0, 0), hand_r=(-80, 0, 0), arm_l=(-6, 0, -34), fore_l=(60, 0, 0), hand_l=(0, 0, 0))),
+          (.6, "s", end))
+    swing("sword_2", .58, .19, .29,
+          (0, "s", P(3.6, -4.2, body_p=(0, -1.4, -.8), hips=(0, 16, 0), chest=(-10, 34, 0), head=(4, -44, 0), arm_r=(80, 50, 0), fore_r=(24, 0, 0), hand_r=(-60, 0, 0), arm_l=(-6, 0, -34), fore_l=(60, 0, 0), hand_l=(0, 0, 0))),
+          (.19, "o", P(3, -3.6, body_p=(0, -1, -.2), hips=(0, 22, 0), chest=(0, 44, 0), head=(2, -52, 0), arm_r=(104, 70, 0), fore_r=(56, 0, 0), hand_r=(0, 0, 0), **shield)),
+          (.25, "i", P(-2, 3, body_p=(0, -.8, -1), hips=(0, -8, 0), chest=(-8, -8, 0), head=(4, 14, 0), arm_r=(94, -10, 0), fore_r=(4, 0, 0), hand_r=(-70, 0, 0), **shield)),
+          (.3, "l", P(-3, 3.4, body_p=(0, -1.2, -1), hips=(0, -20, 0), chest=(-6, -34, 0), head=(4, 48, 0), arm_r=(100, -60, 0), fore_r=(8, 0, 0), hand_r=(-76, 0, 0), **shield)),
+          (.58, "s", end))
+    swing("sword_3", .78, .32, .42,
+          (0, "s", end),
+          (.32, "o", P(4, -1.4, body_p=(0, -2.2, 1.6), hips=(0, -24, 0), chest=(-2, -40, 0), head=(4, 58, 0), arm_r=(20, -20, 10), fore_r=(96, 0, 0), hand_r=(-110, 0, 0), arm_l=(74, 0, -6), fore_l=(30, 0, 50), hand_l=(0, 0, 0))),
+          (.38, "i", P(4.5, -6, body_p=(0, -3, -2), hips=(-6, 20, 0), chest=(-24, 34, 0), head=(16, -46, 0), arm_r=(98, 20, 0), fore_r=(2, 0, 0), hand_r=(-88, 0, 0), arm_l=(-20, 0, -40), fore_l=(50, 0, 0), hand_l=(0, 0, 0))),
+          (.5, "o", P(4.5, -6, body_p=(0, -3.1, -2.1), hips=(-6, 22, 0), chest=(-26, 36, 0), head=(17, -48, 0), arm_r=(97, 22, 0), fore_r=(4, 0, 0), hand_r=(-88, 0, 0), arm_l=(-20, 0, -40), fore_l=(50, 0, 0), hand_l=(0, 0, 0))),
+          (.78, "s", end))
     brace = dict(body_p=(0, -2.4, .6), hips=(-4, -14, 0), chest=(-12, -10, 0), head=(12, 24, 0), arm_l=(72, -4, -4), fore_l=(14, 0, 76), hand_l=(0, 0, 0), arm_r=(-24, 0, 26), fore_r=(76, 0, 0), hand_r=(0, 0, 0))
     c = add("brace", 1.2, loop=True)
     for i in range(7):
@@ -451,6 +470,20 @@ def fight(m, add, P):
     for i in range(9):
         u = i / 8
         c.key(round(u * 1.6, 4), "l", P(3.4, -3.4, **dict(full, body_p=(0, wave(u, .1, 0, -.8), 0), chest=(3 + wave(u, .5), -44, 0))))
+    # The crossbow is held out in the right hand and kicks. The left hand works the string between shots.
+    def bolt(name, length, active, recover, turn, both_hands, kick, low):
+        aim = dict(hips=(0, turn * .4, 0), chest=(-2, turn, 0), head=(0, -turn * 1.4, 0), arm_r=(92, -turn * 1.4, 0), fore_r=(0, 0, 0), hand_r=(0, 0, 0))
+        away = dict(arm_l=(70, 40, 0), fore_l=(50, 0, 0), hand_l=(0, 0, 0)) if both_hands else dict(arm_l=(-16, 0, -26), fore_l=(70, 0, 0), hand_l=(0, 0, 0))
+        jolt = dict(aim, chest=(8 * kick, turn, 0), arm_r=(92 + 20 * kick, -turn * 1.4, 0), fore_r=(26 * kick, 0, 0))
+        stand = lambda p, z=0: P(3, -3, body_p=(0, -low, z), **p, **away)
+        c = add(name, length, active=active, recover=recover)
+        c.key(0, "s", end).key(active * .7, "o", stand(aim)).key(active, "s", stand(aim)).key(active + .05, "o", stand(jolt, .8 * kick)).key(recover + .05, "s", stand(aim))
+        load = dict(aim, arm_r=(58, -10, 0), fore_r=(66, 0, 0), arm_l=(62, 34, 0), fore_l=(74, 0, 0), hand_l=(0, 0, 0), head=(-14, 6, 0), chest=(-4, 0, 0))
+        c.key(recover + (length - recover) * .5, "s", P(2, -2, body_p=(0, -.8, 0), **load)).key(length, "s", end)
+        c.event(active, "loose").event(active, "hit")
+    bolt("crossbow_1", .56, .2, .27, 14, False, .7, .8)
+    bolt("crossbow_2", .56, .2, .27, -10, False, .7, 1.4)
+    bolt("crossbow_3", .8, .32, .42, 4, True, 1.3, 2.6)
     c = add("hawkeye", .8, active=.4, recover=.5).key(0, _pose=end).key(.3, "o", P(1.5, -1.5, chest=(4, 0, 0), head=(-4, 0, 0), arm_r=(66, 30, 4), fore_r=(104, 0, -14), **SHUT)).key(.42, "e", P(1.5, -1.5, chest=(-6, 0, 0), head=(4, 0, 0), arm_r=(80, -20, 10), fore_r=(60, 0, 0), **OPEN)).key(.8, "s", end).event(.4, "shout").event(.4, "hit")
     c = add("backspring", .6, mask="full", active=.12, recover=.44).key(0, _pose=P(0, 0, body=(0, 0, 0), body_p=(0, -3, 0), chest=(-20, 0, 0), head=(12, 0, 0), **GUARD))
     c.key(.12, "o", dict(body=(40, 0, 0), body_p=(0, 5, 0), chest=(22, 0, 0), head=(-10, 0, 0), **both("arm", 170, 0, 20), **both("thigh", 20, 0, 4), **both("shin", -30)))
@@ -477,6 +510,25 @@ def fight(m, add, P):
           (.46, "i", P(4, -5, body_p=(0, -2, -1.2), hips=(0, 16, 0), chest=(-16, 40, 0), head=(6, -50, 0), arm_r=(82, 20, 0), fore_r=(4, 0, 0), hand_r=(-78, 0, 0), arm_l=(-20, 0, -50), fore_l=(30, 0, 0), hand_l=(0, 0, 0))),
           (.58, "o", P(4, -5, body_p=(0, -2, -1.2), hips=(0, 18, 0), chest=(-16, 44, 0), head=(6, -54, 0), arm_r=(80, 24, 0))),
           (.8, "s", end), hit=.46, ev="cast")
+    # The storm lantern is slung, not pointed: under, across, and up over the head.
+    swing("lantern_1", .56, .22, .3,
+          (0, "s", end),
+          (.18, "o", P(3.5, -2, body_p=(0, -1.6, .8), hips=(0, -16, 0), chest=(-6, -28, 0), head=(4, 40, 0), arm_r=(-46, -6, 16), fore_r=(20, 0, 0), hand_r=(-20, 0, 0), arm_l=(60, 10, 0), fore_l=(40, 0, 0), hand_l=(0, 0, 0))),
+          (.27, "i", P(3.5, -4.5, body_p=(0, -.8, -1), hips=(0, 10, 0), chest=(4, 22, 0), head=(4, -30, 0), arm_r=(108, 0, 0), fore_r=(16, 0, 0), hand_r=(-30, 0, 0), arm_l=(-30, 0, -36), fore_l=(40, 0, 0), hand_l=(0, 0, 0))),
+          (.37, "o", P(3.5, -4.5, body_p=(0, -.6, -1), hips=(0, 12, 0), chest=(8, 24, 0), head=(4, -32, 0), arm_r=(128, 0, 0), fore_r=(20, 0, 0), hand_r=(-20, 0, 0), arm_l=(-30, 0, -36), fore_l=(40, 0, 0), hand_l=(0, 0, 0))),
+          (.56, "s", end), hit=.27, ev="cast")
+    swing("lantern_2", .56, .22, .3,
+          (0, "s", end),
+          (.18, "o", P(3, -3.4, body_p=(0, -1, .2), hips=(0, 20, 0), chest=(0, 42, 0), head=(2, -52, 0), arm_r=(84, 70, 0), fore_r=(60, 0, 0), hand_r=(0, 0, 0), arm_l=(-10, 0, -20), fore_l=(60, 0, 0), hand_l=(0, 0, 0))),
+          (.27, "i", P(3, -3.6, body_p=(0, -1, -1), hips=(0, -10, 0), chest=(-6, -14, 0), head=(4, 22, 0), arm_r=(92, -14, 0), fore_r=(10, 0, 0), hand_r=(-30, 0, 0), arm_l=(20, 0, -40), fore_l=(50, 0, 0), hand_l=(0, 0, 0))),
+          (.37, "o", P(3, -3.6, body_p=(0, -1, -1), hips=(0, -18, 0), chest=(-6, -32, 0), head=(4, 46, 0), arm_r=(90, -50, 0), fore_r=(14, 0, 0), hand_r=(-30, 0, 0), arm_l=(20, 0, -40), fore_l=(50, 0, 0), hand_l=(0, 0, 0))),
+          (.56, "s", end), hit=.27, ev="cast")
+    swing("lantern_3", .82, .36, .48,
+          (0, "s", end),
+          (.32, "o", P(2, -2, body_p=(0, .6, .8), hips=(0, -10, 0), chest=(20, -16, 0), head=(4, 24, 0), arm_r=(186, 0, 12), fore_r=(30, 0, 0), hand_r=(10, 0, 0), arm_l=(120, 0, -30), fore_l=(30, 0, 0), hand_l=(0, 0, 0))),
+          (.44, "i", P(4, -5, body_p=(0, -2.2, -1.4), hips=(-4, 12, 0), chest=(-26, 20, 0), head=(16, -28, 0), arm_r=(94, 4, 0), fore_r=(6, 0, 0), hand_r=(-30, 0, 0), arm_l=(-20, 0, -50), fore_l=(30, 0, 0), hand_l=(0, 0, 0))),
+          (.56, "o", P(4, -5, body_p=(0, -2.4, -1.4), hips=(-4, 14, 0), chest=(-28, 22, 0), head=(17, -30, 0), arm_r=(84, 6, 0), fore_r=(8, 0, 0), hand_r=(-34, 0, 0), arm_l=(-20, 0, -50), fore_l=(30, 0, 0), hand_l=(0, 0, 0))),
+          (.82, "s", end), hit=.44, ev="cast")
     swing("downburst", 1.1, .56, .68,
           (0, "s", end),
           (.3, "o", P(2, -2, body_p=(0, .4, 0), hips=(0, 0, 0), chest=(18, 0, 0), head=(14, 0, 0), arm_r=(176, 0, 10), fore_r=(10, 0, 0), hand_r=(-88, 0, 0), arm_l=(168, 0, -24), fore_l=(20, 0, 0), hand_l=(0, 0, 0))),
@@ -512,6 +564,26 @@ def fight(m, add, P):
     cross = dict(hips=(0, 0, 0), chest=(10, 0, 0), head=(-2, 0, 0), **both("arm", 130, -34), **both("fore", 60), **both("hand", 0))
     out_ = dict(hips=(0, 0, 0), chest=(-26, 0, 0), head=(16, 0, 0), **both("arm", 52, 34), **both("fore", 6), **both("hand", -60))
     cut("blades_3", .6, .24, .34, cross, out_)
+    # The sickle takes the whole body round with it: a wide reap, back again from below, and a hook brought down from overhead.
+    free = dict(arm_l=(-20, 0, -44), fore_l=(50, 0, 0), hand_l=(0, 0, 0))
+    swing("sickle_1", .64, .24, .35,
+          (0, "s", end),
+          (.24, "o", P(4, -2, body_p=(0, -2, .8), hips=(0, -30, 0), chest=(-8, -54, 0), head=(6, 72, 0), arm_r=(80, -84, 0), fore_r=(30, 0, 0), hand_r=(-30, 0, 0), arm_l=(60, 20, 0), fore_l=(70, 0, 0), hand_l=(0, 0, 0))),
+          (.3, "i", P(3, -4.4, body_p=(0, -2.4, -1), hips=(0, 10, 0), chest=(-16, 10, 0), head=(8, -16, 0), arm_r=(78, -4, 0), fore_r=(4, 0, 0), hand_r=(-60, 0, 0), **free)),
+          (.36, "l", P(3, -4.6, body_p=(0, -2.5, -1), hips=(0, 28, 0), chest=(-18, 54, 0), head=(8, -64, 0), arm_r=(70, 60, 0), fore_r=(16, 0, 0), hand_r=(-70, 0, 0), **free)),
+          (.64, "s", end))
+    swing("sickle_2", .62, .22, .33,
+          (0, "s", P(3, -4.6, body_p=(0, -2.3, -.8), hips=(0, 26, 0), chest=(-18, 50, 0), head=(8, -60, 0), arm_r=(66, 58, 0), fore_r=(20, 0, 0), hand_r=(-66, 0, 0), **free)),
+          (.22, "o", P(3, -4, body_p=(0, -3.4, 0), hips=(0, 30, 0), chest=(-26, 56, 0), head=(14, -62, 0), arm_r=(34, 60, 0), fore_r=(30, 0, 0), hand_r=(-40, 0, 0), **free)),
+          (.28, "i", P(3, -4, body_p=(0, -1.6, -1), hips=(0, -8, 0), chest=(-4, -8, 0), head=(4, 14, 0), arm_r=(96, -10, 0), fore_r=(4, 0, 0), hand_r=(-50, 0, 0), **free)),
+          (.34, "l", P(3, -3.8, body_p=(0, -1.2, -.8), hips=(0, -26, 0), chest=(8, -44, 0), head=(0, 62, 0), arm_r=(134, -60, 0), fore_r=(10, 0, 0), hand_r=(-40, 0, 0), **free)),
+          (.62, "s", end))
+    swing("sickle_3", .86, .36, .48,
+          (0, "s", end),
+          (.36, "o", P(3, -2, body_p=(0, .6, 1), hips=(0, -14, 0), chest=(22, -26, 0), head=(-4, 36, 0), arm_r=(190, -10, 10), fore_r=(50, 0, 0), hand_r=(0, 0, 0), arm_l=(90, 10, -10), fore_l=(30, 0, 0), hand_l=(0, 0, 0))),
+          (.43, "i", P(4.5, -5.6, body_p=(0, -3.6, -1.6), hips=(-8, 10, 0), chest=(-34, 16, 0), head=(22, -20, 0), arm_r=(70, 10, 0), fore_r=(6, 0, 0), hand_r=(-30, 0, 0), arm_l=(-40, 0, -40), fore_l=(30, 0, 0), hand_l=(0, 0, 0))),
+          (.56, "o", P(4.5, -5.6, body_p=(0, -3.8, -.8), hips=(-8, -4, 0), chest=(-32, -10, 0), head=(22, 10, 0), arm_r=(30, -10, 10), fore_r=(60, 0, 0), hand_r=(-20, 0, 0), arm_l=(-20, 0, -40), fore_l=(40, 0, 0), hand_l=(0, 0, 0))),
+          (.86, "s", end), hit=.43)
     low = dict(hips=(0, -20, 0), chest=(-30, -30, 0), head=(24, 44, 0), arm_r=(-50, -20, 20), fore_r=(60, 0, 0), hand_r=(0, 0, 0), arm_l=(-40, 0, -20), fore_l=(60, 0, 0), hand_l=(0, 0, 0))
     thru = dict(hips=(-10, 20, 0), chest=(-30, 30, 0), head=(30, -40, 0), arm_r=(96, 40, 0), fore_r=(0, 0, 0), hand_r=(-80, 0, 0), arm_l=(-60, 0, -40), fore_l=(20, 0, 0), hand_l=(-40, 0, 0))
     cut("slipcut", .6, .18, .32, low, thru)

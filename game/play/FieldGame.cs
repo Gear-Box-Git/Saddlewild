@@ -69,6 +69,7 @@ public sealed partial class FieldGame : Node3D
         AddChild(_sea = new() { World = _world.Context, Sky = _sky, Land = _terrain, Cubes = _cubes, Sound = _sound, Views = _views });
         AddChild(_classes = new() { World = _world, Cubes = _cubes, Sound = _sound, Camera = _camera, View = id => _views.GetValueOrDefault(id) });
         layer.AddChild(_bossBar = new() { TextScale = () => _hud.TextScale }); _ringArt = RingArt(); Campfires();
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--second") >= 0) { _hero.Level = 10; Sim.Balance.Lab.SpendPoints(_hero); Sim.Balance.Lab.Equip(_hero, new(_hero.Class, null, 10, Sim.Balance.Kitted.Plain, Path: _hero.Class is Sim.Combat.HeroClass.Warden or Sim.Combat.HeroClass.Slipknife ? 0 : 1)); }        // to look at the other weapon of a class
         Sync(); _camera.Yaw = 0; _camera.Trail = _trail; Tour(); if (_bot is null) Input.MouseMode = Input.MouseModeEnum.Captured;
         if (Online.Notice is { } n) { _hud.Banner(n, ""); Online.Notice = null; }
     }
@@ -278,7 +279,7 @@ public sealed partial class FieldGame : Node3D
                 break;
             case XpGained x when Mine(x.Hero): _hud.Pop(Conv.View(x.At) + Vector3.Up * 1.1f, $"+{x.Amount} XP", "", new("ffce4a"), 34); _sound.Play("ui.xp"); break;
             case LootGained l when Mine(l.Hero): Loot(l); break;
-            case LevelledUp l: if (Mine(l.Hero)) { _hud.Banner($"Level {l.Level}", l.Level == HeroSystem.GliderLevel ? "You can glide now. Jump again when high in the air" : l.Level == 10 ? "Choose your path in the skills menu" : "Stronger, tougher, fully healed"); _sound.Play("ui.level_up"); } _cubes.Ring(_views[l.Hero].Feet, 3, 40, Golden, .9f); _cubes.Sparkle(_views[l.Hero].Feet, 40, Golden); break;
+            case LevelledUp l: if (Mine(l.Hero)) { _hud.Banner($"Level {l.Level}", l.Level == HeroSystem.GliderLevel ? "You can glide now. Jump again when high in the air" : l.Level == 10 ? $"Your {Words.Of(_world.Context.Content, _hero.Weapon.NameKey).ToLowerInvariant()} makes you a {Words.Of(_world.Context.Content, _world.Context.Content.Get<Saddlewild.Sim.Progression.SkillNodeDef>(_hero.Weapon.Path).NameKey)}" : "Stronger, tougher, fully healed"); _sound.Play("ui.level_up"); } _cubes.Ring(_views[l.Hero].Feet, 3, 40, Golden, .9f); _cubes.Sparkle(_views[l.Hero].Feet, 40, Golden); break;
             case Jumped j when _views.TryGetValue(j.Actor, out var v): _sound.PlayAt("player.jump", v.Feet, v.Actor is Mount ? .6f : 1); _cubes.Puff(v.Feet, Vector3.Zero, 6); break;
             case TookHold t when _views.TryGetValue(t.Hero, out var v): _sound.PlayAt("step.hero.stone", v.Feet, 1.3f); _cubes.Puff(v.Feet + Vector3.Up, Vector3.Zero, 5); break;
             case GliderOpened g when _views.TryGetValue(g.Hero, out var v): _sound.PlayAt("mount.leap_off", v.Feet, .7f); break;

@@ -207,7 +207,7 @@ def main():
             path.write_text(dump(data), newline="\n")
         if cs is None:
             bad += z_fights(m)
-            if m.grid and any(v != int(v) for b in m.boxes if m.bones[b[0]]["name"] == "grip" and m.id != "weapon.arrow" for v in b[1:7]):
+            if m.grid and any(v != int(v) for b in m.boxes if m.bones[b[0]]["name"] == "grip" and m.id not in ("weapon.arrow", "weapon.quarrel") for v in b[1:7]):
                 bad.append(f"{m.id}: weapon boxes must sit on whole cubes")
             used = {b[7] for b in m.boxes}
             bad += [f"{m.id}: colour {n} is never used" for n in m.palette if n not in used and n not in weapons.STEEL]

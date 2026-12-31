@@ -126,7 +126,7 @@ public sealed partial class Hud : Control
             Say(_bold, new(x, 100), Input.Label(b), 19, on ? White : new Color(White, .45f), HorizontalAlignment.Center, 94); x += 106;
         }
         int mounted = MountRules.MountedClassSkills(Hero.SaddleStrike); string now = Hero.Action.Def?.Id.Value ?? "";
-        Tile(Hero.Class switch { HeroClass.Fletcher => "bow", HeroClass.Stormhand => "staff", HeroClass.Slipknife => "blades", _ => "mace" }, Buttons.Attack, 0, 1, true, now.StartsWith("attack", StringComparison.Ordinal), 0);
+        Tile(Hero.Weapon.Moves, Buttons.Attack, 0, 1, true, now.StartsWith("attack", StringComparison.Ordinal), 0);
         for (int i = 0; i < 4; i++) if (!ride || i < mounted) Tile(Skills[i].Id.Value["skill.".Length..], i switch { 0 => Buttons.Skill1, 1 => ride ? Buttons.AltSkill : Buttons.Skill2, 2 => Buttons.Skill3, _ => Buttons.Skill4 }, Hero.Cooldowns[i], Skills[i].Cooldown, Hero.Level >= Skills[i].UnlockLevel, now == Skills[i].Id.Value, _ready[i] < 1 ? _ready[i] : 0);
         if (ride) { var m = Hero.Riding!; if (Hero.Seat == 0) Tile(m.Kind.SaddleSkill.Value["skill.".Length..], Buttons.Dodge, 0, 1, World.Kits.Of(m).Ready(m), m.Charging || m.Doing == MountDoing.Shelled, 0); Tile("leap", Buttons.Skill2, 0, 1, true, false, 0); }
         else Tile("dodge", Buttons.Dodge, 0, 1, Hero.DodgeWait <= 0, Hero.DodgeLeft > 0, 0);
@@ -178,7 +178,7 @@ public sealed partial class Hud : Control
     {
         if (Hero.Riding is not { } on || (Hero.Seat == 1 ? on.Rider ?? on.Owner : on.Passenger) is not { } friend) return;
         DrawSetTransform(new(size.X - 40 - 330 * k, 36), 0, Vector2.One * k); Panel(new(0, 0, 330, 106), Indigo); Panel(new(14, 14, 78, 78), Teal, null, 10);
-        Icon(friend.Class switch { HeroClass.Fletcher => "bow", HeroClass.Stormhand => "staff", HeroClass.Slipknife => "blades", _ => "mace" }, new(25, 25, 56, 56));
+        Icon(friend.Weapon.Moves, new(25, 25, 56, 56));
         Say(_bold, new(108, 40), friend.Name, 25, White, HorizontalAlignment.Left, 210); Say(_font, new(108, 65), $"{friend.Class}, level {friend.Level}", 19, White);
         Bar(new(108, 74, 200, 7), (float)friend.Health / Math.Max(1, friend.MaxHealth), Red); Say(_font, new(108, 99), Hero.Seat == 0 ? "Riding with you" : on.Rider is null ? "Their turtle carries you" : "You ride with them", 16, Gold);
     }

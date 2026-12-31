@@ -4,6 +4,10 @@ This project follows [semantic versioning](https://semver.org).
 
 ## Unreleased
 
+- The weapon in your hand now decides your subclass from level 10. Wardens: a sword makes a Bulwark, a mace a Rockbreaker. Fletchers: a bow makes a Longshot, a crossbow a Harrier. Stormhands: a staff makes a Thunderhead, a storm lantern a Rainkeeper. Slipknives: twin blades make a Dancer, a sickle a Shade. Change weapon to change subclass, anywhere; the bag, the smith and the skills menu say which is which.
+- Three new kinds of weapon, each with its own look and attacks: the crossbow, the storm lantern and the sickle. They are found and forged like the others, and can be used from level 1. The sword now has swings of its own, quicker and lighter than the mace's.
+- Characters from earlier versions keep their subclass. If you had chosen the one that belongs to your class's other weapon, you get that weapon in your hand, as good as the one you had and with its cubes moved over. Cubes that do not fit are back in your bag, and your old weapon is there too.
+
 ## 0.4.1 - 2026-12-30
 
 - Your hero's arms no longer turn backwards while swimming: each hand reaches ahead, pulls back under the water and returns over the top.

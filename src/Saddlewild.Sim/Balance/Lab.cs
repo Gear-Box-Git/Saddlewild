@@ -12,7 +12,7 @@ namespace Saddlewild.Sim.Balance;
 public enum Kitted : byte { Plain, Usual, Best }
 
 /// <param name="Mount">Null for someone who fights on foot.</param>
-/// <param name="Path">Which of the class's two specialisations to take from level 10: 0 or 1.</param>
+/// <param name="Path">Which of the class's two specialisations to fight as, 0 or 1. It decides the weapon at every level.</param>
 public sealed record Fighter(HeroClass Class, MountKind? Mount, int Level, Kitted Gear = Kitted.Usual, float Skill = 0.7f, int Path = 0, Difficulty Difficulty = Difficulty.Normal);
 
 /// <param name="Seconds">From the first blow or shot begun to the last creature falling.</param>
@@ -30,18 +30,25 @@ public static class Lab
     public static IReadOnlyList<MountKind?> Mounts { get; } = [null, .. Db.All<MountDef>().Select(m => (MountKind?)m.Kind).Order()];
 
     /// <summary>Spreads every point the hero has over whatever works, dearest first: class skills and Saddle Strike in turn, then the rest.</summary>
-    public static void SpendPoints(Hero h, int path = 0)
+    public static void SpendPoints(Hero h)
     {
         if (h.Skills is not { } book) return; bool any = true;
-        if (book.Nodes.Where(n => n.Column == SkillColumn.Path).ElementAtOrDefault(path) is { } way) book.Raise(way.Id, h.Level);
         while (any && book.Left(h.Level) > 0) { any = false; foreach (var n in book.Nodes) any |= book.Raise(n.Id, h.Level) is null; }
     }
 
     /// <summary>How many cubes someone who uses what they find has on their weapon.</summary>
     public static int UsualCubes(int level) => Math.Clamp((level - 1) * 4, 0, Formulas.MaxWeaponCubes);
 
+    /// <summary>Puts a plain weapon of the kind that brings this specialisation, 0 or 1, in the hero's hand.</summary>
+    public static void Arm(Hero h, int path)
+    {
+        if (h.Items is not { } bag || h.Skills is not { } book) return; var kind = book.WeaponFor(book.Nodes.Where(n => n.Column == SkillColumn.Path).ElementAt(path)); if (h.Weapon == kind) return;
+        var i = new ItemInstance(Guid.NewGuid(), Db.All<ItemDef>().First(d => d.Model == kind.Id.Value).Id, h.Level, Rarity.Common, 1, []); bag.Add(i); bag.Do(new Equip(i.Uid)); HeroStats.Refresh(h);
+    }
+
     public static void Equip(Hero h, Fighter f)
     {
+        Arm(h, f.Path);
         if (f.Gear == Kitted.Plain || h.Items is not { } bag) return;
         int n = f.Gear == Kitted.Best ? Formulas.MaxWeaponCubes : UsualCubes(f.Level);
         var best = f.Mount is null ? CubeMaterial.Copper : CubeMaterial.SaddleGold;
@@ -75,7 +82,7 @@ public static class Lab
 
     static (SimWorld, Hero) Place(Fighter f, float x, float z)
     {
-        var w = new SimWorld(FirstField.Seed, Db); var h = w.AddHero(f.Class, f.Level, w.OnGround(x, z)); h.Difficulty = f.Difficulty; SpendPoints(h, f.Path); Equip(h, f);
+        var w = new SimWorld(FirstField.Seed, Db); var h = w.AddHero(f.Class, f.Level, w.OnGround(x, z)); h.Difficulty = f.Difficulty; SpendPoints(h); Equip(h, f);
         if (f.Mount is { } kind) { var m = w.AddMount(Db.All<MountDef>().First(d => d.Kind == kind).Id.Value, h, w.OnGround(x + 2.6f, z), TuningOf(kind)); MountSystem.Climb(w.Context, m, h); }
         return (w, h);
     }

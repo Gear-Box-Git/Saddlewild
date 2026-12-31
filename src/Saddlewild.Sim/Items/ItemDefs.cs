@@ -37,9 +37,17 @@ public sealed record ItemDef(ContentId Id, string NameKey, ItemKind Kind, string
     public bool Suits(HeroClass c) => Classes is null || Classes.Contains(c);
 }
 
-/// <summary>Where weapon cubes may not go on a model, because a hand or a bowstring needs the space.</summary>
-/// <param name="KeepClear">Boxes as x, y, z, width, height, depth in the weapon's grid.</param>
-public sealed record WeaponFrameDef(ContentId Id, IReadOnlyList<int[]> KeepClear) : Content.IContentDef;
+/// <summary>One kind of weapon, by the id of its model: how it is held and swung, and which specialisation it brings. Every class has two kinds.</summary>
+/// <param name="KeepClear">Where weapon cubes may not go, because a hand or a bowstring needs the space: boxes as x, y, z, width, height, depth in the weapon's grid.</param>
+/// <param name="Moves">Its attacks are attack.(moves).1 to 3 and attack.(moves).mounted, and its picture on the screens has this name too.</param>
+/// <param name="Path">The specialisation its wielder has from level 10.</param>
+/// <param name="Hands">The sockets of the hero it is held in.</param>
+public sealed record WeaponFrameDef(ContentId Id, IReadOnlyList<int[]> KeepClear, HeroClass Class, string NameKey, string Moves, ContentId Path, IReadOnlyList<string> Hands) : Content.IContentDef
+{
+    /// <summary>The kind of this weapon, or of the class's first weapon where nothing is known of it.</summary>
+    public static WeaponFrameDef Of(Content.IContentDb content, ContentId? weapon, HeroClass c) =>
+        content.Get<WeaponFrameDef>(new(content.Get<ItemDef>(weapon is { } w && content.Has<ItemDef>(w) ? w : ItemIds.FirstWeapon[c]).Model!));
+}
 
 /// <summary>What a creature, box or quest gives each hero. Everyone rolls for themselves.</summary>
 /// <param name="GearChance">Chance of one piece of gear for the hero's own class.</param>

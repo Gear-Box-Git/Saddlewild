@@ -41,6 +41,9 @@ public sealed partial class ClassEffects : Node3D
             case "stone": Box(.34f, "b5603a", 0, Vector3.Zero, .5f); Box(.24f, "e3b780", 0, new(.09f, .1f, .04f), 1.1f); Box(.22f, "86422a", 0, new(-.1f, -.08f, .1f), .2f); break;
             case "bolt": Box(.26f, "e8f6ff", 2.2f, Vector3.Zero, .6f); Box(.16f, "8f9be8", 1.8f, new(0, 0, .26f), .2f); Box(.1f, "7fd4ff", 1.8f, new(0, 0, .46f), .9f); break;
             case "bolt.great": Box(.46f, "e8f6ff", 2.4f, Vector3.Zero, .6f); Box(.3f, "8f9be8", 2, new(.1f, .1f, .42f), .2f); Box(.2f, "7fd4ff", 2, new(-.1f, 0, .74f), .9f); break;
+            case "bolt.rain": Box(.28f, "dff6ff", 1.6f, Vector3.Zero, .6f); Box(.2f, "4fb4ff", 1.6f, new(0, 0, .2f), .3f); Box(.12f, "2f8fe0", 1.4f, new(0, 0, .38f), .8f); break;
+            case "bolt.rain.great": Box(.56f, "dff6ff", 1.6f, Vector3.Zero, .6f); Box(.42f, "4fb4ff", 1.6f, new(.12f, .1f, .34f), .3f); Box(.32f, "4fb4ff", 1.6f, new(-.14f, -.06f, .36f), 1.1f); Box(.2f, "2f8fe0", 1.4f, new(0, 0, .7f), .8f); break;
+            case "quarrel": { var q = BoxModel.Create("weapon.quarrel"); q.Scale = Vector3.One * 1.3f; n.AddChild(q); break; }
             case "burr": Box(.3f, "7a5a86", .3f, Vector3.Zero, .6f); Box(.24f, "e8b04a", .8f, Vector3.Zero, .1f); break;
             case "knife": { var k = BoxModel.Create("weapon.twinblade"); k.Rotation = new(-Mathf.Pi / 2, 0, 0); k.Scale = Vector3.One * .8f; n.AddChild(k); break; }
             default: { var a = BoxModel.Create("weapon.arrow"); a.Scale = Vector3.One * (kind == "arrow" ? 1.1f : 1.5f); n.AddChild(a); break; }
@@ -56,7 +59,7 @@ public sealed partial class ClassEffects : Node3D
         {
             if (!_shots.TryGetValue(p.Id, out var s)) continue; var at = Conv.View(p.Previous).Lerp(Conv.View(p.At), alpha); s.Node.Position = at; if (p.Kind == "stone") s.Node.Rotation = new(World.Context.Tick * .21f, World.Context.Tick * .13f, 0); if (p.Kind is "spit" or "stone") continue;
             var way = Conv.View(p.Velocity); if (way.LengthSquared() > 1 && MathF.Abs(way.Normalized().Y) < .99f) s.Node.LookAt(at + way); if (p.Kind.StartsWith("bolt", StringComparison.Ordinal)) s.Node.RotateObjectLocal(Vector3.Forward, World.Context.Tick * .3f + alpha * .3f);
-            if (_beat || p.Kind is "bolt.great" or "arrow.pin") Cubes.Trail(at, p.Kind switch { "bolt" or "bolt.great" => Spark, "arrow.pin" => Leaf, "arrow.heavy" => Gold, "knife" => Steel, _ => Gold }, p.Kind is "bolt.great" ? .2f : p.Kind == "arrow" ? .06f : .1f);
+            if (_beat || p.Kind is "bolt.great" or "arrow.pin") Cubes.Trail(at, p.Kind switch { "bolt" or "bolt.great" => Spark, "bolt.rain" or "bolt.rain.great" => Drops, "quarrel" => Steel, "arrow.pin" => Leaf, "arrow.heavy" => Gold, "knife" => Steel, _ => Gold }, p.Kind is "bolt.great" or "bolt.rain.great" ? .2f : p.Kind is "arrow" or "quarrel" ? .06f : .1f);
         }
         _pulse += delta; _beat = _pulse > .033f; if (_beat) _pulse = 0;
         for (int i = _stuck.Count - 1; i >= 0; i--) { var (n, left) = _stuck[i]; left -= delta; if (left <= 0) { n.QueueFree(); _stuck.RemoveAt(i); } else { if (left < .3f) n.Scale = Vector3.One * (left / .3f); _stuck[i] = (n, left); } }
@@ -90,7 +93,8 @@ public sealed partial class ClassEffects : Node3D
     /// <summary>The sound of an action starting, and anything that shows before it lands. Returns false for actions that are not a class's own.</summary>
     public bool Began(ActionStarted a, ActorView v)
     {
-        string id = a.Action.Value; string? swing = id.StartsWith("attack.bow", StringComparison.Ordinal) ? "swing.bow" : id.StartsWith("attack.staff", StringComparison.Ordinal) ? "swing.staff" : id.StartsWith("attack.blades", StringComparison.Ordinal) ? "swing.blades" : null;
+        string id = a.Action.Value; string? swing = id.StartsWith("attack.bow", StringComparison.Ordinal) ? "swing.bow" : id.StartsWith("attack.staff", StringComparison.Ordinal) || id.StartsWith("attack.lantern", StringComparison.Ordinal) ? "swing.staff" : id.StartsWith("attack.blades", StringComparison.Ordinal) || id.StartsWith("attack.sickle", StringComparison.Ordinal) ? "swing.blades" : null;
+        if (id.StartsWith("attack.crossbow", StringComparison.Ordinal)) return true;          // there is no string to draw: only the shot is heard
         if (swing is not null) { Sound.PlayAt(swing, v.Feet, 1, a.Windup); return true; }
         if (id is "skill.downburst" && v.Actor is Hero h)
         {
@@ -105,9 +109,9 @@ public sealed partial class ClassEffects : Node3D
         {
             case ShotLoosed s:
                 {
-                    var at = Conv.View(s.At); Sound.PlayAt(s.Kind switch { "bolt" or "bolt.great" => "shot.bolt", "knife" => "shot.knife", "arrow" => "shot.arrow", _ => "shot.heavy" }, at);
-                    if (s.Kind.StartsWith("bolt", StringComparison.Ordinal)) Cubes.Burst(at, Conv.View(s.Way) * 4, 6, 2.5f, .1f, Spark, 1.4f, .3f); else if (s.Kind is not ("arrow" or "knife")) Cubes.Burst(at, Conv.View(s.Way) * 5, 8, 2, .1f, Gold, .9f, .3f);
-                    if (mine) Camera.Kick(s.Kind is "arrow" or "bolt" ? .8f : 2.2f); break;
+                    var at = Conv.View(s.At); Sound.PlayAt(s.Kind switch { "bolt" or "bolt.great" or "bolt.rain" or "bolt.rain.great" => "shot.bolt", "knife" => "shot.knife", "arrow" or "quarrel" => "shot.arrow", _ => "shot.heavy" }, at);
+                    if (s.Kind.StartsWith("bolt", StringComparison.Ordinal)) Cubes.Burst(at, Conv.View(s.Way) * 4, 6, 2.5f, .1f, s.Kind.StartsWith("bolt.rain", StringComparison.Ordinal) ? Drops : Spark, 1.4f, .3f); else if (s.Kind is not ("arrow" or "quarrel" or "knife")) Cubes.Burst(at, Conv.View(s.Way) * 5, 8, 2, .1f, Gold, .9f, .3f);
+                    if (mine) Camera.Kick(s.Kind is "arrow" or "quarrel" or "bolt" or "bolt.rain" ? .8f : 2.2f); break;
                 }
             case ShotEnded s: Ended(s); break;
             case Arced a: { var from = Conv.View(a.A); var to = Conv.View(a.B); Cubes.Lightning(from, to, Spark, .15f); Cubes.Burst(to, Vector3.Zero, 10, 5, .13f, Spark, 1.6f, .35f); break; }
@@ -126,6 +130,8 @@ public sealed partial class ClassEffects : Node3D
         {
             case "bolt": Cubes.Burst(at, Vector3.Up, 9, 4, .13f, Spark, 1.5f, .35f); Sound.PlayAt("hit.bolt", at); return;
             case "bolt.great": Cubes.Burst(at, Vector3.Up * 2, 22, 7, .2f, Spark, 1.6f, .5f); Cubes.Ring(at, 2.4f, 18, Violet, 1.2f, .14f); Sound.PlayAt("hit.bolt", at, 1.4f); return;
+            case "bolt.rain": Cubes.Burst(at, Vector3.Up * 1.5f, 11, 3.5f, .12f, Drops, .9f, .45f); Sound.PlayAt("hit.bolt", at, .8f); return;
+            case "bolt.rain.great": Cubes.Burst(at, Vector3.Up * 3, 30, 6, .18f, Drops, 1, .6f); Cubes.Ring(at, 3.4f, 28, Drops, .8f, .14f); Sound.PlayAt("hit.bolt", at, 1.2f); return;
             case "arrow.pin" when flesh:
                 Cubes.Burst(at, Vector3.Up, 12, 4, .14f, Leaf, .6f, .5f); if (World.Context.Find(s.Struck) is { } foe) for (int i = 0; i < 4; i++) { float t = i * Mathf.Tau / 4 + .4f; Stick(Conv.View(foe.Feet) + new Vector3(MathF.Cos(t), .35f, MathF.Sin(t)) * (foe.HalfWidth + .25f), new(-MathF.Cos(t) * .5f, -1, -MathF.Sin(t) * .5f), 1.2f, 2.6f, "arrow.pin"); } return;
         }

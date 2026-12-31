@@ -49,7 +49,7 @@ Read this first when picking the work up. Keep it true: change it in the same pu
 - **Places:** each has buildings of its own in `Sim/World/<Region>Buildings.cs`. A new place gets a simple stand-in from `Structure` until someone builds it, and `CountTests` fails while any is left. `CountTests` also counts places, dungeons, creatures, bosses, quests and breeds against the brief. `data/world/<region>` holds the places, `data/text/en` their names. Folders ending in a language, such as `x.en.json`, are not built in: .NET takes them for translations.
 - **Buildings:** each region has a file, such as `Sim/World/FernreachBuildings.cs`. Build a place there and return true, or leave it to get what its kind always has.
 - **Creatures and bosses:** a row in `data/enemies`, a model and a voice. See [docs/creatures.md](docs/creatures.md).
-- **Classes:** numbers are in `data/actions/<class>.json`, what a skill does in `Sim/Combat/Classes/HeroSkills.cs`, how it looks in `game/play/ClassEffects.cs`. `Hero.HitPower` is where weapons come in. What a rank or a path adds is the `gain` of its node in `data/progression/skills.json`, read through `SkillBook.Gain`; its card is written from the same numbers.
+- **Classes:** numbers are in `data/actions/<class>.json`, what a skill does in `Sim/Combat/Classes/HeroSkills.cs`, how it looks in `game/play/ClassEffects.cs`. `Hero.HitPower` is where weapons come in. Each class has two kinds of weapon with their own attacks, and from level 10 the one in hand decides the path (`Hero.Path`, `data/items/weapon_frames.json`). What a rank or a path adds is the `gain` of its node in `data/progression/skills.json`, read through `SkillBook.Gain`; its card is written from the same numbers.
 - **Regions:** `ReachGenerator.RegionAt` says which region a point is in, for music, creatures and signs.
 - **Network:** draw from an `ISession` (`Sim/Net/Net.cs`). `NetHost` is solo and hosting, `NetClient` is a joined game; both expose a `SimWorld` to read from. Call the session's `Step`, and multiply delta by its `Rate`. See [docs/network.md](docs/network.md).
 - A new field on `Hero`, `Mount` or `Actor` must be sent to its owner in `ActorCodec`. A test fails until it is.
@@ -69,6 +69,8 @@ godot --headless --path game -- --screens test
 xvfb-run -a -s "-screen 0 1600x900x24" godot --path game --resolution 1600x900 -- --screens /tmp/pictures 1.4 Skills Bag
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --resolution 1280x720 -- --story --record /tmp/pictures 100 2100 400
 ```
+Add `--class Fletcher` to a recording to see another class, and `--second` to give the hero, at level 10, the other weapon of the class.
+
 Add `--sky 0.9 storm` to a recording, a view or play to hold one time of day (0 to 1, noon is 0.5) and one weather (`clear`, `cloudy`, `rain`, `storm`, `mist`, `snow`, `dust`). Add `--set text=1.4 marks=1 captions=1` to try options without touching your own. `Settings3` in a list of screens opens that page of the settings.
 
 With `--story`, add `--chapter 20` to begin at the twentieth main quest, by the campfire nearest to it.

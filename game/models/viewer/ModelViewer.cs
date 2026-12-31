@@ -129,6 +129,11 @@ public sealed partial class ModelViewer : Node3D
             if (c.Length > 2) Act(rider, c[2], at);
             return;
         }
+        if (parts[0].Split('+') is [var who, var arm])          // "slipknife+sickle" holds that weapon instead of the usual one
+        {
+            var kind = Enum.Parse<Saddlewild.Sim.Combat.HeroClass>(who, true); var def = System.Linq.Enumerable.First(Saddlewild.Sim.Content.ContentDb.Load().All<Saddlewild.Sim.Items.ItemDef>(), d => d.Model == "weapon." + arm);
+            var h = Ui.UiKit.Hero(kind, def); stand.AddChild(h); var c = clip.Split('+'); Show(h, c[0], at); if (c.Length > 1) Act(h, c[1], at); return;
+        }
         var m = what is "warden" or "fletcher" or "stormhand" or "slipknife" ? Hero(what) : Beast(what);
         stand.AddChild(m);
         var both = clip.Split('+');

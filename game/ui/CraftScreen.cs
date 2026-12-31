@@ -42,9 +42,9 @@ public sealed partial class CraftScreen : Screen
         Line(r.Count > 1 ? $"{r.Count} {Called(r.Makes)}" : Called(r.Makes), null, 32);
         if (d.Made)
         {
-            Line($"{Book.Text("rarity." + r.Rarity.ToString().ToLowerInvariant())}. Level {Book.Level} {Book.Text(d.Tack is { } worn ? "tack." + worn : "slot." + d.Slot).ToLowerInvariant()}", Play.ItemLooks.Of(r.Rarity)); float better = HeroStats.ArmourRarity(r.Rarity);
+            Line($"{Book.Text("rarity." + r.Rarity.ToString().ToLowerInvariant())}. Level {Book.Level} {Book.Text(d.Tack is { } worn ? "tack." + worn : d.Kind == ItemKind.Weapon ? WeaponWords.KindOf(d).NameKey : "slot." + d.Slot).ToLowerInvariant()}", Play.ItemLooks.Of(r.Rarity)); float better = HeroStats.ArmourRarity(r.Rarity);
             if (d.Tack is not null) { foreach (var (name, _, said) in TackWords.Of(Book, new(default, d.Id, Book.Level, r.Rarity, 1, []))) { var row = UiKit.Row(8); row.AddChild(UiKit.Say(name, 22).Wide()); row.AddChild(UiKit.Say(said, 22)); _page.AddChild(row); } Line(ItemFace.Tell(Book, d), UiKit.Soft, 20); }
-            if (d.Kind == ItemKind.Weapon) Line("Room for 32 cubes. You can move the cubes from another weapon to it.", null, 22, false); if (d.Armour > 0) Line($"Armour {d.Armour * better:0.#}"); if (d.Health > 0) Line($"Health {d.Health * better * 100:0.#}%");
+            if (d.Kind == ItemKind.Weapon) Line(WeaponWords.Makes(Book, d), UiKit.Teal); if (d.Kind == ItemKind.Weapon) Line("Room for 32 cubes. You can move the cubes from another weapon to it.", null, 22, false); if (d.Armour > 0) Line($"Armour {d.Armour * better:0.#}"); if (d.Health > 0) Line($"Health {d.Health * better * 100:0.#}%");
             foreach (var t in r.Gifts ?? []) { string key = "trait." + t.ToString().ToLowerInvariant(); Line($"{Book.Text(key)}. {Book.Text(key + ".about")}", UiKit.Teal); }
         }
         else { Line(ItemFace.Tell(Book, d), null, 22, false); if (d.Meal is { } m) Line($"Lasts {m.Minutes:0} minutes. A new meal takes the place of the last.", UiKit.Soft, 20); }

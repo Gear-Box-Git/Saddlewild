@@ -23,4 +23,4 @@ public sealed record WorldSave(int Version, Guid Id, string Name, uint Seed, dou
 
 /// <summary>One per version step, applied in order. Migrations are never edited after release.</summary>
 public interface ISaveMigration { int From { get; } System.Text.Json.Nodes.JsonObject Apply(System.Text.Json.Nodes.JsonObject save); }
-public static class SaveVersions { public const int Character = 1, World = 1; }
+public static class SaveVersions { public const int Character = 2, World = 1; }

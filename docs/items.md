@@ -16,6 +16,9 @@
 - **Use up:** `hero.Items.Take(id, count)` returns false and changes nothing if there are too few.
 - **Hit:** power comes from `hero.HitPower(source)`. After changing level or gear by hand, call `HeroStats.Refresh(hero)`.
 
+## Kinds of weapon
+`data/items/weapon_frames.json` has a row for each kind: the class that uses it, its attacks (`moves`, so `sword` uses `attack.sword.1` to `.3` and `.mounted`), the path it brings from level 10, and the space to keep clear for cubes. `Hero.Weapon` is the row of what a hero holds and `Hero.Path` the path that follows from it. Neither is saved or sent; both come from `Hero.Look` and the level. A new kind also needs a model, clips named after its moves, and items in `gear.json`.
+
 ## Cubes
 A cube must touch the weapon or another cube that holds on to it, at most 4 cells out, and never where a hand, a bowstring or an arrow needs room. The weapon's own cells are read from its model in `game/models`, so a changed model changes the rules with it. Space to keep clear is in `data/items/weapon_frames.json`.
 

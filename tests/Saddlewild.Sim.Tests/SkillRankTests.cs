@@ -1,5 +1,5 @@
 using System.Numerics;
-using Saddlewild.Sim.Actors; using Saddlewild.Sim.Combat; using Saddlewild.Sim.Content; using Saddlewild.Sim.Core; using Saddlewild.Sim.Progression;
+using Saddlewild.Sim.Actors; using Saddlewild.Sim.Combat; using Saddlewild.Sim.Content; using Saddlewild.Sim.Core; using Saddlewild.Sim.Items; using Saddlewild.Sim.Progression;
 using Xunit;
 
 /// <summary>Points put into class skills change them, and each specialisation does what its card says.</summary>
@@ -7,8 +7,15 @@ public class SkillRankTests
 {
     static (SimWorld W, Hero H) Field(HeroClass c, string? path = null, params string[] ranks)
     {
-        var (w, h, m) = FirstField.Create(packs: false, kind: c); w.Context.Actors.Remove(m); h.Companion = null; h.Level = 30; h.Skills!.Respec();
-        foreach (string id in ranks) for (int i = 0; i < 5; i++) Assert.Null(h.Skills.Raise(new(id), 30)); if (path is not null) Assert.Null(h.Skills.Raise(new("path." + path), 30)); Run(w, h, 0.2f); return (w, h);
+        var (w, h, m) = FirstField.Create(packs: false, kind: c); w.Context.Actors.Remove(m); h.Companion = null; h.Level = 30; h.Skills!.Respec(); if (path is not null) Arm(h, path);
+        foreach (string id in ranks) for (int i = 0; i < 5; i++) Assert.Null(h.Skills.Raise(new(id), 30)); Run(w, h, 0.2f); return (w, h);
+    }
+    /// <summary>Puts the weapon of a specialisation in the hero's hand. With "!" before it they are one level too low for what it brings, for comparing.</summary>
+    static void Arm(Hero h, string path)
+    {
+        if (path[0] == '!') { path = path[1..]; h.Level = 9; }
+        var db = ContentDb.Load(); var i = new ItemInstance(Guid.NewGuid(), db.All<ItemDef>().First(d => d.Kind == ItemKind.Weapon && db.Get<WeaponFrameDef>(new(d.Model!)).Path.Value == "path." + path).Id, h.Level, Rarity.Common, 1, []);
+        h.Items!.Add(i); Assert.Null(h.Items.Do(new Equip(i.Uid))); HeroStats.Refresh(h); Assert.Equal(h.Level < 10 ? null : "path." + path, h.Path?.Id.Value);
     }
     static Enemy Dummy(SimWorld w, Hero h, float ahead, float side = 0)
     { var e = w.AddEnemy("enemy.snapper", 9, w.OnGround(h.Feet.X + side, h.Feet.Z - ahead), 1); e.Kind = e.Kind with { MoveSpeed = 0, Attacks = [e.Kind.Attacks[0] with { Range = -9, Lunge = 0 }] }; e.MaxHealth = e.Health = 1000000; e.Place(e.Feet, MathF.PI); return e; }
@@ -48,11 +55,23 @@ public class SkillRankTests
         foreach (var c in Enum.GetValues<HeroClass>()) { var b = new SkillBook(ContentDb.Load(), c); foreach (var n in b.Nodes.Where(n => n.Column is SkillColumn.Class or SkillColumn.Path)) { string t = b.PerRank(n); Assert.NotEqual("", t); Assert.DoesNotContain("{", t); Assert.DoesNotContain(" 0%", t); } }
     }
     [Theory] [InlineData(HeroClass.Warden)] [InlineData(HeroClass.Fletcher)] [InlineData(HeroClass.Stormhand)] [InlineData(HeroClass.Slipknife)]
-    public void OneOfTwoPathsAtTenFreeUntilTakenBack(HeroClass c)
+    public void TheWeaponInHandDecidesThePathFromLevelTen(HeroClass c)
     {
-        var db = ContentDb.Load(); var b = new SkillBook(db, c); var two = b.Nodes.Where(n => n.Column == SkillColumn.Path).ToArray(); Assert.Equal(2, two.Length);
-        Assert.Equal("Level 10", b.Raise(two[0].Id, 9)); int left = b.Left(10); Assert.Null(b.Raise(two[0].Id, 10)); Assert.Equal(left, b.Left(10)); Assert.Same(two[0], b.Path); Assert.NotNull(b.Raise(two[0].Id, 10)); Assert.StartsWith("You chose", b.Raise(two[1].Id, 10));
-        b.Respec(); Assert.Null(b.Path); Assert.Null(b.Raise(two[1].Id, 10)); Assert.Single(new SkillBook(db, c, two.ToDictionary(n => n.Id.Value, _ => 1)).Ranks);
+        var db = ContentDb.Load(); var kinds = db.All<WeaponFrameDef>().Where(f => f.Class == c).ToArray(); Assert.Equal(2, kinds.Length);
+        var b = new SkillBook(db, c); var two = b.Nodes.Where(n => n.Column == SkillColumn.Path).ToArray(); Assert.Equal(two.Select(n => n.Id.Value).Order(), kinds.Select(k => k.Path.Value).Order());
+        foreach (var n in two) { Assert.Equal("Level 10", b.Raise(n.Id, 9)); Assert.StartsWith("Comes with a ", b.Raise(n.Id, 10)); Assert.Empty(b.Ranks); }        // nothing to buy
+        var h = new Hero { Class = c, Level = 10, Skills = b }; Inventory.Fresh(db, h); HeroStats.Refresh(h);
+        foreach (var k in kinds.Concat(kinds)) { Arm(h, k.Path.Value[5..]); Assert.Same(k, h.Weapon); Assert.Equal(k.Path, h.Path!.Id); Assert.Equal(h.Path.Gain, h.PathGain(k.Path.Value)); Assert.Equal(SkillGain.None, h.PathGain(kinds.First(o => o != k).Path.Value)); }
+        h.Level = 9; Assert.Null(h.Path);
+    }
+    /// <summary>Both kinds can be found and made, at the same levels, and each has attacks of its own.</summary>
+    [Fact] public void BothWeaponsOfAClassAreAsEasyToComeBy()
+    {
+        var db = ContentDb.Load(); foreach (var of in db.All<WeaponFrameDef>().GroupBy(f => f.Class))
+        {
+            var ways = of.Select(f => string.Join(' ', db.All<ItemDef>().Where(d => d.Model == f.Id.Value).Select(d => $"{d.MinLevel}/{d.Weight}/{db.All<RecipeDef>().Count(r => r.Makes == d.Id)}"))).ToArray(); Assert.NotEqual("", ways[0]); Assert.Equal(ways[0], ways[1]);
+            var kits = of.Select(f => ClassKit.Load(db, f)).ToArray(); Assert.NotEqual(kits[0].Combo[0], kits[1].Combo[0]); Assert.Equal(kits[0].Ranged, kits[1].Ranged); Assert.Equal(kits[0].Skills, kits[1].Skills);
+        }
     }
 
     [Fact] public void BulwarkAnswersABlockedBlow()
@@ -62,41 +81,41 @@ public class SkillRankTests
             var (w, h) = Field(HeroClass.Warden, path); var e = Dummy(w, h, 1.8f); Run(w, h, 0.6f, default, Buttons.Skill1); Assert.True(h.Bracing); int had = h.Health;
             new CombatResolver().Resolve(w.Context, new(e.Id, h.Id, w.Context.NewHit(), w.Context.Tick, 50, DamageSource.Enemy, new(0, 0, 1), 2, 0, 0.2f)); Assert.Equal(had, h.Health); return (e.MaxHealth - e.Health, e.StaggerLeft > 0);
         }
-        Assert.Equal((0, false), Block(null)); var (hurt, dazed) = Block("bulwark"); Assert.True(hurt > 0 && dazed);
+        Assert.Equal((0, false), Block("!bulwark")); var (hurt, dazed) = Block("bulwark"); Assert.True(hurt > 0 && dazed);
     }
     [Fact] public void RockbreakerCracksTheGroundAhead()
     {
         int Far(string? path) { var (w, h) = Field(HeroClass.Warden, path); var e = Dummy(w, h, 8); return Hurt(Press(w, h, Buttons.Skill3), e); }
-        Assert.Equal(0, Far(null)); Assert.True(Far("rockbreaker") > 0);
+        Assert.Equal(0, Far("!rockbreaker")); Assert.Equal(0, Far("bulwark")); Assert.True(Far("rockbreaker") > 0);
     }
     [Fact] public void LongshotRewardsDistance()
     {
-        int Shot(string? path, float far) { var (w, h) = Field(HeroClass.Fletcher, path); var e = Dummy(w, h, far); return Hurt(Press(w, h, Buttons.Attack), e); }
-        int near = Shot("longshot", 3), far = Shot("longshot", 20); Assert.InRange(far / (float)Shot(null, 20), 1.12f, 1.22f); Assert.InRange(near / (float)Shot(null, 3), 1, 1.08f);
+        int Shot(string? path, float far) { var (w, h) = Field(HeroClass.Fletcher, path); var e = Dummy(w, h, far); return (int)(1000 * Hurt(Press(w, h, Buttons.Attack), e) / h.HitPower(DamageSource.Basic)); }
+        int near = Shot("longshot", 3), far = Shot("longshot", 20); Assert.InRange(far / (float)Shot("!longshot", 20), 1.12f, 1.22f); Assert.InRange(near / (float)Shot("!longshot", 3), 1, 1.08f);
     }
     [Fact] public void HarrierShootsFasterOnlyOnTheMove()
     {
         int Shots(string? path, Vector2 move) { var (w, h) = Field(HeroClass.Fletcher, path); int n = 0; for (int i = 0; i < 600; i++) { h.Input = new(w.Context.Tick, i % 4 < 2 ? Buttons.Attack : 0, move, 0, 0); w.Step(); n += w.Events.Count(x => x is ShotLoosed); } return n; }
-        Assert.Equal(Shots(null, default), Shots("harrier", default)); Assert.InRange(Shots("harrier", new(0.5f, 0)) / (float)Shots(null, new(0.5f, 0)), 1.04f, 1.15f);
+        Assert.Equal(Shots("!harrier", default), Shots("harrier", default)); Assert.InRange(Shots("harrier", new(0.5f, 0)) / (float)Shots("!harrier", new(0.5f, 0)), 1.04f, 1.15f);
     }
     [Fact] public void ThunderheadBoltsJumpOnce()
     {
         int Second(string? path) { var (w, h) = Field(HeroClass.Stormhand, path); var a = Dummy(w, h, 8); var b = Dummy(w, h, 8, 5); h.Focus = a.Id; var seen = Press(w, h, Buttons.Attack); return Math.Min(Hurt(seen, a), Hurt(seen, b)); }
-        Assert.Equal(0, Second(null)); Assert.True(Second("thunderhead") > 0);
+        Assert.Equal(0, Second("!thunderhead")); Assert.True(Second("thunderhead") > 0);
     }
     [Fact] public void RainkeeperBoltsMendAndRainLastsLonger()
     {
         (int, float) Go(string? path) { var (w, h) = Field(HeroClass.Stormhand, path); Dummy(w, h, 8); h.Health = h.MaxHealth / 2; h.SinceHurt = 0; int had = h.Health; Press(w, h, Buttons.Attack); int got = h.Health - had; Run(w, h, 0.5f); float most = 0; for (int i = 0; i < 60; i++) { Run(w, h, 0.01f, default, i < 3 ? Buttons.Skill4 : 0); most = MathF.Max(most, h.RainLeft); } return (got, most); }
-        var plain = Go(null); var keeper = Go("rainkeeper"); Assert.Equal(0, plain.Item1); Assert.True(keeper.Item1 > 0); Assert.True(keeper.Item2 > plain.Item2 * 1.25f);
+        var plain = Go("!rainkeeper"); var keeper = Go("rainkeeper"); Assert.Equal(0, plain.Item1); Assert.True(keeper.Item1 > 0); Assert.True(keeper.Item2 > plain.Item2 * 1.25f);
     }
     [Fact] public void ShadeVanishesAgainAfterAKillFromTheSmoke()
     {
         float Hidden(string? path) { var (w, h) = Field(HeroClass.Slipknife, path); var e = Dummy(w, h, 1.8f); e.Health = 1; h.HiddenLeft = 1; Press(w, h, Buttons.Attack, 0.35f); Assert.False(e.Alive); return h.HiddenLeft; }
-        Assert.Equal(0, Hidden(null)); Assert.True(Hidden("shade") > 0.8f);
+        Assert.Equal(0, Hidden("!shade")); Assert.True(Hidden("shade") > 0.8f);
     }
     [Fact] public void DancerHitsBringSkillsBackSooner()
     {
         float Wait(string? path) { var (w, h) = Field(HeroClass.Slipknife, path); Dummy(w, h, 1.6f); h.Cooldowns[3] = 10; Press(w, h, Buttons.Attack, 0.5f); return h.Cooldowns[3]; }
-        Assert.InRange(Wait("dancer") / Wait(null), 0.95f, 0.98f);
+        Assert.InRange(Wait("dancer") / Wait("!dancer"), 0.95f, 0.98f);
     }
 }

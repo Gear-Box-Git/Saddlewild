@@ -1,4 +1,4 @@
-// Measures kill times for every class and mount, and the pace of levelling. Run: dotnet run -c Release --project tools/Balance [fights] [difficulty] [first] [bosses] [story] [region Fernreach]
+// Measures kill times for every class and mount, and the pace of levelling. Run: dotnet run -c Release --project tools/Balance [fights] [paths] [difficulty] [first] [bosses] [story] [region Fernreach]
 using Saddlewild.Sim.Balance;
 using Saddlewild.Sim.Combat;
 using Saddlewild.Sim.Content;
@@ -6,6 +6,7 @@ using Saddlewild.Sim.Mounts;
 
 bool all = args.Length == 0;
 if (all || args.Contains("fights")) Fights();
+if (all || args.Contains("paths")) Paths();
 if (all || args.Contains("difficulty")) Difficulties();
 if (all || args.Contains("first")) FirstHour();
 if (args.Contains("bosses")) Bosses();
@@ -67,9 +68,17 @@ static void Fights()
     Console.WriteLine($"\nBOSS, usual gear, minutes to beat (target 3-6), wins, health bars lost\n{"",-22}{string.Concat(new[] { 7, 14, 20 }.Select(l => $"{"lv " + l,20}"))}");
     foreach (var c in classes) foreach (var m in Lab.Mounts)
         Console.WriteLine($"{c + (m is null ? " on foot" : " " + m),-22}{string.Concat(new[] { 7, 14, 20 }.Select(l => { var s = Lab.Many(12, i => Lab.Boss(new(c, m, l, Kitted.Usual, 0.8f), i)); return $"{s.Seconds / 60,8:0.0} {s.Won,5:0%} {s.Lost,5:0.0}"; }))}");
-    Console.WriteLine($"\nPATHS, usual gear, level 14: seconds for a normal creature, four of them, an elite and Mother Snapper. Both paths should do about as well.");
-    foreach (var c in classes) foreach (var m in new MountKind?[] { null, MountKind.Emberjack }) foreach (int p in new[] { 0, 1 })
-        Console.WriteLine($"{c + (m is null ? " on foot" : " " + m) + " path " + (p + 1),-30}" + string.Concat(new[] { Lab.Many(12, i => Lab.Fight(new(c, m, 14, Path: p), i, [Lab.Snapper])), Lab.Many(12, i => Lab.Fight(new(c, m, 14, Path: p), i, [Lab.Snapper, Lab.Snapper, Lab.Snapper, Lab.Snapper])), Lab.Many(12, i => Lab.Fight(new(c, m, 14, Path: p), i, [Lab.Bruiser])), Lab.Many(12, i => Lab.Boss(new(c, m, 14, Skill: 0.8f, Path: p), i)) }.Select(s => $"{s.Seconds,7:0.0}{(s.Won < 0.9f ? "!" : " ")}")));
+}
+
+// Each class with its first and its second weapon, which bring the two paths from level 10. Before that the weapons alone are compared.
+static void Paths()
+{
+    foreach (int l in new[] { 1, 6, 14, 20 })
+    {
+    Console.WriteLine($"\nPATHS, usual gear, level {l}: seconds for a normal creature, four of them, an elite and Mother Snapper. Both paths should do about as well.");
+    foreach (var c in Enum.GetValues<HeroClass>()) foreach (var m in new MountKind?[] { null, MountKind.Emberjack }) foreach (int p in new[] { 0, 1 })
+        Console.WriteLine($"{c + (m is null ? " on foot" : " " + m) + " path " + (p + 1),-30}" + string.Concat(new[] { Lab.Many(12, i => Lab.Fight(new(c, m, l, Path: p), i, [Lab.Snapper])), Lab.Many(12, i => Lab.Fight(new(c, m, l, Path: p), i, [Lab.Snapper, Lab.Snapper, Lab.Snapper, Lab.Snapper])), Lab.Many(12, i => Lab.Fight(new(c, m, l, Path: p), i, [Lab.Bruiser])), Lab.Many(12, i => Lab.Boss(new(c, m, l, Skill: 0.8f, Path: p), i)) }.Select(s => $"{s.Seconds,7:0.0}{(s.Won < 0.9f ? "!" : " ")}")));
+    }
 }
 
 static void Difficulties()

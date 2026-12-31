@@ -33,7 +33,7 @@ public static class Formulas
 }
 
 public enum SkillColumn : byte { Class, Adventure, Riding, Path }
-/// <param name="Column">A Path is a specialisation: free, and a hero has one of the two their class offers.</param>
+/// <param name="Column">A Path is a specialisation: it costs nothing and comes with one of the two kinds of weapon the class can use.</param>
 /// <param name="For">The class that sees it, or null for everyone.</param>
 /// <param name="Order">Place in its column, top first.</param>
 /// <param name="Works">False until something in the rules reads its rank. The skills screen shows it but takes no points.</param>
