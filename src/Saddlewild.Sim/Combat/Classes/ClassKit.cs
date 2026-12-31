@@ -3,7 +3,7 @@ using Saddlewild.Sim.Content;
 using Saddlewild.Sim.Core;
 namespace Saddlewild.Sim.Combat;
 
-/// <summary>What one class fights with: three swings or shots in turn, one for the saddle, and four skills. All numbers are in data/actions.</summary>
+/// <summary>What one class fights with, holding one kind of weapon: three swings or shots in turn, one for the saddle, and four skills. All numbers are in data/actions.</summary>
 public sealed record ClassKit(HeroClass Class, ActionDef[] Combo, ActionDef Mounted, ActionDef[] Skills)
 {
     /// <summary>How long the player may pause without starting the combo again.</summary>
@@ -11,9 +11,9 @@ public sealed record ClassKit(HeroClass Class, ActionDef[] Combo, ActionDef Moun
     /// <summary>Shoots, so it aims where the player looks rather than where they run.</summary>
     public bool Ranged => Combo[0].Shot is not null;
 
-    public static ClassKit Load(IContentDb content, HeroClass c)
+    public static ClassKit Load(IContentDb content, Items.WeaponFrameDef weapon)
     {
-        string w = c switch { HeroClass.Fletcher => "bow", HeroClass.Stormhand => "staff", HeroClass.Slipknife => "blades", _ => "mace" };
+        string w = weapon.Moves; var c = weapon.Class;
         ActionDef A(string id) => content.Get<ActionDef>(new(id));
         return new(c, [A($"attack.{w}.1"), A($"attack.{w}.2"), A($"attack.{w}.3")], A($"attack.{w}.mounted"), [.. ClassSkills.Slots[c].Select(A)]);
     }

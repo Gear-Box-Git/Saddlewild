@@ -58,17 +58,12 @@ public static class UiKit
     }
 
     /// <summary>A hero with their class's weapons in hand.</summary>
-    /// <param name="weapon">Model id to hold instead of the usual weapon.</param>
+    /// <param name="weapon">What to hold instead of the usual weapon.</param>
     public static BoxModel Hero(HeroClass kind, Saddlewild.Sim.Items.ItemDef? weapon = null, IReadOnlyList<Saddlewild.Sim.Items.WeaponCube>? cubes = null)
     {
-        var h = BoxModel.Create("hero." + kind.ToString().ToLowerInvariant()); void Give(string id, string socket) => h.Attach(weapon is not null && id != "shield" ? Play.ItemLooks.Build(weapon, cubes ?? []) : BoxModel.Create("weapon." + id), socket);
-        switch (kind)
-        {
-            case HeroClass.Warden: Give("mace", "hand_r"); Give("shield", "shield"); break;
-            case HeroClass.Fletcher: Give("bow", "hand_l"); break;
-            case HeroClass.Stormhand: Give("staff", "hand_r"); break;
-            default: Give("twinblade", "hand_r"); Give("twinblade", "hand_l"); break;
-        }
+        var h = BoxModel.Create("hero." + kind.ToString().ToLowerInvariant()); var arm = Saddlewild.Sim.Items.WeaponFrameDef.Of(Saddlewild.Sim.Content.ContentDb.Load(), weapon?.Id, kind);
+        foreach (string hand in arm.Hands) h.Attach(weapon is null ? BoxModel.Create(arm.Id.Value) : Play.ItemLooks.Build(weapon, cubes ?? []), hand);
+        if (kind == HeroClass.Warden) h.Attach(BoxModel.Create("weapon.shield"), "shield");
         return h;
     }
 }

@@ -10,14 +10,17 @@ namespace Saddlewild.Sim.Actors;
 public sealed partial class HeroSystem : ISimSystem
 {
     const float Dt = SimConst.Dt, StepUp = 0.55f;
-    readonly CombatResolver _combat; readonly HeroTuning _t; readonly ClassKit[] _kits; readonly ActionDef _leap, _crack; readonly MountKits _mounts;
+    readonly CombatResolver _combat; readonly HeroTuning _t; readonly Dictionary<ContentId, ClassKit> _kits; readonly ActionDef _leap, _crack; readonly MountKits _mounts;
 
     public HeroSystem(IContentDb content, CombatResolver combat, MountKits mounts, string tuning = "tuning.hero")
     {
         _combat = combat; _mounts = mounts; _t = content.Get<HeroTuning>(new(tuning));
-        _kits = [.. Enum.GetValues<HeroClass>().Select(c => ClassKit.Load(content, c))]; _leap = content.Get<ActionDef>(new("skill.leap_off")); _crack = content.Get<ActionDef>(new("skill.crack"));
+        _kits = content.All<Items.WeaponFrameDef>().ToDictionary(f => f.Path, f => ClassKit.Load(content, f)); _leap = content.Get<ActionDef>(new("skill.leap_off")); _crack = content.Get<ActionDef>(new("skill.crack"));
     }
-    public ClassKit Kit(HeroClass c) => _kits[(int)c];
+    /// <summary>What this hero fights with, by the weapon in their hand.</summary>
+    public ClassKit Kit(Hero h) => _kits[h.Weapon.Path];
+    /// <summary>The four skills are the same with either weapon.</summary>
+    public ActionDef[] SkillsOf(HeroClass c) => _kits.Values.First(k => k.Class == c).Skills;
 
     public void Step(SimContext ctx)
     {
@@ -242,7 +245,7 @@ public sealed partial class HeroSystem : ISimSystem
         if (riding && Take(h, Buttons.Skill2)) { LeapOff(ctx, h); return; }
         if (busy && h.Action.Phase != ActionPhase.Recovery) return;
         if (h.Buffered == 0) return;
-        var kit = Kit(h.Class);
+        var kit = Kit(h);
         for (int s = 0; s < 4; s++)
         {
             var button = s switch { 0 => Buttons.Skill1, 1 => riding ? Buttons.AltSkill : Buttons.Skill2, 2 => Buttons.Skill3, _ => Buttons.Skill4 };
@@ -299,7 +302,8 @@ public sealed partial class HeroSystem : ISimSystem
     /// <summary>What this hero's ranks add to an action. Nothing for plain attacks.</summary>
     static SkillGain Gain(Hero h, ActionDef def) => h.Skills?.Gain(def.Id.Value) ?? SkillGain.None;
 
-    static SkillGain Path(Hero h, string id) => h.Skills?.Gain(id) ?? SkillGain.None;
+    /// <summary>What a node outside the class's four skills adds: a rank bought, or the specialisation of the weapon in hand.</summary>
+    static SkillGain Path(Hero h, string id) => id.StartsWith("path.", StringComparison.Ordinal) ? h.PathGain(id) : h.Skills?.Gain(id) ?? SkillGain.None;
     /// <summary>How fast an action runs: weapon cubes, and a Harrier on the move.</summary>
     public static float PaceOf(Hero h, ActionDef def) => h.Pace * (def.Shot is not null && (h.Input.Move.LengthSquared() > 0.1f || h.Riding is { } m && Angles.Flat(m.Velocity).LengthSquared() > 4) ? 1 + Path(h, "path.harrier").Cooldown : 1);
 

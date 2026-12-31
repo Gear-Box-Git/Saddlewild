@@ -48,8 +48,19 @@ public sealed record ItemFace(string Name, string Kind, string About, string Ico
     public static ItemFace Of(IBook book, ItemInstance i)
     {
         if (book.Items.Def(i) is not { } d) return new("Something new", "thing", "This version of the game does not know it. It is kept safe.", "unknown", "", null);
-        return new(book.Text(d.NameKey), d.Slot is { } s ? book.Text("slot." + s).ToLowerInvariant() : d.Tack is { } t ? book.Text("tack." + t).ToLowerInvariant() : d.Kind.ToString().ToLowerInvariant(), Tell(book, d), PixelIcons.For(i.Def.Value), d.Slot ?? "", d);
+        return new(book.Text(d.NameKey), d.Kind == ItemKind.Weapon ? book.Text(WeaponWords.KindOf(d).NameKey).ToLowerInvariant() : d.Slot is { } s ? book.Text("slot." + s).ToLowerInvariant() : d.Tack is { } t ? book.Text("tack." + t).ToLowerInvariant() : d.Kind.ToString().ToLowerInvariant(), Tell(book, d), PixelIcons.For(i.Def.Value), d.Slot ?? "", d);
     }
+}
+
+/// <summary>What a kind of weapon makes of its wielder, in words.</summary>
+public static class WeaponWords
+{
+    static readonly Saddlewild.Sim.Content.ContentDb Db = Saddlewild.Sim.Content.ContentDb.Load();
+    public static WeaponFrameDef KindOf(ItemDef weapon) => Db.Get<WeaponFrameDef>(new(weapon.Model!));
+    /// <summary>The specialisation of the weapon in hand, or null below level 10.</summary>
+    public static SkillNodeDef? Now(IBook book) => book.Skills.PathOf(WeaponFrameDef.Of(Db, book.Items.Worn(Slots.Weapon)?.Def, book.Class), book.Level);
+    /// <summary>Such as "Makes you a Harrier from level 10".</summary>
+    public static string Makes(IBook book, ItemDef weapon) { var path = Db.Get<SkillNodeDef>(KindOf(weapon).Path); return $"Makes you a {book.Text(path.NameKey)}{(book.Level < path.UnlockLevel ? $" from level {path.UnlockLevel}" : "")}"; }
 }
 
 /// <summary>What tack does, in words.</summary>

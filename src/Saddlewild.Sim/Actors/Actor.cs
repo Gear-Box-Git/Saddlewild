@@ -41,6 +41,13 @@ public sealed class Hero : Actor
     public HeroClass Class; public string Name = "Hero"; public long Xp;
     /// <summary>Where the skill points went. Set as soon as the hero is made.</summary>
     public Progression.SkillBook? Skills;
+    WeaponFrameDef? _weapon; ContentId? _weaponOf;
+    /// <summary>The kind of weapon in hand. It decides the attacks and the specialisation. Read from Look, which every machine knows.</summary>
+    public WeaponFrameDef Weapon { get { if (_weapon is { } known && _weaponOf == Look?.Weapon) return known; _weaponOf = Look?.Weapon; return _weapon = WeaponFrameDef.Of(Skills?.Content ?? ContentDb.Load(), _weaponOf, Class); } }
+    /// <summary>The specialisation this hero has now, or null below level 10.</summary>
+    public Progression.SkillNodeDef? Path => Skills?.PathOf(Weapon, Level);
+    /// <summary>What that specialisation adds, or nothing if it is another one.</summary>
+    public Progression.SkillGain PathGain(string id) => Weapon.Path.Value == id && Path is { Gain: { } g } ? g : Progression.SkillGain.None;
     public int SaddleStrike => Skills?.Rank("riding.saddle_strike") ?? 0;
     public InputFrame Input; public Buttons Previous, Buffered; public float BufferLeft;
     public readonly float[] Cooldowns = new float[4];

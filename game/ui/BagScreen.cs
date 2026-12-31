@@ -49,7 +49,7 @@ public sealed partial class BagScreen : Screen
         Line(face.Name, null, 32); if (face.Def is not { Made: true }) { if (face.About != "") _page.AddChild(UiKit.Say(face.About, 22, null, false, true)); if (Eating(i) is { } left) Line($"You have eaten this. {Mathf.CeilToInt(left / 60)} min left", UiKit.Gold, 20); else if (face.Def?.Meal is { } m) Line($"Lasts {m.Minutes:0} minutes. A new meal takes the place of the last.", UiKit.Soft, 20); return; }
         Line($"{Book.Text("rarity." + i.Rarity.ToString().ToLowerInvariant())}. Level {i.Level} {face.Kind}", ItemLooks.Of(i.Rarity)); if (Worn(i)) Line(Items.WearerOf(i.Uid) is { } on ? $"Worn by {MountCare.NameOf(on)}" : "In use", UiKit.Gold, 20);
         if (face.Def.Tack is not null) { foreach (var (name, _, said) in TackWords.Of(Book, i)) { var row = UiKit.Row(8); row.AddChild(UiKit.Say(name, 22).Wide()); row.AddChild(UiKit.Say(said, 22)); _page.AddChild(row); } Line(face.About, UiKit.Soft, 20); }
-        else if (face.Weapon) { _page.AddChild(UiKit.Gap(0, 4)); Bars(_page, i, Book.Level); Line($"{i.Cubes.Count} of {Formulas.MaxWeaponCubes} cubes", UiKit.Soft, 20); }
+        else if (face.Weapon) { Line(WeaponWords.Makes(Book, face.Def), UiKit.Teal); _page.AddChild(UiKit.Gap(0, 4)); Bars(_page, i, Book.Level); Line($"{i.Cubes.Count} of {Formulas.MaxWeaponCubes} cubes", UiKit.Soft, 20); }
         else
         {
             var (armour, health) = Guard(i); var (was, had) = !Worn(i) && Items.Worn(face.Slot) is { } now ? Guard(now) : (0, 0); bool other = !Worn(i) && Items.Worn(face.Slot) is not null;
@@ -84,7 +84,7 @@ public sealed partial class BagScreen : Screen
     }
     bool CanBreak => _at is { } i && !_inChest && Items.WhyNot(new BreakDown(i.Uid)) is null;
     bool CanStore => _at is { } i && !_inChest && Items.AtChest && !Worn(i) && !CanBreak;
-    void Try(ItemOrder order, string sound = "ui.accept") { if (Tell(Book.Ask(order), sound)) Host.Rebuild(); }
+    void Try(ItemOrder order, string sound = "ui.accept") { var was = WeaponWords.Now(Book); if (!Tell(Book.Ask(order), sound)) return; if (WeaponWords.Now(Book) is { } now && now != was) Host.Say($"You are a {Book.Text(now.NameKey)} now"); Host.Rebuild(); }
     void Use()
     {
         if (_at is not { } i) return; var face = Face(i); if (_inChest) { Try(new TakeFromChest(i.Uid), "ui.loot"); return; }

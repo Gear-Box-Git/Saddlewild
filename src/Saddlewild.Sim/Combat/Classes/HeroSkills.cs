@@ -82,7 +82,7 @@ public sealed partial class HeroSystem
             foreach (var a in ctx.Actors) if (a is Enemy { Alive: true } e && !_chain.Contains(e) && Vector3.Distance(e.Centre, at) - e.HalfWidth is var d && d < near) { near = d; next = e; }
         }
     }
-    /// <summary>What a landed bolt does for those who chose a path: a Thunderhead's jumps on, a Rainkeeper's mends.</summary>
+    /// <summary>What a landed bolt does for those with a specialisation: a Thunderhead's jumps on, a Rainkeeper's mends.</summary>
     void BoltLanded(SimContext ctx, Hero h, Projectile p, Enemy struck)
     {
         if (Path(h, "path.rainkeeper").Power is > 0 and var mend) foreach (var a in ctx.Actors) if (a is Hero o && Vector3.Distance(o.Feet, h.Feet) < RainReachOf(h)) Heal(ctx, o, (int)(o.MaxHealth * mend), "rain");
@@ -206,7 +206,7 @@ public sealed partial class HeroSystem
             foreach (var a in ctx.Actors) if (a is Enemy { Alive: true } e && p.Struck?.Contains(e.Id) != true && Meets(p, step, far, e, out float t) && t < best) { best = t; foe = e; }
             if (foe is null) break;
             (p.Struck ??= []).Add(foe.Id); var at = p.At + step * best; float far0 = Path(h, "path.longshot").Power * MathF.Min(1, Angles.Flat(foe.Feet - h.Feet).Length() / LongshotFar);
-            var result = _combat.Resolve(ctx, new(h.Id, foe.Id, ctx.NewHit(), ctx.Tick, p.Power * (1 + far0) * (p.Kind == "bolt" ? Soaked(ctx, foe) : 1), p.Source, Angles.FlatUnit(p.Velocity, h.Forward), p.Knock, p.Launch, p.Stagger));
+            var result = _combat.Resolve(ctx, new(h.Id, foe.Id, ctx.NewHit(), ctx.Tick, p.Power * (1 + far0) * (p.Kind is "bolt" or "bolt.rain" ? Soaked(ctx, foe) : 1), p.Source, Angles.FlatUnit(p.Velocity, h.Forward), p.Knock, p.Launch, p.Stagger));
             Danced(h); if (result.Killed && p.Source == DamageSource.Ambush) Vanish(h); if (p.Kind.StartsWith("bolt", StringComparison.Ordinal)) BoltLanded(ctx, h, p, foe);
             if (p.Pin > 0 && !result.Killed && foe.Alive) foe.PinnedUntil = ctx.Tick + (uint)(p.Pin * SimConst.TicksPerSecond * (foe.Kind.Rank switch { EnemyRank.Normal => 1, EnemyRank.Elite => 0.5f, _ => 0.25f }));
             if (p.Through-- > 0) { p.Power *= 0.8f; continue; }

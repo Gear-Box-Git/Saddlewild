@@ -14,7 +14,7 @@ namespace Saddlewild.Game.Ui;
 /// <summary>"Choose who you are": four heroes on plinths at the edge of a real wood in the Reach, with a card for each.</summary>
 public sealed partial class ClassStart : Node3D
 {
-    static readonly (HeroClass Kind, string Icon, string About)[] Choices = [(HeroClass.Warden, "brace", "Shield and mace. Holds the line"), (HeroClass.Fletcher, "bow", "Bow. Fights from far off"), (HeroClass.Stormhand, "staff", "Staff. Lightning and healing"), (HeroClass.Slipknife, "blades", "Twin blades. In and out fast")];
+    static readonly (HeroClass Kind, string Icon, string About)[] Choices = [(HeroClass.Warden, "brace", "Shield, with mace or sword. Holds the line"), (HeroClass.Fletcher, "bow", "Bow or crossbow. Fights from far off"), (HeroClass.Stormhand, "staff", "Staff or storm lantern. Lightning and healing"), (HeroClass.Slipknife, "blades", "Twin blades or sickle. In and out fast")];
     static readonly string[] Cheers = ["rally", "hawkeye", "staff_1", "blades_1"];
     /// <summary>Where the plinths stand. Chosen for level ground with trees close behind.</summary>
     static readonly Vector2 Spot = new(292, 72);

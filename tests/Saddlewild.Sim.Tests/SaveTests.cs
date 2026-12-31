@@ -80,15 +80,33 @@ public sealed class SaveTests : IDisposable
     { public int From => from; public JsonObject Apply(JsonObject s) { var v = s[old]; s.Remove(old); s[now] = v; return s; } }
     [Fact] public void OldSavesAreCarriedForwardStepByStepAndTheOldFileIsKept()
     {
-        var s = Full(); var files = Files(); files.Write(s);
-        var later = new SaveFormat<CharacterSave>("character", 3, [new Rename(2, "gone", "xp"), new Rename(1, "xp", "gone")], SaveFormats.Tidy); var next = new SaveFiles<CharacterSave>(later, _folder, x => x.Id);
+        const int now = SaveVersions.Character; var s = Full(); var files = Files(); files.Write(s);
+        var later = new SaveFormat<CharacterSave>("character", now + 2, [new Rename(now + 1, "gone", "xp"), new Rename(now, "xp", "gone")], SaveFormats.Tidy); var next = new SaveFiles<CharacterSave>(later, _folder, x => x.Id);
         var back = next.Read(s.Id); Assert.Equal(SaveTrouble.None, back.Trouble); Assert.Equal(321, back.Save!.Xp);
-        next.Write(back.Save); Assert.Single(Directory.GetFiles(Path.Combine(_folder, s.Id.ToString("N")), "version-1.bak"));
+        next.Write(back.Save); Assert.Single(Directory.GetFiles(Path.Combine(_folder, s.Id.ToString("N")), $"version-{now}.bak"));
     }
     [Fact] public void TheFirstVersionStillOpens()
     {   // reading a version 1 file walks every step there is
         Assert.Equal(SaveTrouble.None, SaveFormats.Character.Read(Example("character", 1), out var c)); Assert.Equal("Wren", c!.Name); Assert.Equal(12, c.Facts["killed.enemy.snapper"]); Assert.Equal("Biscuit", c.Stable[0].Name);
         Assert.Equal(SaveTrouble.None, SaveFormats.World.Read(Example("world", 1), out var w)); Assert.Equal(7u, w!.Seed);
+    }
+
+    /// <summary>Before version 2 the specialisation was picked in a menu. Nobody may lose theirs, or any of their things, when it moves to the weapon.</summary>
+    [Theory]
+    [InlineData(HeroClass.Fletcher, "weapon.bow.third", "path.harrier", "weapon.crossbow.third")] [InlineData(HeroClass.Stormhand, "weapon.staff.bell", "path.rainkeeper", "weapon.lantern.bell")]
+    [InlineData(HeroClass.Slipknife, "weapon.blades.field", "path.shade", "weapon.sickle.field")] [InlineData(HeroClass.Warden, "weapon.mace.second", "path.bulwark", "weapon.sword.second")]
+    [InlineData(HeroClass.Warden, "weapon.sword.third", "path.rockbreaker", "weapon.mace.third")] [InlineData(HeroClass.Fletcher, "weapon.bow.third", "path.longshot", "weapon.bow.third")]
+    [InlineData(HeroClass.Warden, "weapon.mace.third", null, "weapon.mace.third")]
+    public void APathPickedInTheMenuBecomesTheWeaponInHand(HeroClass c, string had, string? path, string now)
+    {
+        var (w, h, _) = FirstField.Create(packs: false, kind: c); h.Level = 12; var i = new ItemInstance(Guid.NewGuid(), new(had), 11, Rarity.Storied, 1, [], [ItemTrait.Hearty]); h.Items!.Add(i); h.Items.Do(new Equip(i.Uid)); h.Items.Add(ItemIds.Cubes[CubeMaterial.Oak], 10);
+        var shape = h.Items.ShapeOf(i)!; foreach (var at in shape.Cells.SelectMany(x => Cell.Sides, (x, s) => x + s).Distinct()) if (h.Items.Count(ItemIds.Cubes[CubeMaterial.Oak]) > 0) h.Items.Do(new PlaceCube(i.Uid, new((sbyte)at.X, (sbyte)at.Y, (sbyte)at.Z, CubeMaterial.Oak)));
+        Assert.Equal(10, h.Items.Worn(Slots.Weapon)!.Cubes.Count); var s = HeroSave.Capture(h, CharacterSave.Fresh("Old", c), Guid.Empty, 0); var ranks = new Dictionary<string, int>(s.SkillRanks) { ["riding.bond"] = 1 }; if (path is not null) ranks[path] = 1;
+        var old = new SaveFormat<CharacterSave>("character", 1, [], x => x).Write(s with { Version = 1, SkillRanks = ranks }); Assert.Equal(SaveTrouble.None, SaveFormats.Character.Read(old, out var read));
+        Assert.DoesNotContain(read!.SkillRanks.Keys, k => k.StartsWith("path.", StringComparison.Ordinal)); Assert.Equal(1, read.SkillRanks["riding.bond"]);
+        var (w2, h2, _) = FirstField.Create(packs: false, kind: c); HeroSave.Apply(h2, read, w2, Guid.Empty); var worn = h2.Items!.Worn(Slots.Weapon)!;
+        Assert.Equal((now, 11, Rarity.Storied), (worn.Def.Value, worn.Level, worn.Rarity)); Assert.Equal([ItemTrait.Hearty], worn.Traits!); if (path is not null) Assert.Equal(path, h2.Path!.Id.Value);
+        Assert.Contains(h2.Items.Bag, x => x.Def.Value == had); Assert.Equal(10, h2.Items.Bag.Sum(x => x.Cubes.Count) + h2.Items.Count(ItemIds.Cubes[CubeMaterial.Oak])); if (had != now) Assert.Empty(h2.Items.Find(i.Uid)!.Cubes);
     }
 
     static byte[] Example(string kind, int version) => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "saves", $"{kind}-{version}.json"));

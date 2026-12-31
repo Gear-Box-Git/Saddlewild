@@ -14,7 +14,7 @@ Run `dotnet run -c Release --project tools/Balance` (half a minute). It plays th
 - A charge is meant to nearly finish a lone creature, so riders fall below 3 seconds there. The meter pays for it.
 - With the best gear an ordinary creature lasts 2.6-3.9 s on foot and an elite 14-25 s.
 - All four mounts exist, so this is all 16 class and mount pairs, plus the 4 classes on foot. Careful scripted heroes win at least three in four of their boss fights, and most pairs win all of them. A Fletcher of level 7 does worst.
-- Each class has two paths from level 10. `Fighter.Path` picks one, and `fights` prints them side by side: they end the same fight within a fifth of each other.
+- Each class has two weapons, and from level 10 each brings a path. `Fighter.Path` picks the weapon, at any level, and `dotnet run -c Release --project tools/Balance paths` prints them side by side in under a minute. An elite takes about as long with either, within a seventh. Against four foes they differ by up to about a third, with the sword and the sickle ahead, and against bosses by up to a fifth, with the mace ahead. A lone creature can take one or two blows more with the slower weapon.
 - Bramble Bully lasts 3 to 6 minutes at level 12 and is won at least 55% of the time by scripted players of ordinary skill, for every class, on foot and mounted. `BalanceTests` holds this.
 - Mother Snapper's figures at other levels come from placing her there.
 - Castellan Vane takes 2.9-4.6 minutes and the Hollow Toll 2.9-5.3, alone, for every class on foot and riding. The scripted player wins 83-100% of six fights each. `CopperholdTests` holds both.

@@ -73,6 +73,31 @@ def twinblade():
     return m
 
 
+def sickle():
+    """A long handle and one great hooked blade, its edge on the inside."""
+    m = new("sickle")
+    b = lambda *a: m.box("grip", *a)
+    b(-1, -7, -1, 2, 1, 2, "gold")
+    b(-1, -6, -1, 2, 5, 2, "wood_dark")
+    b(-1, -1, -1, 2, 8, 2, "wood")
+    b(-1, 7, -2, 2, 3, 4, "gold")
+    # Up and back, over the top, and down to a point ahead: back of the blade, then its bright edge.
+    b(-1, 10, -1, 2, 4, 3, "steel")
+    b(-1, 14, -4, 2, 3, 5, "steel")
+    b(-1, 16, -10, 2, 2, 6, "steel")
+    b(-1, 14, -14, 2, 3, 4, "steel")
+    b(-1, 10, -16, 2, 4, 2, "steel")
+    b(-1, 7, -17, 2, 3, 1, "steel")
+    b(-1, 10, -2, 2, 4, 1, "shine")
+    b(-1, 13, -4, 2, 1, 2, "shine")
+    b(-1, 15, -10, 2, 1, 6, "shine")
+    b(-1, 13, -13, 2, 1, 3, "shine")
+    b(-1, 9, -14, 2, 4, 1, "shine")
+    m.socket("trail_a", "grip", 0, 12, -2)
+    m.socket("trail_b", "grip", 0, 15, -13)
+    return m
+
+
 def shield():
     m = new("shield", blue="#28509e")
     b = lambda *a: m.box("grip", *a)
@@ -116,6 +141,64 @@ def staff():
     m.socket("tip", "grip", 0, 19, 0)
     m.socket("trail_a", "grip", 0, 10, 0)
     m.socket("trail_b", "grip", 0, 21, 0)
+    return m
+
+
+def lantern():
+    """A storm lantern on a short pole: blue light in a gold cage, under a little roof."""
+    m = new("lantern", crystal="#4fb4ff", crystal_light="#c8f0ff")
+    m.glow = ["crystal", "crystal_light"]
+    b = lambda *a: m.box("grip", *a)
+    b(-1, -6, -1, 2, 1, 2, "gold")
+    b(-1, -5, -1, 2, 6, 2, "wood_dark")
+    b(-1, 1, -1, 2, 5, 2, "wood")
+    b(-4, 6, -4, 8, 1, 8, "gold_dark")
+    for x in -4, 3:
+        for z in -4, 3:
+            b(x, 7, z, 1, 8, 1, "gold")
+    b(-2, 7, -2, 4, 6, 4, "crystal")
+    b(-1, 13, -1, 2, 1, 2, "crystal_light")
+    b(-3, 9, -1, 1, 2, 2, "crystal_light")
+    b(2, 8, -1, 1, 2, 2, "crystal_light")
+    b(-1, 8, -3, 2, 3, 1, "crystal_light")
+    b(-1, 9, 2, 2, 3, 1, "crystal_light")
+    b(-5, 15, -5, 10, 1, 10, "gold_dark")
+    b(-3, 16, -3, 6, 1, 6, "gold")
+    b(-1, 17, -1, 2, 2, 2, "gold")
+    m.socket("tip", "grip", 0, 10, 0)
+    m.socket("trail_a", "grip", 0, 5, 0)
+    m.socket("trail_b", "grip", 0, 18, 0)
+    return m
+
+
+def crossbow():
+    """Held like a tool in one hand: the stock lies along the arm and points where it points."""
+    m = new("crossbow", string="#f3ead2", shaft="#8a5a30", feather="#e5533d")
+    b = lambda *a: m.box("grip", *a)
+    b(-1, -6, -1, 2, 1, 3, "gold")
+    b(-1, -5, -1, 2, 5, 2, "wood_dark")
+    b(-1, 0, -11, 2, 2, 18, "wood")
+    b(-1, -2, 5, 2, 2, 2, "wood_dark")
+    b(-1, 2, 0, 2, 1, 2, "gold")
+    b(-2, -1, -14, 4, 3, 3, "gold_dark")
+    for s in 1, -1:
+        side = lambda x, y, z, w, h, d, c: b(x if s > 0 else -x - w, y, z, w, h, d, c)
+        side(2, 0, -13, 4, 2, 2, "wood")
+        side(6, 0, -12, 3, 2, 2, "wood")
+        side(9, 0, -10, 1, 2, 3, "gold")
+        side(1, 1, -7, 8, 1, 1, "string")
+    b(0, 2, -15, 1, 1, 14, "shaft")
+    b(-1, 2, -17, 2, 1, 2, "steel")
+    b(0, 3, -4, 1, 1, 3, "feather")
+    m.socket("tip", "grip", 0, 2, -16)
+    return m
+
+
+def quarrel():
+    m = new("quarrel", shaft="#8a5a30", feather="#e5533d")
+    m.box("grip", -.5, -.5, -4, 1, 1, 9, "shaft")
+    m.box("grip", -1, -1, -6, 2, 2, 2, "steel")
+    m.box("grip", -.4, -1.5, 2, .8, 3, 2.5, "feather")
     return m
 
 
@@ -174,4 +257,4 @@ def bow_clips(hero_clips):
     return out
 
 
-ALL = [mace, sword, shield, bow, arrow, staff, twinblade]
+ALL = [mace, sword, shield, bow, crossbow, arrow, quarrel, staff, lantern, twinblade, sickle]

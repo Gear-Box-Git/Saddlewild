@@ -35,12 +35,12 @@ public sealed partial class ActorView : Node3D
         v.Model.Scale = Vector3.One * v.Big; OffTheGround(v.Model); v._lastTickY = a.Feet.Y; return v;
     }
 
-    /// <summary>Puts the hero's own weapon in their hands, with its colours and cubes. Slipknives hold two, and only Wardens carry a shield.</summary>
+    /// <summary>Puts the hero's own weapon in their hands, with its colours and cubes. Blades come in pairs, and only Wardens carry a shield.</summary>
     void Arm(HeroClass c, WeaponLook? look)
     {
         _look = look; foreach (var old in _held) { Model.Detach(old); old.QueueFree(); } _held.Clear(); _handsFull = false;
-        var (plain, hands) = c switch { HeroClass.Fletcher => ("weapon.bow", new[] { "hand_l" }), HeroClass.Stormhand => ("weapon.staff", ["hand_r"]), HeroClass.Slipknife => ("weapon.twinblade", ["hand_r", "hand_l"]), _ => ("weapon.mace", ["hand_r"]) };
-        foreach (string hand in hands) Hold(look is null ? BoxModel.Create(plain) : ItemLooks.Build(Content.Get<ItemDef>(look.Weapon), look.Cubes), hand);
+        var kind = WeaponFrameDef.Of(Content, look?.Weapon, c);
+        foreach (string hand in kind.Hands) Hold(look is null ? BoxModel.Create(kind.Id.Value) : ItemLooks.Build(Content.Get<ItemDef>(look.Weapon), look.Cubes), hand);
         if (c == HeroClass.Warden) Hold(BoxModel.Create("weapon.shield"), "shield");
     }
     void Hold(BoxModel m, string socket) { Model.Attach(m, socket); m.AutoAdvance = false; OffTheGround(m); _held.Add(m); }
@@ -247,15 +247,21 @@ public sealed partial class ActorView : Node3D
     const float MostTwist = 1.2f; float _twist; bool _backs;
     void Pivot(float height) { var c = new Vector3(0, height * .5f, 0); var b = Basis.FromEuler(new(_tumble, 0, 0)); Model.Transform = new(b, c - b * c); }
 
+    /// <summary>The movement for an action: attack.sword.2 is sword_2, and from the saddle the first two take turns. A crossbow is never drawn like a bow.</summary>
+    string ClipOf(Hero h, string action)
+    {
+        if (!action.StartsWith("attack.", StringComparison.Ordinal)) return action switch { "skill.leap_off" => "leap_land", "skill.pinning_shot" or "skill.split_volley" when h.Weapon.Moves == "crossbow" => "crossbow_3", _ => action["skill.".Length..] };
+        string rest = action["attack.".Length..]; int dot = rest.IndexOf('.'); string moves = rest[..dot], which = rest[(dot + 1)..]; if (which == "mounted") which = ++_swing % 2 == 0 ? "2" : "1";
+        return (moves, which) switch { ("bow", "3") => "pinning_shot", ("bow", _) => "bow_shot", ("staff", "3") => "arc", _ => $"{moves}_{which}" };
+    }
+
     public void Act(string action, float windup)
     {
         switch (Actor)
         {
             case Hero h:
                 if (h.Action.Def is not { } d) return;
-                string clip = action switch { "attack.mace.1" => "mace_1", "attack.mace.2" => "mace_2", "attack.mace.3" => "mace_3", "attack.mace.mounted" => ++_swing % 2 == 0 ? "mace_2" : "mace_1", "skill.leap_off" => "leap_land",
-                    "attack.bow.3" => "pinning_shot", "attack.staff.1" => "staff_1", "attack.staff.2" => "staff_2", "attack.staff.3" => "arc", "attack.staff.mounted" => ++_swing % 2 == 0 ? "staff_2" : "staff_1",
-                    "attack.blades.1" => "blades_1", "attack.blades.2" => "blades_2", "attack.blades.3" => "blades_3", "attack.blades.mounted" => ++_swing % 2 == 0 ? "blades_2" : "blades_1", _ when action.StartsWith("attack.bow", StringComparison.Ordinal) => "bow_shot", _ => action["skill.".Length..] };
+                string clip = ClipOf(h, action);
                 if (clip == "brace") Anim.PlayAction(clip); else Anim.PlayAction(clip, MathF.Max(.02f, windup), action.StartsWith("skill.", StringComparison.Ordinal) ? d.Active : d.Active / HeroSystem.PaceOf(h, d), d.Recovery / HeroSystem.PaceOf(h, d)); break;
             case Mount: Anim.PlayAction("bite", windup, .08f, .35f); break;
             case Enemy { Attack: { Style: AttackStyle.Rush } a }: Anim.PlayAction(a.PoseKey, a.Windup, .02f, .15f); break;

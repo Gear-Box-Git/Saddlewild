@@ -27,7 +27,7 @@ public sealed class SimWorld
     public PassageSystem Passages { get; }
     public StableSystem Stable { get; }
     public MountKits Kits { get; }
-    public IReadOnlyList<ActionDef> SkillsOf(HeroClass c) => _heroes.Kit(c).Skills;
+    public IReadOnlyList<ActionDef> SkillsOf(HeroClass c) => _heroes.SkillsOf(c);
 
     sealed class PackSpawn { public Vector3 At; public int Level; public IReadOnlyList<string> Members = []; public float Empty, Again = 40; public int Id; public PackDef? Def; public bool Asleep; /* rung awake again: the level asked for, and no coming back until it is over */ public int Rung; }
 

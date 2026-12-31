@@ -1,7 +1,10 @@
 { "kind": "weaponFrame", "items": [
-  {"id": "weapon.mace", "keepClear": [[-3, -3, -3, 6, 5, 6]]},
-  {"id": "weapon.sword", "keepClear": [[-3, -3, -3, 6, 5, 6]]},
-  {"id": "weapon.staff", "keepClear": [[-3, -3, -3, 6, 6, 6]]},
-  {"id": "weapon.twinblade", "keepClear": [[-3, -2, -3, 6, 3, 6]]},
-  {"id": "weapon.bow", "keepClear": [[-3, -2, -3, 6, 4, 6], [-1, -16, 2, 2, 32, 18], [-2, -2, -20, 4, 4, 40]]}
+  {"id": "weapon.mace", "keepClear": [[-3, -3, -3, 6, 5, 6]], "class": "Warden", "nameKey": "weapon.mace", "moves": "mace", "path": "path.rockbreaker", "hands": ["hand_r"]},
+  {"id": "weapon.sword", "keepClear": [[-3, -3, -3, 6, 5, 6]], "class": "Warden", "nameKey": "weapon.sword", "moves": "sword", "path": "path.bulwark", "hands": ["hand_r"]},
+  {"id": "weapon.staff", "keepClear": [[-3, -3, -3, 6, 6, 6]], "class": "Stormhand", "nameKey": "weapon.staff", "moves": "staff", "path": "path.thunderhead", "hands": ["hand_r"]},
+  {"id": "weapon.lantern", "keepClear": [[-3, -4, -3, 6, 6, 6]], "class": "Stormhand", "nameKey": "weapon.lantern", "moves": "lantern", "path": "path.rainkeeper", "hands": ["hand_r"]},
+  {"id": "weapon.twinblade", "keepClear": [[-3, -2, -3, 6, 3, 6]], "class": "Slipknife", "nameKey": "weapon.blades", "moves": "blades", "path": "path.dancer", "hands": ["hand_r", "hand_l"]},
+  {"id": "weapon.sickle", "keepClear": [[-3, -4, -3, 6, 6, 6]], "class": "Slipknife", "nameKey": "weapon.sickle", "moves": "sickle", "path": "path.shade", "hands": ["hand_r"]},
+  {"id": "weapon.bow", "keepClear": [[-3, -2, -3, 6, 4, 6], [-1, -16, 2, 2, 32, 18], [-2, -2, -20, 4, 4, 40]], "class": "Fletcher", "nameKey": "weapon.bow", "moves": "bow", "path": "path.longshot", "hands": ["hand_l"]},
+  {"id": "weapon.crossbow", "keepClear": [[-3, -6, -3, 6, 5, 6], [-2, 2, -22, 4, 3, 28], [-10, 0, -11, 20, 3, 9]], "class": "Fletcher", "nameKey": "weapon.crossbow", "moves": "crossbow", "path": "path.harrier", "hands": ["hand_r"]}
 ] }
